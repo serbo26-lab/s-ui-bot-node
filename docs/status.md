@@ -10,7 +10,7 @@ ready for production.
 | --- | ---: | --- |
 | Architecture and scope with migration constraints | 10% | Draft in current PR |
 | Versioned panel contract and gap register | 10% | Proposed contract in current PR |
-| Modular foundation, SQL content and validated configuration | 10% | In progress |
+| Modular foundation, SQL content and validated configuration | 10% | Implemented; local checks pass |
 | CI, coverage and successful Sonar quality gate | 10% | In progress |
 | Live Telegram prototype and recorded acceptance | 15% | Not started |
 | Customer/catalog/subscription scenarios | 10% | Not started |
@@ -34,5 +34,12 @@ against the agreed functional source in `bot-sui-audit/stage3.1`. Those files
 are advisory; runtime facts and the user's latest instructions take precedence.
 Do not import the archived audit, secrets or legacy installer into this project.
 
-Next: complete the foundation and CI, open the first PR, resolve actual check
-findings, then deliver a test-only interface prototype in the next PR.
+Foundation evidence: ordered/checksummed migrations, transactional rollback,
+SQL content with revision checks, seed preservation for empty/deleted values,
+UTF-16 entity rendering, configuration validation and test-bot identity check.
+Sixteen tests cover these behaviors. Formatting, lint and strict types pass
+locally; GitHub/Sonar acceptance is still required. There is no polling runtime
+or business mutation in this PR.
+
+Next: open the first PR, resolve actual check findings, then deliver a test-only
+interface prototype in the next PR.

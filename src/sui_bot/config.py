@@ -1,0 +1,43 @@
+"""Validated configuration; loading settings has no network side effects."""
+
+import tomllib
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
+
+
+class TelegramSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    token_file: Path
+    expected_bot_id: int = Field(gt=0)
+    administrators: tuple[int, ...] = Field(min_length=1)
+
+    def token(self) -> SecretStr:
+        value = self.token_file.read_text(encoding="utf-8").strip()
+        if not value or ":" not in value:
+            raise ValueError("Invalid Telegram token file")
+        identifier, _, secret = value.partition(":")
+        if (
+            not identifier.isdecimal()
+            or int(identifier) != self.expected_bot_id
+            or len(secret) < 30
+        ):
+            raise ValueError("Telegram token does not match the configured bot identity")
+        return SecretStr(value)
+
+    def is_administrator(self, user_id: int) -> bool:
+        return user_id in self.administrators
+
+
+class Settings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    telegram: TelegramSettings
+    database: Path
+    content_file: Path
+
+
+def load_settings(path: Path) -> Settings:
+    with path.open("rb") as stream:
+        return Settings.model_validate(tomllib.load(stream))

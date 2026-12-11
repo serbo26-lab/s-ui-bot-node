@@ -15,3 +15,18 @@ tested separately before an explicitly approved migration.
 - [Implementation status](docs/status.md)
 
 See [repository rules](AGENTS.md) before making changes.
+
+## Development
+
+Install Python 3.14 and uv, then run:
+
+```sh
+uv sync --frozen --extra dev
+uv run ruff check .
+uv run ruff format --check .
+uv run mypy
+uv run pytest --cov --cov-report=xml
+```
+
+Runtime initialization is explicit: `sui-bot initialize --config /path/to/config.toml`.
+Importing the package does not connect to Telegram or initialize a database.
