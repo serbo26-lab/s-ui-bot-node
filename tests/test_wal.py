@@ -29,7 +29,7 @@ def locked_database(tmp_path):
 async def test_real_journal_mode_lock_recovers_after_writer_releases(locked_database):
     path, blocker = locked_database
     async with aiosqlite.connect(path, timeout=0) as connection:
-        task = asyncio.create_task(enable_wal(connection, timeout=1))
+        task = asyncio.create_task(enable_wal(connection))
         await asyncio.sleep(0.06)
         assert not task.done()
         blocker.commit()
@@ -40,12 +40,12 @@ async def test_real_journal_mode_lock_recovers_after_writer_releases(locked_data
             assert (await cursor.fetchone())[0] == "kept"
 
 
-async def test_real_lock_failure_is_bounded_and_not_silently_ignored(locked_database):
+async def test_real_lock_failure_is_bounded_and_not_silently_ignored(locked_database, monkeypatch):
     path, blocker = locked_database
+    monkeypatch.setattr("sui_bot.storage.wal.WAL_INITIALIZATION_SECONDS", 0.02)
     async with aiosqlite.connect(path, timeout=0) as connection:
-        with pytest.raises(sqlite3.OperationalError) as error:
-            await enable_wal(connection, timeout=0.02)
-    assert error.value.sqlite_errorcode & 0xFF == sqlite3.SQLITE_BUSY
+        with pytest.raises(TimeoutError):
+            await enable_wal(connection)
     assert blocker.in_transaction
 
 
