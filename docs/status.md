@@ -13,9 +13,9 @@ ready for production.
 | Modular foundation, SQL content and validated configuration | 10% | Merged and verified |
 | CI, coverage and successful Sonar quality gate | 10% | CI and Sonar successful; required on main |
 | Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
-| Customer/catalog/subscription scenarios | 10% | Customer registry in development; no finished live scenario yet |
+| Customer/catalog/subscription scenarios | 10% | Customer registry merged; runtime flows pending |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
-| Support, content and administrative scenarios | 10% | Not started |
+| Support, content and administrative scenarios | 10% | Shared content delivery verified; editors and application flows pending |
 | Migration rehearsal and complete test-host acceptance | 10% | Not started |
 
 Verified discovery: the bot repository starts at `fc1bed6`, the panel reference
@@ -29,9 +29,9 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
-Overall verified progress: 52%; prototype API/Desktop verification is recorded.
-Twelve of the prototype's fifteen percentage points have evidence. Mobile,
-theme and larger-text checks retain the remaining three points.
+Overall verified progress: 53%; prototype API/Desktop and dark-theme checks are recorded.
+Thirteen of the prototype's fifteen percentage points have evidence. Mobile
+and larger-text checks retain the remaining two points.
 
 PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
 with zero unresolved findings. Main requires `Python quality` and
@@ -50,9 +50,9 @@ coverage. It uses synthetic data, checks the dedicated test bot identity and
 refuses to start when an existing webhook is present.
 
 PR #2 merged at `08d9cda`; its final head `7cf0905` passed CI and Sonar with
-zero unresolved findings. Next: implement the typed panel adapter and
-customer/catalog scenarios in separate PRs. Native edited-content
-rendering and mobile/display acceptance remain explicit follow-up work.
+zero unresolved findings. Next: wire verified components into complete
+customer/catalog and content scenarios. Native edited-content rendering is on
+its feature branch; mobile/display acceptance remains explicit follow-up work.
 
 ## Live prototype checkpoint
 
@@ -99,6 +99,33 @@ credit is assigned for this component alone. No production data was accessed.
 PR #4 merged at `ddd857f`. Head `8f5e22a` passed CI and Sonar with zero open
 findings. All 93 tests passed; statement/branch coverage was 99.44%.
 
+## Formatted-content delivery checkpoint
+
+The `feat/formatted-content-delivery` branch replaces prototype-only text
+conversion with a shared native-entity delivery path. It preserves SQL
+formatting, safely splits long text and retains return actions. Welcome, help
+and support now use it. Editors and article publication are still pending.
+The branch must pass CI/Sonar and live test-bot verification before merge.
+
+Runtime head `e139bf2` passed Linux CI and Sonar with zero open issues and was
+deployed to the designated test host. Local tests: 116 passed, 99.51%
+statement/branch coverage. Service initial PID 2561854, zero restarts, no
+error-priority journal entries. A real formatted SQL FAQ edit retained bold,
+URL and Python code entities and its contextual return; Desktop rendering
+was inspected. Original FAQ content was restored with revision checks. The
+test panel was unchanged. Desktop also verified the contextual button opens
+the original subscription. Acceptance is complete for this component; every
+later revision still requires its own CI/Sonar result before merging.
+
+## Next application work
+
+Introduce reusable, durable navigation before wiring shared components into
+customer/catalog and content-editor flows. Preserve the actor, source entity,
+page/filter/search and return destination across restart and stale clicks.
+Keep the current prototype and all commercial mutations separate until those
+use cases and the panel operation API are accepted. Do not start a second
+polling process with the same test token. Production remains frozen.
+
 ## Concurrent initialization correction
 
 Linux CI run `48896691343` for the formatted-content branch reproduced a
@@ -108,5 +135,6 @@ transaction. The isolated correction retries only BUSY/LOCKED during that
 transition with a deadline, consumes/closes its result cursor, and verifies
 that WAL was actually selected. It never retries arbitrary migration writes.
 Real-lock tests cover release, deadline, read-only failure and cancellation,
-plus ten concurrent initializers. This correction must pass its own PR checks
-before the content branch incorporates it; no test is removed or skipped.
+plus ten concurrent initializers. PR #6 merged at `07a4b05` after final head
+`86ff1d7` passed Linux CI and Sonar with zero open issues. The content branch
+incorporates that correction; no test was removed or skipped.

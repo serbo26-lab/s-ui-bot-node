@@ -60,10 +60,18 @@ actors, forged chats, unknown actions, API rejection fallback, long links,
 unavailable deletion, webhook ownership and wrong test-bot identity. Statement
 and branch coverage are 100% on this revision.
 
-Android/iOS, dark theme and enlarged text remain unverified. Close/delete is
-covered by automated tests, not by desktop interaction. The prototype's native
-help text is plain: arbitrary edited entity rendering belongs to the content
-feature and must be completed before that feature is accepted. Trial, profile,
+Dark theme was also inspected on the same runtime revision: native subscription
+and help cards, ordinary text and keyboard controls remained readable. The
+original light theme was restored after the check.
+
+Android/iOS and enlarged text remain unverified. Close/delete is
+covered by automated tests, not by desktop interaction. Shared content delivery
+now preserves edited FAQ/help and welcome entities. Plain documents use native
+Rich Messages; formatted or long documents use ordinary entity messages to
+avoid a lossy format conversion. Live revision `e139bf2` accepted a SQL FAQ edit
+with bold text, a URL entity and a Python code block; Desktop rendered all of
+them and retained the contextual return button. The temporary SQL edit was
+restored using revision checks. Trial, profile,
 proxy and administration are explicitly labelled demonstrations. No real
 customer, payment or technical access operation is implemented by this PR.
 
