@@ -13,7 +13,7 @@ ready for production.
 | Modular foundation, SQL content and validated configuration | 10% | Merged and verified |
 | CI, coverage and successful Sonar quality gate | 10% | CI and Sonar successful; required on main |
 | Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
-| Customer/catalog/subscription scenarios | 10% | Not started |
+| Customer/catalog/subscription scenarios | 10% | Customer registry in development; no finished live scenario yet |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
 | Support, content and administrative scenarios | 10% | Not started |
 | Migration rehearsal and complete test-host acceptance | 10% | Not started |
@@ -81,3 +81,17 @@ ownership, preserves unknown counters, redacts subscription URLs and exposes
 bounded failures without implicit retries. It has no entitlement writes and
 is not wired to the prototype or test panel. This work does not advance the
 percentage until its PR checks are complete; live panel acceptance is pending.
+
+PR #3 merged at `57b73f5`. Final head `7e5b06e` passed CI and Sonar with zero
+unresolved findings. All 69 tests passed with 100% statement/branch coverage.
+The adapter remains fixture-verified, without a corresponding live panel API.
+
+## Customer registry checkpoint
+
+Migration 2 and the customer registry are on `feat/customer-identity`. They
+preserve the existing content migration and avoid a parallel username registry.
+Customer references are stable through concurrent first observations, later
+renames and username removal. Unknown historical registration stays unknown.
+Search/directory semantics are documented in customer-identity.md. Runtime
+collection and actual user/admin screens are not wired yet; no live scenario
+credit is assigned for this component alone. No production data was accessed.
