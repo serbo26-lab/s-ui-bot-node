@@ -1,0 +1,71 @@
+# Durable navigation
+
+Navigation stores one immutable serialized screen context per published card.
+It records actor, private chat, bound message, route/version, screen parameters,
+named action arguments, origin, role requirement and expiry. Search strings,
+entity IDs and cursors stay in SQL. A callback is only
+`nav:<24-character token>:<action>`; its maximum size is 53 ASCII bytes.
+
+Tokens use 144 random bits. They are references, not bearer authorization.
+Resolution checks actor, chat, exact message, current administrator status,
+expiry, closed state and action allowlist before returning any parameters.
+Unknown, unauthorized, malformed, closed and expired references share one
+public failure. Unsupported state versions also fail without exposing their
+payload. The feature dispatcher must additionally check the current route's
+authorization and business policy before invoking a use case.
+
+## Publishing
+
+1. Create a context for the actor, with typed feature parameters and named
+   actions. `back` and `close` are reserved shared controls.
+2. Send the card without live controls. Bind the returned message ID to the
+   context. Binding is idempotent for that same message and cannot be moved.
+3. Attach its controls only after binding succeeds. A context cannot be used
+   while publication is incomplete. If sending has an unknown outcome, do not
+   publish an unbound context or guess a message ID.
+
+All interactive cards expose Close. Back is available only with a real origin.
+Following Back loads the origin's saved route, selection, filter, search and
+page, then reads current feature data and rechecks access. Rename or status
+changes do not make a saved stale business snapshot authoritative. A missing,
+closed or expired origin produces a recoverable stale-view response, not a
+guess at another user's context. Contexts survive service restart without FSM
+memory or a global current-page variable.
+
+Close only invalidates a display context. The presentation layer then removes
+the card or disables its controls. Closing a payment card must not cancel an
+invoice, refund money, revoke access or delete an order. Those are separate
+explicit domain actions with their own confirmation and idempotency.
+
+## Drafts and commercial commands
+
+Navigation does not consume callbacks and does not provide exactly-once
+execution. Repeated read actions are valid. A mutating action must reference
+an immutable draft/order ID and expected revision; its use case rejects a
+superseded draft and recovers a repeated command durably. Starting another
+editing or reply workflow must close the old input context in that feature's
+own transaction. A callback must never resolve to the latest mutable draft.
+No database transaction is held while contacting Telegram or a provider.
+
+## Lifetime and cleanup
+
+Default lifetime is seven days; callers may choose one second through thirty
+days. Cleanup deletes expired views in bounded batches (200 by default, at most
+1,000). Origins have no cascading foreign-key deletion: expiring one origin
+must not turn a bounded cleanup into an unbounded update of live descendants.
+Descendants retain their opaque origin reference and handle its absence as a
+stale return path. They can still be closed independently.
+
+State is limited to 8,192 UTF-8 bytes and contains JSON values only. Do not put
+subscription URLs, API credentials, attachments or whole drafts into it. State
+and action arguments are excluded from object representations. SQL migration 3
+adds navigation without changing the checksums of migrations 1 and 2.
+
+## Evidence
+
+Tests cover restart-safe returns, owner/chat/message isolation, role revocation,
+expiry, incomplete publication, idempotent binding, unknown actions, closing,
+immutable old-draft references, schema-version rejection, bounded cleanup,
+token collision failure and concurrent contexts. Runtime publication and the
+Telegram stale-view response are verified when a feature adopts this boundary;
+the standalone store does not claim that existing prototype callbacks use it.

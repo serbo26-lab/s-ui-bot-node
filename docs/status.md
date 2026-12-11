@@ -51,8 +51,8 @@ refuses to start when an existing webhook is present.
 
 PR #2 merged at `08d9cda`; its final head `7cf0905` passed CI and Sonar with
 zero unresolved findings. Next: wire verified components into complete
-customer/catalog and content scenarios. Native edited-content rendering is on
-its feature branch; mobile/display acceptance remains explicit follow-up work.
+customer/catalog and content scenarios. Native edited-content rendering is
+merged; mobile/display acceptance remains explicit follow-up work.
 
 ## Live prototype checkpoint
 
@@ -117,6 +117,9 @@ test panel was unchanged. Desktop also verified the contextual button opens
 the original subscription. Acceptance is complete for this component; every
 later revision still requires its own CI/Sonar result before merging.
 
+PR #5 merged at `33f8164` after final head `69ff8f0` passed CI and Sonar with
+zero open issues. Runtime remains the tested `e139bf2`; later changes were docs.
+
 ## Next application work
 
 Introduce reusable, durable navigation before wiring shared components into
@@ -138,3 +141,16 @@ Real-lock tests cover release, deadline, read-only failure and cancellation,
 plus ten concurrent initializers. PR #6 merged at `07a4b05` after final head
 `86ff1d7` passed Linux CI and Sonar with zero open issues. The content branch
 incorporates that correction; no test was removed or skipped.
+
+## Durable navigation checkpoint
+
+`feat/durable-navigation` introduces migration 3 and a shared context store.
+Callbacks are owner/chat/message-bound and restore origin/filter/page/search
+after restart. Close affects only its display context. Draft and commercial
+idempotency remain feature responsibilities. The implementation and acceptance
+scope are in navigation.md. It is not yet wired into runtime; no user-scenario
+percentage is awarded for this component alone. Existing migrations retain
+their checksums, and the v1 upgrade tests now verify arrival at schema 3.
+
+Local verification: 149 tests passed, including 33 navigation cases; overall
+statement/branch coverage 99.59%. Ruff and strict mypy pass. PR checks pending.

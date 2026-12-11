@@ -29,6 +29,22 @@ CREATE TABLE customers (
 );
 """
 
+NAVIGATION_SCHEMA = """
+CREATE TABLE navigation_views (
+    token TEXT PRIMARY KEY CHECK(length(token)=24),
+    actor_id INTEGER NOT NULL CHECK(actor_id>0),
+    chat_id INTEGER NOT NULL,
+    message_id INTEGER CHECK(message_id>0),
+    state_json TEXT NOT NULL CHECK(json_valid(state_json)),
+    parent_token TEXT,
+    requires_admin INTEGER NOT NULL CHECK(requires_admin IN (0,1)),
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL CHECK(expires_at>created_at),
+    closed_at INTEGER,
+    CHECK(actor_id=chat_id)
+);
+"""
+
 
 @dataclass(frozen=True)
 class Migration:
@@ -48,6 +64,13 @@ MIGRATIONS = (
             CUSTOMER_SCHEMA,
             "CREATE INDEX customers_activity ON customers(last_seen_at DESC,telegram_id ASC)",
             "CREATE INDEX customers_username ON customers(username)",
+        ),
+    ),
+    Migration(
+        3,
+        (
+            NAVIGATION_SCHEMA,
+            "CREATE INDEX navigation_expiry ON navigation_views(expires_at)",
         ),
     ),
 )
