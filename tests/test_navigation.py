@@ -116,11 +116,11 @@ async def test_role_revocation_rejects_old_admin_cards_and_new_children(store):
 
 async def test_expired_and_unknown_references_have_the_same_public_failure(store):
     view = await bound(store, lifetime=timedelta(seconds=1))
+    expired_at = NOW + timedelta(seconds=1)
     for token in (view.token, "z" * 24):
+        data = callback_data(token, "open")
         with pytest.raises(NavigationUnavailable, match="Navigation is unavailable"):
-            await store.resolve(
-                callback_data(token, "open"), 1, 1, 10, now=NOW + timedelta(seconds=1)
-            )
+            await store.resolve(data, 1, 1, 10, now=expired_at)
 
 
 async def test_binding_is_idempotent_but_cannot_be_moved_to_another_message(store):
@@ -205,11 +205,11 @@ async def test_expiry_cleanup_is_bounded_and_missing_origin_fails_closed(store):
     source = await bound(store, lifetime=timedelta(seconds=1))
     child = await bound(store, message=11, parent=source.token)
     await bound(store, message=12, lifetime=timedelta(seconds=1))
-    assert await store.purge(now=NOW + timedelta(seconds=1), limit=1) == 1
+    expired_at = NOW + timedelta(seconds=1)
+    data = callback_data(child.token, "back")
+    assert await store.purge(now=expired_at, limit=1) == 1
     with pytest.raises(NavigationUnavailable):
-        await store.parent(
-            callback_data(child.token, "back"), 1, 1, 11, now=NOW + timedelta(seconds=1)
-        )
+        await store.parent(data, 1, 1, 11, now=expired_at)
     assert await store.purge(now=NOW + timedelta(seconds=1), limit=1) == 1
     assert await store.purge(now=NOW + timedelta(seconds=1), limit=1) == 0
     assert (
