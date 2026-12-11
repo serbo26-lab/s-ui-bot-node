@@ -1,4 +1,4 @@
-"""Send the same card through widgets or an explicit text fallback."""
+"""Send a native rich card or its complete ordinary-message equivalent."""
 
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest

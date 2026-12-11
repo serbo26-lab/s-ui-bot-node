@@ -12,7 +12,7 @@ ready for production.
 | Versioned panel contract and gap register | 10% | Proposed v1 documented in PR #1; panel implementation pending |
 | Modular foundation, SQL content and validated configuration | 10% | Merged and verified |
 | CI, coverage and successful Sonar quality gate | 10% | CI and Sonar successful; required on main |
-| Live Telegram prototype and recorded acceptance | 15% | Local behavior tests pass; live acceptance pending |
+| Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
 | Customer/catalog/subscription scenarios | 10% | Not started |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
 | Support, content and administrative scenarios | 10% | Not started |
@@ -29,7 +29,9 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
-Overall verified progress: 48%; live prototype verification is in progress.
+Overall verified progress: 52%; prototype API/Desktop verification is recorded.
+Twelve of the prototype's fifteen percentage points have evidence. Mobile,
+theme and larger-text checks retain the remaining three points.
 
 PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
 with zero unresolved findings. Main requires `Python quality` and
@@ -47,23 +49,26 @@ fourteen behavior/runtime cases, bringing the local total to 32 at 100%
 coverage. It uses synthetic data, checks the dedicated test bot identity and
 refuses to start when an existing webhook is present.
 
-Next: open and verify the prototype PR, deploy its exact revision on the
-designated test host and record Telegram API and client acceptance. No panel
-or production deployment is part of that step.
+Next: merge PR #2 after its final checks, then implement the typed panel
+adapter and customer/catalog scenarios in separate PRs. Native edited-content
+rendering and mobile/display acceptance remain explicit follow-up work.
 
 ## Live prototype checkpoint
 
-The exact PR #2 revision `e096900` passed CI and Sonar with zero open issues
-and was deployed to the dedicated test host as `s-ui-node-bot-prototype.service`.
-Service PID was 2560759 with zero restarts; the test panel process and binary
-were unchanged. Dedicated configuration is `/etc/s-ui-node-bot/prototype.toml`,
+The exact PR #2 revision `410a5a7` passed CI and Sonar and was deployed to the
+dedicated test host as `s-ui-node-bot-prototype.service`. Its initial PID was
+2561258 with zero restarts; the test panel process and binary were unchanged.
+Dedicated configuration is `/etc/s-ui-node-bot/prototype.toml`,
 its token is in the protected sibling file `prototype-token`, and runtime SQL
 is `/var/lib/s-ui-node-bot-prototype/database.sqlite`. The temporary operational
 launcher is `C:/Codex/s-ui-bot-operations/deploy_prototype.py`; it rejects any
 other host or bot ID and verifies wheel/requirements checksums before installing.
 
-Live `/start` and period/card navigation were exercised in Telegram Desktop.
+Live `/start`, both period previews, subscription/help navigation, native copy
+and explicit text view were exercised in Telegram Desktop 7.5.2. A SQL edit
+survived a real service restart and reseeding. The test service remained active
+with zero automatic restarts and no error-priority journal entries.
 The real widget rejection changed the presentation decision: native Rich
 Messages are now the primary cards and unsupported widget code was removed.
-The updated native-card revision must pass CI/Sonar and be redeployed before
-merging PR #2. The current live bot still runs the earlier tested PR revision.
+The final acceptance/documentation commit must pass CI/Sonar before merging
+PR #2. Full evidence and remaining client checks are in interface-prototype.md.

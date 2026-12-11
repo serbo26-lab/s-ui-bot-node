@@ -32,7 +32,41 @@ remain available even when native copy cannot represent it.
 - Verify foreign TGIDs and forged callbacks cannot invoke prototype actions.
 - Restart the service and confirm SQL text edits remain in place.
 
-Only API acceptance and automated behavior tests can be recorded by the agent
-without the owner's client interaction. Visual acceptance must be explicitly
-recorded; a successfully sent message is not proof of correct rendering on all
-Telegram clients.
+Visual acceptance is recorded separately from API acceptance. A successfully
+sent message is not proof of correct rendering on all Telegram clients.
+
+## Recorded verification, 2026-12-12
+
+Runtime revision: `410a5a764ed21eb0fae7162fb09a04e5ed200e13`.
+Client: Telegram Desktop 7.5.2, Windows, light theme, default text size.
+The dedicated test bot and synthetic content were used throughout.
+
+| Check | Evidence |
+| --- | --- |
+| Start and menu | `/start` returns SQL-backed copy and the agreed menu order |
+| Administrative entry | The fifth keyboard row is reachable by scrolling the keyboard |
+| Native offer card | Heading, description, fields and two equal period actions render |
+| Period selection | 30 days shows RUB 100; 365 days shows RUB 1,100 |
+| Subscription and links | Card opens the complete synthetic URL and native copy control |
+| Native copy | Desktop displays its successful clipboard-copy notification |
+| Contextual help | Help opened from a subscription returns to that subscription |
+| Text view | Ordinary message retains fields and both subscription actions |
+| Restart | SQL edit survives service restart and a later seed attempt |
+| Isolation | Test panel PID/binary unchanged; no production bot or token used |
+| Runtime | Service active, zero automatic restarts, no error-priority journal entries |
+
+The 32 automated cases additionally cover both help return targets, foreign
+actors, forged chats, unknown actions, API rejection fallback, long links,
+unavailable deletion, webhook ownership and wrong test-bot identity. Statement
+and branch coverage are 100% on this revision.
+
+Android/iOS, dark theme and enlarged text remain unverified. Close/delete is
+covered by automated tests, not by desktop interaction. The prototype's native
+help text is plain: arbitrary edited entity rendering belongs to the content
+feature and must be completed before that feature is accepted. Trial, profile,
+proxy and administration are explicitly labelled demonstrations. No real
+customer, payment or technical access operation is implemented by this PR.
+
+Before testing, the dedicated bot still had topics enabled from earlier lab
+work. Its `has_topics_enabled` setting was explicitly disabled for this
+single-chat prototype. No production bot setting was inspected or changed.
