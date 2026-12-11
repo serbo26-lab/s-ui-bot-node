@@ -49,8 +49,9 @@ fourteen behavior/runtime cases, bringing the local total to 32 at 100%
 coverage. It uses synthetic data, checks the dedicated test bot identity and
 refuses to start when an existing webhook is present.
 
-Next: merge PR #2 after its final checks, then implement the typed panel
-adapter and customer/catalog scenarios in separate PRs. Native edited-content
+PR #2 merged at `08d9cda`; its final head `7cf0905` passed CI and Sonar with
+zero unresolved findings. Next: implement the typed panel adapter and
+customer/catalog scenarios in separate PRs. Native edited-content
 rendering and mobile/display acceptance remain explicit follow-up work.
 
 ## Live prototype checkpoint
@@ -70,5 +71,13 @@ survived a real service restart and reseeding. The test service remained active
 with zero automatic restarts and no error-priority journal entries.
 The real widget rejection changed the presentation decision: native Rich
 Messages are now the primary cards and unsupported widget code was removed.
-The final acceptance/documentation commit must pass CI/Sonar before merging
-PR #2. Full evidence and remaining client checks are in interface-prototype.md.
+Full evidence and remaining client checks are in interface-prototype.md.
+
+## Panel read adapter checkpoint
+
+The panel reference is still `5aceb16` after fetching main. The new read adapter
+targets proposed v1 fixtures only. It validates contract/panel identity, checks
+ownership, preserves unknown counters, redacts subscription URLs and exposes
+bounded failures without implicit retries. It has no entitlement writes and
+is not wired to the prototype or test panel. This work does not advance the
+percentage until its PR checks are complete; live panel acceptance is pending.
