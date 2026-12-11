@@ -30,3 +30,15 @@ The prototype now exercises this shared delivery path for welcome, FAQ,
 support, simple notices and subscription URLs. Commercial offer cards remain
 synthetic prototype views; production offer descriptions must use the same
 formatted-content boundary when the catalog feature is implemented.
+
+## Live acceptance
+
+Revision `e139bf2d51ec892be13597b3efc20c87a6e84fdd` was built from a clean
+checkout and deployed only to the designated test host. The dedicated bot
+accepted a formatted FAQ read through the real repository and presenter:
+bold text, a link target, code-block language and contextual return all
+survived. Telegram Desktop 7.5.2 displayed those elements. The probe restored
+the original SQL text with an expected-revision update and ran as the dedicated
+unprivileged service account. No token was printed. The bot service remained
+active with zero restarts and no error-priority journal entries; the test
+panel PID and binary were unchanged by deployment.

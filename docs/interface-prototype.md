@@ -68,8 +68,10 @@ Android/iOS and enlarged text remain unverified. Close/delete is
 covered by automated tests, not by desktop interaction. Shared content delivery
 now preserves edited FAQ/help and welcome entities. Plain documents use native
 Rich Messages; formatted or long documents use ordinary entity messages to
-avoid a lossy format conversion. This addition still needs live verification
-on its feature revision. Trial, profile,
+avoid a lossy format conversion. Live revision `e139bf2` accepted a SQL FAQ edit
+with bold text, a URL entity and a Python code block; Desktop rendered all of
+them and retained the contextual return button. The temporary SQL edit was
+restored using revision checks. Trial, profile,
 proxy and administration are explicitly labelled demonstrations. No real
 customer, payment or technical access operation is implemented by this PR.
 

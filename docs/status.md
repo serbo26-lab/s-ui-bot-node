@@ -107,6 +107,15 @@ formatting, safely splits long text and retains return actions. Welcome, help
 and support now use it. Editors and article publication are still pending.
 The branch must pass CI/Sonar and live test-bot verification before merge.
 
+Runtime head `e139bf2` passed Linux CI and Sonar with zero open issues and was
+deployed to the designated test host. Local tests: 116 passed, 99.51%
+statement/branch coverage. Service initial PID 2561854, zero restarts, no
+error-priority journal entries. A real formatted SQL FAQ edit retained bold,
+URL and Python code entities and its contextual return; Desktop rendering
+was inspected. Original FAQ content was restored with revision checks. The
+test panel was unchanged. Final acceptance documentation still needs its
+own CI/Sonar result before PR #5 merges.
+
 ## Concurrent initialization correction
 
 Linux CI run `48896691343` for the formatted-content branch reproduced a
