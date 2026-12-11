@@ -80,7 +80,9 @@ class Handlers:
             await self.presenter.bot.answer_widget_query(query.id)
             return
         await self.presenter.bot.answer_widget_query(query.id)
-        await self.action(query.chat.id, query.data.removeprefix(CALLBACK_PREFIX).removeprefix("invoice:"))
+        await self.action(
+            query.chat.id, query.data.removeprefix(CALLBACK_PREFIX).removeprefix("invoice:")
+        )
 
 
 def router(presenter: Presenter, settings: TelegramSettings) -> Router:
