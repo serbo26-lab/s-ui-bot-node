@@ -2,7 +2,6 @@
 
 import asyncio
 from types import TracebackType
-from typing import TypeVar
 
 import httpx
 from pydantic import BaseModel, TypeAdapter, ValidationError
@@ -20,7 +19,6 @@ from sui_bot.integrations.panel.models import (
 from sui_bot.integrations.panel.settings import PanelSettings
 
 MAX_RESPONSE_BYTES = 512 * 1024
-Model = TypeVar("Model", bound=BaseModel)
 REFERENCE = TypeAdapter(Reference)
 
 
@@ -107,7 +105,9 @@ class PanelClient:
             result["cursor"] = cursor
         return result
 
-    async def _get(self, path: str, params: dict[str, str | int], model: type[Model]) -> Model:
+    async def _get[Model: BaseModel](
+        self, path: str, params: dict[str, str | int], model: type[Model]
+    ) -> Model:
         try:
             async with (
                 asyncio.timeout(self.settings.timeout_seconds),

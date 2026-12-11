@@ -123,11 +123,9 @@ async def test_cross_customer_response_is_not_exposed(settings, fixture, detail)
         return httpx.Response(200, json=fixture[key])
 
     async with PanelClient(settings, transport=httpx.MockTransport(handle)) as client:
+        request = client.subscription(CUSTOMER, "42") if detail else client.subscriptions(CUSTOMER)
         with pytest.raises(PanelError, match="owner_mismatch"):
-            if detail:
-                await client.subscription(CUSTOMER, "42")
-            else:
-                await client.subscriptions(CUSTOMER)
+            await request
 
 
 async def test_same_owner_wrong_subscription_is_not_exposed(settings, fixture):

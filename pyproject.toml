@@ -12,6 +12,7 @@ dependencies = [
   "aiogram==3.34.0",
   "aiosqlite==0.22.1",
   "httpx==0.29.0",
+  "pydantic==2.14.4",
 ]
 
 [project.optional-dependencies]
