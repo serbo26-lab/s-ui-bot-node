@@ -13,9 +13,9 @@ ready for production.
 | Modular foundation, SQL content and validated configuration | 10% | Merged and verified |
 | CI, coverage and successful Sonar quality gate | 10% | CI and Sonar successful; required on main |
 | Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
-| Customer/catalog/subscription scenarios | 10% | Customer registry in development; no finished live scenario yet |
+| Customer/catalog/subscription scenarios | 10% | Customer registry merged; runtime flows pending |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
-| Support, content and administrative scenarios | 10% | Shared formatted-content delivery in development; editors pending |
+| Support, content and administrative scenarios | 10% | Shared content delivery verified; editors and application flows pending |
 | Migration rehearsal and complete test-host acceptance | 10% | Not started |
 
 Verified discovery: the bot repository starts at `fc1bed6`, the panel reference
@@ -113,8 +113,18 @@ statement/branch coverage. Service initial PID 2561854, zero restarts, no
 error-priority journal entries. A real formatted SQL FAQ edit retained bold,
 URL and Python code entities and its contextual return; Desktop rendering
 was inspected. Original FAQ content was restored with revision checks. The
-test panel was unchanged. Final acceptance documentation still needs its
-own CI/Sonar result before PR #5 merges.
+test panel was unchanged. Desktop also verified the contextual button opens
+the original subscription. Acceptance is complete for this component; every
+later revision still requires its own CI/Sonar result before merging.
+
+## Next application work
+
+Introduce reusable, durable navigation before wiring shared components into
+customer/catalog and content-editor flows. Preserve the actor, source entity,
+page/filter/search and return destination across restart and stale clicks.
+Keep the current prototype and all commercial mutations separate until those
+use cases and the panel operation API are accepted. Do not start a second
+polling process with the same test token. Production remains frozen.
 
 ## Concurrent initialization correction
 
