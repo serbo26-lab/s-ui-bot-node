@@ -1,9 +1,12 @@
 """Validated configuration; loading settings has no network side effects."""
 
+import os
 import tomllib
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
+
+CONFIG_DIRECTORY = Path(os.environ.get("SUI_BOT_CONFIG_DIRECTORY", "/etc/s-ui-node-bot"))
 
 
 class TelegramSettings(BaseModel):
@@ -39,5 +42,10 @@ class Settings(BaseModel):
 
 
 def load_settings(path: Path) -> Settings:
-    with path.open("rb") as stream:
+    resolved = path.resolve(strict=True)
+    if not resolved.is_relative_to(CONFIG_DIRECTORY.resolve(strict=True)):
+        raise ValueError("Configuration path is outside the configured directory")
+    if resolved.suffix != ".toml" or not resolved.is_file():
+        raise ValueError("Configuration must be a TOML file")
+    with resolved.open("rb") as stream:
         return Settings.model_validate(tomllib.load(stream))

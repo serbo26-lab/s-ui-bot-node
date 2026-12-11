@@ -26,6 +26,11 @@ The dedicated prototype will run on `177.202.77.234` using test bot ID
 configuration location through SSH stdin. Never put the token in command-line
 arguments, Git, screenshots or documentation. Verify `getMe` before polling.
 
+Configuration files are confined to `/etc/s-ui-node-bot` by default. Local
+development can set `SUI_BOT_CONFIG_DIRECTORY` to a trusted directory before
+launching; the CLI configuration path must resolve inside it and end in `.toml`.
+Paths outside that directory, including escaping symbolic links, are rejected.
+
 Use the [status ledger](status.md) to record actual completed acceptance items,
 PRs, check results, deployed revisions and remaining work. Percentages represent
 verified deliverables, not time estimates or promises of production readiness.

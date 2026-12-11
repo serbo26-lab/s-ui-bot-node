@@ -35,12 +35,15 @@ def test_entities_preserve_all_additional_metadata() -> None:
 
 
 def test_invalid_entity_and_incomplete_variable_formatting_are_rejected() -> None:
+    broken_entity = Entity("bold", 1, 1)
     with pytest.raises(ValueError, match="surrogate"):
-        RichText("🌐", (Entity("bold", 1, 1),))
+        RichText("🌐", (broken_entity,))
+    missing_variable = RichText("Hello {name}")
     with pytest.raises(ValueError, match="Missing"):
-        render(RichText("Hello {name}"), {})
+        render(missing_variable, {})
+    broken_formatting = RichText("{name}", (Entity("bold", 1, 2),))
     with pytest.raises(ValueError, match="boundary"):
-        render(RichText("{name}", (Entity("bold", 1, 2),)), {"name": "Alice"})
+        render(broken_formatting, {"name": "Alice"})
 
 
 async def repository(path: Path) -> ContentRepository:
@@ -87,12 +90,17 @@ async def test_transaction_failure_rolls_back_and_unknown_schema_is_rejected(
 ) -> None:
     database = Database(tmp_path / "content.sqlite")
     await migrate(database)
-    with pytest.raises(RuntimeError, match="fixture"):
+
+    async def failed_transaction() -> None:
         async with database.transaction() as connection:
             await connection.execute("INSERT INTO content(key,text) VALUES('rolled_back','test')")
             raise RuntimeError("fixture")
+
+    with pytest.raises(RuntimeError, match="fixture"):
+        await failed_transaction()
+    store = ContentRepository(database)
     with pytest.raises(KeyError):
-        await ContentRepository(database).get("rolled_back")
+        await store.get("rolled_back")
     async with database.transaction() as connection:
         await connection.execute("UPDATE schema_migrations SET checksum='changed'")
     with pytest.raises(RuntimeError, match="checksum"):
