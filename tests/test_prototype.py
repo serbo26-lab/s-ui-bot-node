@@ -12,7 +12,7 @@ from aiogram.methods import DeleteMessage, SendRichMessage
 from aiogram.types import Chat, Message, User
 
 from sui_bot.config import TelegramSettings
-from sui_bot.content.models import RichText
+from sui_bot.content.models import Entity, RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.prototype import cards
 from sui_bot.prototype.copy import Copy
@@ -114,6 +114,23 @@ async def test_old_card_close_removes_controls_when_delete_is_unavailable(presen
     )
     await presenter.close(1, 10)
     assert bot.edit_message_reply_markup.await_args.kwargs["reply_markup"].inline_keyboard == []
+
+
+async def test_edited_faq_and_welcome_keep_native_formatting(presentation) -> None:
+    presenter, bot = presentation
+    value = RichText("Edited", (Entity("bold", 0, 6),))
+    await presenter.copy.repository.update("faq.body", value, 1)
+    await presenter.rich(1, "faq", "subscription")
+    call = bot.send_message.await_args
+    assert call.args[1].endswith("Edited")
+    assert call.kwargs["entities"][-1].type == "bold"
+    assert call.kwargs["reply_markup"].inline_keyboard[0][0].callback_data == "demo:subscription"
+    await presenter.copy.repository.update("welcome", value, 1)
+    await presenter.start(1)
+    assert bot.send_message.await_args.kwargs["entities"][0].type == "bold"
+    await presenter.copy.repository.update("welcome", RichText(""), 2)
+    await presenter.start(1)
+    assert bot.send_message.await_args.args[1] == "Выберите раздел в меню ниже."
 
 
 async def test_handlers_authorize_each_entry_and_reject_forged_chat(presentation, tmp_path) -> None:

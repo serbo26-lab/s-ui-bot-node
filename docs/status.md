@@ -15,7 +15,7 @@ ready for production.
 | Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
 | Customer/catalog/subscription scenarios | 10% | Customer registry in development; no finished live scenario yet |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
-| Support, content and administrative scenarios | 10% | Not started |
+| Support, content and administrative scenarios | 10% | Shared formatted-content delivery in development; editors pending |
 | Migration rehearsal and complete test-host acceptance | 10% | Not started |
 
 Verified discovery: the bot repository starts at `fc1bed6`, the panel reference
@@ -50,9 +50,9 @@ coverage. It uses synthetic data, checks the dedicated test bot identity and
 refuses to start when an existing webhook is present.
 
 PR #2 merged at `08d9cda`; its final head `7cf0905` passed CI and Sonar with
-zero unresolved findings. Next: implement the typed panel adapter and
-customer/catalog scenarios in separate PRs. Native edited-content
-rendering and mobile/display acceptance remain explicit follow-up work.
+zero unresolved findings. Next: wire verified components into complete
+customer/catalog and content scenarios. Native edited-content rendering is on
+its feature branch; mobile/display acceptance remains explicit follow-up work.
 
 ## Live prototype checkpoint
 
@@ -95,3 +95,14 @@ renames and username removal. Unknown historical registration stays unknown.
 Search/directory semantics are documented in customer-identity.md. Runtime
 collection and actual user/admin screens are not wired yet; no live scenario
 credit is assigned for this component alone. No production data was accessed.
+
+PR #4 merged at `ddd857f`. Head `8f5e22a` passed CI and Sonar with zero open
+findings. All 93 tests passed; statement/branch coverage was 99.44%.
+
+## Formatted-content delivery checkpoint
+
+The `feat/formatted-content-delivery` branch replaces prototype-only text
+conversion with a shared native-entity delivery path. It preserves SQL
+formatting, safely splits long text and retains return actions. Welcome, help
+and support now use it. Editors and article publication are still pending.
+The branch must pass CI/Sonar and live test-bot verification before merge.

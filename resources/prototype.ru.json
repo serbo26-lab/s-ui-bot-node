@@ -9,6 +9,7 @@
   "menu.faq": {"text": "❓ FAQ"},
   "menu.proxy": {"text": "✈️ Telegram-прокси"},
   "menu.admin": {"text": "🛠 Администратор"},
+  "menu.prompt": {"text": "Выберите раздел в меню ниже."},
   "button.text_view": {"text": "Текстовая версия"},
   "button.close": {"text": "Закрыть"},
   "button.back": {"text": "← Назад"},

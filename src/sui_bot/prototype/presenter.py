@@ -12,16 +12,16 @@ from aiogram.types import (
     InputRichBlockUnion,
     InputRichMessage,
     KeyboardButton,
-    MessageEntity,
     ReplyKeyboardMarkup,
     RichMessageButton,
     RichTextBold,
 )
 
-from sui_bot.content.models import utf16_length
+from sui_bot.content.models import Entity, RichText, utf16_length
 from sui_bot.prototype import cards
 from sui_bot.prototype.cards import Card
 from sui_bot.prototype.copy import Copy
+from sui_bot.telegram.content import send_document, send_text
 from sui_bot.telegram.links import can_copy
 
 MENU = ("trial", "catalog", "subscriptions", "profile", "support", "faq", "proxy")
@@ -38,9 +38,13 @@ class Presenter:
             [KeyboardButton(text=value) for value in labels[i : i + 2]]
             for i in range(1, len(labels), 2)
         )
-        await self.bot.send_message(
+        welcome = await self.copy.repository.get("welcome")
+        if not welcome.text:
+            welcome = await self.copy.repository.get("menu.prompt")
+        await send_text(
+            self.bot,
             chat_id,
-            await self.copy.text("welcome"),
+            welcome,
             reply_markup=ReplyKeyboardMarkup(
                 keyboard=rows, resize_keyboard=True, is_persistent=True
             ),
@@ -101,21 +105,15 @@ class Presenter:
         )
 
     async def rich(self, chat_id: int, kind: str, origin: str = "menu") -> None:
-        title = await self.copy.text(kind + ".title")
-        body = await self.copy.text(kind + ".body")
+        title = await self.copy.repository.get(kind + ".title")
+        body = await self.copy.repository.get(kind + ".body")
         back_action = "demo:subscription" if origin == "subscription" else "demo:menu"
-        button = RichMessageButton(
-            text=await self.copy.text("button.back"), callback_data=back_action
-        )
-        await self.bot.send_rich_message(
+        await send_document(
+            self.bot,
             chat_id,
-            rich_message=InputRichMessage(
-                blocks=[
-                    InputRichBlockSectionHeading(text=title, size=1),
-                    InputRichBlockParagraph(text=body),
-                    InputRichBlockButtons(buttons=[button]),
-                ]
-            ),
+            title,
+            body,
+            actions=((await self.copy.text("button.back"), back_action),),
         )
 
     async def links(self, chat_id: int) -> None:
@@ -130,10 +128,10 @@ class Presenter:
                 )
             ]
         )
-        await self.bot.send_message(
+        await send_text(
+            self.bot,
             chat_id,
-            url,
-            entities=[MessageEntity(type="code", offset=0, length=utf16_length(url))],
+            RichText(url, (Entity("code", 0, utf16_length(url)),)),
             reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
         )
 
@@ -148,9 +146,4 @@ class Presenter:
             )
 
     async def simple(self, chat_id: int, key: str) -> None:
-        value = await self.copy.repository.get(key)
-        await self.bot.send_message(
-            chat_id,
-            value.text,
-            entities=[MessageEntity.model_validate(entity.to_dict()) for entity in value.entities],
-        )
+        await send_text(self.bot, chat_id, await self.copy.repository.get(key))
