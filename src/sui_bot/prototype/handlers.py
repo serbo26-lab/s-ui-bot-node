@@ -7,6 +7,8 @@ from aiogram.types import CallbackQuery, Message, WidgetQuery
 from sui_bot.config import TelegramSettings
 from sui_bot.prototype.presenter import MENU, Presenter
 
+CALLBACK_PREFIX = "demo:"
+
 
 class Handlers:
     def __init__(self, presenter: Presenter, settings: TelegramSettings) -> None:
@@ -63,7 +65,7 @@ class Handlers:
             await query.answer()
             return
         await query.answer()
-        action = (query.data or "").removeprefix("demo:")
+        action = (query.data or "").removeprefix(CALLBACK_PREFIX)
         if action == "close":
             await self.presenter.close(query.message.chat.id, query.message.message_id)
         else:
@@ -78,7 +80,7 @@ class Handlers:
             await self.presenter.bot.answer_widget_query(query.id)
             return
         await self.presenter.bot.answer_widget_query(query.id)
-        await self.action(query.chat.id, query.data.removeprefix("demo:").removeprefix("invoice:"))
+        await self.action(query.chat.id, query.data.removeprefix(CALLBACK_PREFIX).removeprefix("invoice:"))
 
 
 def router(presenter: Presenter, settings: TelegramSettings) -> Router:
@@ -87,6 +89,6 @@ def router(presenter: Presenter, settings: TelegramSettings) -> Router:
     result.message.filter(F.chat.type == "private")
     result.message.register(handlers.start, Command("start", "menu"))
     result.message.register(handlers.menu, F.text)
-    result.callback_query.register(handlers.callback, F.data.startswith("demo:"))
-    result.widget_query.register(handlers.widget, F.data.startswith("demo:"))
+    result.callback_query.register(handlers.callback, F.data.startswith(CALLBACK_PREFIX))
+    result.widget_query.register(handlers.widget, F.data.startswith(CALLBACK_PREFIX))
     return result
