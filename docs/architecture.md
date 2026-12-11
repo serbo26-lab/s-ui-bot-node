@@ -78,9 +78,9 @@ a placeholder contract requires an explicit migration.
 
 Keep text and native Telegram entities together. Entity offsets use UTF-16
 code units. Variables are substituted through one renderer which shifts or
-extends entity ranges without dropping supported formatting. Widget markup
-contains layout and behavior; all visible copy arrives from SQL and is encoded
-as data, never interpolated into executable JavaScript or raw HTML.
+extends entity ranges without dropping supported formatting. Native Rich Messages supply structured headings, fields and actions. All
+visible copy comes from SQL. HTML Widgets are not a runtime dependency: the
+live Bot API currently rejects them for ordinary bots.
 
 ## Navigation and security
 

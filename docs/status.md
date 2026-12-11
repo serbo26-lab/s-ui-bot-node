@@ -8,11 +8,11 @@ ready for production.
 
 | Deliverable | Weight | State |
 | --- | ---: | --- |
-| Architecture and scope with migration constraints | 10% | Draft in current PR |
-| Versioned panel contract and gap register | 10% | Proposed contract in current PR |
-| Modular foundation, SQL content and validated configuration | 10% | Implemented; local checks pass |
-| CI, coverage and successful Sonar quality gate | 10% | In progress |
-| Live Telegram prototype and recorded acceptance | 15% | Not started |
+| Architecture and scope with migration constraints | 10% | Merged in PR #1 |
+| Versioned panel contract and gap register | 10% | Proposed v1 documented in PR #1; panel implementation pending |
+| Modular foundation, SQL content and validated configuration | 10% | Merged and verified |
+| CI, coverage and successful Sonar quality gate | 10% | CI and Sonar successful; required on main |
+| Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
 | Customer/catalog/subscription scenarios | 10% | Not started |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
 | Support, content and administrative scenarios | 10% | Not started |
@@ -29,17 +29,46 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
-Branch `feat/project-foundation`. Architecture documents are being reviewed
-against the agreed functional source in `bot-sui-audit/stage3.1`. Those files
+Overall verified progress: 52%; prototype API/Desktop verification is recorded.
+Twelve of the prototype's fifteen percentage points have evidence. Mobile,
+theme and larger-text checks retain the remaining three points.
+
+PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
+with zero unresolved findings. Main requires `Python quality` and
+`SonarCloud Code Analysis`, including administrator merges, and disallows
+force pushes. Architecture documents were reviewed against the agreed
+functional source in `bot-sui-audit/stage3.1`. Those files
 are advisory; runtime facts and the user's latest instructions take precedence.
 Do not import the archived audit, secrets or legacy installer into this project.
 
 Foundation evidence: ordered/checksummed migrations, transactional rollback,
 SQL content with revision checks, seed preservation for empty/deleted values,
 UTF-16 entity rendering, configuration validation and test-bot identity check.
-Sixteen tests cover these behaviors. Formatting, lint and strict types pass
-locally; GitHub/Sonar acceptance is still required. There is no polling runtime
-or business mutation in this PR.
+Eighteen tests cover these behaviors; coverage is 100%. The prototype adds
+fourteen behavior/runtime cases, bringing the local total to 32 at 100%
+coverage. It uses synthetic data, checks the dedicated test bot identity and
+refuses to start when an existing webhook is present.
 
-Next: open the first PR, resolve actual check findings, then deliver a test-only
-interface prototype in the next PR.
+Next: merge PR #2 after its final checks, then implement the typed panel
+adapter and customer/catalog scenarios in separate PRs. Native edited-content
+rendering and mobile/display acceptance remain explicit follow-up work.
+
+## Live prototype checkpoint
+
+The exact PR #2 revision `410a5a7` passed CI and Sonar and was deployed to the
+dedicated test host as `s-ui-node-bot-prototype.service`. Its initial PID was
+2561258 with zero restarts; the test panel process and binary were unchanged.
+Dedicated configuration is `/etc/s-ui-node-bot/prototype.toml`,
+its token is in the protected sibling file `prototype-token`, and runtime SQL
+is `/var/lib/s-ui-node-bot-prototype/database.sqlite`. The temporary operational
+launcher is `C:/Codex/s-ui-bot-operations/deploy_prototype.py`; it rejects any
+other host or bot ID and verifies wheel/requirements checksums before installing.
+
+Live `/start`, both period previews, subscription/help navigation, native copy
+and explicit text view were exercised in Telegram Desktop 7.5.2. A SQL edit
+survived a real service restart and reseeding. The test service remained active
+with zero automatic restarts and no error-priority journal entries.
+The real widget rejection changed the presentation decision: native Rich
+Messages are now the primary cards and unsupported widget code was removed.
+The final acceptance/documentation commit must pass CI/Sonar before merging
+PR #2. Full evidence and remaining client checks are in interface-prototype.md.
