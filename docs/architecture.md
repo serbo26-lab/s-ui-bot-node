@@ -1,0 +1,106 @@
+# Architecture
+
+Status: accepted foundation; no production migration is authorized.
+
+## Ownership
+
+The bot owns customers, offers, prices, period choices, orders, financial
+verification, referral accounting, support, content and Telegram delivery.
+The panel owns technical clients, generated credentials, subscription content,
+access profiles, groups, nodes, certificates, quotas, expiry enforcement, IP
+limits and technical reconciliation.
+
+The bot sends an explicit entitlement command after independently verifying
+payment. A successful provider payment and a successfully applied entitlement
+are separate durable facts. Neither an HTTP timeout nor notification failure
+reverses an applied entitlement. Repeating an operation must return the
+original result; it must never add a second period.
+
+## Boundaries
+
+Use Python 3.14 and aiogram 3.34 for Telegram Bot API 10.5. The initial runtime
+is a single application process with SQLite in WAL mode. Blocking database work
+is performed through aiosqlite, with bounded transactions and a busy timeout.
+The test host has one CPU; no Redis, broker or additional database server is
+required for the first deployment.
+
+Feature packages own their domain types, use cases, repository interfaces and
+handlers. Shared infrastructure supplies transactions, HTTP, authorization,
+content rendering and navigation. Telegram handlers validate input, invoke a
+use case and present its result. Business rules do not import aiogram.
+
+| Package | Responsibility |
+| --- | --- |
+| `config` | Validated settings and secret references |
+| `storage` | Connections, ordered migrations and transactions |
+| `content` | SQL-backed messages, entities, revisions and template rendering |
+| `integrations.panel` | Versioned API client, capabilities, typed errors |
+| `integrations.platega` | Authenticated payment verification and provider events |
+| `users` | Telegram identity and customer directory |
+| `catalog` | Offers, equal period choices and technical profile references |
+| `orders` | Immutable order terms and entitlement operation ledger |
+| `payments` | Money events, reconciliation and refunds |
+| `referrals` | Qualification, rewards and reversals |
+| `support` | Tickets, messages, media references and administration |
+| `notifications` | Reminders, broadcasts and direct messages |
+| `telegram` | Routing, reusable views, navigation and middleware |
+| `jobs` | Durable scheduling, retry policy and delivery outbox |
+
+Only implemented packages are created. A package is split when its
+responsibilities can be named and tested independently. There is no global
+service locator, mutable import-time cache or `utils.py` containing unrelated
+business logic.
+
+## Durable state
+
+Store money as integer minor units with an ISO currency and explicit scale.
+Store timestamps in UTC. Telegram user IDs are identities; usernames are
+mutable attributes. Offers have stable IDs and revisions. Orders snapshot
+prices, periods, quotas and relevant terms before payment creation.
+
+The order ledger, payment events and delivery outbox share a local transaction.
+Panel operations use a stable operation ID derived from the order action.
+Timeout recovery reads that operation before retrying. A lease is not proof
+that a remote side effect did not happen. The panel must supply idempotency;
+the bot must not infer it from a successful full-card readback.
+
+Do not hold a database transaction while calling Telegram, Platega or the panel.
+Use bounded retries with jitter for transient failures. Unknown outcomes remain
+visible as pending reconciliation. Cancellation of an invoice does not discard
+a later confirmed payment.
+
+## Text and formatting
+
+Every displayed string, button caption and editable document is stored in SQL.
+Versioned resources provide first-install text and new keys only. An existing
+empty value or tombstone is intentional and wins over the resource. Changing
+a placeholder contract requires an explicit migration.
+
+Keep text and native Telegram entities together. Entity offsets use UTF-16
+code units. Variables are substituted through one renderer which shifts or
+extends entity ranges without dropping supported formatting. Widget markup
+contains layout and behavior; all visible copy arrives from SQL and is encoded
+as data, never interpolated into executable JavaScript or raw HTML.
+
+## Navigation and security
+
+Persist contextual navigation per user and view: source entity, page, filter
+and return path. Check administrative TGID at every protected action. Callback
+identifiers carry opaque references, not secrets or unrestricted object IDs.
+Stale and duplicate interactions are expected inputs.
+
+Production tokens are never used by development. Test deployment has a fixed
+test bot ID and a fixed test host allowlist. Secrets are provided through files
+outside the checkout. HTTP uses certificate verification and bounded timeouts;
+URLs and provider payloads containing secrets are not logged.
+
+## Runtime assembly
+
+The composition root constructs settings, database, repositories, use cases,
+integration clients and routers. Importing modules does not connect to a network,
+seed data or start background jobs. Startup validates schema and configuration;
+shutdown stops intake, drains bounded work and closes clients.
+
+The prototype uses synthetic customers and orders with no panel mutation or
+payment collection. Production use cases are introduced as separate PRs after
+the corresponding panel capabilities are implemented and tested.

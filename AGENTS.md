@@ -1,0 +1,23 @@
+# Repository rules
+
+- This repository contains the new bot, not the legacy control centre.
+- Use feature modules with explicit application boundaries. Share rendering,
+  navigation, authorization, storage and integration helpers; do not copy them
+  into each handler. Create modules when they have a responsibility, not to
+  satisfy an arbitrary file count.
+- The panel owns credentials, subscription rendering, nodes, certificates,
+  enforcement and technical reconciliation. Never add SSH, panel database
+  access, generated VPN credentials or infrastructure installers to this bot.
+- Treat the panel contract as proposed until its capabilities are verified.
+  Missing API operations require a panel PR, not a local workaround.
+- Production is read-only and its bot token must not be used. Runtime work uses
+  the dedicated test bot and explicitly designated test host only.
+- Keep tokens, personal data and runtime databases outside Git, logs and docs.
+- Persist all user-facing copy in SQL. Seed resources must never overwrite
+  existing, empty or deleted content. Preserve native Telegram entities.
+- Develop on branches and merge reviewed PRs only after CI and Sonar succeed.
+  Never waive analysis findings by excluding application code or weakening tests.
+- Write technical documentation in English. Update architecture, contracts,
+  operation instructions and the implementation ledger with relevant changes.
+- Do not use sub-agents for this goal. Report progress percentages based on
+  completed acceptance items in docs/status.md.
