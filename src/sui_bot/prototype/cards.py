@@ -1,7 +1,6 @@
-"""Small view models shared by widget and ordinary-message presentation."""
+"""Small view models shared by native rich and ordinary-message presentation."""
 
 from dataclasses import dataclass
-from typing import Any
 
 from sui_bot.prototype.copy import Copy
 
@@ -12,15 +11,6 @@ class Card:
     description: str
     rows: tuple[tuple[str, str], ...]
     actions: tuple[tuple[str, str], ...]
-
-    def widget(self, error_text: str) -> dict[str, Any]:
-        return {
-            "title": self.title,
-            "description": self.description,
-            "rows": self.rows,
-            "actions": [{"label": text, "action": action} for text, action in self.actions],
-            "error": error_text,
-        }
 
     def plain(self) -> str:
         return "\n".join(

@@ -2,7 +2,7 @@
 
 from aiogram import F, Router
 from aiogram.filters import Command
-from aiogram.types import CallbackQuery, Message, WidgetQuery
+from aiogram.types import CallbackQuery, Message
 
 from sui_bot.config import TelegramSettings
 from sui_bot.prototype.presenter import MENU, Presenter
@@ -71,19 +71,6 @@ class Handlers:
         else:
             await self.action(query.message.chat.id, action.removeprefix("invoice:"))
 
-    async def widget(self, query: WidgetQuery) -> None:
-        if (
-            not self.settings.is_administrator(query.from_user.id)
-            or not query.chat
-            or query.chat.id != query.from_user.id
-        ):
-            await self.presenter.bot.answer_widget_query(query.id)
-            return
-        await self.presenter.bot.answer_widget_query(query.id)
-        await self.action(
-            query.chat.id, query.data.removeprefix(CALLBACK_PREFIX).removeprefix("invoice:")
-        )
-
 
 def router(presenter: Presenter, settings: TelegramSettings) -> Router:
     result = Router(name="interface_prototype")
@@ -92,5 +79,4 @@ def router(presenter: Presenter, settings: TelegramSettings) -> Router:
     result.message.register(handlers.start, Command("start", "menu"))
     result.message.register(handlers.menu, F.text)
     result.callback_query.register(handlers.callback, F.data.startswith(CALLBACK_PREFIX))
-    result.widget_query.register(handlers.widget, F.data.startswith(CALLBACK_PREFIX))
     return result

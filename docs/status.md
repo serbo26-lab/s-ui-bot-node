@@ -29,7 +29,7 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
-Overall verified progress: 40%; prototype implementation is in progress.
+Overall verified progress: 48%; live prototype verification is in progress.
 
 PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
 with zero unresolved findings. Main requires `Python quality` and
@@ -50,3 +50,20 @@ refuses to start when an existing webhook is present.
 Next: open and verify the prototype PR, deploy its exact revision on the
 designated test host and record Telegram API and client acceptance. No panel
 or production deployment is part of that step.
+
+## Live prototype checkpoint
+
+The exact PR #2 revision `e096900` passed CI and Sonar with zero open issues
+and was deployed to the dedicated test host as `s-ui-node-bot-prototype.service`.
+Service PID was 2560759 with zero restarts; the test panel process and binary
+were unchanged. Dedicated configuration is `/etc/s-ui-node-bot/prototype.toml`,
+its token is in the protected sibling file `prototype-token`, and runtime SQL
+is `/var/lib/s-ui-node-bot-prototype/database.sqlite`. The temporary operational
+launcher is `C:/Codex/s-ui-bot-operations/deploy_prototype.py`; it rejects any
+other host or bot ID and verifies wheel/requirements checksums before installing.
+
+Live `/start` and period/card navigation were exercised in Telegram Desktop.
+The real widget rejection changed the presentation decision: native Rich
+Messages are now the primary cards and unsupported widget code was removed.
+The updated native-card revision must pass CI/Sonar and be redeployed before
+merging PR #2. The current live bot still runs the earlier tested PR revision.

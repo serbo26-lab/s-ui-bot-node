@@ -9,17 +9,20 @@ from aiogram.types import (
     InputRichBlockButtons,
     InputRichBlockParagraph,
     InputRichBlockSectionHeading,
+    InputRichBlockUnion,
     InputRichMessage,
     KeyboardButton,
     MessageEntity,
     ReplyKeyboardMarkup,
     RichMessageButton,
+    RichTextBold,
 )
 
+from sui_bot.content.models import utf16_length
 from sui_bot.prototype import cards
 from sui_bot.prototype.cards import Card
 from sui_bot.prototype.copy import Copy
-from sui_bot.telegram.widgets import can_copy, widget_data, widget_html
+from sui_bot.telegram.links import can_copy
 
 MENU = ("trial", "catalog", "subscriptions", "profile", "support", "faq", "proxy")
 
@@ -62,15 +65,22 @@ class Presenter:
                 ]
             ]
         )
+        blocks: list[InputRichBlockUnion] = [
+            InputRichBlockSectionHeading(text=card.title, size=1),
+            InputRichBlockParagraph(text=card.description),
+        ]
+        blocks.extend(
+            InputRichBlockParagraph(text=[RichTextBold(text=label), ": ", value])
+            for label, value in card.rows
+        )
+        blocks.extend(
+            InputRichBlockButtons(buttons=[RichMessageButton(text=text, callback_data=action)])
+            for text, action in card.actions
+        )
+        blocks.append(InputRichBlockParagraph(text=await self.copy.text("prototype.notice")))
         try:
-            await self.bot.send_widget(
-                chat_id,
-                html=widget_html(),
-                height=390,
-                chat_data=widget_data(card.widget(await self.copy.text("error.request"))),
-                caption=await self.copy.text("prototype.notice"),
-                allow_queries=True,
-                reply_markup=markup,
+            await self.bot.send_rich_message(
+                chat_id, rich_message=InputRichMessage(blocks=blocks), reply_markup=markup
             )
         except TelegramBadRequest:
             await self.text_card(chat_id, card)
@@ -123,7 +133,7 @@ class Presenter:
         await self.bot.send_message(
             chat_id,
             url,
-            entities=[MessageEntity(type="code", offset=0, length=len(url))],
+            entities=[MessageEntity(type="code", offset=0, length=utf16_length(url))],
             reply_markup=InlineKeyboardMarkup(inline_keyboard=rows),
         )
 

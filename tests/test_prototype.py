@@ -3,12 +3,12 @@
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock
 
 import pytest
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
-from aiogram.methods import DeleteMessage, SendWidget
+from aiogram.methods import DeleteMessage, SendRichMessage
 from aiogram.types import Chat, Message, User
 
 from sui_bot.config import TelegramSettings
@@ -20,7 +20,7 @@ from sui_bot.prototype.handlers import Handlers, router
 from sui_bot.prototype.presenter import Presenter
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
-from sui_bot.telegram.widgets import can_copy, widget_data, widget_html
+from sui_bot.telegram.links import can_copy
 
 
 @pytest.fixture
@@ -35,43 +35,31 @@ async def presentation(tmp_path: Path) -> tuple[Presenter, AsyncMock]:
     return Presenter(bot, Copy(store)), bot
 
 
-def test_widget_template_and_copy_boundaries() -> None:
-    assert "textContent" in widget_html()
-    assert "innerHTML" not in widget_html()
+def test_native_copy_boundaries() -> None:
     assert can_copy("a" * 256)
     assert not can_copy("a" * 257)
     assert can_copy("🌐" * 128)
     assert not can_copy("🌐" * 129)
     assert not can_copy("")
-    assert json.loads(widget_data({"title": "Test"}))["title"] == "Test"
-    with pytest.raises(ValueError, match="state"):
-        widget_data({"title": "я" * 600})
-    with (
-        patch("sui_bot.telegram.widgets.Path.read_text", return_value="x" * 32769),
-        pytest.raises(ValueError, match="template"),
-    ):
-        widget_html()
 
 
-async def test_every_card_fits_widget_limits_and_has_matching_text_fallback(presentation) -> None:
+async def test_native_cards_have_matching_text_fallback(presentation) -> None:
     presenter, bot = presentation
     for kind in ("catalog", "subscription", "month", "year"):
         await presenter.card(1, kind)
-        payload = bot.send_widget.await_args.kwargs
-        data = json.loads(payload["chat_data"])
-        assert data["title"]
-        assert data["actions"]
+        payload = bot.send_rich_message.await_args.kwargs["rich_message"]
+        assert payload.blocks[0].text
         await presenter.card(1, kind, text_only=True)
-        assert data["title"] in bot.send_message.await_args.args[1]
+        assert payload.blocks[0].text in bot.send_message.await_args.args[1]
     catalog = await cards.catalog(presenter.copy)
     assert len(catalog.actions) == 2
     assert catalog.actions[0][1] == "demo:invoice:month"
 
 
-async def test_rejected_widget_falls_back_to_full_text(presentation) -> None:
+async def test_rejected_rich_card_falls_back_to_full_text(presentation) -> None:
     presenter, bot = presentation
-    bot.send_widget.side_effect = TelegramBadRequest(
-        method=SendWidget(chat_id=1, html="fixture"), message="widget unsupported"
+    bot.send_rich_message.side_effect = TelegramBadRequest(
+        method=SendRichMessage(chat_id=1, rich_message={"blocks": []}), message="rich card rejected"
     )
     await presenter.card(1, "catalog")
     bot.send_message.assert_awaited_once()
@@ -153,14 +141,9 @@ async def test_handlers_authorize_each_entry_and_reject_forged_chat(presentation
     )
     await handlers.callback(query)
     assert answer.await_count == 1
-    forged = SimpleNamespace(
-        id="query",
-        from_user=User(id=1, is_bot=False, first_name="Admin"),
-        chat=Chat(id=2, type="private"),
-        data="demo:catalog",
-    )
-    await handlers.widget(forged)
-    bot.send_widget.assert_not_awaited()
+    query.from_user = User(id=1, is_bot=False, first_name="Admin")
+    await handlers.callback(query)
+    bot.send_rich_message.assert_not_awaited()
 
 
 async def test_native_handlers_dispatch_and_unknown_actions_are_inert(
@@ -205,11 +188,6 @@ async def test_native_handlers_dispatch_and_unknown_actions_are_inert(
     bot.delete_message.assert_awaited_once_with(1, 10)
     query.data = "demo:invoice:month"
     await handlers.callback(query)
-    await handlers.widget(
-        SimpleNamespace(
-            id="query", from_user=message.from_user, chat=message.chat, data="demo:invoice:year"
-        )
-    )
-    assert bot.send_widget.await_count >= 5
+    assert bot.send_rich_message.await_count >= 5
     routes = router(presenter, settings)
-    assert routes.resolve_used_update_types() == ["callback_query", "message", "widget_query"]
+    assert routes.resolve_used_update_types() == ["callback_query", "message"]
