@@ -29,9 +29,9 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
-Overall verified progress: 52%; prototype API/Desktop verification is recorded.
-Twelve of the prototype's fifteen percentage points have evidence. Mobile,
-theme and larger-text checks retain the remaining three points.
+Overall verified progress: 53%; prototype API/Desktop and dark-theme checks are recorded.
+Thirteen of the prototype's fifteen percentage points have evidence. Mobile
+and larger-text checks retain the remaining two points.
 
 PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
 with zero unresolved findings. Main requires `Python quality` and
@@ -106,3 +106,16 @@ conversion with a shared native-entity delivery path. It preserves SQL
 formatting, safely splits long text and retains return actions. Welcome, help
 and support now use it. Editors and article publication are still pending.
 The branch must pass CI/Sonar and live test-bot verification before merge.
+
+## Concurrent initialization correction
+
+Linux CI run `48896691343` for the formatted-content branch reproduced a
+journal-mode transition race in the existing concurrent v1 upgrade test.
+`PRAGMA journal_mode=WAL` failed with SQLITE_BUSY before the migration
+transaction. The isolated correction retries only BUSY/LOCKED during that
+transition with a deadline, consumes/closes its result cursor, and verifies
+that WAL was actually selected. It never retries arbitrary migration writes.
+Real-lock tests cover release, deadline, read-only failure and cancellation,
+plus ten concurrent initializers. PR #6 merged at `07a4b05` after final head
+`86ff1d7` passed Linux CI and Sonar with zero open issues. The content branch
+incorporates that correction; no test was removed or skipped.

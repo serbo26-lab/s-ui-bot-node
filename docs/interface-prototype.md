@@ -60,7 +60,11 @@ actors, forged chats, unknown actions, API rejection fallback, long links,
 unavailable deletion, webhook ownership and wrong test-bot identity. Statement
 and branch coverage are 100% on this revision.
 
-Android/iOS, dark theme and enlarged text remain unverified. Close/delete is
+Dark theme was also inspected on the same runtime revision: native subscription
+and help cards, ordinary text and keyboard controls remained readable. The
+original light theme was restored after the check.
+
+Android/iOS and enlarged text remain unverified. Close/delete is
 covered by automated tests, not by desktop interaction. Shared content delivery
 now preserves edited FAQ/help and welcome entities. Plain documents use native
 Rich Messages; formatted or long documents use ordinary entity messages to
