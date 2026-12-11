@@ -4,6 +4,7 @@ import hashlib
 from dataclasses import dataclass
 
 from sui_bot.storage.database import Database
+from sui_bot.storage.wal import enable_wal
 
 CONTENT_SCHEMA = """
 CREATE TABLE content (
@@ -55,7 +56,7 @@ MIGRATIONS = (
 async def migrate(database: Database) -> None:
     database.path.parent.mkdir(parents=True, exist_ok=True)
     async with database.connect() as connection:
-        await connection.execute("PRAGMA journal_mode=WAL")
+        await enable_wal(connection)
         await connection.execute(
             "CREATE TABLE IF NOT EXISTS schema_migrations "
             "(version INTEGER PRIMARY KEY, checksum TEXT NOT NULL)"

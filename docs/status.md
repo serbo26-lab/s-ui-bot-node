@@ -95,3 +95,18 @@ renames and username removal. Unknown historical registration stays unknown.
 Search/directory semantics are documented in customer-identity.md. Runtime
 collection and actual user/admin screens are not wired yet; no live scenario
 credit is assigned for this component alone. No production data was accessed.
+
+PR #4 merged at `ddd857f`. Head `8f5e22a` passed CI and Sonar with zero open
+findings. All 93 tests passed; statement/branch coverage was 99.44%.
+
+## Concurrent initialization correction
+
+Linux CI run `48896691343` for the formatted-content branch reproduced a
+journal-mode transition race in the existing concurrent v1 upgrade test.
+`PRAGMA journal_mode=WAL` failed with SQLITE_BUSY before the migration
+transaction. The isolated correction retries only BUSY/LOCKED during that
+transition with a deadline, consumes/closes its result cursor, and verifies
+that WAL was actually selected. It never retries arbitrary migration writes.
+Real-lock tests cover release, deadline, read-only failure and cancellation,
+plus ten concurrent initializers. This correction must pass its own PR checks
+before the content branch incorporates it; no test is removed or skipped.
