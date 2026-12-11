@@ -4,6 +4,11 @@ Status: proposed v1, not implemented in the panel. Existing API evidence is
 pinned to S-UI Node commit `5aceb1610d0f6bca046bdb979c07fdcb5b5ff604`.
 Refresh that baseline before implementing a panel PR.
 
+The reference was refreshed on 2026-12-12 and remains at that commit. The bot
+read adapter is built against the proposed fixtures in
+`tests/fixtures/panel/v1.json`; it is not connected to the existing test panel.
+It does not use administrator tokens or legacy client endpoints.
+
 ## Existing capabilities and limitations
 
 The panel serves `<webPath>/apiv2` with a `Token` header and a common
@@ -89,6 +94,41 @@ only for the bound owner. Never include full credentials in a list response.
 Opaque cursors must have deterministic ordering and a documented maximum page
 size. The bot treats the panel's full current counters separately from
 downsampled history; incomplete history must not be presented as complete usage.
+
+### Read wire format
+
+Successful reads use HTTP 200 and a direct JSON object, without the legacy
+`success/msg/obj` envelope. Errors use their HTTP status and
+`{"error":{"code":"stable_code","retryable":false}}`. Do not put credentials,
+URLs or client records into error messages. Integration authentication uses
+the `Token` header with the dedicated, scoped integration credential.
+
+Capabilities include `contract_version: "1"`, a stable `panel_id`, supported
+`commands`, `link_formats` and `max_page_size` in the range 1..100. The bot checks
+the configured panel identity before further reads. An unsupported contract
+fails before any customer request.
+
+Paginated reads accept `limit` and an opaque `cursor`, returning `items` and
+nullable `next_cursor`. Lists contain safe summaries only. A detail request to
+`GET /subscriptions/{id}` must also specify `customer_ref` in the query. The
+server must verify that binding; the bot independently verifies both returned
+IDs before exposing the result. List responses must contain only that owner.
+
+`access_state` is panel-authoritative: `active`, `expired`, `disabled`,
+`restricted` or `pending`. It must account for the complete access profile,
+including the actual trial-quota semantics. A bot must not infer the end of
+all access from an exhausted individual traffic quota. `kind` distinguishes
+paid and trial access. Timestamps require an explicit timezone. Unknown usage
+is null with `availability: "unavailable"`, never a fabricated zero. Available
+usage includes both nonnegative integer counters and its measurement time.
+Subscription URLs appear only in the owner-filtered detail, and are redacted
+in object representations.
+
+The adapter verifies TLS, ignores proxy environment variables, refuses redirects,
+limits connections and response bodies, and performs one HTTP attempt per call.
+Scheduling owns retry decisions; authentication/ownership failures are not
+transient. Cancellation propagates. No entitlement-writing method is exposed
+until atomic operation semantics are implemented and accepted in the panel PR.
 
 ## Contract acceptance
 
