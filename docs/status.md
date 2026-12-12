@@ -569,3 +569,18 @@ Verified overall progress stays at 56%.
 PR #25 merged at `38a36fa` after exact head `26cacd9` passed both required
 checks, an OK quality gate and zero unresolved findings. Twenty-five focused
 presentation regressions passed after the final asynchronous-loop correction.
+
+## Support publication integration in progress
+
+Branch `feat/support-history-publication` reuses inert screen preparation and
+adds migration 12 for frozen primary/fallback history plans and exact semantic
+display receipts. Partial or stale presentation never clears unseen counters;
+known footer delivery and binding precede controls and old-card cleanup.
+Unselected fallback work is stopped, while proof survives navigation expiry.
+Media-dense pages adapt by whole records to keep complete delivery plans bounded.
+
+The current focused publication/delivery/presentation checks pass 86 cases;
+the combined set including the existing FAQ browser passed 110 before the
+additional interrupted-access regression. Ruff and strict mypy pass. Full
+CI/Sonar of this branch remains required. Its runtime publisher, worker and
+polling controllers are unfinished and are not deployed. Progress remains 56%.

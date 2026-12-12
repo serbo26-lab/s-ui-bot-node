@@ -267,6 +267,24 @@ async def test_page_budget_uses_whole_messages_and_retains_all_older_history(vie
     assert older.entries[0].body == BODY.body
 
 
+async def test_media_dense_pages_leave_room_for_complete_durable_delivery_plans(views):
+    payload = album(
+        tuple(Attachment("photo", f"synthetic-photo-{index}", RichText("")) for index in range(10))
+    )
+    receipt = await create(views, body=payload)
+    for index in range(11):
+        await views.support.reply(
+            OWNER, receipt.ticket_id, payload, source_key=f"album-{index}", now=NOW
+        )
+    value = await screen(views, receipt)
+    assert len(value.entries) == 10
+    assert len(value.ordinary(OWNER.user_id)) < 128
+    oldest = value.controls.state.actions["older"]["before"]
+    older = await screen(views, receipt, before=oldest)
+    assert len(older.entries) == 2
+    assert len(value.entries) + len(older.entries) == 12
+
+
 async def test_unavailable_stored_attachment_reports_the_problem_without_marking_it_shown(views):
     receipt = await create(views, body=Payload(BODY.body, "album", "invalid-album-json"))
     value = await screen(views, receipt, actor=ADMIN)
