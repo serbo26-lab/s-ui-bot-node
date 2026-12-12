@@ -38,8 +38,7 @@ async def test_runtime_checks_identity_before_polling(case: str) -> None:
             "load_settings": lambda path: settings,
             "initialize": initialized,
             "Bot": lambda token: manager,
-            "Dispatcher": lambda: dispatcher,
-            "router": lambda *args: object(),
+            "compose": lambda *args: dispatcher,
         }.items():
             stack.enter_context(patch("sui_bot.prototype.runtime." + name, value))
         if case == "ok":

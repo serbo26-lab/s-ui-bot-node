@@ -4,8 +4,8 @@ from datetime import datetime
 
 from sui_bot.content.models import RichText
 from sui_bot.faq.editing import inputs, saving, start
-from sui_bot.faq.editing.models import EditDraft, EditField, EditKind, SaveReceipt
-from sui_bot.faq.editing.store import find, positive_id
+from sui_bot.faq.editing.models import EditDraft, EditField, EditKind, EditPhase, SaveReceipt
+from sui_bot.faq.editing.store import expect, find, positive_id
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
 
@@ -85,6 +85,18 @@ class FaqEdits:
                 "UPDATE faq_edit_drafts SET phase='cancelled',input_field=NULL,revision=revision+1 "
                 "WHERE actor_id=? AND phase IN ('input','preview')",
                 (actor_id,),
+            )
+
+    async def cancel(
+        self, draft_id: str, actor_id: int, expected_revision: int, *, now: datetime
+    ) -> None:
+        async with self.database.transaction() as connection:
+            draft = await find(connection, draft_id, actor_id, to_timestamp(now))
+            expect(draft, expected_revision, EditPhase.INPUT, EditPhase.PREVIEW)
+            await connection.execute(
+                "UPDATE faq_edit_drafts SET phase='cancelled',input_field=NULL,revision=revision+1 "
+                "WHERE id=?",
+                (draft_id,),
             )
 
     async def save(

@@ -219,3 +219,24 @@ findings. They are addressed without exclusions: target snapshot validation is
 separate, the transaction reserves its revision before yielding, and assertions
 report individual failures. The receipt-failure regression still requires all
 content and revision changes to roll back together. Final checks remain required.
+
+PR #10 merged at `4add162` after final head `406d3af` passed both required
+checks with zero unresolved Sonar findings. Its component remains covered by
+the real SQLite receipt-failure and concurrent-publication regressions.
+
+## First administrative FAQ scenario
+
+`feat/faq-admin-editor` wires administrator entry, management pagination,
+section/link creation, formatted edits, preview, publication and cancellation.
+Callbacks now share the reusable navigation dispatcher and actor lock.
+Commands, menus and other navigation end the preceding input context.
+The dedicated prototype composition is separately testable without polling.
+
+The assembled aiogram application was exercised through a local Bot API
+transport and real SQLite: formatting, nested sections/links, exact Back page,
+restart, menu exit, conflict, role revocation, expired Close, stale callbacks
+and long previews. The initial full suite passed 258 tests at 97.19% coverage;
+the subsequent twelve focused integration cases pass. Ruff and strict mypy
+pass. Exact-head Linux CI/Sonar and live test-bot acceptance remain required.
+Progress stays at 54% until those checks complete. Visibility/order/delete/route
+management and the other administrative features are still pending.

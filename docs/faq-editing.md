@@ -60,5 +60,35 @@ one URL entry. A failing SQLite trigger on the saved-receipt write demonstrates
 rollback of the earlier content insert and tree revision, followed by a clean
 retry. A schema-4 database retains its existing FAQ through migration 5.
 
-This component does not yet provide administrative Telegram screens. Live
-editor acceptance remains pending; the deployed user browser is unchanged.
+## Administrative interface
+
+The test application now exposes `/admin` and the SQL-defined administrator
+menu. Its FAQ manager shows the current child page, including hidden entries,
+and opens the same stable IDs. URL entries can be inspected administratively
+without allowing the public browser to treat them as article parents.
+
+The first editor supports root body editing, section creation, nested sections,
+URL-button creation, renaming, body/URL edits and explicit empty bodies. Input
+prompts and unpublished previews use the shared publisher and existing message.
+Long previews paginate without truncating the saved value. Creating an entry
+opens its management card after publication; Back restores its actual parent
+and list page. Updating an entry restores its existing management origin.
+
+All entry, callback and message paths check the configured administrator.
+Shared navigation resolves callbacks and applies the current role under one
+actor lock. A route also declares its required role, so a missing stored flag
+does not grant access. Historical origin reads restore context but cannot
+reactivate superseded callbacks. Commands, main-menu selections and navigation
+outside the draft end input. Closing an unrelated card does not cancel a newer
+draft; closing an expired draft still removes its own card.
+
+Starting another draft carries forward the highest previously captured message
+ID for that actor, preventing a repeated old message from entering a new edit.
+Target-specific cancellation checks both draft identity and revision. SQL
+validation failures and conflicts produce resource messages, never raw errors.
+
+Visibility controls, reordering, branch deletion/clear confirmation and route
+assignment are follow-up UI work; their existing domain operations remain
+available for tests and future wiring. They are not represented by inactive
+buttons. The first editor's live acceptance is pending and production FAQ has
+not been imported or changed.

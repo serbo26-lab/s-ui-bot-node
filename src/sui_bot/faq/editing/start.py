@@ -41,6 +41,13 @@ async def begin(
     target_id, parent_id, title, body, url, enabled = _snapshot(kind, entry, selected)
     timestamp = to_timestamp(now)
     draft_id = uuid4().hex
+    async with connection.execute(
+        "SELECT COALESCE(MAX(after_message_id),0) FROM faq_edit_drafts WHERE actor_id=?",
+        (actor_id,),
+    ) as cursor:
+        row = await cursor.fetchone()
+    if row is not None:
+        after_message_id = max(after_message_id, row[0])
     await connection.execute(
         "UPDATE faq_edit_drafts SET phase='superseded',input_field=NULL,revision=revision+1 "
         "WHERE actor_id=? AND phase IN ('input','preview')",

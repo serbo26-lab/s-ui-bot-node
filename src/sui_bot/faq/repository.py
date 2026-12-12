@@ -32,7 +32,13 @@ class FaqRepository:
             return await get_entry(connection, entry_id, hidden=hidden)
 
     async def page(
-        self, entry_id: int = 0, *, page: int = 0, limit: int = 10, hidden: bool = False
+        self,
+        entry_id: int = 0,
+        *,
+        page: int = 0,
+        limit: int = 10,
+        hidden: bool = False,
+        allow_url: bool = False,
     ) -> Page:
         if type(page) is not int or not 0 <= page <= 1_000_000:
             raise ValueError("FAQ page index is invalid")
@@ -41,7 +47,7 @@ class FaqRepository:
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
             entry = await get_entry(connection, entry_id, hidden=hidden)
-            if entry.url is not None:
+            if entry.url is not None and not allow_url:
                 raise FaqUnavailable()
             where = "e.parent_id=?" + ("" if hidden else " AND e.enabled=1")
             async with connection.execute(

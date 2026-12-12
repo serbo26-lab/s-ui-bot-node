@@ -36,6 +36,22 @@ class NavigationRepository:
     def __init__(self, database: Database) -> None:
         self.database = database
 
+    async def origin(
+        self,
+        token: str,
+        actor_id: int,
+        chat_id: int,
+        *,
+        now: datetime,
+        administrator: bool = False,
+    ) -> View:
+        """Load historical return context, never authorize an action on that context."""
+        _owner(actor_id, chat_id, administrator)
+        async with self.database.connect() as connection:
+            return await self._find(
+                connection, token, actor_id, chat_id, to_timestamp(now), administrator
+            )
+
     async def create(
         self,
         actor_id: int,

@@ -27,6 +27,7 @@ from sui_bot.telegram.faq.controller import FaqController
 from sui_bot.telegram.faq.router import MenuLabel, router
 from sui_bot.telegram.faq.views import BrowseParams, FaqViews
 from sui_bot.telegram.locks import ActorLocks
+from sui_bot.telegram.navigation import NavigationController
 from sui_bot.telegram.screens import Screen, ScreenButton, ScreenPublisher
 
 NOW = datetime.now(UTC)
@@ -49,12 +50,18 @@ async def browser(tmp_path: Path):
     views = FaqViews(FaqRepository(database), content)
     publisher = ScreenPublisher(bot, navigation)
     allowed = {1}
-    controller = FaqController(views, publisher, ActorLocks(), allowed.__contains__)
+    locks = ActorLocks()
+    controller = FaqController(views, publisher, locks, allowed.__contains__)
+    navigation_controller = NavigationController(
+        publisher, content, locks, allowed.__contains__, allowed.__contains__
+    )
+    navigation_controller.register("faq.browse", controller.act)
     return SimpleNamespace(
         bot=bot,
         views=views,
         publisher=publisher,
         controller=controller,
+        navigation_controller=navigation_controller,
         allowed=allowed,
         database=database,
     )
@@ -113,15 +120,15 @@ async def test_child_and_back_edit_the_same_card_and_replayed_old_buttons_fail(b
     entry = await article(browser, body=RichText("Body"))
     await browser.controller.open(1)
     old = query(browser, "open_" + str(entry.id))
-    await browser.controller.callback(old)
+    await browser.navigation_controller.callback(old)
     child = await active_view(browser)
     assert child.state.params["entry_id"] == entry.id
     assert browser.bot.send_rich_message.await_count == 1
     assert browser.bot.edit_message_text.await_args.kwargs["message_id"] == 10
-    await browser.controller.callback(old)
+    await browser.navigation_controller.callback(old)
     assert old.answer.await_args.kwargs["show_alert"] is True
     back = query(browser, "back")
-    await browser.controller.callback(back)
+    await browser.navigation_controller.callback(back)
     assert (await active_view(browser)).state.params["entry_id"] == 0
     assert browser.bot.send_rich_message.await_count == 1
 
@@ -137,7 +144,7 @@ async def test_renamed_or_hidden_targets_are_rechecked_on_click(browser):
         expected_revision=await browser.views.faq.current_revision(),
         now=NOW,
     )
-    await browser.controller.callback(chosen)
+    await browser.navigation_controller.callback(chosen)
     payload = browser.bot.edit_message_text.await_args.kwargs["rich_message"]
     assert payload.blocks[0].text == "Current title"
     await browser.controller.open(1)
@@ -150,7 +157,7 @@ async def test_renamed_or_hidden_targets_are_rechecked_on_click(browser):
         now=NOW,
     )
     before = browser.bot.edit_message_text.await_count
-    await browser.controller.callback(chosen)
+    await browser.navigation_controller.callback(chosen)
     assert chosen.answer.await_args.kwargs["show_alert"] is True
     assert browser.bot.edit_message_text.await_count == before
 
@@ -159,15 +166,15 @@ async def test_back_restores_child_list_page_and_home_returns_to_root(browser):
     for index in range(12):
         await article(browser, f"Child {index}")
     await browser.controller.open(1)
-    await browser.controller.callback(query(browser, "children_next"))
+    await browser.navigation_controller.callback(query(browser, "children_next"))
     view = await active_view(browser)
     assert view.state.params["children_page"] == 1
     action = next(key for key in view.state.actions if key.startswith("open_"))
-    await browser.controller.callback(query(browser, action))
-    await browser.controller.callback(query(browser, "back"))
+    await browser.navigation_controller.callback(query(browser, action))
+    await browser.navigation_controller.callback(query(browser, "back"))
     assert (await active_view(browser)).state.params["children_page"] == 1
-    await browser.controller.callback(query(browser, action))
-    await browser.controller.callback(query(browser, "faq_root"))
+    await browser.navigation_controller.callback(query(browser, action))
+    await browser.navigation_controller.callback(query(browser, "faq_root"))
     restored = await active_view(browser)
     assert restored.state.params["entry_id"] == 0
     assert restored.state.params["children_page"] == 0
@@ -179,13 +186,13 @@ async def test_long_formatted_article_can_be_read_completely_without_new_message
     await browser.controller.open(1, entry_id=entry.id)
     seen = [browser.bot.send_message.await_args.args[1]]
     while "text_next" in (await active_view(browser)).state.actions:
-        await browser.controller.callback(query(browser, "text_next"))
+        await browser.navigation_controller.callback(query(browser, "text_next"))
         seen.append(browser.bot.edit_message_text.await_args.kwargs["text"])
     assert "".join(seen) == "Article\n\n" + body.text
     assert browser.bot.send_message.await_count == 1
     final = await active_view(browser)
     assert final.state.params["text_page"] == 2
-    await browser.controller.callback(query(browser, "text_previous"))
+    await browser.navigation_controller.callback(query(browser, "text_previous"))
     assert (await active_view(browser)).state.params["text_page"] == 1
 
 
@@ -212,9 +219,9 @@ async def test_foreign_actor_message_and_revoked_access_cannot_use_a_card(browse
     await browser.controller.open(1)
     for actor, message in ((2, 10), (1, 11)):
         action = query(browser, "close", actor=actor, message=message)
-        await browser.controller.callback(action)
+        await browser.navigation_controller.callback(action)
     browser.allowed.clear()
-    await browser.controller.callback(query(browser, "close"))
+    await browser.navigation_controller.callback(query(browser, "close"))
     browser.bot.delete_message.assert_not_awaited()
     with pytest.raises(NavigationUnavailable):
         await browser.controller.open(1)
@@ -235,7 +242,9 @@ async def test_restart_and_external_origin_restore_exact_context(browser):
         browser.allowed.__contains__,
         restore_origin=restore,
     )
-    await reopened.callback(query(browser, "back"))
+    browser.navigation_controller.destinations.clear()
+    browser.navigation_controller.register("faq.browse", reopened.act)
+    await browser.navigation_controller.callback(query(browser, "back"))
     args = restore.await_args.args
     assert args[0].state.params == {"id": "sub-one", "page": 7}
     assert args[1] == 10
@@ -247,7 +256,7 @@ async def test_missing_external_restorer_and_invalid_params_produce_recoverable_
     await nav.bind(origin.token, 1, 1, 99, now=NOW)
     await browser.controller.open(1, origin=origin)
     back = query(browser, "back")
-    await browser.controller.callback(back)
+    await browser.navigation_controller.callback(back)
     assert back.answer.await_args.kwargs["show_alert"] is True
     view = await active_view(browser)
     async with browser.database.transaction() as c:
@@ -258,16 +267,16 @@ async def test_missing_external_restorer_and_invalid_params_produce_recoverable_
             (json.dumps(payload), view.token),
         )
     close = query(browser, "close")
-    await browser.controller.callback(close)
+    await browser.navigation_controller.callback(close)
     assert close.answer.await_args.kwargs["show_alert"] is True
 
 
 async def test_close_removes_card_and_old_buttons_cannot_close_it_again(browser):
     await browser.controller.open(1)
     close = query(browser, "close")
-    await browser.controller.callback(close)
+    await browser.navigation_controller.callback(close)
     browser.bot.delete_message.assert_awaited_once_with(1, 10)
-    await browser.controller.callback(close)
+    await browser.navigation_controller.callback(close)
     assert browser.bot.delete_message.await_count == 1
     assert close.answer.await_args.kwargs["show_alert"] is True
 
@@ -277,7 +286,7 @@ async def test_old_card_deletion_failure_removes_controls(browser):
         method=DeleteMessage(chat_id=1, message_id=10), message="too old"
     )
     await browser.controller.open(1)
-    await browser.controller.callback(query(browser, "close"))
+    await browser.navigation_controller.callback(query(browser, "close"))
     assert (
         browser.bot.edit_message_reply_markup.await_args.kwargs["reply_markup"].inline_keyboard
         == []
@@ -301,7 +310,7 @@ async def test_menu_filter_and_private_entry_checks_use_current_sql_label(browse
     for value in (no_actor, group, foreign):
         await browser.controller.open_message(value)
     assert browser.bot.send_rich_message.await_count == 1
-    assert router(browser.controller).resolve_used_update_types() == ["callback_query", "message"]
+    assert router(browser.controller).resolve_used_update_types() == ["message"]
 
 
 async def test_unknown_callback_route_is_inert(browser):
@@ -314,7 +323,7 @@ async def test_unknown_callback_route_is_inert(browser):
         data=callback_data(view.token, "close"),
         answer=AsyncMock(),
     )
-    await browser.controller.callback(item)
+    await browser.navigation_controller.callback(item)
     assert item.answer.await_args.kwargs["show_alert"] is True
     browser.bot.delete_message.assert_not_awaited()
 
@@ -329,7 +338,7 @@ async def test_replacement_network_failure_invalidates_old_controls_without_crea
         method=EditMessageText(chat_id=1, message_id=10, text="test"), message="unknown outcome"
     )
     with pytest.raises(TelegramNetworkError):
-        await browser.controller.callback(old)
+        await browser.navigation_controller.callback(old)
     with pytest.raises(NavigationUnavailable):
         await browser.publisher.navigation.resolve(old.data, 1, 1, 10, now=NOW)
     assert browser.bot.send_rich_message.await_count == 1

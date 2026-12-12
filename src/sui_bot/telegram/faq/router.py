@@ -22,5 +22,4 @@ def router(controller: FaqController) -> Router:
     result.message.filter(F.chat.type == "private")
     result.message.register(controller.open_message, Command("faq"))
     result.message.register(controller.open_message, MenuLabel(controller))
-    result.callback_query.register(controller.callback, F.data.startswith("nav:"))
     return result
