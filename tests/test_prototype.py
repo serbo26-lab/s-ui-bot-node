@@ -135,7 +135,7 @@ async def test_edited_faq_and_welcome_keep_native_formatting(presentation) -> No
 async def test_handlers_authorize_each_entry_and_reject_forged_chat(presentation, tmp_path) -> None:
     presenter, bot = presentation
     settings = TelegramSettings(
-        token_file=tmp_path / "unused", expected_bot_id=8770568864, administrators=(1,)
+        token_file=tmp_path / "unused", expected_bot_id=123456789, administrators=(1,)
     )
     handlers = Handlers(presenter, settings)
     foreign = Message(
@@ -168,7 +168,7 @@ async def test_native_handlers_dispatch_and_unknown_actions_are_inert(
 ) -> None:
     presenter, bot = presentation
     settings = TelegramSettings(
-        token_file=tmp_path / "unused", expected_bot_id=8770568864, administrators=(1,)
+        token_file=tmp_path / "unused", expected_bot_id=123456789, administrators=(1,)
     )
     handlers = Handlers(presenter, settings)
     message = Message(

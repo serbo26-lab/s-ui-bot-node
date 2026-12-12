@@ -302,7 +302,7 @@ async def test_page_link_types_are_fixed_during_editing_and_url_input_is_validat
     with pytest.raises(ValueError):
         await begin(edits, EditKind.CREATE_PAGE, entry_id=link.id)
     await begin(edits, EditKind.UPDATE, entry_id=link.id, selected=EditField.URL)
-    invalid = RichText("https://bad destination.test")
+    invalid = RichText("https://invalid.example.test destination.test")
     with pytest.raises(ValueError):
         await edits.capture(10, 102, invalid, now=NOW)
     draft = await preview(edits, RichText("tg://resolve?domain=example"), 103)

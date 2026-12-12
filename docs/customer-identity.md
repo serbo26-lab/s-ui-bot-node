@@ -93,7 +93,7 @@ advanced interaction time while preserving the original customer reference
 and first observation. The service remained active with zero automatic
 restarts; deployment verified that the panel process and binary were unchanged.
 The local helper is
-`C:/Codex/s-ui-bot-operations/verify_customer_observation.py`; it rejects other
+the private operational launcher `verify_customer_observation.py`; it rejects other
 hosts/bot IDs/revisions and drops privileges before SQL/token access.
 
 The live test proves collection and restart behavior, not profile completeness

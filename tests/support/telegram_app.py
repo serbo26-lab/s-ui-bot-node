@@ -153,8 +153,8 @@ async def create_harness(tmp_path: Path) -> Harness:
         {key: RichText(item["text"]) for key, item in resources.items()}
     )
     session = LocalSession()
-    bot = Bot("8770568864:TEST_ONLY_LOCAL_TRANSPORT", session=session)
+    bot = Bot("123456789:TEST_ONLY_LOCAL_TRANSPORT", session=session)
     settings = TelegramSettings(
-        token_file=tmp_path / "unused", expected_bot_id=8770568864, administrators=(1,)
+        token_file=tmp_path / "unused", expected_bot_id=123456789, administrators=(1,)
     )
     return Harness(bot, database, settings, session)

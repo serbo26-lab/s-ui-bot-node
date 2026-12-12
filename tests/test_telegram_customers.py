@@ -16,7 +16,7 @@ from sui_bot.telegram.customers import CustomerMiddleware, utc_now
 from sui_bot.users.repository import CustomerRepository
 from tests.support.telegram_app import NOW, OWNER
 
-BOT = User(id=8770568864, is_bot=True, first_name="Bot")
+BOT = User(id=123456789, is_bot=True, first_name="Bot")
 
 
 def message(actor=OWNER, *, chat_id=1, chat_type="private"):

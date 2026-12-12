@@ -20,9 +20,8 @@ ready for production.
 
 Verified discovery: the bot repository starts at `fc1bed6`, the panel reference
 at `5aceb16`. The test host is reachable over SSH/22 and runs Python 3.14.4.
-The supplied token identifies `@AllOriginalVPN_TestBot`, ID `8770568864`.
-Its token was not printed or copied into the repository. The test panel service
-is `s-ui-panel-lab.service`; no changes have been made to it.
+The dedicated test-bot identity was verified against private settings.
+Its token was not printed or copied into the repository. The private test panel service was unchanged.
 
 The test bot may have been used for earlier experiments. Check webhook and
 polling ownership before deploying; never discard pending updates implicitly.
@@ -60,12 +59,10 @@ merged; mobile/display acceptance remains explicit follow-up work.
 ## Live prototype checkpoint
 
 The exact PR #2 revision `410a5a7` passed CI and Sonar and was deployed to the
-dedicated test host as `s-ui-node-bot-prototype.service`. Its initial PID was
-2561258 with zero restarts; the test panel process and binary were unchanged.
-Dedicated configuration is `/etc/s-ui-node-bot/prototype.toml`,
-its token is in the protected sibling file `prototype-token`, and runtime SQL
-is `/var/lib/s-ui-node-bot-prototype/database.sqlite`. The temporary operational
-launcher is `C:/Codex/s-ui-bot-operations/deploy_prototype.py`; it rejects any
+dedicated private test host with zero automatic restarts; the test panel
+process and binary were unchanged.
+Configuration, token and runtime SQL are held in protected private locations.
+The private operational launcher `deploy_prototype.py` rejects any
 other host or bot ID and verifies wheel/requirements checksums before installing.
 
 Live `/start`, both period previews, subscription/help navigation, native copy
@@ -135,7 +132,7 @@ same test token. Production remains frozen.
 
 ## Concurrent initialization correction
 
-Linux CI run `48896691343` for the formatted-content branch reproduced a
+The Linux CI run for the formatted-content branch reproduced a
 journal-mode transition race in the existing concurrent v1 upgrade test.
 `PRAGMA journal_mode=WAL` failed with SQLITE_BUSY before the migration
 transaction. The isolated correction retries only BUSY/LOCKED during that
@@ -244,7 +241,7 @@ Progress stays at 54% until those checks complete. Visibility/order/delete/route
 management and the other administrative features are still pending.
 
 Live head `d9aa922` passed Linux CI and Sonar with zero unresolved issues and
-was deployed only to `177.202.77.234`. Desktop verified administrator entry,
+was deployed only to the dedicated private test host. Desktop verified administrator entry,
 section creation, native bold input, unpublished preview, a real service
 restart, publication, user FAQ rendering and Back. SQL confirmed no published
 entry before Save, then exactly one entry with the original bold entity.
@@ -379,8 +376,35 @@ actual service restart and reached the same unpublished FAQ preview. Cancel
 returned to the original management card and removed the input context in the
 same transition as the draft cancellation. FAQ content/revision and the test
 panel process were unchanged. The service is active with zero automatic
-restarts. The private completed rehearsal receipt is
-`/var/lib/s-ui-node-bot-prototype/input-routing-rehearsal.completed.json`;
-its guarded local launcher is `C:/Codex/s-ui-bot-operations/verify_input_routing.py`.
+restarts. The completed rehearsal receipt remains in private operational storage;
+its guarded launcher is `verify_input_routing.py`.
 The final documentation commit requires its own CI/Sonar before merge.
 Progress remains 56%; this consolidates input for upcoming support forms.
+
+PR #16 merged at `ab7926e` after exact head `e4c8640` passed both required
+checks, an OK quality gate and zero unresolved issues. The deployed test runtime
+remains the live-verified `d77e00c`; subsequent changes were documentation.
+
+## Repository data correction
+
+Operational addresses, Telegram identities and workstation paths were
+incorrectly included in documentation and fixtures. Branch
+`fix/synthetic-repository-data` replaces them with invented fixtures or private
+deployment settings. The independently configured prototype identity guard is
+retained; no live identity is compiled into code. CI now checks tracked text
+without echoing rejected data. Rules are in data-handling.md and AGENTS.md.
+The affected PR description was also corrected; reviewed descriptions and
+comments no longer contain the identified operational values.
+
+Historical refs still retain earlier values. Their private inventory is kept
+outside Git; current-file remediation does not claim to erase history or caches.
+Source history publication needs a separate coordinated cleanup. Product
+progress stays at 56%; privacy remediation takes priority over new features.
+
+Local verification passes 406 tests with 97.42% statement/branch coverage,
+including the new private-identity guard and repository-data checks. Ruff,
+formatting and strict mypy pass. The current tracked tree passes the data check;
+the standard dependency origins were checked as well. A verified private Git
+recovery bundle and remote-ref/protection inventory are stored outside Git.
+Published history has not been rewritten, and its cached copies are not claimed
+removed. CI/Sonar of the remediation PR remains pending.
