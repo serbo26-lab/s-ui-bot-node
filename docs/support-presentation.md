@@ -1,0 +1,66 @@
+# Support list and history presentation
+
+The presentation builders use `SupportRepository` and SQL copy. They perform
+no Telegram I/O and do not claim a display simply because a history page was
+constructed. The polling controller and durable presentation worker consume
+these builders in the next integration step.
+
+## Directory and identity
+
+Directory state retains the selected status filter, literal search query and
+the complete status/activity/ID cursor. Ten ticket rows are rendered per page;
+there is no fifty-ticket cutoff. Button actions contain stable ticket IDs only
+inside opaque persisted navigation state. Current customer usernames follow
+the same lookup semantics as the directory: an explicitly removed username
+does not fall back to an old snapshot.
+
+Rows contain the ticket number, status, current identity, compact subject,
+actor-specific unseen count and public activity time. Subject compaction affects
+only the list preview. Full stored text and the full history subject remain
+available; presentation never rewrites the ticket. Filter and refresh controls
+use the common Screen model and SQL labels.
+
+History headers use the common Telegram `user_reference` helper for clickable
+numeric IDs. The shared content renderer now accepts formatted variables,
+retaining both SQL template entities and inserted link metadata at every
+occurrence. It does not interpret inserted text as another template.
+
+## One coherent history snapshot
+
+`snapshot` reads the owner-checked ticket, current username and visible history
+inside one SQLite read transaction. Notes are excluded before customer paging.
+Pages open at the latest twelve visible records, then preserve chronological
+order within the page. A size budget can reduce the page by whole older
+messages only; the precise oldest included ID leads to the remaining history.
+A single long message is never truncated to meet that budget.
+
+Dates are rendered with the selected IANA timezone, defaulting to Europe/Moscow,
+and the SQL date format. The pinned `tzdata` distribution provides the fallback
+database on systems without operating-system zone data. UTC storage is unchanged.
+Each record retains its sender role/ID and timestamp. Internal notes are visibly
+labelled for administrators. Known automatic-closure keys resolve through SQL
+copy without modifying their original stored value.
+
+## Native media and complete fallback
+
+`HistoryScreen.native` combines the summary, message headings and real media
+blocks. Captions, native entity metadata and repeated album captions remain
+intact. An unsupported entity requests ordinary Telegram fallback for the
+complete page rather than becoming plain text or a file placeholder.
+
+`ordinary` returns a complete ordered method plan using existing Telegram file
+references. It preserves formatted text, captions and entity-safe continuations;
+it downloads no file. An unavailable historical attachment is reported explicitly
+alongside its retained text. That record is excluded from successful public
+display candidates, and its original file reference remains unchanged.
+
+`displayed` contains only the exact accessible public message/revision snapshots
+in the page. The application must record them after successful complete delivery.
+Notes cannot enter public display receipts. Native mapping or ordinary plan
+construction alone never marks history viewed or authorizes source deletion.
+
+Tests cover SQL edits, owner isolation, current/removed usernames, filter/query
+and cursor retention, chronological paging, whole-message size adaptation,
+notes, all five media types, repeated album captions, unsupported-entity fallback,
+long historical captions, inaccessible media, system events and timezone output.
+The builders are not yet a completed live support workflow.

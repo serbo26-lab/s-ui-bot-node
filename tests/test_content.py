@@ -34,6 +34,25 @@ def test_entities_preserve_all_additional_metadata() -> None:
     assert Entity.from_dict(value).to_dict() == value
 
 
+def test_formatted_variables_keep_native_metadata_and_template_styles_at_every_occurrence():
+    source = "🌐 {user} / {user} {label}"
+    template = RichText(source, (Entity("bold", 0, utf16_length(source)),))
+    user = RichText("42", (Entity("text_link", 0, 2, {"url": "tg://user?id=42"}),))
+    result = render(template, {"user": user, "label": "<plain>"})
+    assert result.text == "🌐 42 / 42 <plain>"
+    assert result.entities == (
+        Entity("bold", 0, utf16_length(result.text)),
+        Entity("text_link", 3, 2, {"url": "tg://user?id=42"}),
+        Entity("text_link", 8, 2, {"url": "tg://user?id=42"}),
+    )
+
+
+def test_rich_variable_text_is_not_interpreted_as_another_template():
+    variable = RichText("{other} 🌐", (Entity("italic", 8, 2),))
+    result = render(RichText("{value}"), {"value": variable, "other": "not substituted"})
+    assert result == variable
+
+
 def test_invalid_entity_and_incomplete_variable_formatting_are_rejected() -> None:
     broken_entity = Entity("bold", 1, 1)
     with pytest.raises(ValueError, match="surrogate"):
