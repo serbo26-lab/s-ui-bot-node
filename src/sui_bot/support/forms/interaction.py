@@ -5,12 +5,13 @@ from datetime import datetime
 
 import aiosqlite
 
+from sui_bot.identifiers import positive
 from sui_bot.interaction.models import Change, InputContext, InputUnavailable, Target
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.support.forms import capture, start
 from sui_bot.support.forms.models import Capture, Form, FormKind, FormPhase, FormUnavailable
 from sui_bot.support.forms.store import FEATURE, cancel, find
-from sui_bot.support.models import Actor, Payload, positive
+from sui_bot.support.models import Actor, Payload
 
 
 class SupportInputs:

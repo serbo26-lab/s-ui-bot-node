@@ -523,3 +523,23 @@ probe: complete 8,192/32,768-character paragraphs, a 6,000-character photo capti
 and adding/removing media while retaining the message ID. Its two synthetic
 messages were removed by recorded receipt. This is API evidence, not completed
 support-screen or mobile acceptance; no deployment identities were committed.
+
+PR #23 merged at `6820d5c` after exact head `37513d4` passed both required
+checks, an OK quality gate and zero unresolved findings.
+
+## Durable Telegram delivery checkpoint
+
+Branch `feat/durable-telegram-delivery` adds migration 11 and ordered frozen
+delivery requests with lease-specific known-result receipts. Concurrent workers
+cannot claim the same active step. Interrupted new sends remain ambiguous;
+fixed-message edits/deletes can retry their final state with a bounded attempt
+count. Native payloads and explicit SDK defaults survive restart. Feature
+eligibility is checked before work and again before network I/O.
+
+Forty-seven focused SQLite/transport cases pass at 97.33% component coverage,
+including restart, lost acknowledgements, timeout, rate limiting, revocation,
+cancellation, changed-plan conflicts and result-persistence failure. Ruff and
+strict mypy pass. The full local suite passes 604 tests at 97.45% statement/branch
+coverage. PR CI/Sonar remain required. This component
+is not yet wired to support presentation or counterpart notifications, so it
+does not by itself advance the completed-scenario percentage beyond 56%.

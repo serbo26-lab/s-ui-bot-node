@@ -2,6 +2,7 @@
 
 from datetime import datetime
 
+from sui_bot.identifiers import positive
 from sui_bot.storage.database import Database
 from sui_bot.support import directory, display, lifecycle, posting
 from sui_bot.support.directory_models import TicketFilter, TicketPage, TicketPosition
@@ -12,7 +13,6 @@ from sui_bot.support.models import (
     Receipt,
     Ticket,
     TicketMessage,
-    positive,
 )
 from sui_bot.support.queries import message_from_row, ticket
 
