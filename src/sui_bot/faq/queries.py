@@ -71,13 +71,33 @@ async def get_entry(
 async def changing(
     database: Database, expected_revision: int
 ) -> AsyncIterator[aiosqlite.Connection]:
+    try:
+        async with (
+            database.transaction() as connection,
+            change_in(connection, expected_revision),
+        ):
+            yield connection
+    except sqlite3.IntegrityError:
+        raise FaqInvalid() from None
+
+
+@asynccontextmanager
+async def change_in(
+    connection: aiosqlite.Connection, expected_revision: int
+) -> AsyncIterator[None]:
     if type(expected_revision) is not int or expected_revision < 1:
         raise ValueError("FAQ revision must be a positive integer")
+    if not connection.in_transaction:
+        raise RuntimeError("FAQ writes require an existing transaction")
     try:
-        async with database.transaction() as connection:
-            if await revision(connection) != expected_revision:
-                raise FaqConflict()
-            yield connection
-            await connection.execute("UPDATE faq_meta SET revision=revision+1 WHERE singleton=1")
+        # Reserve the revision in the caller's transaction. Any write failure
+        # rolls it back together with the content and the optional edit receipt.
+        cursor = await connection.execute(
+            "UPDATE faq_meta SET revision=revision+1 WHERE singleton=1 AND revision=?",
+            (expected_revision,),
+        )
+        if cursor.rowcount != 1:
+            raise FaqConflict()
+        yield
     except sqlite3.IntegrityError:
         raise FaqInvalid() from None
