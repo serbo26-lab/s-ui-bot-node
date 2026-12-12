@@ -33,7 +33,11 @@ class DraftViews:
             current = params
         else:
             title, body, current = await self._preview(draft, params, actions, rows)
-        if draft.kind != EditKind.CREATE_LINK and draft.url is None:
+        if (
+            draft.kind != EditKind.CREATE_LINK
+            and draft.url is None
+            and (draft.phase == EditPhase.PREVIEW or draft.input_field == EditField.BODY)
+        ):
             actions["empty"] = {}
             rows.append((await self.button("faq.edit.empty", "empty"),))
         rows.append((await self.button("faq.edit.cancel", "back"),))
@@ -66,7 +70,9 @@ class DraftViews:
         for selected in fields:
             actions[str(selected)] = {}
             rows.append((await self.button("faq.edit." + selected, selected),))
-        if draft.kind != EditKind.CREATE_LINK or draft.url is not None:
+        complete_title = draft.kind == EditKind.ROOT or bool(draft.title.strip())
+        complete_url = draft.kind != EditKind.CREATE_LINK or draft.url is not None
+        if complete_title and complete_url:
             actions["save"] = {}
             rows.append((await self.button("faq.edit.save", "save"),))
         for name, target in (("previous", text_page - 1), ("next", text_page + 1)):

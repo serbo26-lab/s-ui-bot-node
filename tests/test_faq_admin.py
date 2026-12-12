@@ -176,6 +176,8 @@ async def test_root_edit_preserves_entities_and_only_publishes_after_save(admin)
 async def test_create_page_body_then_nested_link_and_back_to_exact_parent(admin):
     await admin.manage()
     await admin.click("add_page")
+    assert "empty" not in (await admin.view()).state.actions
+    assert "save" not in (await admin.view()).state.actions
     await admin.text("Android")
     await admin.click("body")
     await admin.text("Install the application")
