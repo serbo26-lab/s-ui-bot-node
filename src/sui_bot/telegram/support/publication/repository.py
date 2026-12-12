@@ -147,7 +147,7 @@ class PresentationRepository:
         source_form_id: str | None = None,
     ) -> Publication:
         params = frame_params(view, footer, frame)
-        native = frame.native()
+        native = frame.native() if params.presentation == "native" else None
         primary = None
         async with self.database.transaction() as connection:
             await source_contexts(connection, view, footer, now)

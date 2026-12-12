@@ -69,17 +69,18 @@ class SenderPresenter:
             now=self.clock(),
             administrator=admin,
         )
-        directory = (
-            origin.token
+        history = (
+            None
             if origin.state.route in {DIRECTORY, ADMIN_DIRECTORY}
-            else HistoryParams.model_validate(origin.state.params).directory_token
+            else HistoryParams.model_validate(origin.state.params)
         )
         return await self.histories.show(
             Actor(intent.actor_id, intent.requires_admin),
             HistoryParams(
                 ticket_id=intent.ticket_id,
                 before=intent.message_id + 1,
-                directory_token=directory,
+                directory_token=origin.token if history is None else history.directory_token,
+                presentation="native" if history is None else history.presentation,
             ),
             origin.message_id,
             parent_token=origin.token,

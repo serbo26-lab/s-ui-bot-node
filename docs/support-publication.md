@@ -23,6 +23,25 @@ fallback transition. A pending, uncertain, unrelated API rejection or timed-out
 send is not permission to start a second representation. Exact known delivery
 results, not a guessed message ID, authorize footer controls.
 
+## Explicit display choice
+
+History controls also offer ordinary messages without requiring a failed native
+API call. This choice uses the same frozen fallback plan, footer binding,
+completion receipts and UI cleanup. It creates no native job. All original text,
+entities, files, captions and chronological paging remain available; the choice
+does not convert media into filenames or shorten messages.
+
+The selected presentation is stored in the navigation context. Older, Latest,
+Refresh, return from a cancelled lifecycle confirmation and the sender's saved
+reply preserve it after application reconstruction. A compact-view action can
+replace a complete ordinary view in its known footer; companion cleanup still
+waits for the replacement's positive display receipt. Existing stored contexts
+default to native presentation. SQL owns both button labels.
+
+An explicit new choice does not recover an unknown send by resending it. The
+stored publication and its uncertainty rules remain authoritative. API and
+Desktop acceptance do not establish mobile rendering compatibility.
+
 Completion requires the actual current binding and a complete primary or footer
 control job. The application supplies the current actor and role. Exact accessible
 public `(message_id, content_revision)` candidates are recorded in the same commit
