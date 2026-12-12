@@ -2,9 +2,8 @@
 
 from datetime import datetime
 
-from sui_bot.identifiers import positive
 from sui_bot.storage.database import Database
-from sui_bot.support import directory, display, lifecycle, posting
+from sui_bot.support import directory, display, history, lifecycle, posting
 from sui_bot.support.directory_models import TicketFilter, TicketPage, TicketPosition
 from sui_bot.support.models import (
     Actor,
@@ -12,9 +11,10 @@ from sui_bot.support.models import (
     Payload,
     Receipt,
     Ticket,
+    TicketHistory,
     TicketMessage,
 )
-from sui_bot.support.queries import message_from_row, ticket
+from sui_bot.support.queries import ticket
 
 
 class SupportRepository:
@@ -103,20 +103,11 @@ class SupportRepository:
     async def history(
         self, actor: Actor, ticket_id: int, *, before: int | None = None, limit: int = 12
     ) -> tuple[TicketMessage, ...]:
-        if type(limit) is not int or not 1 <= limit <= 12:
-            raise ValueError("Support history page must be between 1 and 12")
-        if before is not None:
-            positive(before)
+        return (await self.snapshot(actor, ticket_id, before=before, limit=limit)).messages
+
+    async def snapshot(
+        self, actor: Actor, ticket_id: int, *, before: int | None = None, limit: int = 12
+    ) -> TicketHistory:
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
-            await ticket(connection, actor, ticket_id)
-            where = "ticket_id=?" + ("" if actor.administrator else " AND is_note=0")
-            args = (ticket_id,) if before is None else (ticket_id, before)
-            if before is not None:
-                where += " AND id<?"
-            async with connection.execute(
-                "SELECT * FROM support_messages WHERE " + where + " ORDER BY id DESC LIMIT ?",
-                (*args, limit),
-            ) as cursor:
-                rows = list(await cursor.fetchall())
-        return tuple(message_from_row(row) for row in reversed(rows))
+            return await history.page(connection, actor, ticket_id, before=before, limit=limit)

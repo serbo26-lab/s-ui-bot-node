@@ -113,3 +113,11 @@ class Receipt:
     ticket_id: int
     message_id: int
     replayed: bool
+
+
+@dataclass(frozen=True)
+class TicketHistory:
+    ticket: Ticket
+    messages: tuple[TicketMessage, ...] = field(repr=False)
+    has_older: bool
+    current_username: str | None = field(repr=False)

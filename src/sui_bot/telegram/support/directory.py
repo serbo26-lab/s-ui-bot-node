@@ -1,0 +1,86 @@
+"""Compact ticket lists with current identities and complete source-position paging."""
+
+from pydantic import JsonValue
+
+from sui_bot.navigation.models import ViewState
+from sui_bot.support.directory_models import TicketFilter, TicketSummary
+from sui_bot.support.models import Actor
+from sui_bot.support.repository import SupportRepository
+from sui_bot.telegram.screens import Screen, ScreenButton
+from sui_bot.telegram.support.copy import SupportCopy
+from sui_bot.telegram.support.params import Cursor, DirectoryParams, route
+
+
+class DirectoryViews:
+    def __init__(self, support: SupportRepository, copy: SupportCopy) -> None:
+        self.support, self.copy = support, copy
+
+    async def build(self, actor: Actor, params: DirectoryParams, *, back: bool) -> Screen:
+        page = await self.support.directory(
+            actor,
+            selected=params.selected,
+            query=params.query,
+            after=params.after.position() if params.after is not None else None,
+        )
+        actions: dict[str, dict[str, JsonValue]] = {}
+        rows: list[tuple[ScreenButton, ...]] = []
+        for index, summary in enumerate(page.tickets):
+            action = f"ticket_{index}"
+            actions[action] = {"ticket_id": summary.ticket.id}
+            rows.append((ScreenButton(await self._row(summary), action),))
+        filters = []
+        for selected in TicketFilter:
+            action = "filter_" + selected.value
+            actions[action] = {"selected": selected.value}
+            label = await self.copy.text("support.filter." + selected.value)
+            if selected == params.selected:
+                label = (await self.copy.fill("support.filter.selected", label=label)).text
+            filters.append(ScreenButton(label, action))
+        rows.extend((tuple(filters[:2]), tuple(filters[2:])))
+        actions["refresh"] = {}
+        rows.append((ScreenButton(await self.copy.text("support.refresh"), "refresh"),))
+        if page.next_position is not None:
+            cursor = Cursor.from_position(page.next_position)
+            actions["next"] = {"after": cursor.model_dump(mode="json")}
+            rows.append((ScreenButton(await self.copy.text("support.next"), "next"),))
+        if back:
+            rows.append((ScreenButton(await self.copy.text("button.back"), "back"),))
+        rows.append((ScreenButton(await self.copy.text("button.close"), "close"),))
+        body = await self.copy.fill(
+            "support.directory.body",
+            filter=await self.copy.text("support.filter." + params.selected.value),
+            query=params.query or await self.copy.text("support.search.none"),
+        )
+        if not page.tickets:
+            body = await self.copy.fill("support.directory.empty", context=body.text)
+        return Screen(
+            await self.copy.content.get("support.directory.title"),
+            body,
+            ViewState(
+                route=route(actor.administrator),
+                params=params.model_dump(mode="json"),
+                actions=actions,
+            ),
+            tuple(rows),
+        )
+
+    async def _row(self, summary: TicketSummary) -> str:
+        current = summary.ticket
+        identity = (
+            "@" + summary.current_username if summary.current_username else str(current.user_id)
+        )
+        subject = current.subject or await self.copy.text("support.subject.missing")
+        compact = " ".join(subject.split())
+        if len(compact) > 40:
+            compact = compact[:39] + "…"
+        return (
+            await self.copy.fill(
+                "support.directory.row",
+                ticket=str(current.id),
+                status=await self.copy.text("support.status.icon." + current.status),
+                identity=identity,
+                subject=compact,
+                unseen=str(summary.unseen_messages),
+                date=await self.copy.stamp(current.updated_at),
+            )
+        ).text

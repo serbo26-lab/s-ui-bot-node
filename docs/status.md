@@ -543,3 +543,25 @@ strict mypy pass. The full local suite passes 604 tests at 97.45% statement/bran
 coverage. PR CI/Sonar remain required. This component
 is not yet wired to support presentation or counterpart notifications, so it
 does not by itself advance the completed-scenario percentage beyond 56%.
+
+PR #24 merged at `979bce4` after exact head `deab24d` passed both required
+checks, an OK quality gate and zero unresolved findings. Forty-seven focused
+delivery regressions passed after the final exception-handler correction.
+
+## Support presentation builders
+
+Branch `feat/support-screens` builds owner/admin directories and full native
+history from SQL, including current usernames, chronological whole-message
+paging, actual media and complete ordinary fallback plans. A shared link helper
+and rich variable substitution retain clickable TGIDs with template formatting.
+Ticket/identity/history reads share one snapshot; notes are filtered before
+customer paging and inaccessible media never becomes a display candidate.
+Timezone output uses the selected IANA zone with a pinned data fallback.
+
+The full local suite passes 631 tests at 97.43% statement/branch coverage.
+Presentation cases cover owner isolation, query/cursor retention, renamed/removed
+usernames, notes, all five media kinds, repeated captions, long historical text,
+unavailable media, system events and timezone output. Ruff, formatting and strict
+mypy pass. Required CI/Sonar remain pending. The polling controllers, durable
+presentation worker and complete live support scenario remain unfinished.
+Verified overall progress stays at 56%.

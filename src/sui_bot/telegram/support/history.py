@@ -1,0 +1,178 @@
+"""Complete native history plus an ordinary-media plan, never file placeholders."""
+
+from dataclasses import dataclass, field
+from typing import Any
+
+from aiogram.methods import SendMessage
+from aiogram.methods.base import TelegramMethod
+from aiogram.types import InputRichBlockUnion, InputRichMessage, MessageEntity
+
+from sui_bot.content.media import Attachment
+from sui_bot.content.models import RichText, utf16_length
+from sui_bot.content.splitting import split
+from sui_bot.navigation.models import ViewState
+from sui_bot.support.media import MediaUnavailable, stored_media
+from sui_bot.support.models import Actor, Displayed, TicketMessage
+from sui_bot.support.repository import SupportRepository
+from sui_bot.telegram.content import document_text
+from sui_bot.telegram.links import user_reference
+from sui_bot.telegram.media import attachment_methods, rich_attachment
+from sui_bot.telegram.native_text import blocks
+from sui_bot.telegram.screens import Screen, ScreenButton
+from sui_bot.telegram.support.copy import SupportCopy
+from sui_bot.telegram.support.params import HistoryParams, route
+
+PAGE_TEXT_BUDGET = 24_000
+
+
+def text_methods(recipient_id: int, value: RichText) -> list[TelegramMethod[Any]]:
+    return [
+        SendMessage(
+            chat_id=recipient_id,
+            text=chunk.text,
+            entities=[MessageEntity.model_validate(entity.to_dict()) for entity in chunk.entities],
+            parse_mode=None,
+        )
+        for chunk in split(value)
+    ]
+
+
+@dataclass(frozen=True)
+class Entry:
+    source: TicketMessage = field(repr=False)
+    heading: RichText = field(repr=False)
+    body: RichText = field(repr=False)
+    attachments: tuple[Attachment, ...] = field(repr=False)
+    accessible: bool = True
+
+    def native(self) -> list[InputRichBlockUnion] | None:
+        heading = blocks(self.heading)
+        if heading is None:
+            return None
+        if self.attachments:
+            for attachment in self.attachments:
+                media = rich_attachment(attachment)
+                if media is None:
+                    return None
+                heading.extend(media)
+            return heading
+        body = blocks(self.body)
+        return None if body is None else [*heading, *body]
+
+    def ordinary(self, recipient_id: int) -> list[TelegramMethod[Any]]:
+        if not self.attachments:
+            return text_methods(recipient_id, document_text(self.heading, self.body))
+        result = text_methods(recipient_id, self.heading)
+        for attachment in self.attachments:
+            result.extend(attachment_methods(recipient_id, attachment))
+        return result
+
+
+@dataclass(frozen=True)
+class HistoryScreen:
+    controls: Screen
+    entries: tuple[Entry, ...] = field(repr=False)
+    displayed: tuple[Displayed, ...]
+
+    def native(self) -> InputRichMessage | None:
+        rendered = blocks(document_text(self.controls.title, self.controls.body))
+        if rendered is None:
+            return None
+        for entry in self.entries:
+            native = entry.native()
+            if native is None:
+                return None
+            rendered.extend(native)
+        return InputRichMessage(blocks=rendered, skip_entity_detection=True)
+
+    def ordinary(self, recipient_id: int) -> list[TelegramMethod[Any]]:
+        result = text_methods(recipient_id, document_text(self.controls.title, self.controls.body))
+        for entry in self.entries:
+            result.extend(entry.ordinary(recipient_id))
+        return result
+
+
+class HistoryViews:
+    def __init__(self, support: SupportRepository, copy: SupportCopy) -> None:
+        self.support, self.copy = support, copy
+
+    async def build(self, actor: Actor, params: HistoryParams, *, back: bool) -> HistoryScreen:
+        snapshot = await self.support.snapshot(actor, params.ticket_id, before=params.before)
+        selected = list(snapshot.messages)
+        size = sum(utf16_length(item.body.text) for item in selected)
+        while len(selected) > 1 and size > PAGE_TEXT_BUDGET:
+            size -= utf16_length(selected.pop(0).body.text)
+        entries = tuple([await self._entry(item) for item in selected])
+        current = snapshot.ticket
+        summary = await self.copy.fill(
+            "support.history.summary",
+            subject=current.subject or await self.copy.text("support.subject.missing"),
+            status=await self.copy.text("support.filter." + current.status),
+            tgid=user_reference(current.user_id),
+            username="@" + snapshot.current_username
+            if snapshot.current_username
+            else await self.copy.text("support.username.missing"),
+            created=await self.copy.stamp(current.created_at),
+            updated=await self.copy.stamp(current.updated_at),
+        )
+        actions: dict[str, dict[str, Any]] = {"refresh": {}, "latest": {}}
+        rows: list[tuple[ScreenButton, ...]] = []
+        if selected and (snapshot.has_older or len(selected) < len(snapshot.messages)):
+            actions["older"] = {"before": selected[0].id}
+            rows.append((ScreenButton(await self.copy.text("support.history.older"), "older"),))
+        rows.append(
+            (
+                ScreenButton(await self.copy.text("support.refresh"), "refresh"),
+                ScreenButton(await self.copy.text("support.history.latest"), "latest"),
+            )
+        )
+        if back:
+            rows.append((ScreenButton(await self.copy.text("button.back"), "back"),))
+        rows.append((ScreenButton(await self.copy.text("button.close"), "close"),))
+        controls = Screen(
+            await self.copy.fill("support.history.title", ticket=str(current.id)),
+            summary,
+            ViewState(
+                route=route(actor.administrator, history=True),
+                params=HistoryParams(
+                    ticket_id=current.id,
+                    before=params.before,
+                    revision=current.revision,
+                    directory_token=params.directory_token,
+                ).model_dump(mode="json"),
+                actions=actions,
+            ),
+            tuple(rows),
+        )
+        return HistoryScreen(
+            controls,
+            entries,
+            tuple(
+                Displayed(item.source.id, item.source.content_revision)
+                for item in entries
+                if item.accessible and not item.source.is_note
+            ),
+        )
+
+    async def _entry(self, item: TicketMessage) -> Entry:
+        heading = await self.copy.fill(
+            "support.history.system_entry"
+            if item.sender_role == "system"
+            else "support.history.entry",
+            author=await self.copy.text("support.author." + item.sender_role),
+            sender=user_reference(item.sender_user_id) if item.sender_user_id else "",
+            date=await self.copy.stamp(item.created_at),
+        )
+        body = item.body
+        if item.sender_role == "system":
+            if body.text == "support.event.auto_closed":
+                body = await self.copy.content.get(body.text)
+            return Entry(item, heading, body, ())
+        try:
+            media = stored_media(
+                item.content_type, body, item.file_id, item.file_name, item.mime_type
+            )
+        except MediaUnavailable:
+            unavailable = await self.copy.content.get("support.history.media_unavailable")
+            return Entry(item, heading, document_text(body, unavailable), (), accessible=False)
+        return Entry(item, heading, body, tuple(media))
