@@ -112,3 +112,55 @@ rehearsal remain required before this scenario is complete.
 Local verification: 350 tests pass at 97.32% overall statement/branch coverage,
 including 49 support cases. Ruff and strict mypy pass. The implementation is
 not deployed or connected to polling in this PR.
+
+## Directory and displayed-message tracking
+
+The directory exposes four filters: all, waiting for administrators (`open`),
+waiting for the customer (`answered`) and closed. Ordering keeps that priority,
+then descending public activity time and ticket ID. Notes and display receipts
+do not change public activity. Pages contain at most ten tickets and use a
+three-part keyset position. There is no global fifty-ticket cutoff. Query and
+filter are explicit request inputs and must remain in durable screen state;
+the UI still needs to wire the directory and its return path.
+
+`#126` and `№126` search only a ticket number. A bare number returns all matches
+by ticket number or owner TGID. Username lookup is exact and case-insensitive;
+without `@`, literal subject substring search is also available. Subject search
+uses Unicode case folding, including Cyrillic; `%` and `_` are literal. Message
+bodies are not searched. All predicates, including search and paging, retain
+the customer ownership condition. Administrators may inspect all tickets only
+when the application has constructed a currently authorized administrative
+actor.
+
+Current usernames come from the shared customer registry. A known customer's
+cleared username stays absent; the ticket's historical snapshot is used only
+when there is no registry row. Renames never create another identity, and an
+ambiguous username keeps all matching TGIDs. The original snapshot remains
+unchanged for migration/history.
+
+Migration 8 adds exact per-actor, per-message display receipts and directory
+indexes. Querying a ticket, history or directory never records display. After
+successful presentation the application must record only the public message
+IDs actually included in the delivered history page. A failed presentation
+records nothing. No high-water mark implicitly clears unshown old or new
+messages: opening an old page cannot clear a newer unseen reply. Repeated
+recording is idempotent and keeps the first display timestamp. Notes cannot be
+recorded as public display, and mixed/foreign-ticket batches fail atomically.
+
+Administrative counters include public customer messages from another sender;
+customer counters include public administrator replies from another sender.
+Internal notes, own messages and system events do not increment those counters.
+System events still appear in history; automatic closure retains its separate
+owner-only notification intent. Each administrator has independent receipts.
+This tracks what the bot successfully displayed, not proof that a human read
+the message in a Telegram client. Legacy display evidence requires a separate
+verified import; this migration does not fabricate previous views.
+
+Twenty-seven focused cases cover 65-ticket complete pagination, status/time/ID
+ordering, filter/query retention, owner isolation, exact ticket/TGID searches,
+renamed/removed/ambiguous usernames, Unicode/literal subject search, private
+notes and exact display receipts. A schema-7 upgrade preserves the current FAQ
+input and existing support state/history. Its full local suite passes 427 tests
+with 97.48% statement/branch coverage; Ruff, formatting and strict mypy pass.
+Telegram screens and recording after real presentation are not yet wired by
+this component, and it is not deployed independently.

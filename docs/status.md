@@ -408,3 +408,22 @@ the standard dependency origins were checked as well. A verified private Git
 recovery bundle and remote-ref/protection inventory are stored outside Git.
 Published history has not been rewritten, and its cached copies are not claimed
 removed. CI/Sonar of the remediation PR remains pending.
+
+PR #18 merged at `b927466` after exact head `97882b8` passed CI, Sonar,
+an OK quality gate and zero unresolved issues. Current main is sanitized;
+historical cleanup remains separate. Live operational records stay private.
+
+## Support directory checkpoint
+
+Branch `feat/support-directory` adds owner-scoped ticket paging/search and
+migration 8 for per-actor displayed-message receipts. Pages retain agreed
+status priority, public activity and ID ordering without a fifty-record cap.
+Search reuses current customer usernames while preserving historical snapshots;
+ticket-number/TGID ambiguity and literal Unicode subject search are explicit.
+History/list reads do not mark messages shown. Exact display receipts protect
+new and unshown history, exclude private notes and remain independent across
+administrators. Twenty-seven focused SQLite cases pass, including a 65-ticket
+directory and schema-7 upgrade retaining current FAQ input. The full local
+suite passes 427 tests with 97.48% statement/branch coverage; Ruff, formatting
+and strict mypy pass. CI/Sonar and Telegram wiring remain pending. This branch
+is not deployed on its own. Progress stays at 56%.

@@ -3,7 +3,8 @@
 from datetime import datetime
 
 from sui_bot.storage.database import Database
-from sui_bot.support import lifecycle, posting
+from sui_bot.support import directory, display, lifecycle, posting
+from sui_bot.support.directory_models import TicketFilter, TicketPage, TicketPosition
 from sui_bot.support.models import Actor, Payload, Receipt, Ticket, TicketMessage, positive
 from sui_bot.support.queries import message_from_row, ticket
 
@@ -15,6 +16,37 @@ class SupportRepository:
     async def get(self, actor: Actor, ticket_id: int) -> Ticket:
         async with self.database.connect() as connection:
             return await ticket(connection, actor, ticket_id)
+
+    async def directory(
+        self,
+        actor: Actor,
+        *,
+        selected: TicketFilter = TicketFilter.ALL,
+        query: str | None = None,
+        after: TicketPosition | None = None,
+        limit: int = 10,
+    ) -> TicketPage:
+        async with self.database.connect() as connection:
+            await connection.execute("BEGIN")
+            return await directory.page(
+                connection, actor, selected=selected, query=query, after=after, limit=limit
+            )
+
+    async def unseen(self, actor: Actor, ticket_id: int) -> int:
+        async with self.database.connect() as connection:
+            await connection.execute("BEGIN")
+            return await display.unseen(connection, actor, ticket_id)
+
+    async def record_displayed(
+        self,
+        actor: Actor,
+        ticket_id: int,
+        message_ids: tuple[int, ...],
+        *,
+        now: datetime,
+    ) -> int:
+        async with self.database.transaction() as connection:
+            return await display.record(connection, actor, ticket_id, message_ids, now)
 
     async def create(
         self,
