@@ -3,6 +3,7 @@
 import hashlib
 from dataclasses import dataclass
 
+from sui_bot.faq.schema import SCHEMA as FAQ_SCHEMA
 from sui_bot.storage.database import Database
 from sui_bot.storage.wal import enable_wal
 
@@ -85,6 +86,7 @@ MIGRATIONS = (
             "CREATE INDEX navigation_expiry ON navigation_views(expires_at)",
         ),
     ),
+    Migration(4, FAQ_SCHEMA),
 )
 
 

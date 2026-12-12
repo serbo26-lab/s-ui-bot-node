@@ -1,9 +1,9 @@
 """Versioned content reads and conditional writes; seeding never overwrites."""
 
-import json
 from collections.abc import Mapping
 
-from sui_bot.content.models import Entity, RichText
+from sui_bot.content.codec import decode_text, encode_entities
+from sui_bot.content.models import RichText
 from sui_bot.storage.database import Database
 
 
@@ -24,7 +24,7 @@ class ContentRepository:
                     (
                         key,
                         value.text,
-                        json.dumps([e.to_dict() for e in value.entities], ensure_ascii=False),
+                        encode_entities(value),
                     )
                     for key, value in resources.items()
                 ],
@@ -40,9 +40,7 @@ class ContentRepository:
             row = await cursor.fetchone()
         if row is None:
             raise KeyError(key)
-        return RichText(
-            row["text"], tuple(Entity.from_dict(e) for e in json.loads(row["entities_json"]))
-        )
+        return decode_text(row["text"], row["entities_json"])
 
     async def update(self, key: str, value: RichText, expected_revision: int) -> int:
         async with self.database.transaction() as connection:
@@ -51,7 +49,7 @@ class ContentRepository:
                 "WHERE key=? AND revision=? AND deleted=0",
                 (
                     value.text,
-                    json.dumps([e.to_dict() for e in value.entities], ensure_ascii=False),
+                    encode_entities(value),
                     key,
                     expected_revision,
                 ),
