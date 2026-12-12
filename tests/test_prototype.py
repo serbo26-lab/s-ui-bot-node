@@ -2,14 +2,13 @@
 
 import json
 from pathlib import Path
-from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.methods import DeleteMessage, SendRichMessage
-from aiogram.types import Chat, Message, User
+from aiogram.types import CallbackQuery, Chat, Message, User
 
 from sui_bot.config import TelegramSettings
 from sui_bot.content.models import Entity, RichText
@@ -150,7 +149,8 @@ async def test_handlers_authorize_each_entry_and_reject_forged_chat(presentation
     await handlers.menu(foreign)
     bot.send_message.assert_not_awaited()
     answer = AsyncMock()
-    query = SimpleNamespace(
+    query = Mock(
+        spec=CallbackQuery,
         from_user=User(id=2, is_bot=False, first_name="Other"),
         message=foreign,
         data="demo:catalog",
@@ -198,8 +198,12 @@ async def test_native_handlers_dispatch_and_unknown_actions_are_inert(
         "unknown",
     ):
         await handlers.action(1, action)
-    query = SimpleNamespace(
-        from_user=message.from_user, message=message, data="demo:close", answer=AsyncMock()
+    query = Mock(
+        spec=CallbackQuery,
+        from_user=message.from_user,
+        message=message,
+        data="demo:close",
+        answer=AsyncMock(),
     )
     await handlers.callback(query)
     bot.delete_message.assert_awaited_once_with(1, 10)

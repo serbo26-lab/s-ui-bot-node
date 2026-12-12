@@ -6,6 +6,7 @@ from aiogram.types import CallbackQuery, Message
 
 from sui_bot.config import TelegramSettings
 from sui_bot.prototype.presenter import MENU, Presenter
+from sui_bot.telegram.actors import private_actor
 
 CALLBACK_PREFIX = "demo:"
 
@@ -15,11 +16,13 @@ class Handlers:
         self.presenter, self.settings = presenter, settings
 
     async def start(self, message: Message) -> None:
-        if message.from_user and self.settings.is_administrator(message.from_user.id):
+        actor = private_actor(message)
+        if actor is not None and self.settings.is_administrator(actor.id):
             await self.presenter.start(message.chat.id)
 
     async def menu(self, message: Message) -> None:
-        if not message.from_user or not self.settings.is_administrator(message.from_user.id):
+        actor = private_actor(message)
+        if actor is None or not self.settings.is_administrator(actor.id):
             return
         labels = await self.presenter.copy.values(*(f"menu.{key}" for key in MENU), "menu.admin")
         actions = [
@@ -57,10 +60,11 @@ class Handlers:
             await self.presenter.simple(chat_id, "demo." + action)
 
     async def callback(self, query: CallbackQuery) -> None:
+        actor = private_actor(query)
         if (
-            not self.settings.is_administrator(query.from_user.id)
+            actor is None
+            or not self.settings.is_administrator(actor.id)
             or not isinstance(query.message, Message)
-            or query.message.chat.id != query.from_user.id
         ):
             await query.answer()
             return

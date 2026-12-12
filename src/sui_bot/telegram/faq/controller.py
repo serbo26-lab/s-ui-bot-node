@@ -7,6 +7,7 @@ from aiogram.types import Message
 
 from sui_bot.faq.models import FaqUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
+from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.faq.views import FAQ_VIEW, BrowseParams, FaqViews
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.screens import ScreenPublisher
@@ -28,8 +29,8 @@ class FaqController:
         self.allowed, self.restore_origin = allowed, restore_origin
 
     async def open_message(self, message: Message) -> None:
-        actor = message.from_user
-        if actor is None or message.chat.type != "private" or message.chat.id != actor.id:
+        actor = private_actor(message)
+        if actor is None:
             return
         if self.allowed(actor.id):
             await self.open(actor.id)

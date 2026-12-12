@@ -285,3 +285,24 @@ clear then removed the remaining synthetic data. The rehearsal card was closed
 through the real Bot API; FAQ is empty. Limitations are in faq-management.md.
 This verifies the third support/content/admin point: overall progress is 56%.
 The final documentation revision still requires its own checks before merge.
+
+PR #12 merged at `01c9738` after final head `fab8828` passed both required
+checks, an OK Sonar quality gate and zero unresolved findings. Runtime remains
+the tested `7d0dcb1`; later changes in that PR were documentation only.
+
+## Telegram customer observation
+
+`feat/telegram-customer-observation` wires actual message/callback identities
+into the existing customer registry before handlers run. A shared private-actor
+boundary replaces repeated checks in menu, FAQ, navigation and input flows.
+The configured test-administrator intake policy remains separate from future
+production commerce rules. Customer references remain stable across restart
+and username changes. See customer-identity.md for timestamps and ownership.
+Progress stays at 56% until complete customer application scenarios are
+verified. User/admin profile, catalog and payment screens remain pending.
+
+Local verification: 301 tests passed at 97.30% statement/branch coverage.
+Seventeen new cases exercise actor boundaries and registry observation,
+including actual assembled routing and concurrent/reordered identities.
+Existing callback unit tests now use typed callback doubles so they exercise
+the same boundary as real aiogram updates. Ruff and strict mypy pass.

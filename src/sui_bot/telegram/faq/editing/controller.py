@@ -10,6 +10,7 @@ from sui_bot.faq.editing.models import DraftUnavailable, EditDraft, EditField, E
 from sui_bot.faq.editing.repository import FaqEdits
 from sui_bot.faq.models import FaqConflict, FaqInvalid, FaqUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
+from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.content import send_text
 from sui_bot.telegram.faq.editing.draft_views import DraftViews
 from sui_bot.telegram.faq.editing.params import DRAFT, HOME, DraftParams, ManageParams
@@ -26,13 +27,8 @@ class AdminFaqController:
         self.administrator = screens.administrator
 
     async def open_message(self, message: Message) -> None:
-        actor = message.from_user
-        if (
-            actor is None
-            or not self.administrator(actor.id)
-            or message.chat.type != "private"
-            or message.chat.id != actor.id
-        ):
+        actor = private_actor(message)
+        if actor is None or not self.administrator(actor.id):
             return
         async with self.locks.hold(actor.id):
             await self.edits.cancel_actor(actor.id)
@@ -173,13 +169,8 @@ class AdminFaqController:
         await self._draft(draft)
 
     async def capture(self, message: Message) -> None:
-        actor = message.from_user
-        if (
-            actor is None
-            or not self.administrator(actor.id)
-            or message.chat.type != "private"
-            or message.chat.id != actor.id
-        ):
+        actor = private_actor(message)
+        if actor is None or not self.administrator(actor.id):
             return
         async with self.locks.hold(actor.id):
             try:

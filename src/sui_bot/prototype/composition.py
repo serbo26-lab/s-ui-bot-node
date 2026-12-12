@@ -12,6 +12,7 @@ from sui_bot.prototype.copy import Copy
 from sui_bot.prototype.handlers import router
 from sui_bot.prototype.presenter import MENU, Presenter
 from sui_bot.storage.database import Database
+from sui_bot.telegram.customers import CustomerMiddleware
 from sui_bot.telegram.faq.controller import FaqController
 from sui_bot.telegram.faq.editing.controller import AdminFaqController
 from sui_bot.telegram.faq.editing.draft_views import DraftViews
@@ -28,11 +29,15 @@ from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.navigation import NavigationController
 from sui_bot.telegram.navigation import router as navigation_router
 from sui_bot.telegram.screens import ScreenPublisher
+from sui_bot.users.repository import CustomerRepository
 
 
 def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatcher:
     copy = Copy(ContentRepository(database))
     dispatcher = Dispatcher()
+    customers = CustomerMiddleware(CustomerRepository(database), settings.is_administrator)
+    dispatcher.message.outer_middleware(customers)
+    dispatcher.callback_query.outer_middleware(customers)
     locks = ActorLocks()
     publisher = ScreenPublisher(bot, NavigationRepository(database))
     edits = FaqEdits(database)
