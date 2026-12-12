@@ -61,7 +61,39 @@ root clearing, role revocation and concurrent/stale mutations. Domain tests
 also verify imported order ties, boundaries, explicit booleans and one winning
 revision when two metadata operations compete.
 
-Live test-host acceptance and exact-head CI/Sonar remain required before this
-feature merges. Production remains outside the test targets. Route-assignment
-screens will be wired with the actual feature routes rather than inventing
-bindings or selecting articles from their titles.
+## Live rehearsal
+
+Runtime head `7d0dcb1` passed Linux CI and Sonar with zero unresolved issues.
+The dedicated test host ran that revision with the test panel process and
+binary unchanged. Telegram Desktop 7.5.2, light mode at 1088 x 856, verified
+hidden-child marking, section settings, hide/show, adjacent moves in both
+directions, a named branch-delete preview, cancellation and the distinct
+root-clear warning. All transitions retained message 413.
+
+A guarded helper created only three synthetic entries: one root section with
+a hidden child and a second root section. SQL inspection confirmed the child's
+own visibility stayed false while the parent was hidden and re-enabled, and
+confirmed the exact sibling order after each move. Opening and cancelling the
+delete preview did not change revision 25.
+
+After reopening the preview and an actual service restart, the helper resolved
+its saved confirmation through the same navigation store and `TreeActions`
+application handler. Branch deletion committed revision 26 and restored the
+root list with the other section intact. The separately displayed clear plan
+committed revision 27 through the same guarded path. The helper verified the
+exact synthetic IDs/content before each mutation and closed the rehearsal
+card through the real Bot API. The FAQ is empty again.
+
+The local helper is
+`C:/Codex/s-ui-bot-operations/verify_faq_management.py`. It checks the fixed test
+host, bot ID and deployment revision and drops privileges before SQL/token
+access. It does not send a forged Telegram callback to polling: Windows UI
+exercised preview/cancel/navigation; the actual domain mutation and real API
+return rendering were exercised directly through the shared application
+handler. The assembled-router tests cover confirmed callback routing.
+
+Final documentation still requires its own CI/Sonar result before merge.
+Production remains outside the test targets. Route-assignment screens will be
+wired with actual feature routes rather than inventing bindings or selecting
+articles from their titles. Mobile and alternate-display acceptance remain
+separate work.

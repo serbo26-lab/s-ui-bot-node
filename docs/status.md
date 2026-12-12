@@ -15,7 +15,7 @@ ready for production.
 | Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
 | Customer/catalog/subscription scenarios | 10% | Customer registry merged; runtime flows pending |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
-| Support, content and administrative scenarios | 10% | 2 points: SQL FAQ browsing and first administrative edit/publish flow verified; remaining management/support/admin flows pending |
+| Support, content and administrative scenarios | 10% | 3 points: SQL FAQ browsing, editing/publication and visibility/order/delete management verified; remaining routes/support/admin flows pending |
 | Migration rehearsal and complete test-host acceptance | 10% | Not started |
 
 Verified discovery: the bot repository starts at `fc1bed6`, the panel reference
@@ -29,12 +29,12 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
-Overall verified progress: 55%; prototype, SQL FAQ browsing and the first administrative edit/publish flow are recorded.
+Overall verified progress: 56%; prototype, SQL FAQ browsing, editing and section management are recorded.
 Thirteen of the prototype's fifteen percentage points have evidence. Mobile
 and larger-text checks retain the remaining two points.
-Two of the ten support/content/admin points are verified for user FAQ browsing
-and administrative creation/edit/publication. Further FAQ management and the
-other application flows remain pending.
+Three of the ten support/content/admin points are verified for user FAQ browsing,
+administrative creation/edit/publication and section management. Route wiring
+and the other application flows remain pending.
 
 PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
 with zero unresolved findings. Main requires `Python quality` and
@@ -274,3 +274,14 @@ Local verification: 284 tests passed at 97.14% statement/branch coverage,
 including twelve management integration cases and twelve metadata cases.
 Ruff and strict mypy pass. The final callback state omits unused ordering
 arguments; direction is fixed by the registered adjacent-move action.
+
+Live head `7d0dcb1` passed both required checks with zero unresolved Sonar
+findings and ran only on the designated test host. Desktop verified section
+settings, hide/show, both move directions, the delete warning/cancel path and
+the distinct clear preview. SQL confirmed child flags and exact list order.
+After a real service restart, the guarded helper resolved the saved branch
+confirmation through the shared application handler and verified its return;
+clear then removed the remaining synthetic data. The rehearsal card was closed
+through the real Bot API; FAQ is empty. Limitations are in faq-management.md.
+This verifies the third support/content/admin point: overall progress is 56%.
+The final documentation revision still requires its own checks before merge.
