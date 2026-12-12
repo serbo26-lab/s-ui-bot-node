@@ -60,6 +60,15 @@ expired leases for reconciliation. It never schedules a suffix behind failed or
 ambiguous work. The runner executes one step per call; feature workers own wakeup,
 authorization, page binding, notification replacement and semantic receipts.
 
+Feature recovery applies the same first-incomplete-step predicate before its
+batch limit. A future retry or live lease must not consume a batch slot while
+another recipient has runnable work. Already-finished delivery jobs remain
+eligible until the feature commits its completion receipt. Failed or ambiguous
+publication jobs remain eligible for terminal handling, not another send.
+Only fixed SQL fragments are shared; timestamps, recipients and limits remain
+bound parameters. Tests exercise more than one batch of deferred history,
+sender-presentation and UI-cleanup jobs, ordered suffixes and expired leases.
+
 For support, a presentation result must precede exact displayed-revision
 receipts and source-message deletion. A new counterpart notice must have a known
 result before the old notice is deleted. This delivery component does not mark

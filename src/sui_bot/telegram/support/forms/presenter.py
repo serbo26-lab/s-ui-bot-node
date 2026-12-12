@@ -89,7 +89,7 @@ class SenderPresenter:
 
     async def tick(self) -> bool:
         healthy = True
-        for intent in await self.intents.pending():
+        for intent in await self.intents.pending(now=self.clock()):
             try:
                 await self.show(intent)
             except Exception:

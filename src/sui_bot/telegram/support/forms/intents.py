@@ -10,6 +10,7 @@ from sui_bot.navigation.models import NavigationUnavailable, View
 from sui_bot.navigation.repository import bind_context, retire_context
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
+from sui_bot.telegram.delivery.scheduling import PUBLICATION_JOB, RUNNABLE, WORK_JOIN
 from sui_bot.telegram.support.history import HistoryScreen
 from sui_bot.telegram.support.publication import artifacts
 
@@ -136,7 +137,7 @@ class SenderIntents:
                 raise NavigationUnavailable()
             return from_row(row)
 
-    async def pending(self, *, limit: int = 32) -> tuple[SenderIntent, ...]:
+    async def pending(self, *, now: datetime, limit: int = 32) -> tuple[SenderIntent, ...]:
         if type(limit) is not int or not 1 <= limit <= 128:
             raise ValueError("Invalid sender-presentation batch size")
         async with (
@@ -145,10 +146,12 @@ class SenderIntents:
                 "SELECT f.*,i.publication_token FROM support_presentation_intents i "
                 "JOIN support_forms f ON f.id=i.form_id "
                 "LEFT JOIN support_presentations p ON p.view_token=i.publication_token "
-                "WHERE f.phase='saved' AND i.completed_at IS NULL AND i.stopped_code IS NULL "
+                + PUBLICATION_JOB
+                + WORK_JOIN
+                + "WHERE f.phase='saved' AND i.completed_at IS NULL AND i.stopped_code IS NULL "
                 "AND (i.publication_token IS NULL OR p.phase IN ('primary','fallback','controls')) "
-                "ORDER BY i.created_at,f.id LIMIT ?",
-                (limit,),
+                "AND " + RUNNABLE + " ORDER BY i.created_at,f.id LIMIT :limit",
+                {"now": to_timestamp(now), "limit": limit},
             ) as cursor,
         ):
             return tuple(from_row(row) for row in await cursor.fetchall())
