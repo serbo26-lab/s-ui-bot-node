@@ -89,10 +89,15 @@ async def change_in(
         raise ValueError("FAQ revision must be a positive integer")
     if not connection.in_transaction:
         raise RuntimeError("FAQ writes require an existing transaction")
-    if await revision(connection) != expected_revision:
-        raise FaqConflict()
     try:
+        # Reserve the revision in the caller's transaction. Any write failure
+        # rolls it back together with the content and the optional edit receipt.
+        cursor = await connection.execute(
+            "UPDATE faq_meta SET revision=revision+1 WHERE singleton=1 AND revision=?",
+            (expected_revision,),
+        )
+        if cursor.rowcount != 1:
+            raise FaqConflict()
         yield
-        await connection.execute("UPDATE faq_meta SET revision=revision+1 WHERE singleton=1")
     except sqlite3.IntegrityError:
         raise FaqInvalid() from None

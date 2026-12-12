@@ -212,3 +212,10 @@ stale tree revisions never overwrite another administrator's content. No
 Telegram editor or new deployment is included in this component.
 Progress remains 54% until the full administrative scenario is verified.
 Verification and lifecycle details are in faq-editing.md.
+
+Local verification: 247 tests pass at 98.92% statement/branch coverage; Ruff
+and strict mypy pass. Initial CI passed, but Sonar reported six maintainability
+findings. They are addressed without exclusions: target snapshot validation is
+separate, the transaction reserves its revision before yielding, and assertions
+report individual failures. The receipt-failure regression still requires all
+content and revision changes to roll back together. Final checks remain required.

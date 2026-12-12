@@ -9,7 +9,7 @@ from sui_bot.content.codec import encode_entities
 from sui_bot.content.models import RichText
 from sui_bot.faq.editing.models import EditDraft, EditField, EditKind
 from sui_bot.faq.editing.store import field_allowed, find, positive_id
-from sui_bot.faq.models import FaqConflict
+from sui_bot.faq.models import Entry, FaqConflict
 from sui_bot.faq.queries import get_entry, revision
 from sui_bot.storage.timestamps import to_timestamp
 
@@ -38,22 +38,7 @@ async def begin(
     if await revision(connection) != expected_revision:
         raise FaqConflict()
     entry = await get_entry(connection, entry_id, hidden=True)
-    target_id: int | None = entry.id
-    parent_id = entry.parent_id
-    title, body, url, enabled = entry.title, entry.body, entry.url, entry.enabled
-    if kind == EditKind.ROOT:
-        if entry_id != 0:
-            raise ValueError("The root editor requires the root entry")
-    elif kind == EditKind.UPDATE:
-        if entry_id == 0:
-            raise ValueError("Use the root editor for the root entry")
-        if selected == EditField.URL and url is None:
-            raise ValueError("A page editor cannot change its entry type")
-    else:
-        if entry.url is not None:
-            raise ValueError("FAQ URL buttons cannot be parents")
-        target_id, parent_id = None, entry.id
-        title, body, url, enabled = "", RichText(""), None, True
+    target_id, parent_id, title, body, url, enabled = _snapshot(kind, entry, selected)
     timestamp = to_timestamp(now)
     draft_id = uuid4().hex
     await connection.execute(
@@ -85,3 +70,20 @@ async def begin(
         ),
     )
     return await find(connection, draft_id, actor_id, timestamp)
+
+
+def _snapshot(
+    kind: EditKind, entry: Entry, selected: EditField
+) -> tuple[int | None, int | None, str, RichText, str | None, bool]:
+    if kind == EditKind.ROOT and entry.id != 0:
+        raise ValueError("The root editor requires the root entry")
+    if kind == EditKind.UPDATE:
+        if entry.id == 0:
+            raise ValueError("Use the root editor for the root entry")
+        if selected == EditField.URL and entry.url is None:
+            raise ValueError("A page editor cannot change its entry type")
+    if kind in {EditKind.CREATE_PAGE, EditKind.CREATE_LINK}:
+        if entry.url is not None:
+            raise ValueError("FAQ URL buttons cannot be parents")
+        return None, entry.id, "", RichText(""), None, True
+    return entry.id, entry.parent_id, entry.title, entry.body, entry.url, entry.enabled

@@ -54,7 +54,8 @@ async def test_restart_retains_exact_formatting_target_and_origin_without_public
     assert draft.origin_token == "original-navigation"
     assert (await FaqRepository(edits.database).get(0)).body.text == ""
     receipt = await reopened.save(draft.id, 10, draft.revision, now=NOW)
-    assert receipt.entry_id == 0 and not receipt.replayed
+    assert receipt.entry_id == 0
+    assert not receipt.replayed
     assert (await FaqRepository(edits.database).get(0)).body == BODY
 
 
@@ -147,7 +148,8 @@ async def test_failed_receipt_write_rolls_back_published_content_and_revision(ed
     with pytest.raises(FaqInvalid):
         await edits.save(draft.id, 10, draft.revision, now=NOW)
     page = await FaqRepository(edits.database).page()
-    assert page.total_children == 0 and page.revision == 1
+    assert page.total_children == 0
+    assert page.revision == 1
     assert await edits.get(draft.id, 10, now=NOW) == draft
     async with edits.database.transaction() as connection:
         await connection.execute("DROP TRIGGER fail_receipt")
@@ -183,8 +185,11 @@ async def test_update_keeps_target_parent_visibility_and_preserves_empty_body(ed
     draft = await edits.empty_body(draft.id, 10, draft.revision, now=NOW)
     receipt = await edits.save(draft.id, 10, draft.revision, now=NOW)
     changed = await faq.get(entry.id, hidden=True)
-    assert receipt.entry_id == entry.id and changed.parent_id == parent.id
-    assert changed.title == "Renamed" and not changed.enabled and changed.body == RichText("")
+    assert receipt.entry_id == entry.id
+    assert changed.parent_id == parent.id
+    assert changed.title == "Renamed"
+    assert not changed.enabled
+    assert changed.body == RichText("")
 
 
 async def test_invalid_input_leaves_same_prompt_and_published_tree_unchanged(edits):
