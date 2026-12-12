@@ -106,14 +106,13 @@ class LifecycleController:
             return await self.copy.text("support.unavailable")
         except TicketRule as error:
             if error.code == "reopen_cooldown":
-                return (
-                    await self.copy.fill(
-                        "support.lifecycle.cooldown",
-                        retry=await self.copy.stamp(error.retry_at)
-                        if error.retry_at is not None
-                        else "",
-                    )
-                ).text
+                message = await self.copy.fill(
+                    "support.lifecycle.cooldown",
+                    retry=await self.copy.stamp(error.retry_at)
+                    if error.retry_at is not None
+                    else "",
+                )
+                return message.text
             if error.code == "active_ticket":
                 return await self.copy.text("support.lifecycle.active_ticket")
             return await self.browser.forms.rule(error.code, error.retry_at)

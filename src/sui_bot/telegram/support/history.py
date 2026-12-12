@@ -12,7 +12,7 @@ from sui_bot.content.models import RichText, utf16_length
 from sui_bot.content.splitting import split
 from sui_bot.navigation.models import ViewState
 from sui_bot.support.media import MediaUnavailable, stored_media
-from sui_bot.support.models import Actor, Displayed, TicketMessage
+from sui_bot.support.models import Actor, Displayed, Status, TicketMessage
 from sui_bot.support.repository import SupportRepository
 from sui_bot.telegram.content import document_text
 from sui_bot.telegram.links import user_reference
@@ -124,25 +124,8 @@ class HistoryViews:
             created=await self.copy.stamp(current.created_at),
             updated=await self.copy.stamp(current.updated_at),
         )
-        actions: dict[str, dict[str, Any]] = {"refresh": {}, "latest": {}}
-        rows: list[tuple[ScreenButton, ...]] = []
-        if current.status != "closed":
-            actions["reply"] = {}
-            rows.append(
-                (ScreenButton(await self.copy.text("support.input.reply_button"), "reply"),)
-            )
-        if actor.administrator:
-            actions["note"] = {}
-            rows.append((ScreenButton(await self.copy.text("support.input.note_button"), "note"),))
-        lifecycle = "reopen_ticket" if current.status == "closed" else "close_ticket"
-        actions[lifecycle] = {}
-        rows.append(
-            (
-                ScreenButton(
-                    await self.copy.text("support.lifecycle.button." + lifecycle), lifecycle
-                ),
-            )
-        )
+        actions, rows = await self._ticket_controls(current.status, actor.administrator)
+        actions.update({"refresh": {}, "latest": {}})
         if selected and (snapshot.has_older or len(selected) < len(snapshot.messages)):
             actions["older"] = {"before": selected[0].id}
             rows.append((ScreenButton(await self.copy.text("support.history.older"), "older"),))
@@ -184,6 +167,32 @@ class HistoryViews:
                 if item.accessible and not item.source.is_note
             ),
         )
+
+    async def _ticket_controls(
+        self,
+        status: Status,
+        administrator: bool,
+    ) -> tuple[dict[str, dict[str, Any]], list[tuple[ScreenButton, ...]]]:
+        actions: dict[str, dict[str, Any]] = {}
+        rows: list[tuple[ScreenButton, ...]] = []
+        if status != "closed":
+            actions["reply"] = {}
+            rows.append(
+                (ScreenButton(await self.copy.text("support.input.reply_button"), "reply"),)
+            )
+        if administrator:
+            actions["note"] = {}
+            rows.append((ScreenButton(await self.copy.text("support.input.note_button"), "note"),))
+        lifecycle = "reopen_ticket" if status == "closed" else "close_ticket"
+        actions[lifecycle] = {}
+        rows.append(
+            (
+                ScreenButton(
+                    await self.copy.text("support.lifecycle.button." + lifecycle), lifecycle
+                ),
+            )
+        )
+        return actions, rows
 
     async def _entry(self, item: TicketMessage) -> Entry:
         heading = await self.copy.fill(
