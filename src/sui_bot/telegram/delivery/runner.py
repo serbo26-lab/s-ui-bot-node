@@ -77,7 +77,7 @@ class DeliveryRunner:
             )
         except TelegramBadRequest as error:
             await self._rejected(claim, error.message)
-        except TelegramNetworkError, TelegramServerError, ClientDecodeError, TimeoutError, OSError:
+        except TelegramNetworkError, TelegramServerError, ClientDecodeError, OSError:
             await self._uncertain(claim)
         except asyncio.CancelledError:
             await asyncio.shield(self._uncertain(claim))
