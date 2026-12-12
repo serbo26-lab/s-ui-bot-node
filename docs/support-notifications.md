@@ -1,8 +1,8 @@
 # Support counterpart notifications
 
 Status: under development. Audience resolution, frozen plans and known-result
-control/replacement transitions are implemented. The authorized runtime delivery
-worker, Open and incoming history refresh are not wired. Migration 14 is an
+control/replacement transitions and authorized delivery are implemented. The
+application worker wiring, Open and incoming history refresh are unfinished. Migration 14 is an
 undeployed candidate. This is not a completed notification workflow or
 production-ready feature.
 
@@ -33,6 +33,13 @@ not deleted as an old notification. A delayed older job cannot displace a newer
 confirmed notice. Unknown new sends retain ambiguity and the previous current
 notice. Access denial does not falsely finalize a live send lease; expired
 uncertain work must first be reconciled by the shared ledger.
+
+The publisher resolves current administrative recipients, rechecks access and
+ticket ownership before each API attempt, and delivers through shared actor
+locks and leased jobs. A fresh public reply still sends a new notice if its
+history is already displayed. Cleanup checks the actual current binding again;
+a target reused by another view is removed from cleanup work. None of these
+notification results advance displayed-message receipts.
 
 Required remaining behavior:
 

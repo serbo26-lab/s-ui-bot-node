@@ -190,6 +190,19 @@ class NoticeRepository:
             raise NoticeUnavailable()
         return notice_from(row)
 
+    async def by_job(self, job_id: str) -> Notice:
+        async with (
+            self.database.connect() as connection,
+            connection.execute(
+                "SELECT * FROM support_notices WHERE send_job=? OR controls_job=? OR cleanup_job=?",
+                (job_id, job_id, job_id),
+            ) as cursor,
+        ):
+            row = await cursor.fetchone()
+        if row is None:
+            raise NoticeUnavailable()
+        return notice_from(row)
+
     async def pending(self, *, now: datetime, limit: int = 32) -> tuple[Notice, ...]:
         batch_size(limit)
         async with (

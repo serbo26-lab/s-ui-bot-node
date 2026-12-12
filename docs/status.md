@@ -824,3 +824,13 @@ passes 54 cases. Initial full CI exposed two fixed schema-version expectations;
 those expectations now include candidate version 14. Three test-clarity Sonar
 findings were corrected. Final CI/Sonar, runtime delivery/Open/refresh and live
 acceptance are still pending. Migration 14 remains undeployed.
+
+The authorized notice publisher now uses current access/roles, ticket ownership,
+frozen sends, confirmed controls and replacement cleanup through shared jobs
+and actor locks. Nine publisher cases pass, covering fresh alerts with an open
+history, private-note exclusion, sender-excluded administrative recipients,
+owner-only closure, expired context, role/access loss, unknown sends/restart
+and target reuse. Its application wiring, Open conversion and incoming refresh
+are still unfinished. Earlier head `f387233` passed full CI/Sonar with zero open
+findings; newer delivery changes require their own checks. No new runtime or
+migration has been deployed.
