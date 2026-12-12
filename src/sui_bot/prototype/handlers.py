@@ -52,7 +52,7 @@ class Handlers:
             await self.presenter.card(chat_id, action[5:], text_only=True)
         elif action == "links":
             await self.presenter.links(chat_id)
-        elif action in {"faq", "support"}:
+        elif action == "faq":
             await self.presenter.rich(chat_id, action)
         elif action == "faq:subscription":
             await self.presenter.rich(chat_id, "faq", "subscription")

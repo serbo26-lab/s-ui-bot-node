@@ -40,6 +40,10 @@ class DeliveryRepository:
         async with self.database.transaction() as connection:
             return await store.claim(connection, job_id, now)
 
+    async def recover(self, job_id: str, *, now: datetime) -> Job:
+        async with self.database.transaction() as connection:
+            return await store.recover(connection, job_id, now)
+
     async def finish(
         self,
         claim: Claim,

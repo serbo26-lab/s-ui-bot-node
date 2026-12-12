@@ -27,6 +27,7 @@ class Job:
     phase: Phase
     total_steps: int
     completed_steps: int
+    outcome_code: str | None
 
 
 @dataclass(frozen=True)

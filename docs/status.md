@@ -565,3 +565,50 @@ unavailable media, system events and timezone output. Ruff, formatting and stric
 mypy pass. Required CI/Sonar remain pending. The polling controllers, durable
 presentation worker and complete live support scenario remain unfinished.
 Verified overall progress stays at 56%.
+
+PR #25 merged at `38a36fa` after exact head `26cacd9` passed both required
+checks, an OK quality gate and zero unresolved findings. Twenty-five focused
+presentation regressions passed after the final asynchronous-loop correction.
+
+## Support publication integration in progress
+
+Branch `feat/support-history-publication` reuses inert screen preparation and
+adds migration 12 for frozen primary/fallback history plans and exact semantic
+display receipts. Partial or stale presentation never clears unseen counters;
+known footer delivery and binding precede controls and old-card cleanup.
+Unselected fallback work is stopped, while proof survives navigation expiry.
+Media-dense pages adapt by whole records to keep complete delivery plans bounded.
+
+The current focused publication/delivery/presentation checks pass 86 cases;
+the combined set including the existing FAQ browser passed 110 before the
+additional interrupted-access regression. Ruff and strict mypy pass. Full
+CI/Sonar of the initial persistence checkpoint remained required. Runtime wiring
+and live evidence are recorded below. Progress remains 56%.
+
+The working branch now also composes the history publisher, explicit-lifecycle
+worker, shared administrative home and owner/admin read controllers. Fifty-seven
+targeted dispatcher, publication, FAQ and prototype checks passed before the
+additional recovery cases. The full local suite then passed 677 tests at 96.20%
+statement/branch coverage. These verify current authorization, note visibility,
+complete fallback, paging, source restoration after reconstruction and Close
+without ticket deletion. Head `5630335` subsequently passed both required checks,
+an OK Sonar gate and zero unresolved findings. Thirty affected cases passed
+after its final Sonar corrections.
+
+The dedicated runtime `5630335` passed API/Desktop read-flow acceptance. Real
+callbacks opened the administrative directory, full media history and an older
+chronological page after a service restart, then restored the source directory.
+Owner mode exposed only the owner's ticket and excluded its internal note,
+including when the owner was also an administrator. A three-photo ordinary
+fallback retained every caption, confirmed its final footer and removed its
+companion messages on directory return. FAQ rows were unchanged; both synthetic
+tickets were closed after the rehearsal. The test panel stayed unchanged and
+the bot had zero automatic restarts. Playback and mobile acceptance were not
+performed.
+
+The final hardening additionally retires the loading context when fallback
+controls complete, through the shared navigation retirement helper. Its exact
+head passed 68 targeted navigation/publication/browser regressions and still
+requires CI/Sonar and a live fallback recheck before merge. Support forms,
+search and counterpart notifications remain
+unfinished, so overall progress stays at 56%.

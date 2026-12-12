@@ -13,6 +13,7 @@ from sui_bot.support.display_schema import SCHEMA as SUPPORT_DISPLAY_SCHEMA
 from sui_bot.support.forms.schema import SCHEMA as SUPPORT_FORM_SCHEMA
 from sui_bot.support.schema import SCHEMA as SUPPORT_SCHEMA
 from sui_bot.telegram.delivery.schema import SCHEMA as TELEGRAM_DELIVERY_SCHEMA
+from sui_bot.telegram.support.publication.schema import SCHEMA as SUPPORT_PRESENTATION_SCHEMA
 
 CONTENT_SCHEMA = """
 CREATE TABLE content (
@@ -101,6 +102,7 @@ MIGRATIONS = (
     Migration(9, SUPPORT_ALBUM_SCHEMA),
     Migration(10, SUPPORT_FORM_SCHEMA),
     Migration(11, TELEGRAM_DELIVERY_SCHEMA),
+    Migration(12, SUPPORT_PRESENTATION_SCHEMA),
 )
 
 

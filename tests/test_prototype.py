@@ -74,8 +74,7 @@ async def test_faq_return_depends_on_actual_origin(presentation) -> None:
     await presenter.rich(1, "faq")
     second = bot.send_rich_message.await_args.kwargs["rich_message"]
     assert second.blocks[-1].buttons[0].callback_data == "demo:menu"
-    await presenter.rich(1, "support")
-    assert bot.send_rich_message.await_count == 3
+    assert bot.send_rich_message.await_count == 2
 
 
 async def test_short_and_long_links_are_complete(presentation) -> None:

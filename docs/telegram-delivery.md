@@ -47,6 +47,12 @@ are bounded constants; provider error strings are not copied into the database.
 Cancellation during a new send retains ambiguity. Errors before API entry can
 release the unsent claim for retry without inventing an unknown send.
 
+Expired inflight work is reconciled before checking permission for another API
+attempt. Losing access cannot leave an interrupted send falsely labelled active;
+it becomes ambiguous without making a network call. A fixed-target retry still
+requires current eligibility. Unselected ready requests can be discarded without
+changing an inflight request's unknown outcome.
+
 ## Application responsibilities
 
 `due(scope)` returns a bounded batch of due first-incomplete steps, including

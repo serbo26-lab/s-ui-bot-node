@@ -51,11 +51,9 @@ class ScreenPublisher:
         value = document_text(screen.title, screen.body)
         if not 1 <= utf16_length(value.text) <= 4096:
             raise ValueError("A screen must fit one complete Telegram message")
-        self._validate_controls(screen, parent_token)
-        view = await self.navigation.create(
+        view = await self.prepare(
             actor_id,
-            actor_id,
-            screen.state,
+            screen,
             now=now,
             parent_token=parent_token,
             requires_admin=requires_admin,
@@ -73,23 +71,8 @@ class ScreenPublisher:
                 view.token, actor_id, actor_id, message_id, now=now, administrator=administrator
             )
             await edit_document(self.bot, actor_id, message_id, screen.title, screen.body)
-        markup = InlineKeyboardMarkup(
-            inline_keyboard=[
-                [
-                    InlineKeyboardButton(
-                        text=button.label,
-                        url=button.url,
-                        callback_data=callback_data(view.token, button.action)
-                        if button.action
-                        else None,
-                    )
-                    for button in row
-                ]
-                for row in screen.buttons
-            ]
-        )
         await self.bot.edit_message_reply_markup(
-            chat_id=actor_id, message_id=message_id, reply_markup=markup
+            chat_id=actor_id, message_id=message_id, reply_markup=self.markup(screen, view.token)
         )
         return View(
             view.token,
@@ -101,6 +84,46 @@ class ScreenPublisher:
             view.requires_admin,
             view.created_at,
             view.expires_at,
+        )
+
+    async def prepare(
+        self,
+        actor_id: int,
+        screen: Screen,
+        *,
+        now: datetime,
+        parent_token: str | None = None,
+        requires_admin: bool = False,
+        administrator: bool = False,
+    ) -> View:
+        """Prepare an inert context; specialized content publishers bind after persistence."""
+        self._validate_controls(screen, parent_token)
+        return await self.navigation.create(
+            actor_id,
+            actor_id,
+            screen.state,
+            now=now,
+            parent_token=parent_token,
+            requires_admin=requires_admin,
+            administrator=administrator,
+        )
+
+    @staticmethod
+    def markup(screen: Screen, token: str) -> InlineKeyboardMarkup:
+        return InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(
+                        text=button.label,
+                        url=button.url,
+                        callback_data=callback_data(token, button.action)
+                        if button.action
+                        else None,
+                    )
+                    for button in row
+                ]
+                for row in screen.buttons
+            ]
         )
 
     @staticmethod

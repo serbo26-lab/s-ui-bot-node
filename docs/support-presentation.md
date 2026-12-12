@@ -3,7 +3,8 @@
 The presentation builders use `SupportRepository` and SQL copy. They perform
 no Telegram I/O and do not claim a display simply because a history page was
 constructed. The polling controller and durable presentation worker consume
-these builders in the next integration step.
+these builders; see [support-publication.md](support-publication.md) for the
+integration and its remaining acceptance limits.
 
 ## Directory and identity
 

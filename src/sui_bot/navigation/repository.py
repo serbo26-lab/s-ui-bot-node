@@ -206,17 +206,9 @@ class NavigationRepository:
         if resolved.name != "close":
             raise NavigationUnavailable()
         async with self.database.transaction() as connection:
-            cursor = await connection.execute(
-                "UPDATE navigation_views SET closed_at=? "
-                "WHERE token=? AND actor_id=? AND chat_id=? AND closed_at IS NULL "
-                "AND EXISTS(SELECT 1 FROM navigation_messages WHERE active_token=?)",
-                (to_timestamp(now), resolved.view.token, actor_id, chat_id, resolved.view.token),
-            )
-            if cursor.rowcount != 1:
+            if not await self._is_current(connection, resolved.view):
                 raise NavigationUnavailable()
-            await connection.execute(
-                "DELETE FROM navigation_messages WHERE active_token=?", (resolved.view.token,)
-            )
+            await retire_context(connection, resolved.view.token, now)
 
     async def purge(self, *, now: datetime, limit: int = 200) -> int:
         if type(limit) is not int or not 1 <= limit <= 1000:
@@ -270,3 +262,14 @@ class NavigationRepository:
             from_timestamp(row["created_at"]),
             from_timestamp(row["expires_at"]),
         )
+
+
+async def retire_context(connection: aiosqlite.Connection, token: str, now: datetime) -> None:
+    """Retire an authorized context in the caller's transaction, retaining its history."""
+    cursor = await connection.execute(
+        "UPDATE navigation_views SET closed_at=? WHERE token=? AND closed_at IS NULL",
+        (to_timestamp(now), token),
+    )
+    if cursor.rowcount != 1:
+        raise NavigationUnavailable()
+    await connection.execute("DELETE FROM navigation_messages WHERE active_token=?", (token,))

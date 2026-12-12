@@ -182,6 +182,19 @@ async def test_a_crashed_new_send_becomes_ambiguous_after_lease_and_is_not_resen
         await delivery.repository.finish(claimed, "done", "late", message_id=10, not_before=NOW)
 
 
+async def test_interrupted_send_reconciliation_does_not_depend_on_retaining_delivery_access(
+    delivery,
+):
+    job = await enqueue(delivery)
+    await delivery.repository.claim(job.id, now=NOW)
+    delivery.clock.now += LEASE_TIME
+    delivery.eligible.return_value = False
+    result = await delivery.runner.next(job.id)
+    assert result.phase == "ambiguous"
+    assert result.outcome_code == "interrupted_send"
+    delivery.bot.assert_not_awaited()
+
+
 async def test_a_crashed_fixed_target_edit_is_retried_without_creating_a_new_message(delivery):
     request = EditMessageText(chat_id=42, message_id=10, text="Updated")
     job = await enqueue(delivery, [request])
@@ -204,6 +217,7 @@ async def test_network_and_server_errors_stop_new_sends_with_an_unknown_outcome(
     delivery.bot.side_effect = error_type(request, "synthetic private diagnostic")
     result = await delivery.runner.next(job.id)
     assert result.phase == "ambiguous"
+    assert result.outcome_code == "unknown_outcome"
     row = (await step(delivery, job.id))[0]
     assert row["outcome_code"] == "unknown_outcome"
     assert "private diagnostic" not in json.dumps(row)

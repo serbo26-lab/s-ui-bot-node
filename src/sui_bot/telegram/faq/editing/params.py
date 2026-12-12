@@ -4,7 +4,6 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-HOME = "admin.home"
 MANAGE = "admin.faq"
 DRAFT = "admin.faq.draft"
 SETTINGS = "admin.faq.settings"

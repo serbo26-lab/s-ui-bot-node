@@ -362,6 +362,48 @@ async def test_publisher_validates_size_and_controls_before_network_activity(bro
     browser.bot.send_rich_message.assert_not_awaited()
 
 
+async def test_prepared_specialized_context_is_inert_until_its_delivery_is_persisted_and_bound(
+    browser,
+):
+    state = ViewState(route="support.history", actions={"refresh": {}})
+    screen = Screen(
+        RichText("History"),
+        RichText("x" * 6000),
+        state,
+        ((ScreenButton("Refresh", "refresh"), ScreenButton("Close", "close")),),
+    )
+    view = await browser.publisher.prepare(1, screen, now=NOW)
+    assert view.message_id is None
+    markup = browser.publisher.markup(screen, view.token)
+    data = markup.inline_keyboard[0][0].callback_data
+    assert data == callback_data(view.token, "refresh")
+    assert len(data.encode()) <= 64
+    with pytest.raises(NavigationUnavailable):
+        await browser.publisher.navigation.resolve(data, 1, 1, 10, now=NOW)
+    await browser.publisher.navigation.bind(view.token, 1, 1, 10, now=NOW)
+    resolved = await browser.publisher.navigation.resolve(data, 1, 1, 10, now=NOW)
+    assert resolved.view.state == state
+    browser.bot.send_rich_message.assert_not_awaited()
+    browser.bot.send_message.assert_not_awaited()
+    browser.bot.edit_message_reply_markup.assert_not_awaited()
+
+
+async def test_prepare_rejects_bad_controls_before_saving_an_inert_context(browser):
+    invalid = Screen(
+        RichText("History"),
+        RichText("Body"),
+        ViewState(route="support.history"),
+        ((ScreenButton("Unknown", "unknown"),),),
+    )
+    with pytest.raises(ValueError):
+        await browser.publisher.prepare(1, invalid, now=NOW)
+    async with (
+        browser.database.connect() as connection,
+        connection.execute("SELECT COUNT(*) FROM navigation_views") as cursor,
+    ):
+        assert (await cursor.fetchone())[0] == 0
+
+
 @pytest.mark.parametrize(
     "label,action,url",
     [("", "open", None), ("X", None, None), ("X", "open", "https://example.test")],

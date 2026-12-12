@@ -23,6 +23,7 @@ from sui_bot.telegram.support.copy import SupportCopy
 from sui_bot.telegram.support.params import HistoryParams, route
 
 PAGE_TEXT_BUDGET = 24_000
+PAGE_METHOD_BUDGET = 112
 
 
 def text_methods(recipient_id: int, value: RichText) -> list[TelegramMethod[Any]]:
@@ -105,6 +106,11 @@ class HistoryViews:
         prepared: list[Entry] = []
         for item in selected:
             prepared.append(await self._entry(item))
+        sizes = [len(item.ordinary(actor.user_id)) for item in prepared]
+        while len(prepared) > 1 and sum(sizes) > PAGE_METHOD_BUDGET:
+            prepared.pop(0)
+            selected.pop(0)
+            sizes.pop(0)
         entries = tuple(prepared)
         current = snapshot.ticket
         summary = await self.copy.fill(
@@ -129,6 +135,11 @@ class HistoryViews:
                 ScreenButton(await self.copy.text("support.history.latest"), "latest"),
             )
         )
+        if params.directory_token is not None:
+            actions["directory"] = {}
+            rows.append(
+                (ScreenButton(await self.copy.text("support.history.directory"), "directory"),)
+            )
         if back:
             rows.append((ScreenButton(await self.copy.text("button.back"), "back"),))
         rows.append((ScreenButton(await self.copy.text("button.close"), "close"),))

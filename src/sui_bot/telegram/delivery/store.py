@@ -72,9 +72,11 @@ async def job(connection: aiosqlite.Connection, job_id: str) -> Job:
     if row is None:
         raise DeliveryUnavailable()
     async with connection.execute(
-        "SELECT phase FROM telegram_delivery_steps WHERE job_id=? ORDER BY ordinal", (job_id,)
+        "SELECT phase,outcome_code FROM telegram_delivery_steps WHERE job_id=? ORDER BY ordinal",
+        (job_id,),
     ) as cursor:
-        phases = [item[0] for item in await cursor.fetchall()]
+        steps = list(await cursor.fetchall())
+    phases = [item[0] for item in steps]
     phase: Phase = next((value for value in phases if value != "done"), "done")
     return Job(
         row["id"],
@@ -85,26 +87,16 @@ async def job(connection: aiosqlite.Connection, job_id: str) -> Job:
         phase,
         len(phases),
         phases.count("done"),
+        next((item[1] for item in steps if item[0] != "done"), None),
     )
 
 
 async def claim(connection: aiosqlite.Connection, job_id: str, now: datetime) -> Claim | None:
-    current = await job(connection, job_id)
-    async with connection.execute(
-        "SELECT * FROM telegram_delivery_steps WHERE job_id=? AND phase<>'done' "
-        "ORDER BY ordinal LIMIT 1",
-        (job_id,),
-    ) as cursor:
-        row = await cursor.fetchone()
+    current = await recover(connection, job_id, now)
+    row = await first_step(connection, job_id)
     timestamp = to_timestamp(now)
-    if row is None or row["phase"] in {"failed", "ambiguous"} or row["not_before"] > timestamp:
+    if row is None or row["phase"] != "ready" or row["not_before"] > timestamp:
         return None
-    if row["phase"] == "inflight":
-        if row["lease_until"] > timestamp:
-            return None
-        if row["request_name"] not in FIXED_TARGET:
-            await terminal(connection, job_id, row["ordinal"], "ambiguous", "interrupted_send")
-            return None
     if row["attempts"] >= MAX_ATTEMPTS:
         await terminal(connection, job_id, row["ordinal"], "failed", "attempts_exhausted")
         return None
@@ -125,6 +117,31 @@ async def claim(connection: aiosqlite.Connection, job_id: str, now: datetime) ->
     )
 
 
+async def first_step(connection: aiosqlite.Connection, job_id: str) -> aiosqlite.Row | None:
+    async with connection.execute(
+        "SELECT * FROM telegram_delivery_steps WHERE job_id=? AND phase<>'done' "
+        "ORDER BY ordinal LIMIT 1",
+        (job_id,),
+    ) as cursor:
+        return await cursor.fetchone()
+
+
+async def recover(connection: aiosqlite.Connection, job_id: str, now: datetime) -> Job:
+    current = await job(connection, job_id)
+    row = await first_step(connection, job_id)
+    if row is None or row["phase"] != "inflight" or row["lease_until"] > to_timestamp(now):
+        return current
+    fixed = row["request_name"] in FIXED_TARGET
+    await terminal(
+        connection,
+        job_id,
+        row["ordinal"],
+        "ready" if fixed else "ambiguous",
+        "retry_after_interruption" if fixed else "interrupted_send",
+    )
+    return await job(connection, job_id)
+
+
 async def terminal(
     connection: aiosqlite.Connection, job_id: str, ordinal: int, phase: Phase, code: str
 ) -> None:
@@ -133,6 +150,17 @@ async def terminal(
         "WHERE job_id=? AND ordinal=?",
         (phase, code, job_id, ordinal),
     )
+
+
+async def discard_unstarted(
+    connection: aiosqlite.Connection, job_id: str | None, code: str
+) -> None:
+    if job_id is not None:
+        await connection.execute(
+            "UPDATE telegram_delivery_steps SET phase='failed',outcome_code=? "
+            "WHERE job_id=? AND phase='ready'",
+            (code, job_id),
+        )
 
 
 async def finish(

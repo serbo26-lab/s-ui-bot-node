@@ -14,13 +14,15 @@ from sui_bot.navigation.repository import NavigationRepository
 from sui_bot.prototype.copy import Copy
 from sui_bot.prototype.handlers import router
 from sui_bot.prototype.presenter import MENU, Presenter
+from sui_bot.prototype.support import support_browser
 from sui_bot.storage.database import Database
+from sui_bot.telegram.admin.home import HOME, AdminHome
+from sui_bot.telegram.admin.home import router as admin_router
 from sui_bot.telegram.customers import CustomerMiddleware
 from sui_bot.telegram.faq.controller import FaqController
 from sui_bot.telegram.faq.editing.controller import AdminFaqController
 from sui_bot.telegram.faq.editing.draft_views import DraftViews
-from sui_bot.telegram.faq.editing.params import CONFIRM, DRAFT, HOME, MANAGE, SETTINGS
-from sui_bot.telegram.faq.editing.router import router as admin_faq_router
+from sui_bot.telegram.faq.editing.params import CONFIRM, DRAFT, MANAGE, SETTINGS
 from sui_bot.telegram.faq.editing.screens import AdminFaqScreens
 from sui_bot.telegram.faq.editing.tree_actions import TreeActions
 from sui_bot.telegram.faq.editing.tree_views import TreeViews
@@ -34,6 +36,8 @@ from sui_bot.telegram.navigation import NavigationController
 from sui_bot.telegram.navigation import router as navigation_router
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.serialization import ActorIntake
+from sui_bot.telegram.support.params import ADMIN_DIRECTORY, ADMIN_HISTORY, DIRECTORY, HISTORY
+from sui_bot.telegram.support.router import router as support_router
 from sui_bot.users.repository import CustomerRepository
 
 
@@ -81,9 +85,23 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
         settings.is_administrator,
     )
     admin = AdminFaqController(screens, DraftViews(copy.repository), edits, locks)
+    support, worker = support_browser(bot, database, settings, publisher, locks)
+    home = AdminHome(
+        publisher,
+        copy.repository,
+        settings.is_administrator,
+        {"faq": admin.act, "support": support.from_admin},
+        locks,
+    )
+    dispatcher.startup.register(worker.start)
+    dispatcher.shutdown.register(worker.stop)
     tree = TreeActions(screens)
     navigation.register(FAQ_VIEW, faq.act)
-    navigation.register(HOME, admin.act, requires_admin=True)
+    navigation.register(HOME, home.act, requires_admin=True)
+    for route in (DIRECTORY, HISTORY, ADMIN_DIRECTORY, ADMIN_HISTORY):
+        navigation.register(
+            route, support.act, requires_admin=route in {ADMIN_DIRECTORY, ADMIN_HISTORY}
+        )
     navigation.register(
         MANAGE,
         admin.act,
@@ -103,7 +121,8 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
         )
     )
     dispatcher.include_router(navigation_router(navigation))
-    dispatcher.include_router(admin_faq_router(admin))
+    dispatcher.include_router(admin_router(home))
+    dispatcher.include_router(support_router(support))
     dispatcher.include_router(faq_router(faq))
     dispatcher.include_router(
         input_router(inputs, settings.is_administrator, {FEATURE: admin.capture})

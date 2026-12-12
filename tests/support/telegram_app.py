@@ -40,9 +40,14 @@ class LocalSession(BaseSession):
 
     async def make_request(self, bot, method, timeout=None):
         self.calls.append(method)
-        if method.__api_method__ == "editMessageReplyMarkup":
+        name = method.__api_method__
+        if name == "editMessageReplyMarkup":
             self.markup, self.card_id = method.reply_markup, method.message_id
-        if method.__api_method__ in {"sendMessage", "sendRichMessage"}:
+        if name.startswith("editMessage"):
+            return Message(
+                message_id=method.message_id, date=NOW, chat=Chat(id=method.chat_id, type="private")
+            )
+        if name.startswith("send"):
             self.counter += 1
             return Message(
                 message_id=self.counter, date=NOW, chat=Chat(id=method.chat_id, type="private")
@@ -107,7 +112,9 @@ class Harness:
         )
         rich = getattr(method, "rich_message", None)
         if rich is not None:
-            return "\n".join(block.text for block in rich.blocks if hasattr(block, "text"))
+            return "\n".join(
+                rich_text(block.text) for block in rich.blocks if hasattr(block, "text")
+            )
         return method.text
 
     async def article(self, title, *, parent=0, **kwargs):
@@ -141,6 +148,14 @@ class Harness:
     async def manage(self):
         await self.text("/admin")
         await self.click("faq")
+
+
+def rich_text(value):
+    if isinstance(value, str):
+        return value
+    if isinstance(value, list):
+        return "".join(rich_text(item) for item in value)
+    return rich_text(getattr(value, "text", ""))
 
 
 async def create_harness(tmp_path: Path) -> Harness:

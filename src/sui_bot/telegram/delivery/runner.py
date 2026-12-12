@@ -37,7 +37,7 @@ class DeliveryRunner:
         self.bot, self.repository, self.eligible, self.clock = bot, repository, eligible, clock
 
     async def next(self, job_id: str) -> Job:
-        current = await self.repository.get(job_id)
+        current = await self.repository.recover(job_id, now=self.clock())
         if not await self.eligible(current):
             return current
         claim = await self.repository.claim(job_id, now=self.clock())
