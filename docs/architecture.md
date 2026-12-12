@@ -119,7 +119,9 @@ feature-specific router. FAQ and support use that one root screen. Read-only
 support history has an explicitly composed publication worker, sharing update
 actor locks and the durable Telegram delivery ledger. Worker lifecycle belongs
 to dispatcher startup/shutdown; importing or composing the application performs
-no recovery calls and starts no tasks.
+no recovery calls and starts no tasks. Bounded automatic closure is a separate
+worker operation, paced every 30 seconds. Closure, sender recovery and history
+publication isolate failures so one operation cannot starve the others.
 
 Database connection acquisition is shielded from caller cancellation until the
 worker thread returns ownership of the actual SQLite handle. A cancelled opener

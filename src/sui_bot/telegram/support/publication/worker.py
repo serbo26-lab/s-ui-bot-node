@@ -16,9 +16,11 @@ class PublicationWorker:
         publisher: HistoryPublisher,
         *,
         before_tick: Callable[[], Awaitable[bool]] | None = None,
+        maintenance: Callable[[], Awaitable[bool]] | None = None,
     ) -> None:
         self.publisher = publisher
         self.before_tick = before_tick
+        self.maintenance = maintenance
         self.task: asyncio.Task[None] | None = None
         self._failed = False
 
@@ -44,12 +46,14 @@ class PublicationWorker:
             await asyncio.sleep(1)
 
     async def cycle(self) -> None:
-        code = "item_failure"
-        try:
-            ready = await self.before_tick() if self.before_tick is not None else True
-            failed = await self.publisher.tick() is False or not ready
-        except Exception as error:
-            failed, code = True, type(error).__name__
+        failed, code = False, "item_failure"
+        for operation in (self.maintenance, self.before_tick, self.publisher.tick):
+            if operation is None:
+                continue
+            try:
+                failed = await operation() is False or failed
+            except Exception as error:
+                failed, code = True, type(error).__name__
         if failed and not self._failed:
             LOGGER.error(
                 "Support presentation recovery failed; pending work was retained (%s)", code
