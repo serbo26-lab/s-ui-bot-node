@@ -51,6 +51,7 @@ def from_row(row: aiosqlite.Row) -> Publication:
         row["cleanup_job"],
         row["shown_message_id"],
         row["replaces_token"],
+        row["refresh_source_token"] is not None,
     )
 
 
@@ -148,7 +149,10 @@ class PresentationRepository:
         cancel_label: str | None = None,
         replaces_token: str | None = None,
         source: PublicationSource | None = None,
+        mark_seen: bool = True,
     ) -> Publication:
+        if type(mark_seen) is not bool:
+            raise ValueError("An explicit display receipt choice is required")
         params = frame_params(view, footer, frame)
         native = frame.native() if params.presentation == "native" else None
         primary = None
@@ -225,7 +229,7 @@ class PresentationRepository:
             await connection.execute(
                 "INSERT INTO support_presentations(view_token,footer_token,actor_id,ticket_id,"
                 "original_message_id,requires_admin,phase,primary_job,fallback_job,markup_json,"
-                "displayed_json,replaces_token) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) "
+                "displayed_json,replaces_token,mark_seen) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) "
                 "ON CONFLICT(view_token) DO NOTHING",
                 (
                     view.token,
@@ -242,6 +246,7 @@ class PresentationRepository:
                         [[item.message_id, item.content_revision] for item in frame.displayed]
                     ),
                     replaces_token,
+                    mark_seen,
                 ),
             )
             if source is not None:
@@ -321,7 +326,8 @@ class PresentationRepository:
                 return from_row(row)
             delivered = await confirmed_delivery(connection, row)
             displayed = tuple(Displayed(*item) for item in json.loads(row["displayed_json"]))
-            await display.record(connection, actor, row["ticket_id"], displayed, now)
+            if row["mark_seen"]:
+                await display.record(connection, actor, row["ticket_id"], displayed, now)
             for column in ("primary_job", "fallback_job", "controls_job"):
                 if row[column] != delivered.id:
                     await store.discard_unstarted(connection, row[column], "not_selected")

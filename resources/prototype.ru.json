@@ -149,6 +149,7 @@
   "support.input.inline.invalid": {"text": "⚠️ Формат не принят · Подсказка"},
   "support.notice.title.message": {"text": "💬 Новое сообщение в поддержке"},
   "support.notice.body.message": {"text": "Обращение #{ticket}\nТема: {subject}\nПользователь: {tgid}\nНовых сообщений: {unseen}\n{date}"},
+  "support.notice.body.message.displayed": {"text": "Обращение #{ticket}\nТема: {subject}\nПользователь: {tgid}\nСообщения доступны в переписке.\n{date}"},
   "support.notice.title.auto_close": {"text": "✅ Обращение закрыто автоматически"},
   "support.notice.body.auto_close": {"text": "Обращение #{ticket}\nТема: {subject}\nМы не получили ответа в течение 48 часов и закрыли обращение. Вся переписка сохранена. Откройте её, чтобы продолжить через переоткрытие обращения.\n{date}"},
   "support.notice.open": {"text": "Открыть обращение"},

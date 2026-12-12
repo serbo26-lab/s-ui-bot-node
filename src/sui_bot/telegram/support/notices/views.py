@@ -16,14 +16,18 @@ class NoticeViews:
     async def build(self, intent: Intent, actor: Actor) -> Screen:
         ticket = await self.support.get(actor, intent.ticket_id)
         kind = intent.kind
+        unseen = await self.support.unseen(actor, ticket.id)
+        body = "support.notice.body." + kind
+        if kind == "message" and unseen == 0:
+            body += ".displayed"
         return Screen(
             await self.copy.content.get("support.notice.title." + kind),
             await self.copy.fill(
-                "support.notice.body." + kind,
+                body,
                 ticket=str(ticket.id),
                 subject=ticket.subject or await self.copy.text("support.subject.missing"),
                 tgid=user_reference(ticket.user_id),
-                unseen=str(await self.support.unseen(actor, ticket.id)),
+                unseen=str(unseen),
                 date=await self.copy.stamp(intent.created_at),
             ),
             ViewState(

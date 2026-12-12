@@ -1,6 +1,15 @@
 """Resolve each public intent once and retain each recipient's delivery outcome."""
 
 SCHEMA = (
+    "ALTER TABLE support_presentations ADD COLUMN mark_seen INTEGER NOT NULL DEFAULT 1 "
+    "CHECK(mark_seen IN (0,1))",
+    "ALTER TABLE support_presentations ADD COLUMN refresh_source_token TEXT",
+    "CREATE UNIQUE INDEX support_one_history_refresh "
+    "ON support_presentations(refresh_source_token) WHERE refresh_source_token IS NOT NULL",
+    "CREATE TABLE support_inline_refreshes ("
+    "form_id TEXT PRIMARY KEY REFERENCES support_forms(id),"
+    "context_token TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>0),"
+    "job_id TEXT NOT NULL UNIQUE REFERENCES telegram_delivery_jobs(id))",
     "CREATE TABLE support_notice_resolutions ("
     "intent_id INTEGER PRIMARY KEY REFERENCES support_delivery_intents(id),"
     "resolved_at INTEGER NOT NULL)",

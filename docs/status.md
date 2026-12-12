@@ -858,3 +858,20 @@ The notification worker is now composed in this candidate. Incoming automatic
 history refresh, final broad integration, exact CI/Sonar and dedicated live
 acceptance remain unfinished. Test runtime stays on schema 13 / `ad1831e`;
 candidate migration 14 is not deployed. Overall verified progress remains 56%.
+
+Automatic native history refresh and inline body refresh are implemented in the
+PR #33 candidate. Automatic work does not advance unseen-message receipts. A
+normal refresh atomically selects one replacement against its exact source;
+inline work keeps the form and frozen controls. Both use shared delivery leases
+and actor locks. Ordinary/unsupported histories keep their content and rely on
+the separate notice/Open path. Source validation revision `44ae17e` passed full
+Python quality CI and Sonar with zero unresolved findings before these newer
+refresh changes. Focused refresh tests are running; final CI/Sonar, composed
+regressions and real dedicated acceptance remain required. Migration 14 stays
+undeployed, and verified overall progress stays at 56%.
+
+All 18 focused normal/inline refresh cases pass, including same-card input,
+unseen preservation, revision ordering, late album files, restart, transaction
+rollback, access loss, expiry and unrelated target reuse. The album assertion
+inspects the actual rendered media references rather than treating a photo as
+visible text. Broader compatibility and final CI/Sonar remain pending.

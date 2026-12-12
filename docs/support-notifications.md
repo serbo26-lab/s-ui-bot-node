@@ -2,8 +2,8 @@
 
 Status: under development. Audience resolution, frozen plans and known-result
 control/replacement transitions and authorized delivery are implemented. The
-application worker and Open are wired in the candidate. Incoming history refresh
-remains unfinished. Migration 14 is undeployed; final integration, CI/Sonar and
+application worker, Open and incoming history refresh are wired in the candidate.
+Migration 14 is undeployed; final integration, CI/Sonar and
 live acceptance remain required before this workflow is ready.
 
 Public messages already commit a delivery intent with their original history.
@@ -67,6 +67,35 @@ restart, transaction rollback, another administrator's rejected callback and
 closing an alert during an active reply. Existing sender/inline regressions
 also pass after introducing the shared source boundary. Full CI and live proof
 for this candidate remain pending.
+
+## Incoming history and ongoing input
+
+A confirmed native history can be edited automatically when its ticket or a
+displayed album revision changes. The replacement selects one frozen plan and
+compares the exact active source in the publication transaction. Recovery
+resumes that plan rather than selecting another one. The rendered page retains
+its directory, position and role. An unsupported body is left intact; a rejected
+automatic native edit never starts an unsolicited multi-message fallback.
+
+Automatic presentation retains exact accessible rendered-message references but
+does not advance displayed-message receipts. A new counterpart notice is still
+sent. Opening history explicitly advances only the records actually presented;
+notifications never claim a Telegram read receipt. If those records have already
+been explicitly displayed when a queued notice resolves, SQL copy omits the
+zero unseen count without suppressing the event.
+
+While a reply or internal note is being entered, the form token, input context
+and original history remain unchanged. A persisted fixed-target native edit
+uses the current form's confirmed frozen keyboard. Each attempt rechecks the
+form, ticket, actor, role, expiry and actual navigation binding. A pending edit
+finishes or reaches a terminal result before another revision is selected.
+Cancellation or unrelated navigation stops obsolete unsent edits. Late album
+parts refresh the same logical message without generating another notice.
+
+Ordinary history consists of multiple independently sent messages and is kept
+intact during incoming events. Its notice offers the existing complete Open
+path. It is never silently replaced with a shortened native rendering, and an
+automatic edit does not create another footer or discard files.
 
 Required remaining behavior:
 
