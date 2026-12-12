@@ -4,6 +4,7 @@ from pydantic import JsonValue
 
 from sui_bot.content.models import RichText
 from sui_bot.content.repository import ContentRepository
+from sui_bot.faq.models import Entry
 from sui_bot.faq.repository import FaqRepository
 from sui_bot.navigation.models import ViewState
 from sui_bot.telegram.faq.editing.params import HOME, MANAGE, ManageParams
@@ -45,15 +46,7 @@ class ManagementViews:
             action = "open_" + str(entry.id)
             actions[action] = {"entry_id": entry.id}
             rows.append((ScreenButton(entry.title, action),))
-        for name in ("title", "body", "url", "add_page", "add_link", "refresh"):
-            if name == "title" and params.entry_id == 0:
-                continue
-            if name == "url" and page.entry.url is None:
-                continue
-            if name == "body" and page.entry.url is not None:
-                continue
-            if name.startswith("add_") and page.entry.url is not None:
-                continue
+        for name in self._entry_actions(page.entry):
             actions[name] = {}
             rows.append((ScreenButton(await self.label("faq.edit." + name), name),))
         controls = []
@@ -76,3 +69,10 @@ class ManagementViews:
             ViewState(route=MANAGE, params=current.model_dump(), actions=actions),
             tuple(rows),
         )
+
+    @staticmethod
+    def _entry_actions(entry: Entry) -> list[str]:
+        if entry.url is not None:
+            return ["title", "url", "refresh"]
+        prefix = ["title"] if entry.id else []
+        return prefix + ["body", "add_page", "add_link", "refresh"]

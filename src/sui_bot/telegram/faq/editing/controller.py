@@ -152,7 +152,6 @@ class AdminFaqController:
 
     async def _begin(self, action: ResolvedAction, params: ManageParams) -> None:
         kind = EditKind.ROOT if params.entry_id == 0 else EditKind.UPDATE
-        selected = EditField.BODY
         if action.name.startswith("add_"):
             kind = EditKind.CREATE_PAGE if action.name == "add_page" else EditKind.CREATE_LINK
             selected = EditField.TITLE

@@ -71,7 +71,8 @@ class NavigationController:
                     await self.before_action(action)
                 alert = await destination.handler(action, query.data or "", message.message_id)
             except NavigationUnavailable, ValidationError:
-                alert = (await self.content.get("navigation.unavailable")).text
+                unavailable = await self.content.get("navigation.unavailable")
+                alert = unavailable.text
             await query.answer(alert, show_alert=alert is not None)
 
 
