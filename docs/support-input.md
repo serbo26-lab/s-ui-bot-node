@@ -66,4 +66,13 @@ timer or guessed last file.
 Original-input cleanup and counterpart notification delivery remain unfinished.
 All repository fixtures are invented; production data and operational acceptance
 records remain outside Git. Migration 12 is already deployed on the test host
-and stays immutable; migration 13 is not deployed by this working branch.
+and stays immutable. Migration 13 was subsequently deployed with runtime
+`f76690b` and must also remain unchanged.
+
+That dedicated runtime passed real topic/message creation with native bold
+entities, a reply after service restart and an administrative private note.
+All three saved forms had complete sender presentations; no current input
+remained. Prompt cleanup was observed, original messages were retained, note
+privacy was checked through an owner-scoped read and FAQ rows were unchanged.
+Live incoming albums and mobile rendering remain unverified. Dispatcher tests
+cover late album enrichment, unrelated input isolation and revision refresh.

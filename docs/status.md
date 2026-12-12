@@ -646,3 +646,26 @@ also exposed a SQLite open-cancellation warning: connection acquisition and clos
 now preserve resource ownership through cancellation, with a real worker-thread
 regression and transaction rollback check. Exact final checks and live form
 acceptance remain pending; this is not additional completed-scenario credit.
+
+Final local verification passed 710 tests at 95.65% statement/branch coverage
+without the SQLite resource warning. Fifty-seven focused cancellation,
+migration, sender and publication cases passed after the fixes. Head `f76690b`
+passed Python quality, SonarCloud analysis, an OK gate and zero unresolved
+findings, then ran on the dedicated test host.
+
+Live API/Desktop acceptance created a ticket from a topic and a bold-formatted
+message. A reply prompt survived a real service restart and saved one reply to
+the same ticket. An administrative note was saved and shown privately; an
+owner-scoped history read excluded it, no public-answer deadline was introduced
+and no counterpart intent was created for the note. All three sender
+presentations completed and input contexts finished. Known bot prompts were
+removed after display, while originals remained. The synthetic tickets were
+closed after verification. FAQ rows and the test panel were unchanged; the
+service had zero automatic restarts. Migration 13 is now deployed and immutable.
+Mobile and live incoming-album acceptance were not performed; late-part routing
+and displayed-revision refresh have dispatcher coverage.
+
+The remaining PR changes record this evidence only. Exact final CI/Sonar remain
+required before merge. Search, lifecycle UI, counterpart delivery, source-input
+cleanup and complete support acceptance are still pending. Overall verified
+progress stays at 56%.
