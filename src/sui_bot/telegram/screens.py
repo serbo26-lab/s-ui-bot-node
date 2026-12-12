@@ -106,13 +106,13 @@ class ScreenPublisher:
     @staticmethod
     def _validate_controls(screen: Screen, parent_token: str | None) -> None:
         # Validate all controls before sending or changing the current binding.
+        allowed = set(screen.state.actions) | {"close"}
+        if parent_token is not None:
+            allowed.add("back")
         for row in screen.buttons:
             for button in row:
-                if button.action is not None and button.action not in screen.state.actions:
-                    if button.action not in {"back", "close"}:
-                        raise ValueError("Screen button has no registered action")
-                    if button.action == "back" and parent_token is None:
-                        raise ValueError("A Back button requires an actual origin")
+                if button.action is not None and button.action not in allowed:
+                    raise ValueError("Screen button has no registered action or origin")
 
     async def close(
         self, data: str, actor_id: int, message_id: int, *, now: datetime, administrator: bool
