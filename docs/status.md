@@ -785,3 +785,13 @@ errors. The focused set covers exact deadlines, waiting-party exclusions,
 public/private deadline changes, pacing, bounded continuation, restart,
 concurrent workers and independent recovery after failure. Required CI/Sonar
 and real polling acceptance remain pending.
+
+PR #32 runtime `ad1831e` passed full Python quality CI, SonarCloud, an OK gate
+and zero unresolved findings before dedicated deployment. The real background
+worker closed a due synthetic ticket, preserved waiting-administrator and
+recent-answer tickets, then survived a real restart with one system record and
+one owner-only closure intent. History and FAQ were preserved; all synthetic
+fixtures were closed after acceptance. Initial deployment had zero automatic
+restarts and the panel was unchanged. Final documentation checks/merge remain
+required. Overall verified progress remains 56%; notification delivery is still
+unfinished.
