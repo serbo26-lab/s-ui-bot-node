@@ -109,7 +109,7 @@ The branch must pass CI/Sonar and live test-bot verification before merge.
 
 Runtime head `e139bf2` passed Linux CI and Sonar with zero open issues and was
 deployed to the designated test host. Local tests: 116 passed, 99.51%
-statement/branch coverage. Service initial PID 2561854, zero restarts, no
+statement/branch coverage. The service had zero automatic restarts and no
 error-priority journal entries. A real formatted SQL FAQ edit retained bold,
 URL and Python code entities and its contextual return; Desktop rendering
 was inspected. Original FAQ content was restored with revision checks. The
@@ -757,3 +757,12 @@ pass: same-card reply/note/help/cancel, original entities, invalid media, crash
 before controls, restart, revoked/expired/cancelled work, exact source takeover,
 owner/admin scope and retained ordinary companions during delayed replacement.
 Formatting, Ruff and strict mypy pass. Overall progress remains 56%.
+
+PR #31 code `b980ca2` passed full Python quality CI, SonarCloud, an OK gate and
+zero unresolved findings before dedicated deployment. API/Desktop acceptance
+kept the same history message through Reply, a real restart, one saved public
+reply and cancelled note input. SQL confirmed one completed sender presentation,
+no duplicate answer or cancelled note message, preserved original history/FAQ,
+and finished input. The synthetic ticket was closed afterward. Deployment had
+zero automatic restarts; panel and production resources were unchanged. Final
+documentation checks remain required. Overall verified progress stays at 56%.

@@ -85,8 +85,13 @@ entry screen. Posting still records a user message and does not start the
 48-hour administrator-reply deadline. An owner-scoped entry never gains note
 visibility just because the actor is also a configured administrator.
 
-These additions are undergoing focused integration and require CI/Sonar and
-dedicated live acceptance. They do not yet authorize deleting original input.
+Code revision `b980ca2` passed required CI/Sonar and dedicated API/Desktop
+acceptance. The same history message retained its body during input, survived a
+real restart, accepted one public reply, and restored ordinary controls. Starting
+and cancelling a note added no message. SQL confirmed one completed sender
+presentation, preserved pre-existing history and FAQ, and finished input. The
+test panel was unchanged. This does not yet authorize deleting original input
+or establish mobile/independent-account acceptance.
 All repository fixtures are invented; production data and operational acceptance
 records remain outside Git. Migration 12 is already deployed on the test host
 and stays immutable. Migration 13 was subsequently deployed with runtime
