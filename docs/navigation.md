@@ -117,3 +117,13 @@ FAQ uses this registration metadata for its edit prompt and input-start actions.
 Its existing input ownership, restart, stale-update and menu-cancellation
 regressions remain the acceptance boundary. New features declare their own
 metadata instead of adding another conditional to the composition root.
+
+## Preparing specialized content
+
+`ScreenPublisher.prepare` validates registered controls and persists an inert
+navigation context without Telegram I/O or a message binding. A specialized
+publisher can first persist its complete delivery plan and only then activate
+the known target binding. `markup` creates the same opaque callback controls
+used by ordinary screens. An unbound prepared view cannot authorize a callback.
+The ordinary `show` path retains its complete-message size check and binding
+sequence and uses these shared helpers internally.

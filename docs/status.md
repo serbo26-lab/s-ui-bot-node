@@ -565,3 +565,7 @@ unavailable media, system events and timezone output. Ruff, formatting and stric
 mypy pass. Required CI/Sonar remain pending. The polling controllers, durable
 presentation worker and complete live support scenario remain unfinished.
 Verified overall progress stays at 56%.
+
+PR #25 merged at `38a36fa` after exact head `26cacd9` passed both required
+checks, an OK quality gate and zero unresolved findings. Twenty-five focused
+presentation regressions passed after the final asynchronous-loop correction.
