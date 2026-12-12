@@ -230,18 +230,11 @@ class PresentationRepository:
                 raise NavigationUnavailable()
             if row["phase"] == "complete":
                 return from_row(row)
-            if row["phase"] not in {"primary", "controls"}:
-                raise NavigationUnavailable()
-            token = row["footer_token"] if row["phase"] == "controls" else row["view_token"]
-            message_id = row["shown_message_id"] or row["original_message_id"]
-            await active(connection, row, token, message_id)
-            job_id = row["controls_job"] if row["phase"] == "controls" else row["primary_job"]
-            if job_id is None or (await store.job(connection, job_id)).phase != "done":
-                raise NavigationUnavailable()
+            delivered = await confirmed_delivery(connection, row)
             displayed = tuple(Displayed(*item) for item in json.loads(row["displayed_json"]))
             await display.record(connection, actor, row["ticket_id"], displayed, now)
             for column in ("primary_job", "fallback_job", "controls_job"):
-                if row[column] != job_id:
+                if row[column] != delivered.id:
                     await store.discard_unstarted(connection, row[column], "not_selected")
             cleanup = None
             if row["phase"] == "controls":
@@ -263,6 +256,21 @@ class PresentationRepository:
                 ),
             )
             return from_row(await find(connection, view.token))
+
+
+async def confirmed_delivery(connection: aiosqlite.Connection, row: aiosqlite.Row) -> Job:
+    if row["phase"] not in {"primary", "controls"}:
+        raise NavigationUnavailable()
+    token = row["footer_token"] if row["phase"] == "controls" else row["view_token"]
+    message_id = row["shown_message_id"] or row["original_message_id"]
+    await active(connection, row, token, message_id)
+    job_id = row["controls_job"] if row["phase"] == "controls" else row["primary_job"]
+    if job_id is None:
+        raise NavigationUnavailable()
+    delivered = await store.job(connection, job_id)
+    if delivered.phase != "done":
+        raise NavigationUnavailable()
+    return delivered
 
 
 async def active(
