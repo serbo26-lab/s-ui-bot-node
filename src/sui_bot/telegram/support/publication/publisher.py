@@ -115,18 +115,21 @@ class HistoryPublisher:
                 try:
                     current, progressed = await self.advance.step(current)
                 except NavigationUnavailable, TicketUnavailable:
-                    for job_id in (current.primary_job, current.fallback_job, current.controls_job):
-                        if job_id is not None:
-                            await self.delivery.recover(job_id, now=self.clock())
-                    stopped = await self.repository.move(token, "abandoned")
-                    await self._discard_partial(stopped)
-                    return stopped
+                    return await self._abandon(current)
                 if current.phase in {"failed", "ambiguous", "abandoned"}:
                     await self._discard_partial(current)
                     return current
                 if not progressed:
                     return current
             return await self.repository.get(token)
+
+    async def _abandon(self, publication: Publication) -> Publication:
+        for job_id in (publication.primary_job, publication.fallback_job, publication.controls_job):
+            if job_id is not None:
+                await self.delivery.recover(job_id, now=self.clock())
+        stopped = await self.repository.move(publication.token, "abandoned")
+        await self._discard_partial(stopped)
+        return stopped
 
     async def _discard_partial(self, publication: Publication) -> None:
         await self.artifacts.release(

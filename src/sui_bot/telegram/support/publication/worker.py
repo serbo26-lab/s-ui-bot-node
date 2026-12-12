@@ -19,7 +19,9 @@ class PublicationWorker:
         if self.task is not None:
             raise RuntimeError("The support publication worker is already running")
         self._failed = False
-        self.task = asyncio.create_task(self._run(), name="support-publication")
+        started = asyncio.Event()
+        self.task = asyncio.create_task(self._run(started), name="support-publication")
+        await started.wait()
 
     async def stop(self) -> None:
         if self.task is not None:
@@ -28,7 +30,8 @@ class PublicationWorker:
                 await self.task
             self.task = None
 
-    async def _run(self) -> None:
+    async def _run(self, started: asyncio.Event) -> None:
+        started.set()
         while True:
             await self.cycle()
             await asyncio.sleep(1)

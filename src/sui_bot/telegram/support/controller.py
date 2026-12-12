@@ -68,7 +68,7 @@ class SupportController:
                 )
         await query.answer()
 
-    async def from_admin(self, action: ResolvedAction, data: str, message_id: int) -> str | None:
+    async def from_admin(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
         if not self.administrator(action.view.actor_id):
             raise NavigationUnavailable()
         await self._directory(
