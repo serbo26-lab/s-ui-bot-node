@@ -5,7 +5,6 @@ from datetime import UTC, datetime
 
 from aiogram.types import Message, Update
 
-from sui_bot.content.models import Entity, RichText
 from sui_bot.faq.editing.interaction import FaqInputs
 from sui_bot.faq.editing.models import DraftUnavailable, EditDraft, EditField, EditKind
 from sui_bot.faq.models import FaqConflict, FaqInvalid, FaqUnavailable
@@ -16,6 +15,7 @@ from sui_bot.telegram.content import send_text
 from sui_bot.telegram.faq.editing.draft_views import DraftViews
 from sui_bot.telegram.faq.editing.params import DRAFT, HOME, DraftParams, ManageParams
 from sui_bot.telegram.faq.editing.screens import AdminFaqScreens
+from sui_bot.telegram.incoming import message_text
 from sui_bot.telegram.locks import ActorLocks
 
 
@@ -188,18 +188,6 @@ class AdminFaqController:
             raise NavigationUnavailable()
         return action.source_update_id
 
-    @staticmethod
-    def _text(message: Message) -> RichText:
-        if message.text is None:
-            raise ValueError("A text message must answer the current prompt")
-        return RichText(
-            message.text,
-            tuple(
-                Entity.from_dict(entity.model_dump(mode="json", exclude_none=True))
-                for entity in message.entities or ()
-            ),
-        )
-
     async def capture(
         self, message: Message, input_context: InputContext, event_update: Update
     ) -> None:
@@ -212,7 +200,7 @@ class AdminFaqController:
                     input_context,
                     event_update.update_id,
                     message.message_id,
-                    lambda: self._text(message),
+                    lambda: message_text(message),
                     now=datetime.now(UTC),
                 )
                 if result.invalid:
