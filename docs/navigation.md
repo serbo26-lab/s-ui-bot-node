@@ -127,3 +127,11 @@ the known target binding. `markup` creates the same opaque callback controls
 used by ordinary screens. An unbound prepared view cannot authorize a callback.
 The ordinary `show` path retains its complete-message size check and binding
 sequence and uses these shared helpers internally.
+
+`remember_return` attaches a prepared return target to an already known,
+currently authorized source message without replacing its active binding.
+It does not claim that the return screen was displayed. Actor, chat, role,
+expiry and the current source are checked in the transaction. A specialized
+publication source can then bind its selected history plan atomically, retaining
+that directory target for Back. The stored return context cannot authorize a
+callback until it is explicitly made current by a later screen publication.

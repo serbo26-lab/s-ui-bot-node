@@ -17,6 +17,8 @@ SCHEMA = (
         send_job TEXT NOT NULL UNIQUE REFERENCES telegram_delivery_jobs(id),
         controls_job TEXT UNIQUE REFERENCES telegram_delivery_jobs(id),
         cleanup_job TEXT UNIQUE REFERENCES telegram_delivery_jobs(id),
+        publication_token TEXT UNIQUE REFERENCES support_presentations(view_token),
+        directory_token TEXT,
         message_id INTEGER CHECK(message_id>0),
         created_at INTEGER NOT NULL,
         completed_at INTEGER,

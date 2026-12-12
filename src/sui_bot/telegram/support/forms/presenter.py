@@ -7,6 +7,7 @@ from sui_bot.navigation.models import NavigationUnavailable
 from sui_bot.support.models import Actor, TicketUnavailable
 from sui_bot.telegram.support.forms.controls import FormControls
 from sui_bot.telegram.support.forms.intents import SenderIntent, SenderIntents
+from sui_bot.telegram.support.forms.source import FormSource
 from sui_bot.telegram.support.params import ADMIN_DIRECTORY, DIRECTORY, HistoryParams
 from sui_bot.telegram.support.publication.models import Publication
 from sui_bot.telegram.support.publication.publisher import HistoryPublisher
@@ -81,7 +82,7 @@ class SenderPresenter:
             origin.message_id,
             parent_token=origin.token,
             replaces_token=origin.token,
-            source_form_id=intent.form_id,
+            source=FormSource(intent.form_id),
         )
 
     async def tick(self) -> bool:

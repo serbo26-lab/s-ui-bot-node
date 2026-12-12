@@ -43,6 +43,7 @@ from sui_bot.telegram.support.forms.albums import router as album_router
 from sui_bot.telegram.support.forms.views import ADMIN_FORM, FORM
 from sui_bot.telegram.support.lifecycle import ADMIN_CONFIRM
 from sui_bot.telegram.support.lifecycle import CONFIRM as SUPPORT_CONFIRM
+from sui_bot.telegram.support.notices.models import ADMIN_NOTICE, NOTICE
 from sui_bot.telegram.support.params import ADMIN_DIRECTORY, ADMIN_HISTORY, DIRECTORY, HISTORY
 from sui_bot.telegram.support.router import router as support_router
 from sui_bot.telegram.support.search import ADMIN_SEARCH, SEARCH
@@ -127,6 +128,10 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
     for selected in (SUPPORT_CONFIRM, ADMIN_CONFIRM):
         navigation.register(
             selected, support_feature.lifecycle.act, requires_admin=selected == ADMIN_CONFIRM
+        )
+    for selected in (NOTICE, ADMIN_NOTICE):
+        navigation.register(
+            selected, support_feature.notices.act, requires_admin=selected == ADMIN_NOTICE
         )
     for selected in (SEARCH, ADMIN_SEARCH):
         navigation.register(

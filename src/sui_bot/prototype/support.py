@@ -24,6 +24,8 @@ from sui_bot.telegram.support.forms.presenter import SenderPresenter
 from sui_bot.telegram.support.forms.views import FormViews
 from sui_bot.telegram.support.history import HistoryViews
 from sui_bot.telegram.support.lifecycle import LifecycleController
+from sui_bot.telegram.support.notices.controller import NoticeController
+from sui_bot.telegram.support.notices.publisher import NoticePublisher
 from sui_bot.telegram.support.publication.publisher import HistoryPublisher
 from sui_bot.telegram.support.publication.worker import PublicationWorker
 from sui_bot.telegram.support.search import SearchController
@@ -85,11 +87,16 @@ def compose_support(
         restore,
         forms,
     )
+    notices = NoticePublisher(histories, lambda: settings.administrators)
     return SupportFeature(
         browser,
         PublicationWorker(
-            histories, before_tick=sender.tick, maintenance=SupportClosure(support).tick
+            histories,
+            before_tick=sender.tick,
+            maintenance=SupportClosure(support).tick,
+            notifications=notices.tick,
         ),
         SearchController(browser, inputs),
         LifecycleController(browser),
+        NoticeController(browser, notices),
     )

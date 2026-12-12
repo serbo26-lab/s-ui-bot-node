@@ -25,9 +25,19 @@ def has_native(calls):
 
 async def settle(app):
     worker = app.dispatcher.startup.handlers[0].callback.__self__
+    focused = app.session.card_id
     for _ in range(16):
         await worker.cycle()
         if not await worker.publisher.repository.pending(now=worker.publisher.clock()):
+            async with (
+                app.database.connect() as connection,
+                connection.execute(
+                    "SELECT 1 FROM navigation_messages WHERE actor_id=1 AND message_id=?",
+                    (focused,),
+                ) as cursor,
+            ):
+                if await cursor.fetchone() is not None:
+                    app.session.focus(focused)
             return
     raise AssertionError("Synthetic history did not finish its bounded delivery plan")
 

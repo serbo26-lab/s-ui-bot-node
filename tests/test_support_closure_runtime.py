@@ -68,7 +68,10 @@ async def test_real_composition_closes_at_the_48_hour_boundary_with_one_owner_in
     history = await runtime.support.history(Actor(100), identifier)
     assert history[-1].body.text == "support.event.auto_closed"
     assert history[-1].created_at == runtime.clock.now
-    assert runtime.app.session.calls == []
+    alerts = [
+        call.text for call in runtime.app.session.calls if call.__api_method__ == "sendMessage"
+    ]
+    assert all("закрыто автоматически" not in text for text in alerts)
 
 
 async def test_waiting_administrator_ticket_is_not_closed_by_old_age(runtime):

@@ -17,6 +17,7 @@ from sui_bot.support.forms.store import FEATURE, cancel_context
 from sui_bot.support.models import Actor, Payload
 from sui_bot.telegram.support.forms.intents import SenderIntents
 from sui_bot.telegram.support.forms.presenter import SenderPresenter
+from sui_bot.telegram.support.forms.source import FormSource
 from sui_bot.telegram.support.params import HistoryParams
 from tests.test_support_publication import ADMIN, NOW
 from tests.test_support_publication import publication as publication
@@ -58,7 +59,7 @@ async def show(application, value, *, actor=ADMIN, before=None):
         actor,
         HistoryParams(ticket_id=value.ticket_id, before=before),
         10,
-        source_form_id=value.id,
+        source=FormSource(value.id),
     )
 
 

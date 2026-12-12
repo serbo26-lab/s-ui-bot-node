@@ -25,10 +25,12 @@ from sui_bot.telegram.delivery.scheduling import PUBLICATION_JOB, RUNNABLE, WORK
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.support.forms import intents as sender_intents
 from sui_bot.telegram.support.history import HistoryScreen
+from sui_bot.telegram.support.notices import source as notice_source
 from sui_bot.telegram.support.params import HistoryParams
 from sui_bot.telegram.support.publication import artifacts
 from sui_bot.telegram.support.publication.models import Publication, PublicationPhase
 from sui_bot.telegram.support.publication.replacement import deactivate_replaced
+from sui_bot.telegram.support.publication.source import PublicationSource
 
 SCOPE = "support.presentation"
 EMPTY_MARKUP = InlineKeyboardMarkup(inline_keyboard=[])
@@ -145,15 +147,15 @@ class PresentationRepository:
         loading: RichText | None = None,
         cancel_label: str | None = None,
         replaces_token: str | None = None,
-        source_form_id: str | None = None,
+        source: PublicationSource | None = None,
     ) -> Publication:
         params = frame_params(view, footer, frame)
         native = frame.native() if params.presentation == "native" else None
         primary = None
         async with self.database.transaction() as connection:
             await source_contexts(connection, view, footer, now)
-            if source_form_id is not None:
-                known = await sender_intents.existing(connection, source_form_id, view, frame)
+            if source is not None:
+                known = await source.existing(connection, view, frame, message_id, now)
                 if known is not None:
                     return from_row(await find(connection, known))
             if replaces_token is not None:
@@ -242,8 +244,8 @@ class PresentationRepository:
                     replaces_token,
                 ),
             )
-            if source_form_id is not None:
-                await sender_intents.link(connection, source_form_id, view, message_id, now)
+            if source is not None:
+                await source.link(connection, view, message_id, now)
             return from_row(await find(connection, view.token))
 
     async def move(self, token: str, phase: PublicationPhase) -> Publication:
@@ -345,6 +347,7 @@ class PresentationRepository:
             )
             await artifacts.collect(connection, await find(connection, view.token), complete=True)
             await sender_intents.complete(connection, view.token, now)
+            await notice_source.complete(connection, view.token, now)
             if row["replaces_token"] is not None:
                 async with connection.execute(
                     "SELECT view_token FROM support_presentations "

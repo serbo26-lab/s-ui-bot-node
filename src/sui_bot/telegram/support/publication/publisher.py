@@ -21,6 +21,7 @@ from sui_bot.telegram.support.publication.albums import changed
 from sui_bot.telegram.support.publication.artifacts import ArtifactRepository
 from sui_bot.telegram.support.publication.models import Publication
 from sui_bot.telegram.support.publication.repository import PresentationRepository
+from sui_bot.telegram.support.publication.source import PublicationSource
 
 
 class HistoryPublisher:
@@ -63,7 +64,7 @@ class HistoryPublisher:
         *,
         parent_token: str | None = None,
         replaces_token: str | None = None,
-        source_form_id: str | None = None,
+        source: PublicationSource | None = None,
     ) -> Publication:
         if not self.access.allowed(actor.user_id) or (
             actor.administrator and not self.access.administrator(actor.user_id)
@@ -97,7 +98,7 @@ class HistoryPublisher:
                 loading=await self.views.copy.content.get("support.history.loading"),
                 cancel_label=await self.views.copy.text("support.history.cancel_view"),
                 replaces_token=replaces_token,
-                source_form_id=source_form_id,
+                source=source,
             )
             if publication.token == view.token:
                 await self.screens.navigation.bind(

@@ -2,9 +2,9 @@
 
 Status: under development. Audience resolution, frozen plans and known-result
 control/replacement transitions and authorized delivery are implemented. The
-application worker wiring, Open and incoming history refresh are unfinished.
-Migration 14 is an undeployed candidate. This is not a completed notification workflow or
-production-ready feature.
+application worker and Open are wired in the candidate. Incoming history refresh
+remains unfinished. Migration 14 is undeployed; final integration, CI/Sonar and
+live acceptance remain required before this workflow is ready.
 
 Public messages already commit a delivery intent with their original history.
 An intent resolves its recipient plans once. Administrative plans exclude the
@@ -40,6 +40,33 @@ locks and leased jobs. A fresh public reply still sends a new notice if its
 history is already displayed. Cleanup checks the actual current binding again;
 a target reused by another view is removed from cleanup work. None of these
 notification results advance displayed-message receipts.
+
+## Open and return context
+
+Open converts the confirmed notice message through the same complete history
+publisher used by sender replies. A typed publication-source boundary selects
+and binds one plan in the publication transaction. Saved forms and notices
+provide their own source checks; there is no parallel history renderer.
+
+The directory return target is prepared on that known notice message without
+changing its current controls or claiming that the directory was displayed.
+Only the selected history transaction replaces the active notice generation.
+The opening publication and directory reference persist on the notice. A crash
+or unknown fallback send cannot create a second opening plan on replay.
+
+The previous history's presentation and directory filter are preserved when
+available; Open always selects the latest messages. Owner notices retain owner
+scope even for recipients who are globally administrators. The old history is
+detached and cleaned only after the new display is confirmed. Close dismisses
+the alert without ending a separate ongoing reply; Open follows the normal
+navigation exit policy for one-shot input.
+
+Seven composed callback cases pass: same-message conversion and directory
+return, owner privacy, filtered-source replacement, unknown ordinary-send
+restart, transaction rollback, another administrator's rejected callback and
+closing an alert during an active reply. Existing sender/inline regressions
+also pass after introducing the shared source boundary. Full CI and live proof
+for this candidate remain pending.
 
 Required remaining behavior:
 

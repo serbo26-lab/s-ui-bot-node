@@ -203,6 +203,27 @@ class NoticeRepository:
             raise NoticeUnavailable()
         return notice_from(row)
 
+    async def by_token(self, token: str) -> Notice:
+        async with (
+            self.database.connect() as connection,
+            connection.execute(
+                "SELECT * FROM support_notices WHERE view_token=?", (token,)
+            ) as cursor,
+        ):
+            row = await cursor.fetchone()
+        if row is None:
+            raise NoticeUnavailable()
+        return notice_from(row)
+
+    async def dismiss(self, row: Notice) -> None:
+        async with self.database.transaction() as connection:
+            await connection.execute(
+                "UPDATE support_notices SET phase='stopped' WHERE id=? AND actor_id=? "
+                "AND message_id=? AND publication_token IS NULL "
+                "AND phase IN ('controls','current','failed')",
+                (row.id, row.actor_id, row.message_id),
+            )
+
     async def pending(self, *, now: datetime, limit: int = 32) -> tuple[Notice, ...]:
         batch_size(limit)
         async with (

@@ -17,10 +17,12 @@ class PublicationWorker:
         *,
         before_tick: Callable[[], Awaitable[bool]] | None = None,
         maintenance: Callable[[], Awaitable[None]] | None = None,
+        notifications: Callable[[], Awaitable[bool]] | None = None,
     ) -> None:
         self.publisher = publisher
         self.before_tick = before_tick
         self.maintenance = maintenance
+        self.notifications = notifications
         self.task: asyncio.Task[None] | None = None
         self._failed = False
 
@@ -47,7 +49,12 @@ class PublicationWorker:
 
     async def cycle(self) -> None:
         failed, code = False, "item_failure"
-        for operation in (self.maintenance, self.before_tick, self.publisher.tick):
+        for operation in (
+            self.maintenance,
+            self.before_tick,
+            self.notifications,
+            self.publisher.tick,
+        ):
             if operation is None:
                 continue
             try:

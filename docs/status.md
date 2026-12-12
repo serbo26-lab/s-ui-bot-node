@@ -843,3 +843,18 @@ display-mode and inline set passes 49 cases. Head `a49be16` passed full CI/Sonar
 with zero unresolved findings before these replacement changes. Final checks,
 notice Open integration, incoming refresh, application wiring and live acceptance
 remain required. Overall verified progress stays at 56%.
+
+Notice Open now converts the known message through a typed shared publication
+source. Its directory return target, chosen plan and exact source binding
+survive restart without a second unknown send. Seven composed callback cases
+pass for conversion, owner privacy, filtered return, unknown fallback/restart,
+transaction rollback, recipient isolation and dismissal during a reply. The
+shared-source refactor passed 36 sender/inline/delivery regressions; the later
+worker wiring passed 26 inline/closure cases after the test transport gained
+explicit per-message focus and separate content/markup storage. A notification
+or old-UI cleanup must not be mistaken for changing the user's selected history.
+
+The notification worker is now composed in this candidate. Incoming automatic
+history refresh, final broad integration, exact CI/Sonar and dedicated live
+acceptance remain unfinished. Test runtime stays on schema 13 / `ad1831e`;
+candidate migration 14 is not deployed. Overall verified progress remains 56%.
