@@ -74,5 +74,12 @@ The shared primitive merged in PR #15. FAQ routing adoption is the next PR;
 support forms are pending. Tests cover restart, exact-reference cancellation,
 cross-actor isolation, queued/repeated updates, immediate answers, concurrent
 entry, rollback, expired and removed features, post-finish cursors, weekly ID
-randomization and migration of a formatted unpublished FAQ preview. Live UI
-acceptance of the routing change remains separate.
+randomization and migration of a formatted unpublished FAQ preview.
+
+Runtime `d77e00c` passed its exact-head CI/Sonar and was deployed to the dedicated
+test bot on `177.202.77.234`. Real Desktop input established its actual Update
+ID, survived a service restart and populated the same unpublished preview.
+Cancel returned to the original management card, removed shared input and
+cancelled the domain draft. Published FAQ text/revision and the test panel
+process remained unchanged. This is Desktop/restart evidence, not a mobile or
+support workflow acceptance claim.

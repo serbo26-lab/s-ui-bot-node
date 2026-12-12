@@ -372,5 +372,15 @@ and still independent across actors. Invalid input retains the draft but
 advances ordering. Sixteen focused cases pass for source boundaries, immediate
 answers, rollback, restart, cross-feature cancellation and intake locks. The
 full local suite passes 400 tests at 97.36% statement/branch coverage; Ruff,
-formatting and strict mypy pass. CI/Sonar and test-host acceptance are pending.
+formatting and strict mypy pass. Runtime head `d77e00c` passed both required
+checks, an OK quality gate and zero unresolved issues before test deployment.
+Real Telegram Desktop input established a positive Update ID, survived an
+actual service restart and reached the same unpublished FAQ preview. Cancel
+returned to the original management card and removed the input context in the
+same transition as the draft cancellation. FAQ content/revision and the test
+panel process were unchanged. The service is active with zero automatic
+restarts. The private completed rehearsal receipt is
+`/var/lib/s-ui-node-bot-prototype/input-routing-rehearsal.completed.json`;
+its guarded local launcher is `C:/Codex/s-ui-bot-operations/verify_input_routing.py`.
+The final documentation commit requires its own CI/Sonar before merge.
 Progress remains 56%; this consolidates input for upcoming support forms.
