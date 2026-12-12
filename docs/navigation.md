@@ -97,3 +97,23 @@ immutable old-draft references, schema-version rejection, bounded cleanup,
 token collision failure and concurrent contexts. Runtime publication and the
 Telegram stale-view response are verified when a feature adopts this boundary;
 the standalone store does not claim that existing prototype callbacks use it.
+
+## Input policy at destination registration
+
+`NavigationController.register` declares whether a destination retains current
+input for all its actions (`preserves_input`) or starts input for specific
+actions (`input_actions`). Other navigation invokes the common cancellation
+hook with the real source Update ID. The hook contains no feature route names.
+Closing an unrelated card does not cancel current input; a prompt's own Close
+handler remains responsible for cancelling its exact feature reference.
+
+Input-start actions skip the preliminary cancellation hook because their
+coordinator operation replaces input atomically with the new feature state.
+Authorization and current message binding still run before policy selection or
+handler dispatch. A retained input policy cannot grant administrator access.
+The registered action set is copied, so later caller mutation cannot change it.
+
+FAQ uses this registration metadata for its edit prompt and input-start actions.
+Its existing input ownership, restart, stale-update and menu-cancellation
+regressions remain the acceptance boundary. New features declare their own
+metadata instead of adding another conditional to the composition root.

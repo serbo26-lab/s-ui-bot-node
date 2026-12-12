@@ -56,17 +56,9 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
         await inputs.cancel(actor_id, update_id, now=datetime.now(UTC))
 
     async def end_input(action: ResolvedAction) -> None:
-        starts_input = action.view.state.route == MANAGE and action.name in {
-            "title",
-            "body",
-            "url",
-            "add_page",
-            "add_link",
-        }
-        if action.view.state.route != DRAFT and action.name != "close" and not starts_input:
-            if action.source_update_id is None:
-                raise NavigationUnavailable()
-            await cancel_input(action.view.actor_id, action.source_update_id)
+        if action.source_update_id is None:
+            raise NavigationUnavailable()
+        await cancel_input(action.view.actor_id, action.source_update_id)
 
     navigation = NavigationController(
         publisher,
@@ -91,8 +83,14 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
     admin = AdminFaqController(screens, DraftViews(copy.repository), edits, locks)
     tree = TreeActions(screens)
     navigation.register(FAQ_VIEW, faq.act)
-    for route in (HOME, MANAGE, DRAFT):
-        navigation.register(route, admin.act, requires_admin=True)
+    navigation.register(HOME, admin.act, requires_admin=True)
+    navigation.register(
+        MANAGE,
+        admin.act,
+        requires_admin=True,
+        input_actions=frozenset({"title", "body", "url", "add_page", "add_link"}),
+    )
+    navigation.register(DRAFT, admin.act, requires_admin=True, preserves_input=True)
     for route in (SETTINGS, CONFIRM):
         navigation.register(route, tree.act, requires_admin=True)
     dispatcher.message.outer_middleware(

@@ -59,3 +59,17 @@ Operational identifiers and file references remain outside the repository.
 
 All repository fixtures are invented. The support screen, durable cross-update
 album intake and notification worker are not completed by these helpers.
+
+## Editable history capability probe
+
+A later private probe on the same runtime `1c4ad15` accepted complete native
+paragraphs of 8,192 and 32,768 characters and a 6,000-character media caption.
+Adding a photo and then removing it through `editMessageText.rich_message`
+retained the same message ID. Both synthetic messages were deleted through
+their recorded receipts. File references and recipient details remain private.
+
+These are verified test cases, not a claim about a universal maximum or mobile
+rendering. The [Bot API rich-message definition](https://core.telegram.org/bots/api#inputrichmessage)
+describes the block format without an aggregate character limit. A history
+composer still needs bounded pages and complete fallback for content it cannot
+represent; no part may be silently dropped to fit a card.

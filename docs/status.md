@@ -502,3 +502,24 @@ the additional cooldown-detail case. The focused form suite includes that new
 case. Ruff, formatting and strict mypy pass. PR CI/Sonar remain required. No
 polling router, notification sender or original-input deletion is introduced by
 this component. Progress remains 56% until the support scenario is completed.
+
+PR #22 merged at `b02b1a1` after final head `05f0f43` passed both required
+checks, an OK quality gate and zero unresolved Sonar findings. All 25 focused
+form cases pass, including the final cooldown-detail regression.
+
+## Shared navigation input policy
+
+Branch `feat/navigation-input-policy` replaces FAQ-specific cancellation
+conditions in the composition root with destination registration metadata.
+Current role checks precede policy selection; input-start handlers retain their
+atomic coordinator transition and unrelated Close does not cancel newer input.
+Nine focused dispatcher cases cover ordinary navigation, retained prompts,
+input-start actions, source Update IDs, authorization, stale cancellation and
+registration snapshots. The existing FAQ dispatcher regressions are included.
+Final CI/Sonar remain required. Progress stays at 56%.
+
+The dedicated runtime `1c4ad15` also passed a private native-history capability
+probe: complete 8,192/32,768-character paragraphs, a 6,000-character photo caption
+and adding/removing media while retaining the message ID. Its two synthetic
+messages were removed by recorded receipt. This is API evidence, not completed
+support-screen or mobile acceptance; no deployment identities were committed.
