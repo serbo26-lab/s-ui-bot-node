@@ -244,6 +244,11 @@ async def retire_context(connection: aiosqlite.Connection, token: str, now: date
     )
     if cursor.rowcount != 1:
         raise NavigationUnavailable()
+    await deactivate_context(connection, token)
+
+
+async def deactivate_context(connection: aiosqlite.Connection, token: str) -> None:
+    """Disable current callbacks while retaining an authorized historical return source."""
     await connection.execute("DELETE FROM navigation_messages WHERE active_token=?", (token,))
 
 

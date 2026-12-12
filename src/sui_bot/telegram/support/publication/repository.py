@@ -28,6 +28,7 @@ from sui_bot.telegram.support.history import HistoryScreen
 from sui_bot.telegram.support.params import HistoryParams
 from sui_bot.telegram.support.publication import artifacts
 from sui_bot.telegram.support.publication.models import Publication, PublicationPhase
+from sui_bot.telegram.support.publication.replacement import deactivate_replaced
 
 SCOPE = "support.presentation"
 EMPTY_MARKUP = InlineKeyboardMarkup(inline_keyboard=[])
@@ -352,6 +353,11 @@ class PresentationRepository:
                 ) as cursor:
                     previous = await cursor.fetchone()
                 if previous is not None:
+                    await deactivate_replaced(
+                        connection,
+                        previous[0],
+                        keep_message_id=row["shown_message_id"] or row["original_message_id"],
+                    )
                     await artifacts.release_in(
                         connection,
                         previous[0],

@@ -4,7 +4,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 
 import aiosqlite
-from aiogram.methods import DeleteMessage
+from aiogram.methods import DeleteMessage, EditMessageReplyMarkup
+from aiogram.types import InlineKeyboardMarkup
 
 from sui_bot.navigation.models import NavigationUnavailable
 from sui_bot.storage.database import Database
@@ -207,13 +208,48 @@ class ArtifactRepository:
             )
             return False
 
-    async def confirmed(self, artifact: Artifact) -> None:
+    async def confirmed(self, artifact: Artifact, *, now: datetime) -> None:
         if artifact.cleanup_job is None:
             return
         async with self.database.transaction() as connection:
-            if (await store.job(connection, artifact.cleanup_job)).phase == "done":
+            job = await store.job(connection, artifact.cleanup_job)
+            if job.phase == "done":
                 await connection.execute(
                     "DELETE FROM support_ui_artifacts WHERE actor_id=? "
                     "AND message_id=? AND cleanup_job=?",
                     (artifact.actor_id, artifact.message_id, artifact.cleanup_job),
                 )
+            elif job.phase == "failed" and job.outcome_code == "bad_request":
+                await self._deactivate_root(connection, artifact, now)
+
+    async def _deactivate_root(
+        self, connection: aiosqlite.Connection, artifact: Artifact, now: datetime
+    ) -> None:
+        async with connection.execute(
+            "SELECT 1 FROM support_ui_artifacts a JOIN support_presentations p "
+            "ON p.view_token=a.view_token JOIN telegram_delivery_steps s ON s.job_id=a.cleanup_job "
+            "WHERE a.actor_id=? AND a.message_id=? AND a.cleanup_job=? "
+            "AND a.message_id IN (p.original_message_id,p.shown_message_id) "
+            "AND s.phase='failed' AND s.request_name='deleteMessage'",
+            (artifact.actor_id, artifact.message_id, artifact.cleanup_job),
+        ) as cursor:
+            if await cursor.fetchone() is None:
+                return
+        method = EditMessageReplyMarkup(
+            chat_id=artifact.actor_id,
+            message_id=artifact.message_id,
+            reply_markup=InlineKeyboardMarkup(inline_keyboard=[]),
+        )
+        job = await store.enqueue(
+            connection,
+            SCOPE,
+            artifact.token + ":deactivate:" + str(artifact.message_id),
+            artifact.actor_id,
+            [freeze(method, artifact.actor_id)],
+            now,
+        )
+        await connection.execute(
+            "UPDATE support_ui_artifacts SET cleanup_job=? WHERE actor_id=? AND message_id=? "
+            "AND cleanup_job=?",
+            (job.id, artifact.actor_id, artifact.message_id, artifact.cleanup_job),
+        )

@@ -834,3 +834,12 @@ and target reuse. Its application wiring, Open conversion and incoming refresh
 are still unfinished. Earlier head `f387233` passed full CI/Sonar with zero open
 findings; newer delivery changes require their own checks. No new runtime or
 migration has been deployed.
+
+Cross-message replacement now detaches only the confirmed old history or its
+finished inline generation, while retaining historical Back context. Explicit
+root-deletion rejection queues empty markup without claiming physical deletion;
+unrelated reused targets remain protected. The combined replacement, publisher,
+display-mode and inline set passes 49 cases. Head `a49be16` passed full CI/Sonar
+with zero unresolved findings before these replacement changes. Final checks,
+notice Open integration, incoming refresh, application wiring and live acceptance
+remain required. Overall verified progress stays at 56%.

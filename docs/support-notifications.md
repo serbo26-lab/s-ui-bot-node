@@ -2,8 +2,8 @@
 
 Status: under development. Audience resolution, frozen plans and known-result
 control/replacement transitions and authorized delivery are implemented. The
-application worker wiring, Open and incoming history refresh are unfinished. Migration 14 is an
-undeployed candidate. This is not a completed notification workflow or
+application worker wiring, Open and incoming history refresh are unfinished.
+Migration 14 is an undeployed candidate. This is not a completed notification workflow or
 production-ready feature.
 
 Public messages already commit a delivery intent with their original history.

@@ -205,7 +205,7 @@ class HistoryPublisher:
             try:
                 async with self.locks.hold(artifact.actor_id):
                     await self.artifact_runner.next(artifact.cleanup_job)
-                    await self.artifacts.confirmed(artifact)
+                    await self.artifacts.confirmed(artifact, now=self.clock())
             except Exception:
                 healthy = False
         return healthy
