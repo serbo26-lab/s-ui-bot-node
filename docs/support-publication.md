@@ -1,10 +1,11 @@
 # Support presentation receipts
 
-Status: the persistence layer, runtime publisher, recovery worker and read-only
-Telegram controllers are implemented on the current branch. The dedicated
-runtime `5630335` passed API/Desktop read-flow acceptance and required checks.
-Final loading-context hardening still requires its own checks. Reply forms, search and counterpart
-notifications are separate unfinished work; this is not a complete support UI.
+Status: persistence, runtime publication/recovery, owner/admin controllers,
+reply forms, search and confirmed ticket-state controls are merged with their
+required checks. Dedicated API/Desktop and restart acceptance covers those
+flows. Explicit display choice is the current addition. Counterpart notices,
+automatic closure polling, verified original-input cleanup, shared profile
+navigation and migration remain incomplete.
 
 Migration 12 binds a prepared navigation context to its frozen primary and
 ordinary-fallback delivery plans. The primary edits a known card and then its
