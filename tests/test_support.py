@@ -510,11 +510,12 @@ async def test_nullable_historical_subject_and_close_time_are_not_fabricated(sup
 async def test_delivery_intent_cannot_point_to_a_message_from_another_ticket(support):
     first = await create(support)
     second = await create(support, actor=OTHER)
+    timestamp = to_timestamp(NOW)
     async with support.database.transaction() as connection:
         with pytest.raises(sqlite3.IntegrityError):
             await connection.execute(
                 "INSERT INTO support_delivery_intents(ticket_id,message_id,audience,kind,"
                 "created_at) "
                 "VALUES(?,?,'owner','message',?)",
-                (second.ticket_id, first.message_id, to_timestamp(NOW)),
+                (second.ticket_id, first.message_id, timestamp),
             )
