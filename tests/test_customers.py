@@ -158,15 +158,15 @@ async def test_upgrade_v1_preserves_formatted_empty_and_deleted_content(tmp_path
         connection.execute("SELECT version FROM schema_migrations ORDER BY version") as c,
     ):
         versions = [row[0] for row in await c.fetchall()]
-    assert versions == [1, 2]
+    assert versions == [1, 2, 3]
 
 
-@pytest.mark.parametrize("invalid_version", [0, 3])
-async def test_missing_or_newer_migration_is_rejected(repository, invalid_version):
+@pytest.mark.parametrize("invalid_history", ["gap", "future"])
+async def test_missing_or_newer_migration_is_rejected(repository, invalid_history):
     async with repository.database.transaction() as connection:
-        await connection.execute("DELETE FROM schema_migrations WHERE version=1")
-        await connection.execute(
-            "UPDATE schema_migrations SET version=? WHERE version=2", (invalid_version,)
-        )
+        if invalid_history == "gap":
+            await connection.execute("DELETE FROM schema_migrations WHERE version=1")
+        else:
+            await connection.execute("INSERT INTO schema_migrations VALUES(999,'unknown')")
     with pytest.raises(RuntimeError, match="schema"):
         await migrate(repository.database)
