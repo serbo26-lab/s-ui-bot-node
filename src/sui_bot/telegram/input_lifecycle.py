@@ -4,9 +4,10 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from aiogram import BaseMiddleware
-from aiogram.types import Message, TelegramObject
+from aiogram.types import Message, TelegramObject, Update
 
 from sui_bot.content.repository import ContentRepository
+from sui_bot.interaction.models import InputUnavailable
 from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.locks import ActorLocks
 
@@ -17,7 +18,7 @@ class InputExitMiddleware(BaseMiddleware):
         content: ContentRepository,
         menu_keys: tuple[str, ...],
         locks: ActorLocks,
-        cancel: Callable[[int], Awaitable[None]],
+        cancel: Callable[[int, int], Awaitable[None]],
         allowed: Callable[[int], bool],
     ) -> None:
         self.content, self.menu_keys, self.locks = content, menu_keys, locks
@@ -38,6 +39,12 @@ class InputExitMiddleware(BaseMiddleware):
         ):
             labels = [(await self.content.get(key)).text for key in self.menu_keys]
             if event.text.startswith("/") or event.text in labels:
+                update = data.get("event_update")
+                if not isinstance(update, Update):
+                    return None
                 async with self.locks.hold(actor.id):
-                    await self.cancel(actor.id)
+                    try:
+                        await self.cancel(actor.id, update.update_id)
+                    except InputUnavailable:
+                        return None
         return await handler(event, data)

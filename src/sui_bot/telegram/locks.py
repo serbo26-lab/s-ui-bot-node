@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 class _Entry:
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     users: int = 0
+    owner: asyncio.Task[object] | None = None
 
 
 class ActorLocks:
@@ -19,10 +20,18 @@ class ActorLocks:
     @asynccontextmanager
     async def hold(self, actor_id: int) -> AsyncIterator[None]:
         entry = self._entries.setdefault(actor_id, _Entry())
+        task = asyncio.current_task()
+        if task is not None and entry.owner is task:
+            yield
+            return
         entry.users += 1
         try:
             async with entry.lock:
-                yield
+                entry.owner = task
+                try:
+                    yield
+                finally:
+                    entry.owner = None
         finally:
             entry.users -= 1
             if entry.users == 0:

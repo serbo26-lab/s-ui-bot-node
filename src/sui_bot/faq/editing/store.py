@@ -65,3 +65,11 @@ def field_allowed(draft_kind: EditKind, selected: EditField) -> None:
         raise ValueError("Only the root body is editable")
     if draft_kind == EditKind.CREATE_PAGE and selected == EditField.URL:
         raise ValueError("A page draft cannot turn into a link draft")
+
+
+async def cancel_active(connection: aiosqlite.Connection, draft_id: str, actor_id: int) -> None:
+    await connection.execute(
+        "UPDATE faq_edit_drafts SET phase='cancelled',input_field=NULL,revision=revision+1 "
+        "WHERE id=? AND actor_id=? AND phase IN ('input','preview')",
+        (draft_id, actor_id),
+    )

@@ -355,23 +355,32 @@ polling or a delivery worker.
 
 ## Shared input coordination
 
-Next branch: `feat/durable-input-context`. Support and FAQ must share one
-actor-scoped input coordinator, rather than independently capturing messages.
-It must preserve source context and survive restart; commands/main-menu
-navigation end input and old cards must not cancel a newer interaction.
-Transport update ordering also needs an explicit guard: comparing only the
-message ID of an edited old card is insufficient when earlier messages are
-still queued. Use the actual Telegram Update ID at activation/capture, keep
-domain source-message receipts and perform feature state changes in the same
-SQLite transaction as input-context transitions. Preserve existing FAQ drafts
-through the schema upgrade and retain current-role checks at every action.
-The shared primitive and migration 7 are implemented on this branch. Existing
-FAQ input and preview drafts are adopted without changing text/entities or
-inventing Update IDs. Short-lived actor cursors prevent delayed callbacks from
-starting an older workflow after finish/cancel while allowing Telegram's weekly
-ID randomization. Feature hooks, domain writes and ordering roll back together.
-Thirty-four focused cases pass; the full local suite passes 384 tests with
-97.44% statement/branch coverage. Ruff and strict mypy pass. CI/Sonar and the
-separate FAQ routing adoption remain pending. Do not deploy this intermediate
-primitive alone: current FAQ handlers still use their domain-only lifecycle.
-Progress remains 56%.
+PR #15 merged at `c2c44d8` after exact head `fa3a27a` passed Python quality,
+Sonar and an OK quality gate with zero unresolved issues. Thirty-four focused
+cases pass; its full local suite passed 384 tests at 97.44% coverage. Migration
+7 adopts existing FAQ input/preview drafts without changing text, entities,
+targets or return tokens; unknown historical Update IDs stay explicitly zero.
+Short-lived actor cursors prevent delayed callbacks from reviving an older
+workflow after finish/cancel while permitting Telegram's weekly ID reset.
+Feature hooks, domain writes and ordering roll back together. The primitive
+was not deployed as an intermediate runtime.
+
+Branch `feat/faq-input-coordination` now connects
+FAQ to the common lifecycle and carries real Update IDs from aiogram. Whole
+actor intake is serialized before filters; the per-actor lock is task-reentrant
+and still independent across actors. Invalid input retains the draft but
+advances ordering. Sixteen focused cases pass for source boundaries, immediate
+answers, rollback, restart, cross-feature cancellation and intake locks. The
+full local suite passes 400 tests at 97.36% statement/branch coverage; Ruff,
+formatting and strict mypy pass. Runtime head `d77e00c` passed both required
+checks, an OK quality gate and zero unresolved issues before test deployment.
+Real Telegram Desktop input established a positive Update ID, survived an
+actual service restart and reached the same unpublished FAQ preview. Cancel
+returned to the original management card and removed the input context in the
+same transition as the draft cancellation. FAQ content/revision and the test
+panel process were unchanged. The service is active with zero automatic
+restarts. The private completed rehearsal receipt is
+`/var/lib/s-ui-node-bot-prototype/input-routing-rehearsal.completed.json`;
+its guarded local launcher is `C:/Codex/s-ui-bot-operations/verify_input_routing.py`.
+The final documentation commit requires its own CI/Sonar before merge.
+Progress remains 56%; this consolidates input for upcoming support forms.

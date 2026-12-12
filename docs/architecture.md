@@ -94,7 +94,9 @@ Features share one actor-scoped durable input coordinator. Input ownership,
 domain transitions and source-update ordering commit together; each feature
 registers a local cancellation hook. An edited card's message ID is not a
 source-update boundary. See [input-context.md](input-context.md) for ordering,
-expiry and migration rules. Telegram routing adoption is incremental.
+expiry and migration rules. Whole-update actor serialization starts before
+asynchronous filters, so an immediate answer cannot overtake its prompt.
+Telegram routing adoption is incremental; FAQ now uses the shared coordinator.
 
 Production tokens are never used by development. Test deployment has a fixed
 test bot ID and a fixed test host allowlist. Secrets are provided through files

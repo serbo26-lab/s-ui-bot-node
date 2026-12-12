@@ -78,3 +78,15 @@ customer, payment or technical access operation is implemented by this PR.
 Before testing, the dedicated bot still had topics enabled from earlier lab
 work. Its `has_topics_enabled` setting was explicitly disabled for this
 single-chat prototype. No production bot setting was inspected or changed.
+
+## Shared input rehearsal
+
+Runtime `d77e00c` on the dedicated test host was checked with Telegram Desktop
+7.5.2, light theme and default text size. `/admin` opened the existing FAQ
+editor. The body action created a durable input context with a real positive
+Update ID. After a service restart, a synthetic answer populated the same
+unpublished preview. Cancel restored the original management card. SQL checks
+confirmed that the draft was cancelled, no current input remained and published
+FAQ text/revision were unchanged. The test panel process stayed unchanged;
+the bot remained active with zero automatic restarts. No production resources
+or credentials were used. This does not close mobile/display acceptance.
