@@ -1,6 +1,6 @@
 """Resolve callbacks once and dispatch under the shared actor lock."""
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Set
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -22,6 +22,11 @@ ActionHandler = Callable[[ResolvedAction, str, int], Awaitable[str | None]]
 class Destination:
     handler: ActionHandler
     requires_admin: bool = False
+    preserves_input: bool = False
+    input_actions: frozenset[str] = frozenset()
+
+    def ends_input(self, action: str) -> bool:
+        return not self.preserves_input and action != "close" and action not in self.input_actions
 
 
 class NavigationController:
@@ -40,10 +45,20 @@ class NavigationController:
         self.before_action = before_action
         self.destinations: dict[str, Destination] = {}
 
-    def register(self, route: str, handler: ActionHandler, *, requires_admin: bool = False) -> None:
+    def register(
+        self,
+        route: str,
+        handler: ActionHandler,
+        *,
+        requires_admin: bool = False,
+        preserves_input: bool = False,
+        input_actions: Set[str] = frozenset(),
+    ) -> None:
         if not route or route in self.destinations:
             raise ValueError("Navigation routes must be nonempty and registered once")
-        self.destinations[route] = Destination(handler, requires_admin)
+        self.destinations[route] = Destination(
+            handler, requires_admin, preserves_input, frozenset(input_actions)
+        )
 
     async def callback(self, query: CallbackQuery, event_update: Update | None = None) -> None:
         actor, message = private_actor(query), query.message
@@ -71,7 +86,7 @@ class NavigationController:
                     action.params,
                     event_update.update_id if event_update is not None else None,
                 )
-                if self.before_action is not None:
+                if self.before_action is not None and destination.ends_input(action.name):
                     await self.before_action(action)
                 alert = await destination.handler(action, query.data or "", message.message_id)
             except NavigationUnavailable, InputUnavailable, ValidationError:
