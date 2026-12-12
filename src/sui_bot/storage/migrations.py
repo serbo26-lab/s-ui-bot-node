@@ -3,6 +3,7 @@
 import hashlib
 from dataclasses import dataclass
 
+from sui_bot.faq.editing.schema import SCHEMA as FAQ_EDIT_SCHEMA
 from sui_bot.faq.schema import SCHEMA as FAQ_SCHEMA
 from sui_bot.storage.database import Database
 from sui_bot.storage.wal import enable_wal
@@ -87,6 +88,7 @@ MIGRATIONS = (
         ),
     ),
     Migration(4, FAQ_SCHEMA),
+    Migration(5, FAQ_EDIT_SCHEMA),
 )
 
 

@@ -198,3 +198,17 @@ ID was retained through transitions. The real API deleted both test cards and
 their old references no longer resolve. Fixture IDs/revision were checked before
 cleanup; the FAQ is empty again. Full evidence and limitations are in
 faq-browser.md. Final documentation still requires its own checks before merge.
+
+PR #9 merged at `c998eec` after final head `63a108a` passed Linux CI and
+Sonar with zero unresolved issues. The deployed runtime remains `b8056cd`;
+subsequent changes in that PR were documentation only.
+
+## FAQ editing transaction checkpoint
+
+`feat/faq-edit-drafts` adds migration 5 and durable editing input/preview state.
+Publication and its saved receipt share the same transaction and existing
+FAQ write functions. Saved confirmations replay without duplicate creation;
+stale tree revisions never overwrite another administrator's content. No
+Telegram editor or new deployment is included in this component.
+Progress remains 54% until the full administrative scenario is verified.
+Verification and lifecycle details are in faq-editing.md.

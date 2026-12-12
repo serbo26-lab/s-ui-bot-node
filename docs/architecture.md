@@ -34,6 +34,7 @@ use case and present its result. Business rules do not import aiogram.
 | `config` | Validated settings and secret references |
 | `storage` | Connections, ordered migrations and transactions |
 | `content` | SQL-backed messages, entities, revisions and template rendering |
+| `faq` | SQL article tree, stable routes and owner-bound editing drafts |
 | `integrations.panel` | Versioned API client, capabilities, typed errors |
 | `integrations.platega` | Authenticated payment verification and provider events |
 | `users` | Telegram identity and customer directory |

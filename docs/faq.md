@@ -78,8 +78,7 @@ confirmations, concurrent saves and invalid tree mutations. A 1,100-level tree
 can be read and removed. A database created with migrations 1..3 retains
 formatted content and bound navigation through migration 4.
 
-This PR implements persistence and domain operations. It does not yet wire
-the user browser or the administrator editor into polling, import production
-FAQ data, or claim Telegram acceptance of those screens. Navigation should
-edit the existing FAQ card, preserve the actual origin and provide Back,
-FAQ root and Close as appropriate. These are the next application checks.
+The user browser is now wired into the dedicated test runtime; its live
+acceptance is recorded in [FAQ browser](faq-browser.md). Administrative edit
+drafts and atomic publication are described in [FAQ editing](faq-editing.md).
+The administrator screens and production FAQ import remain pending.
