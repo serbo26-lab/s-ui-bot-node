@@ -89,19 +89,25 @@ async def release_in(
                 (row["actor_id"], keep),
             )
             continue
-        method = DeleteMessage(chat_id=row["actor_id"], message_id=row["message_id"])
-        job = await store.enqueue(
-            connection,
-            SCOPE,
-            token + ":" + str(row["message_id"]),
-            row["actor_id"],
-            [freeze(method, row["actor_id"])],
-            now,
-        )
-        await connection.execute(
-            "UPDATE support_ui_artifacts SET cleanup_job=? WHERE actor_id=? AND message_id=?",
-            (job.id, row["actor_id"], row["message_id"]),
-        )
+        await schedule(connection, row["actor_id"], row["message_id"], token, now)
+
+
+async def schedule(
+    connection: aiosqlite.Connection, actor_id: int, message_id: int, token: str, now: datetime
+) -> None:
+    method = DeleteMessage(chat_id=actor_id, message_id=message_id)
+    job = await store.enqueue(
+        connection,
+        SCOPE,
+        token + ":" + str(message_id),
+        actor_id,
+        [freeze(method, actor_id)],
+        now,
+    )
+    await connection.execute(
+        "UPDATE support_ui_artifacts SET cleanup_job=? WHERE actor_id=? AND message_id=?",
+        (job.id, actor_id, message_id),
+    )
 
 
 class ArtifactRepository:

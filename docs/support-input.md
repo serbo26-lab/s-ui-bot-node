@@ -41,7 +41,29 @@ Later bound elements must route to `SupportAlbums.append` before generic current
 input routing, even if another feature is now awaiting text. Unknown groups
 continue through ordinary explicit-input routing. No completion timer is used.
 
-Presentation, original-input cleanup, notification delivery and polling routers
-are subsequent application work. This component does not send messages or
-delete originals. All repository fixtures are invented; production data and
-operational acceptance records remain outside Git.
+The current message-workflow branch connects these forms to the shared input
+router. Owner directories offer creation; open ticket pages offer Reply and
+administrative pages offer an explicitly private note. One SQL-backed prompt
+appears below the retained history card. Topic transitions and invalid input edit
+that known prompt rather than filling the chat with copies. Cancel affects only
+its specific form, so an old prompt cannot cancel a later input context.
+
+Migration 13 links a saved form's presentation intent to one frozen history plan.
+Publication selection, job creation and conditional source-card binding commit
+together. A newer screen cannot be overwritten by sender recovery. Successful
+display records completion and queues the confirmed prompt for UI-only cleanup.
+Unknown fallback sends remain ambiguous; replaying the sender intent cannot
+create a second delivery plan. Failure leaves the original accepted message and
+ticket intact. The saved source message is never treated as a UI artifact.
+
+Bound late album parts are dispatched before generic input routing. They enrich
+their already accepted message without consuming a newer FAQ or support prompt.
+The presentation worker finds an active displayed album whose content revision
+advanced and republishes that page with its current controls. A newer ordinary
+screen is not selected by that recovery query. There is no album completion
+timer or guessed last file.
+
+Original-input cleanup and counterpart notification delivery remain unfinished.
+All repository fixtures are invented; production data and operational acceptance
+records remain outside Git. Migration 12 is already deployed on the test host
+and stays immutable; migration 13 is not deployed by this working branch.

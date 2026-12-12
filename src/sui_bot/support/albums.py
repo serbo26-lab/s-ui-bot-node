@@ -14,6 +14,11 @@ class SupportAlbums:
     def __init__(self, database: Database) -> None:
         self.database = database
 
+    async def bound(self, actor: Actor, source: AlbumSource) -> bool:
+        async with self.database.connect() as connection:
+            await connection.execute("BEGIN")
+            return await album_intake.bound(connection, actor, source) is not None
+
     async def begin(
         self,
         actor: Actor,

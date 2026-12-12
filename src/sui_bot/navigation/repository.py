@@ -113,36 +113,8 @@ class NavigationRepository:
         now: datetime,
         administrator: bool = False,
     ) -> None:
-        _owner(actor_id, chat_id, administrator)
-        _message(message_id)
         async with self.database.transaction() as connection:
-            cursor = await connection.execute(
-                "UPDATE navigation_views SET message_id=? "
-                "WHERE token=? AND actor_id=? AND chat_id=? "
-                "AND closed_at IS NULL AND expires_at>? AND (requires_admin=0 OR ?=1) "
-                "AND message_id IS NULL",
-                (
-                    message_id,
-                    token,
-                    actor_id,
-                    chat_id,
-                    to_timestamp(now),
-                    administrator,
-                ),
-            )
-            if cursor.rowcount == 1:
-                await connection.execute(
-                    "INSERT INTO navigation_messages(actor_id,chat_id,message_id,active_token) "
-                    "VALUES(?,?,?,?) ON CONFLICT(actor_id,chat_id,message_id) "
-                    "DO UPDATE SET active_token=excluded.active_token",
-                    (actor_id, chat_id, message_id, token),
-                )
-            else:
-                view = await self._find(
-                    connection, token, actor_id, chat_id, to_timestamp(now), administrator
-                )
-                if view.message_id != message_id or not await self._is_current(connection, view):
-                    raise NavigationUnavailable()
+            await bind_context(connection, token, actor_id, chat_id, message_id, now, administrator)
 
     async def resolve(
         self,
@@ -273,3 +245,50 @@ async def retire_context(connection: aiosqlite.Connection, token: str, now: date
     if cursor.rowcount != 1:
         raise NavigationUnavailable()
     await connection.execute("DELETE FROM navigation_messages WHERE active_token=?", (token,))
+
+
+async def bind_context(
+    connection: aiosqlite.Connection,
+    token: str,
+    actor_id: int,
+    chat_id: int,
+    message_id: int,
+    now: datetime,
+    administrator: bool,
+    *,
+    expected_token: str | None = None,
+) -> None:
+    """Bind once inside a caller-owned transaction, optionally replacing one exact source."""
+    _owner(actor_id, chat_id, administrator)
+    _message(message_id)
+    if expected_token is not None:
+        async with connection.execute(
+            "SELECT active_token FROM navigation_messages "
+            "WHERE actor_id=? AND chat_id=? AND message_id=?",
+            (actor_id, chat_id, message_id),
+        ) as cursor:
+            current = await cursor.fetchone()
+        if current is None or current[0] not in {expected_token, token}:
+            raise NavigationUnavailable()
+    cursor = await connection.execute(
+        "UPDATE navigation_views SET message_id=? "
+        "WHERE token=? AND actor_id=? AND chat_id=? "
+        "AND closed_at IS NULL AND expires_at>? AND (requires_admin=0 OR ?=1) "
+        "AND message_id IS NULL",
+        (message_id, token, actor_id, chat_id, to_timestamp(now), administrator),
+    )
+    if cursor.rowcount == 1:
+        await connection.execute(
+            "INSERT INTO navigation_messages(actor_id,chat_id,message_id,active_token) "
+            "VALUES(?,?,?,?) ON CONFLICT(actor_id,chat_id,message_id) "
+            "DO UPDATE SET active_token=excluded.active_token",
+            (actor_id, chat_id, message_id, token),
+        )
+    else:
+        view = await NavigationRepository._find(
+            connection, token, actor_id, chat_id, to_timestamp(now), administrator
+        )
+        if view.message_id != message_id or not await NavigationRepository._is_current(
+            connection, view
+        ):
+            raise NavigationUnavailable()

@@ -612,3 +612,37 @@ head passed 68 targeted navigation/publication/browser regressions and still
 requires CI/Sonar and a live fallback recheck before merge. Support forms,
 search and counterpart notifications remain
 unfinished, so overall progress stays at 56%.
+
+PR #26 merged at `6195f0d` after final head `c027e6a` passed both required
+checks, an OK quality gate and zero unresolved findings. Its dedicated runtime
+passed a real API fallback recheck: loading callbacks were invalid, final
+footer controls remained valid, recorded UI cleanup completed and FAQ data was
+unchanged. Migration 12 is now deployed on the test host and is immutable.
+
+## Support message workflow in progress
+
+Branch `feat/support-message-workflow` starts from `6195f0d`. It will connect
+existing owner creation/reply and administrative note forms to shared input
+routing, SQL-backed prompts and recoverable sender presentation. No new input
+registry or notification state machine will be introduced in handlers. Domain
+posting remains committed before any Telegram work. Unknown delivery outcomes
+must not trigger a second fallback presentation or delete accepted originals.
+Search, lifecycle controls and counterpart delivery remain separate pending
+work. This branch is not deployed; overall progress remains 56%.
+
+The working implementation now includes SQL-backed creation/reply/note prompts,
+specific-form cancellation, atomic sender-intent selection and bound late-album
+routing. Migration 13 conditionally binds the saved message's publication to its
+actual source card in the same commit, preventing a restart from selecting a
+second representation or overwriting another screen. Existing migrations 1–12
+remain unchanged. A targeted dispatcher/regression run is in progress; full
+checks, PR delivery and live form acceptance are still required.
+
+PR #27 contains the message workflow. Twenty-four focused form/sender cases
+passed before additional atomic-commit and schema-12 upgrade regressions. The
+first full run passed 704 cases; its two failures were old expected migration
+lists without version 13. Both expectations were updated explicitly. The run
+also exposed a SQLite open-cancellation warning: connection acquisition and close
+now preserve resource ownership through cancellation, with a real worker-thread
+regression and transaction rollback check. Exact final checks and live form
+acceptance remain pending; this is not additional completed-scenario credit.
