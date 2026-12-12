@@ -875,3 +875,10 @@ unseen preservation, revision ordering, late album files, restart, transaction
 rollback, access loss, expiry and unrelated target reuse. The album assertion
 inspects the actual rendered media references rather than treating a photo as
 visible text. Broader compatibility and final CI/Sonar remain pending.
+
+The composed compatibility set passed 112 cases. Full Python quality CI for
+f7a54aa also passed at 95% coverage. Sonar reported two functions just above
+the complexity threshold and one exception-test construction. Shared source
+ownership and explicit-display receipt helpers now remove those findings
+without changing policy. The revised head requires its own CI/Sonar results
+before dedicated deployment.

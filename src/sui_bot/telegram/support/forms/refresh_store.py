@@ -14,6 +14,7 @@ from sui_bot.telegram.delivery.models import Job
 from sui_bot.telegram.delivery.requests import freeze, thaw
 from sui_bot.telegram.support.history import HistoryScreen
 from sui_bot.telegram.support.params import HistoryParams
+from sui_bot.telegram.support.publication.refresh_checks import UNCHECKED
 
 SCOPE = "support.inline_refresh"
 TARGET = (
@@ -73,7 +74,7 @@ class InlineRefreshStore:
         async with (
             self.database.connect() as connection,
             connection.execute(
-                TARGET + "AND (t.revision>COALESCE((SELECT r.revision "
+                TARGET + UNCHECKED + "AND (t.revision>COALESCE((SELECT r.revision "
                 "FROM support_inline_refreshes r WHERE r.form_id=f.id),"
                 "json_extract(o.state_json,'$.params.revision')) OR EXISTS("
                 "SELECT 1 FROM support_inline_refreshes r JOIN telegram_delivery_steps old "

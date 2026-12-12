@@ -20,7 +20,12 @@ from sui_bot.telegram.support.publication.access import PublicationAccess
 from sui_bot.telegram.support.publication.advancing import PublicationAdvance
 from sui_bot.telegram.support.publication.artifacts import ArtifactRepository
 from sui_bot.telegram.support.publication.models import Publication
-from sui_bot.telegram.support.publication.refresh import HistoryRefreshSource, changed
+from sui_bot.telegram.support.publication.refresh import (
+    HistoryRefreshSource,
+    RefreshTarget,
+    changed,
+)
+from sui_bot.telegram.support.publication.refresh_checks import skip
 from sui_bot.telegram.support.publication.repository import PresentationRepository
 from sui_bot.telegram.support.publication.source import PublicationSource
 
@@ -164,39 +169,48 @@ class HistoryPublisher:
         for selected in await changed(self.screens.navigation, now=self.clock()):
             async with self.locks.hold(selected.actor_id):
                 try:
-                    if not self.access.allowed(selected.actor_id):
-                        continue
-                    origin = (
-                        await self.screens.navigation.resolve(
-                            callback_data(selected.token, "close"),
-                            selected.actor_id,
-                            selected.actor_id,
-                            selected.message_id,
-                            now=self.clock(),
-                            administrator=self.access.administrator(selected.actor_id),
-                        )
-                    ).view
-                    actor = Actor(selected.actor_id, selected.requires_admin)
-                    params = HistoryParams.model_validate(origin.state.params)
-                    frame = await self.views.build(
-                        actor, params, back=origin.parent_token is not None
-                    )
-                    if frame.native() is None:
-                        continue
-                    await self.show(
-                        actor,
-                        params,
-                        selected.message_id,
-                        parent_token=origin.parent_token,
-                        replaces_token=origin.token,
-                        source=HistoryRefreshSource(origin.token),
-                        mark_seen=False,
-                    )
+                    await self._refresh_history(selected)
                 except NavigationUnavailable, TicketUnavailable:
                     continue
                 except Exception:
                     healthy = False
         return healthy
+
+    async def _refresh_history(self, selected: RefreshTarget) -> None:
+        if not self.access.allowed(selected.actor_id) or (
+            selected.requires_admin and not self.access.administrator(selected.actor_id)
+        ):
+            await skip(
+                self.repository.database, selected.token, selected.revision, now=self.clock()
+            )
+            return
+        origin = (
+            await self.screens.navigation.resolve(
+                callback_data(selected.token, "close"),
+                selected.actor_id,
+                selected.actor_id,
+                selected.message_id,
+                now=self.clock(),
+                administrator=self.access.administrator(selected.actor_id),
+            )
+        ).view
+        actor = Actor(selected.actor_id, selected.requires_admin)
+        params = HistoryParams.model_validate(origin.state.params)
+        frame = await self.views.build(actor, params, back=origin.parent_token is not None)
+        if frame.native() is None:
+            await skip(
+                self.repository.database, selected.token, selected.revision, now=self.clock()
+            )
+            return
+        await self.show(
+            actor,
+            params,
+            selected.message_id,
+            parent_token=origin.parent_token,
+            replaces_token=origin.token,
+            source=HistoryRefreshSource(origin.token),
+            mark_seen=False,
+        )
 
     async def release(
         self, token: str, *, keep_message_id: int | None = None, close_message_id: int | None = None

@@ -14,6 +14,7 @@ from sui_bot.support.albums import SupportAlbums
 from sui_bot.support.models import Actor, Payload
 from sui_bot.telegram.support.params import HistoryParams
 from sui_bot.telegram.support.publication.refresh import HistoryRefreshSource, changed
+from sui_bot.telegram.support.publication.refresh_checks import skip
 from tests.test_support_notice_resolution import scalar
 from tests.test_support_publication import ADMIN, NOW
 from tests.test_support_publication import publication as publication
@@ -101,6 +102,7 @@ async def test_ordinary_or_unsupported_content_keeps_existing_history_intact(
     assert await application.publisher.tick()
     assert backend.bot.await_count == before
     assert await backend.support.unseen(ADMIN, backend.receipt.ticket_id) == 1
+    assert await changed(backend.navigation, now=NOW) == ()
 
 
 async def test_known_rejection_does_not_send_an_unsolicited_ordinary_replacement(application):
@@ -203,3 +205,29 @@ async def test_revoked_role_and_owner_scope_do_not_expose_private_history(applic
     assert await application.publisher.tick()
     new = [call.args[0] for call in backend.bot.await_args_list[before:]]
     assert all(call.chat_id == 100 for call in new)
+
+
+async def test_skipped_first_source_leaves_the_next_bounded_batch_available(application):
+    backend = application.backend
+    await show(application)
+    await incoming(application)
+    second = await backend.support.create(
+        Actor(101),
+        "Next synthetic question",
+        Payload(RichText("Next body")),
+        source_key="next-question",
+        now=NOW,
+    )
+    await application.publisher.show(ADMIN, HistoryParams(ticket_id=second.ticket_id), 20)
+    await backend.support.reply(
+        Actor(101),
+        second.ticket_id,
+        Payload(RichText("Next incoming")),
+        source_key="next-message",
+        now=NOW,
+    )
+    (first,) = await changed(backend.navigation, now=NOW, limit=1)
+    await skip(backend.database, first.token, first.revision, now=NOW)
+    (following,) = await changed(backend.navigation, now=NOW, limit=1)
+    assert following.token != first.token
+    assert await backend.support.unseen(ADMIN, backend.receipt.ticket_id) == 1

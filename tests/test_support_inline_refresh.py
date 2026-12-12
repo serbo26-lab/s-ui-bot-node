@@ -207,8 +207,9 @@ async def test_inline_plan_failure_rolls_back_both_cursor_and_request(browser):
             "CREATE TRIGGER reject_inline BEFORE INSERT ON support_inline_refreshes "
             "BEGIN SELECT RAISE(ABORT,'Synthetic inline rollback'); END"
         )
+    now = inline.histories.clock()
     with pytest.raises(aiosqlite.IntegrityError):
-        await inline.repository.enqueue(target, frame, now=inline.histories.clock())
+        await inline.repository.enqueue(target, frame, now=now)
     assert await scalar(app.database, "SELECT COUNT(*) FROM support_inline_refreshes") == 0
     assert (
         await scalar(

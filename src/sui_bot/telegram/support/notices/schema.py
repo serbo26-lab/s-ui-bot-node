@@ -10,6 +10,9 @@ SCHEMA = (
     "form_id TEXT PRIMARY KEY REFERENCES support_forms(id),"
     "context_token TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>0),"
     "job_id TEXT NOT NULL UNIQUE REFERENCES telegram_delivery_jobs(id))",
+    "CREATE TABLE support_refresh_checks (source_token TEXT PRIMARY KEY "
+    "REFERENCES navigation_views(token) ON DELETE CASCADE,"
+    "revision INTEGER NOT NULL CHECK(revision>0))",
     "CREATE TABLE support_notice_resolutions ("
     "intent_id INTEGER PRIMARY KEY REFERENCES support_delivery_intents(id),"
     "resolved_at INTEGER NOT NULL)",

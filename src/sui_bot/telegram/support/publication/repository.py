@@ -162,13 +162,7 @@ class PresentationRepository:
                 known = await source.existing(connection, view, frame, message_id, now)
                 if known is not None:
                     return from_row(await find(connection, known))
-            if replaces_token is not None:
-                async with connection.execute(
-                    "SELECT actor_id FROM navigation_views WHERE token=?", (replaces_token,)
-                ) as cursor:
-                    previous = await cursor.fetchone()
-                if previous is None or previous[0] != view.actor_id:
-                    raise NavigationUnavailable()
+            await replacement_owner(connection, replaces_token, view.actor_id)
             await ticket(
                 connection,
                 Actor(view.actor_id, view.requires_admin),
@@ -325,9 +319,7 @@ class PresentationRepository:
             if row["phase"] == "complete":
                 return from_row(row)
             delivered = await confirmed_delivery(connection, row)
-            displayed = tuple(Displayed(*item) for item in json.loads(row["displayed_json"]))
-            if row["mark_seen"]:
-                await display.record(connection, actor, row["ticket_id"], displayed, now)
+            await record_explicit_display(connection, row, actor, now)
             for column in ("primary_job", "fallback_job", "controls_job"):
                 if row[column] != delivered.id:
                     await store.discard_unstarted(connection, row[column], "not_selected")
@@ -374,6 +366,27 @@ class PresentationRepository:
                         now=now,
                     )
             return from_row(await find(connection, view.token))
+
+
+async def replacement_owner(
+    connection: aiosqlite.Connection, token: str | None, actor_id: int
+) -> None:
+    if token is None:
+        return
+    async with connection.execute(
+        "SELECT actor_id FROM navigation_views WHERE token=?", (token,)
+    ) as cursor:
+        previous = await cursor.fetchone()
+    if previous is None or previous[0] != actor_id:
+        raise NavigationUnavailable()
+
+
+async def record_explicit_display(
+    connection: aiosqlite.Connection, row: aiosqlite.Row, actor: Actor, now: datetime
+) -> None:
+    if row["mark_seen"]:
+        displayed = tuple(Displayed(*item) for item in json.loads(row["displayed_json"]))
+        await display.record(connection, actor, row["ticket_id"], displayed, now)
 
 
 def frame_params(view: View, footer: View, frame: HistoryScreen) -> HistoryParams:

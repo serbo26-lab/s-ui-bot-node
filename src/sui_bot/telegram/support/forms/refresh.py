@@ -9,6 +9,7 @@ from sui_bot.telegram.delivery import store
 from sui_bot.telegram.delivery.models import Job
 from sui_bot.telegram.delivery.runner import DeliveryRunner
 from sui_bot.telegram.support.forms.refresh_store import SCOPE, InlineRefreshStore, InlineTarget
+from sui_bot.telegram.support.publication.refresh_checks import skip
 
 if TYPE_CHECKING:
     from sui_bot.telegram.support.publication.publisher import HistoryPublisher
@@ -76,16 +77,28 @@ class InlineHistoryRefresh:
         for target in await self.repository.changed(now=histories.clock()):
             async with histories.locks.hold(target.actor_id):
                 try:
-                    if not await self.permitted(target):
-                        continue
-                    frame = await histories.views.build(
-                        Actor(target.actor_id, target.requires_admin), target.params, back=False
-                    )
-                    job = await self.repository.enqueue(target, frame, now=histories.clock())
-                    if job is not None:
-                        await self.resume(job.id)
+                    await self.refresh(target)
                 except NavigationUnavailable, TicketUnavailable:
                     continue
                 except Exception:
                     healthy = False
         return healthy
+
+    async def refresh(self, target: InlineTarget) -> None:
+        histories = self.histories
+        if not await self.permitted(target):
+            await skip(
+                self.repository.database, target.token, target.revision, now=histories.clock()
+            )
+            return
+        frame = await histories.views.build(
+            Actor(target.actor_id, target.requires_admin), target.params, back=False
+        )
+        if frame.native() is None:
+            await skip(
+                self.repository.database, target.token, target.revision, now=histories.clock()
+            )
+            return
+        job = await self.repository.enqueue(target, frame, now=histories.clock())
+        if job is not None:
+            await self.resume(job.id)

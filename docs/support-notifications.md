@@ -92,6 +92,12 @@ finishes or reaches a terminal result before another revision is selected.
 Cancellation or unrelated navigation stops obsolete unsent edits. Late album
 parts refresh the same logical message without generating another notice.
 
+A source that cannot be edited automatically is recorded as checked for that
+ticket revision. This scheduling cursor is separate from delivery and display
+receipts; it does not mark a message as shown. Skipped sources cannot fill the
+first bounded batch indefinitely. A later ticket revision or explicit new view
+can be considered again.
+
 Ordinary history consists of multiple independently sent messages and is kept
 intact during incoming events. Its notice offers the existing complete Open
 path. It is never silently replaced with a shortened native rendering, and an
