@@ -14,6 +14,7 @@ from sui_bot.navigation.models import ViewState
 from sui_bot.support.media import MediaUnavailable, stored_media
 from sui_bot.support.models import Actor, Displayed, Status, TicketMessage
 from sui_bot.support.repository import SupportRepository
+from sui_bot.support.sources import subject_hash
 from sui_bot.telegram.content import document_text
 from sui_bot.telegram.links import user_reference
 from sui_bot.telegram.media import attachment_methods, rich_attachment
@@ -74,6 +75,7 @@ class HistoryScreen:
     controls: Screen
     entries: tuple[Entry, ...] = field(repr=False)
     displayed: tuple[Displayed, ...]
+    subject_hash: str | None = field(repr=False)
 
     def native(self) -> InputRichMessage | None:
         rendered = blocks(document_text(self.controls.title, self.controls.body))
@@ -168,6 +170,7 @@ class HistoryViews:
                 for item in entries
                 if item.accessible and not item.source.is_note
             ),
+            subject_hash(current.subject),
         )
 
     async def _ticket_controls(

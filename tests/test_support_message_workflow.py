@@ -293,12 +293,31 @@ async def test_accepted_original_message_is_never_deleted_as_a_prompt(app):
     await app.text("Original topic")
     incoming = app.session.counter + 1
     await app.text("Keep original until its own verified cleanup")
+    assert all(
+        call.message_id != incoming
+        for call in app.session.calls
+        if call.__api_method__ == "deleteMessage"
+    )
     worker = app.dispatcher.startup.handlers[0].callback.__self__
     await worker.cycle()
     deleted = [
         call.message_id for call in app.session.calls if call.__api_method__ == "deleteMessage"
     ]
-    assert incoming not in deleted
+    assert incoming in deleted
+    async with (
+        app.database.connect() as connection,
+        connection.execute(
+            "SELECT p.phase FROM support_original_sources s JOIN support_input_cleanup c "
+            "ON c.source_id=s.id JOIN support_presentations p ON p.view_token=c.proof_token "
+            "WHERE s.actor_id=1 AND s.source_message_id=?",
+            (incoming,),
+        ) as cursor,
+    ):
+        assert (await cursor.fetchone())[0] == "complete"
+        async with connection.execute(
+            "SELECT 1 FROM support_ui_artifacts WHERE actor_id=1 AND message_id=?", (incoming,)
+        ) as cursor:
+            assert await cursor.fetchone() is None
 
 
 async def test_display_failure_after_capture_does_not_roll_back_or_duplicate_the_saved_message(app):

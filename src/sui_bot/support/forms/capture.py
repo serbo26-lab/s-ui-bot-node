@@ -7,7 +7,7 @@ import aiosqlite
 
 from sui_bot.interaction.models import Change
 from sui_bot.storage.timestamps import to_timestamp
-from sui_bot.support import album_intake, posting
+from sui_bot.support import album_intake, posting, sources
 from sui_bot.support.album_models import AlbumSource, ExistingTicket, NewTicket
 from sui_bot.support.forms.models import Capture, Form, FormKind, FormPhase, FormUnavailable
 from sui_bot.support.forms.store import cancel, find
@@ -56,6 +56,7 @@ async def accept(
     if form.kind == FormKind.NOTE and (group_id is not None or payload.content_type != "text"):
         raise ValueError("Internal notes require text")
     receipt = await submit(connection, form, actor, message_id, payload, group_id, now)
+    await sources.remember(connection, form.id, actor.user_id, message_id)
     await connection.execute(
         "UPDATE support_forms SET phase='saved',ticket_id=?,result_message_id=?,"
         "submitted_message_id=? WHERE id=?",
@@ -84,6 +85,7 @@ async def topic(
         "UPDATE support_forms SET subject=?,phase='message',after_message_id=? WHERE id=?",
         (payload.body.text, message_id, form.id),
     )
+    await sources.remember(connection, form.id, actor.user_id, message_id, topic=payload.body.text)
     return Change(Capture(await find(connection, form.id, actor, now)), True)
 
 

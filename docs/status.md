@@ -907,3 +907,29 @@ notifications add two verified points, bringing overall progress to 58%.
 Original-input cleanup, shared profile/catalog/payment/admin scenarios,
 independent-account/mobile acceptance and migration remain required. Production
 and its token have not been used.
+
+PR #33 merged at `7942411` after final documentation head `e853a32` passed
+Python quality CI, SonarCloud, an OK gate and zero unresolved findings. The live
+test runtime remains the verified `1568199` / schema 14.
+
+## Original input cleanup in progress
+
+Branch `feat/support-input-cleanup` adds candidate migration 15. Accepted
+topic/body/late-album ownership is recorded with intake; accessible history
+references and a subject hash establish explicit cleanup proof. Confirmed
+publication completion selects fixed original-message deletion jobs, separate
+from bot UI artifacts. The worker shares current access checks, actor locks,
+leases and bounded retries. Existing sources are not guessed or backfilled.
+Initial ten source/cleanup cases passed; broader and revision/upgrade tests are
+running. CI/Sonar and real dedicated acceptance remain required. Schema 15 is
+undeployed, and overall verified progress remains 58%.
+
+The first expanded run passed 67 cases and exposed two obsolete test setups:
+one prohibited all original cleanup instead of separating it from prompt cleanup;
+the other ran modern intake against a deliberately old schema. The former now
+requires complete original-source proof and rejects UI-artifact ownership. The
+latter explicitly seeds the historical saved form and posting receipt before
+upgrade. All 16 focused source/cleanup and corrected compatibility cases pass,
+including late-album revision boundaries, ordinary-footer proof, restart,
+unknown fixed deletes, ownership and schema-14 no-backfill behavior. Final CI,
+Sonar and dedicated acceptance are still pending.

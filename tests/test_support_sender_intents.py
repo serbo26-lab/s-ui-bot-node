@@ -11,6 +11,8 @@ from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import NavigationUnavailable, ViewState
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import MIGRATIONS, migrate
+from sui_bot.storage.timestamps import to_timestamp
+from sui_bot.support import posting
 from sui_bot.support.forms.interaction import SupportInputs
 from sui_bot.support.forms.models import FormKind
 from sui_bot.support.forms.store import FEATURE, cancel_context
@@ -275,20 +277,34 @@ async def test_schema12_upgrade_preserves_a_saved_form_and_its_original_posting_
         update_id=1,
         now=NOW,
     )
-    topic = await coordinator.current(100, now=NOW)
-    await inputs.capture(
-        topic, Actor(100), 2, 2, lambda: Payload(RichText("Preserved topic")), now=NOW
-    )
-    body = await coordinator.current(100, now=NOW)
-    saved = await inputs.capture(
-        body, Actor(100), 3, 3, lambda: Payload(RichText("Preserved body")), now=NOW
-    )
-    assert saved.receipt is not None
+    # Seed the historical schema's saved form explicitly. Modern intake requires
+    # migration 15 and must not run against an intentionally old schema fixture.
+    async with database.transaction() as connection:
+        receipt = await posting.create(
+            connection,
+            Actor(100),
+            "Preserved topic",
+            Payload(RichText("Preserved body")),
+            "telegram:100:3",
+            None,
+            NOW,
+        )
+        await connection.execute(
+            "UPDATE support_forms SET phase='saved',subject='Preserved topic',"
+            "after_message_id=2,ticket_id=?,result_message_id=?,submitted_message_id=3 WHERE id=?",
+            (receipt.ticket_id, receipt.message_id, selected.id),
+        )
+        await connection.execute(
+            "INSERT INTO support_presentation_intents(form_id,created_at) VALUES(?,?)",
+            (selected.id, to_timestamp(NOW)),
+        )
+        await connection.execute("DELETE FROM input_contexts WHERE actor_id=100")
     await migrate(database)
     intent = (await SenderIntents(database).pending(now=NOW))[0]
     assert intent.form_id == selected.id
-    assert intent.ticket_id == saved.receipt.ticket_id
-    assert intent.message_id == saved.receipt.message_id
+    assert intent.ticket_id == receipt.ticket_id
+    assert intent.message_id == receipt.message_id
     assert intent.publication_token is None
     assert await scalar(database, "SELECT COUNT(*) FROM support_messages") == 1
     assert await scalar(database, "SELECT COUNT(*) FROM support_inputs") == 1
+    assert await scalar(database, "SELECT COUNT(*) FROM support_original_sources") == 0
