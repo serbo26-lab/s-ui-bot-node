@@ -22,3 +22,4 @@ class Publication:
     controls_job: str | None = field(repr=False)
     cleanup_job: str | None = field(repr=False)
     shown_message_id: int | None
+    replaces_token: str | None = field(repr=False)

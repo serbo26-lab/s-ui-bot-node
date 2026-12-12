@@ -1,8 +1,9 @@
 # Support presentation receipts
 
-Status: the persistence layer is implemented and locally exercised. The runtime
-publisher, recovery worker, companion-message cleanup and polling controllers
-are still being integrated. These tables do not by themselves activate a new UI.
+Status: the persistence layer, runtime publisher, recovery worker and read-only
+Telegram controllers are implemented on the current branch. Live acceptance
+and required PR checks remain pending. Reply forms, search and counterpart
+notifications are separate unfinished work; this is not a complete support UI.
 
 Migration 12 binds a prepared navigation context to its frozen primary and
 ordinary-fallback delivery plans. The primary edits a known card and then its
@@ -48,4 +49,49 @@ SQLite/transport regressions cover partial versus complete delivery, footer
 binding, exact display revisions, wrong/revoked actors, stale views, unknown
 outcomes, interrupted access, abandoned work, rollback of both queued plans,
 navigation expiry and dense albums. Current tests drive the repository and
-delivery runner directly; a complete live support workflow remains pending.
+delivery runner and actual composed dispatcher; a complete live support workflow
+remains pending.
+
+## Runtime and navigation
+
+The dedicated application opens the owner's directory through the SQL support
+menu label or `/support`. The shared administrative home delegates to the same
+directory and history builders with a freshly authorized administrative actor.
+An administrator viewing their own customer directory retains owner scope:
+private notes are not exposed merely because that TGID also has admin rights.
+The obsolete synthetic support demonstration no longer handles this route.
+
+History state retains its directory token, filter, cursor and parent context.
+Older pages contain whole messages in chronological order; Latest opens the
+current tail. Back and Directory restore their saved sources after application
+reconstruction. Callback resolution still requires the actor, chat, actual
+message and current generation. Closed or superseded controls are inert.
+
+`HistoryPublisher` shares actor locks with update intake. It starts bounded work
+immediately and leaves unfinished plans for `PublicationWorker`. Application
+construction starts neither tasks nor network calls; dispatcher startup and
+shutdown explicitly own the worker. Recovery isolates an unexpected item failure
+and reports only a deduplicated error class, without customer content or tokens.
+
+When an ordinary fallback takes several requests, its original card shows
+SQL-backed loading text and Cancel view. Cancellation stops further presentation
+work and releases recorded bot UI artifacts. It does not close the ticket or
+remove original messages. A previously ambiguous new send is never replayed to
+make the interface appear successful.
+
+## UI artifact ownership
+
+Migration 12 also records confirmed bot UI message ownership. Fallback companion
+messages are collected from actual delivery receipts, not inferred ID ranges.
+A replacement queues old companions only after its own complete display is
+confirmed. Reusing the footer transfers ownership to the new view, so cleanup
+cannot delete the newly rendered card. Ordinary directory return preserves that
+same message ID while releasing old companions.
+
+Cleanup uses fixed-target delivery jobs and the same actor lock. It rechecks
+the actual current navigation binding before every delete. A target reused by
+another live view is removed from the old cleanup plan instead of deleted.
+Restart recovery also detects completed presentations superseded by another
+binding, covering a crash between directory rendering and companion release.
+An independently open history card remains valid and is not treated as an orphan.
+User intake messages never enter this artifact table.

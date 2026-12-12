@@ -7,8 +7,10 @@ from typing import Any
 import aiosqlite
 from aiogram.methods import DeleteMessage, EditMessageReplyMarkup, EditMessageText, SendMessage
 from aiogram.methods.base import TelegramMethod
-from aiogram.types import InlineKeyboardMarkup
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, MessageEntity
 
+from sui_bot.content.models import RichText
+from sui_bot.navigation.callbacks import callback_data
 from sui_bot.navigation.models import NavigationUnavailable, View
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
@@ -21,6 +23,7 @@ from sui_bot.telegram.delivery.requests import freeze
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.support.history import HistoryScreen
 from sui_bot.telegram.support.params import HistoryParams
+from sui_bot.telegram.support.publication import artifacts
 from sui_bot.telegram.support.publication.models import Publication, PublicationPhase
 
 SCOPE = "support.presentation"
@@ -41,6 +44,7 @@ def from_row(row: aiosqlite.Row) -> Publication:
         row["controls_job"],
         row["cleanup_job"],
         row["shown_message_id"],
+        row["replaces_token"],
     )
 
 
@@ -79,6 +83,50 @@ class PresentationRepository:
         async with self.database.connect() as connection:
             return from_row(await find(connection, token))
 
+    async def by_view(self, token: str) -> Publication | None:
+        async with (
+            self.database.connect() as connection,
+            connection.execute(
+                "SELECT * FROM support_presentations WHERE view_token=? OR footer_token=?",
+                (token, token),
+            ) as cursor,
+        ):
+            row = await cursor.fetchone()
+            return from_row(row) if row is not None else None
+
+    async def pending(self, *, limit: int = 32) -> tuple[Publication, ...]:
+        if type(limit) is not int or not 1 <= limit <= 128:
+            raise ValueError("Invalid support publication batch size")
+        async with (
+            self.database.connect() as connection,
+            connection.execute(
+                "SELECT p.* FROM support_presentations p "
+                "WHERE p.phase IN ('primary','fallback','controls') OR "
+                "(p.phase='complete' AND EXISTS(SELECT 1 FROM telegram_delivery_steps s "
+                "WHERE s.job_id=p.cleanup_job AND s.phase IN ('ready','inflight'))) "
+                "ORDER BY p.rowid LIMIT ?",
+                (limit,),
+            ) as cursor,
+        ):
+            return tuple(from_row(row) for row in await cursor.fetchall())
+
+    async def cleanup_permitted(self, publication: Publication) -> bool:
+        async with (
+            self.database.connect() as connection,
+            connection.execute(
+                "SELECT active_token FROM navigation_messages "
+                "WHERE actor_id=? AND chat_id=? AND message_id=?",
+                (publication.actor_id, publication.actor_id, publication.original_message_id),
+            ) as cursor,
+        ):
+            current = await cursor.fetchone()
+            return current is None or current[0] == publication.token
+
+    async def skip_cleanup(self, token: str) -> None:
+        async with self.database.transaction() as connection:
+            row = await find(connection, token)
+            await store.discard_unstarted(connection, row["cleanup_job"], "ui_target_reused")
+
     async def begin(
         self,
         view: View,
@@ -88,6 +136,9 @@ class PresentationRepository:
         footer_text: str,
         *,
         now: datetime,
+        loading: RichText | None = None,
+        cancel_label: str | None = None,
+        replaces_token: str | None = None,
     ) -> Publication:
         if footer.actor_id != view.actor_id or footer.requires_admin != view.requires_admin:
             raise NavigationUnavailable()
@@ -98,6 +149,13 @@ class PresentationRepository:
         primary = None
         async with self.database.transaction() as connection:
             await source_contexts(connection, view, footer, now)
+            if replaces_token is not None:
+                async with connection.execute(
+                    "SELECT actor_id FROM navigation_views WHERE token=?", (replaces_token,)
+                ) as cursor:
+                    previous = await cursor.fetchone()
+                if previous is None or previous[0] != view.actor_id:
+                    raise NavigationUnavailable()
             await ticket(
                 connection,
                 Actor(view.actor_id, view.requires_admin),
@@ -128,8 +186,27 @@ class PresentationRepository:
                 view,
                 "fallback",
                 [
-                    EditMessageReplyMarkup(
-                        chat_id=view.actor_id, message_id=message_id, reply_markup=EMPTY_MARKUP
+                    EditMessageText(
+                        chat_id=view.actor_id,
+                        message_id=message_id,
+                        text=loading.text if loading is not None else footer_text,
+                        entities=[
+                            MessageEntity.model_validate(entity.to_dict())
+                            for entity in loading.entities
+                        ]
+                        if loading is not None
+                        else [],
+                        parse_mode=None,
+                        reply_markup=InlineKeyboardMarkup(
+                            inline_keyboard=[
+                                [
+                                    InlineKeyboardButton(
+                                        text=cancel_label or frame.controls.buttons[-1][0].label,
+                                        callback_data=callback_data(view.token, "close"),
+                                    )
+                                ]
+                            ]
+                        ),
                     ),
                     *frame.ordinary(view.actor_id),
                     SendMessage(chat_id=view.actor_id, text=footer_text, parse_mode=None),
@@ -139,7 +216,7 @@ class PresentationRepository:
             await connection.execute(
                 "INSERT INTO support_presentations(view_token,footer_token,actor_id,ticket_id,"
                 "original_message_id,requires_admin,phase,primary_job,fallback_job,markup_json,"
-                "displayed_json) VALUES(?,?,?,?,?,?,?,?,?,?,?) "
+                "displayed_json,replaces_token) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) "
                 "ON CONFLICT(view_token) DO NOTHING",
                 (
                     view.token,
@@ -155,6 +232,7 @@ class PresentationRepository:
                     json.dumps(
                         [[item.message_id, item.content_revision] for item in frame.displayed]
                     ),
+                    replaces_token,
                 ),
             )
             return from_row(await find(connection, view.token))
@@ -255,6 +333,21 @@ class PresentationRepository:
                     view.token,
                 ),
             )
+            await artifacts.collect(connection, await find(connection, view.token), complete=True)
+            if row["replaces_token"] is not None:
+                async with connection.execute(
+                    "SELECT view_token FROM support_presentations "
+                    "WHERE view_token=? OR footer_token=?",
+                    (row["replaces_token"], row["replaces_token"]),
+                ) as cursor:
+                    previous = await cursor.fetchone()
+                if previous is not None:
+                    await artifacts.release_in(
+                        connection,
+                        previous[0],
+                        keep=row["shown_message_id"] or row["original_message_id"],
+                        now=now,
+                    )
             return from_row(await find(connection, view.token))
 
 

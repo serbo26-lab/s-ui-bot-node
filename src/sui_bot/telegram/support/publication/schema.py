@@ -17,9 +17,18 @@ SCHEMA = (
         markup_json TEXT NOT NULL CHECK(json_valid(markup_json)),
         displayed_json TEXT NOT NULL CHECK(json_valid(displayed_json)),
         shown_message_id INTEGER CHECK(shown_message_id>0),
+        replaces_token TEXT,
         completed_at INTEGER,
         CHECK((phase='complete' AND shown_message_id IS NOT NULL AND completed_at IS NOT NULL)
            OR (phase<>'complete' AND completed_at IS NULL))
     )""",
     "CREATE INDEX support_presentation_work ON support_presentations(phase,actor_id)",
+    """CREATE TABLE support_ui_artifacts (
+        actor_id INTEGER NOT NULL CHECK(actor_id>0),
+        message_id INTEGER NOT NULL CHECK(message_id>0),
+        view_token TEXT NOT NULL REFERENCES support_presentations(view_token),
+        cleanup_job TEXT UNIQUE REFERENCES telegram_delivery_jobs(id),
+        PRIMARY KEY(actor_id,message_id)
+    )""",
+    "CREATE INDEX support_ui_owner ON support_ui_artifacts(view_token)",
 )
