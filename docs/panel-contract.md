@@ -9,6 +9,14 @@ read adapter is built against the proposed fixtures in
 `tests/fixtures/panel/v1.json`; it is not connected to the existing test panel.
 It does not use administrator tokens or legacy client endpoints.
 
+Panel [PR #41](https://github.com/serbo26-lab/s-ui-node/pull/41) contains a
+reviewable read OpenAPI proposal, synthetic examples, static checks and the
+required entitlement acceptance boundary. It remains open and does not
+implement endpoints or authorize a panel deployment. The minimum read schema
+matches this adapter; lifetime traffic, effective IP statistics and assigned
+location count/group presentation still need coordinated read-model additions
+before complete user subscription/catalog screens are accepted.
+
 ## Existing capabilities and limitations
 
 The panel serves `<webPath>/apiv2` with a `Token` header and a common
