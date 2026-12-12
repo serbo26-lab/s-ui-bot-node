@@ -143,12 +143,8 @@ class PresentationRepository:
         replaces_token: str | None = None,
         source_form_id: str | None = None,
     ) -> Publication:
-        if footer.actor_id != view.actor_id or footer.requires_admin != view.requires_admin:
-            raise NavigationUnavailable()
-        if not view.requires_admin and any(item.source.is_note for item in frame.entries):
-            raise NavigationUnavailable()
+        params = frame_params(view, footer, frame)
         native = frame.native()
-        params = HistoryParams.model_validate(frame.controls.state.params)
         primary = None
         async with self.database.transaction() as connection:
             await source_contexts(connection, view, footer, now)
@@ -360,6 +356,14 @@ class PresentationRepository:
                         now=now,
                     )
             return from_row(await find(connection, view.token))
+
+
+def frame_params(view: View, footer: View, frame: HistoryScreen) -> HistoryParams:
+    if footer.actor_id != view.actor_id or footer.requires_admin != view.requires_admin:
+        raise NavigationUnavailable()
+    if not view.requires_admin and any(item.source.is_note for item in frame.entries):
+        raise NavigationUnavailable()
+    return HistoryParams.model_validate(frame.controls.state.params)
 
 
 async def confirmed_delivery(connection: aiosqlite.Connection, row: aiosqlite.Row) -> Job:

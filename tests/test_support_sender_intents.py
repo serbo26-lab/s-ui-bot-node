@@ -9,6 +9,8 @@ import pytest
 from sui_bot.content.models import Entity, RichText
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import NavigationUnavailable, ViewState
+from sui_bot.storage.database import Database
+from sui_bot.storage.migrations import MIGRATIONS, migrate
 from sui_bot.support.forms.interaction import SupportInputs
 from sui_bot.support.forms.models import FormKind
 from sui_bot.support.forms.store import FEATURE, cancel_context
@@ -218,3 +220,74 @@ async def test_revoked_sender_keeps_accepted_message_and_stops_unselected_presen
     history = await application.backend.support.history(ADMIN, value.ticket_id)
     assert history[-1].body.text == "Saved public reply"
     application.backend.bot.assert_not_awaited()
+
+
+async def test_selected_plan_and_binding_survive_interruption_before_first_network_attempt(
+    application,
+):
+    value = await form(application)
+    resume = application.publisher.resume
+
+    async def interrupted(token, **kwargs):
+        raise RuntimeError("Synthetic interruption after local commit")
+
+    application.publisher.resume = interrupted
+    with pytest.raises(RuntimeError):
+        await show(application, value)
+    application.publisher.resume = resume
+    backend = application.backend
+    backend.bot.assert_not_awaited()
+    restarted = application.build()
+    sender = SenderPresenter(
+        restarted,
+        application.allowed.__contains__,
+        application.administrators.__contains__,
+        lambda: NOW,
+    )
+    intent = (await sender.intents.pending())[0]
+    assert intent.publication_token is not None
+    assert await sender.tick()
+    assert (await restarted.repository.get(intent.publication_token)).phase == "complete"
+    assert await scalar(backend.database, "SELECT COUNT(*) FROM support_presentations") == 1
+
+
+async def test_schema12_upgrade_preserves_a_saved_form_and_its_original_posting_receipt(tmp_path):
+    database = Database(tmp_path / "schema12.sqlite")
+    async with database.transaction() as connection:
+        await connection.execute(
+            "CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY,checksum TEXT NOT NULL)"
+        )
+        for migration in MIGRATIONS[:12]:
+            for statement in migration.statements:
+                await connection.execute(statement)
+            await connection.execute(
+                "INSERT INTO schema_migrations VALUES(?,?)", (migration.version, migration.checksum)
+            )
+    coordinator = InputCoordinator(database)
+    coordinator.register(FEATURE, cancel_context)
+    inputs = SupportInputs(coordinator)
+    selected = await inputs.begin(
+        Actor(100),
+        FormKind.CREATE,
+        origin_token="synthetic-old-origin",
+        after_message_id=1,
+        update_id=1,
+        now=NOW,
+    )
+    topic = await coordinator.current(100, now=NOW)
+    await inputs.capture(
+        topic, Actor(100), 2, 2, lambda: Payload(RichText("Preserved topic")), now=NOW
+    )
+    body = await coordinator.current(100, now=NOW)
+    saved = await inputs.capture(
+        body, Actor(100), 3, 3, lambda: Payload(RichText("Preserved body")), now=NOW
+    )
+    assert saved.receipt is not None
+    await migrate(database)
+    intent = (await SenderIntents(database).pending())[0]
+    assert intent.form_id == selected.id
+    assert intent.ticket_id == saved.receipt.ticket_id
+    assert intent.message_id == saved.receipt.message_id
+    assert intent.publication_token is None
+    assert await scalar(database, "SELECT COUNT(*) FROM support_messages") == 1
+    assert await scalar(database, "SELECT COUNT(*) FROM support_inputs") == 1

@@ -637,3 +637,12 @@ actual source card in the same commit, preventing a restart from selecting a
 second representation or overwriting another screen. Existing migrations 1–12
 remain unchanged. A targeted dispatcher/regression run is in progress; full
 checks, PR delivery and live form acceptance are still required.
+
+PR #27 contains the message workflow. Twenty-four focused form/sender cases
+passed before additional atomic-commit and schema-12 upgrade regressions. The
+first full run passed 704 cases; its two failures were old expected migration
+lists without version 13. Both expectations were updated explicitly. The run
+also exposed a SQLite open-cancellation warning: connection acquisition and close
+now preserve resource ownership through cancellation, with a real worker-thread
+regression and transaction rollback check. Exact final checks and live form
+acceptance remain pending; this is not additional completed-scenario credit.
