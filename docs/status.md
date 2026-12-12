@@ -482,3 +482,23 @@ including concurrency, restart, late-file/context isolation, role revocation,
 atomic rollback, display races and schema-8 upgrade. Ruff, formatting and strict
 mypy pass. CI/Sonar of the PR remains required. Forms, polling integration and
 the delivery worker remain pending, so overall progress stays at 56%.
+
+PR #21 merged at `1987760` after exact head `d8b8a94` passed both required
+checks, an OK quality gate and zero unresolved Sonar findings.
+
+## Support input forms checkpoint
+
+Branch `feat/support-input-forms` adds migration 10 and coordinator-backed
+topic/message forms. A prompt creates no empty ticket. One explicit submission
+commits the original content, posting receipt, delivery/presentation intents and
+completed input together. Invalid input rolls back attempted domain writes
+before advancing ordering; unexpected storage errors leave the whole update
+retryable. Restart, source ownership, current administrator rights, old-prompt
+cancellation, ticket lifecycle changes and first album elements are covered.
+Final rule rejection retains the actual cooldown time.
+
+The full local suite passed 547 tests at 97.45% statement/branch coverage before
+the additional cooldown-detail case. The focused form suite includes that new
+case. Ruff, formatting and strict mypy pass. PR CI/Sonar remain required. No
+polling router, notification sender or original-input deletion is introduced by
+this component. Progress remains 56% until the support scenario is completed.

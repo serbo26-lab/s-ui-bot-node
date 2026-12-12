@@ -26,15 +26,8 @@ async def create(
     previous = await receipts.replay(connection, actor, source_key, fingerprint)
     if previous is not None:
         return previous
-    if await active_id(connection, actor.user_id) is not None:
-        raise TicketRule("active_ticket")
+    await creation_allowed(connection, actor.user_id, now)
     timestamp = to_timestamp(now)
-    async with connection.execute(
-        "SELECT MAX(created_at) FROM support_tickets WHERE user_id=?", (actor.user_id,)
-    ) as cursor:
-        row = await cursor.fetchone()
-    if row is not None and row[0] is not None and timestamp < row[0] + USER_COOLDOWN:
-        raise TicketRule("creation_cooldown", retry_at=from_timestamp(row[0] + USER_COOLDOWN))
     cursor = await connection.execute(
         "INSERT INTO support_tickets(user_id,username,status,waiting_for,subject,"
         "created_at,updated_at) "
@@ -50,6 +43,18 @@ async def create(
         connection, ticket_id, message_id, administrator=False, timestamp=timestamp
     )
     return await receipts.save(connection, actor, source_key, fingerprint, ticket_id, message_id)
+
+
+async def creation_allowed(connection: aiosqlite.Connection, user_id: int, now: datetime) -> None:
+    if await active_id(connection, user_id) is not None:
+        raise TicketRule("active_ticket")
+    timestamp = to_timestamp(now)
+    async with connection.execute(
+        "SELECT MAX(created_at) FROM support_tickets WHERE user_id=?", (user_id,)
+    ) as cursor:
+        row = await cursor.fetchone()
+    if row is not None and row[0] is not None and timestamp < row[0] + USER_COOLDOWN:
+        raise TicketRule("creation_cooldown", retry_at=from_timestamp(row[0] + USER_COOLDOWN))
 
 
 async def reply(
