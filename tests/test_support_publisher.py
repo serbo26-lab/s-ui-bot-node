@@ -9,6 +9,7 @@ from aiogram.exceptions import TelegramBadRequest
 
 from sui_bot.content.media import Attachment
 from sui_bot.content.models import Entity, RichText
+from sui_bot.navigation.callbacks import callback_data
 from sui_bot.navigation.models import NavigationUnavailable, ViewState
 from sui_bot.support.media import album
 from sui_bot.support.models import Actor
@@ -402,6 +403,27 @@ async def test_independently_active_fallback_is_not_removed_as_an_orphan(applica
     application.backend.bot.reset_mock()
     assert await application.build().tick()
     application.backend.bot.assert_not_awaited()
+
+
+async def test_completed_fallback_retires_old_loading_callbacks_and_keeps_the_final_controls(
+    application,
+):
+    receipt = await media_ticket(application)
+    row = await show(application, receipt)
+    row = await application.publisher.resume(row.token, budget=32)
+    navigation = application.backend.navigation
+    old = callback_data(row.token, "close")
+    with pytest.raises(NavigationUnavailable):
+        await navigation.resolve(old, 900, 900, 10, now=NOW, administrator=True)
+    final = await navigation.resolve(
+        callback_data(row.footer_token, "close"),
+        900,
+        900,
+        row.shown_message_id,
+        now=NOW,
+        administrator=True,
+    )
+    assert final.view.token == row.footer_token
 
 
 async def test_unknown_fallback_send_stops_without_resending_and_preserves_unseen(application):

@@ -1,8 +1,9 @@
 # Support presentation receipts
 
 Status: the persistence layer, runtime publisher, recovery worker and read-only
-Telegram controllers are implemented on the current branch. Live acceptance
-and required PR checks remain pending. Reply forms, search and counterpart
+Telegram controllers are implemented on the current branch. The dedicated
+runtime `5630335` passed API/Desktop read-flow acceptance and required checks.
+Final loading-context hardening still requires its own checks. Reply forms, search and counterpart
 notifications are separate unfinished work; this is not a complete support UI.
 
 Migration 12 binds a prepared navigation context to its frozen primary and
@@ -11,6 +12,11 @@ controls. Fallback sends the complete ordinary representation and a final footer
 without buttons; its separate inert context may be bound only to the confirmed
 footer message, followed by a control-markup job. One navigation token is never
 moved from one Telegram message to another.
+
+Once final fallback controls are confirmed, the loading context is retired in
+the same transaction as display completion. Navigation Close and this transition
+use one retirement helper. A delayed callback from the removed loading card
+cannot remain valid alongside the final footer.
 
 Only an explicit bad-request rejection of the primary allows the stored
 fallback transition. A pending, uncertain, unrelated API rejection or timed-out

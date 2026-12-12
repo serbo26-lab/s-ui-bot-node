@@ -12,6 +12,7 @@ from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, MessageEnt
 from sui_bot.content.models import RichText
 from sui_bot.navigation.callbacks import callback_data
 from sui_bot.navigation.models import NavigationUnavailable, View
+from sui_bot.navigation.repository import retire_context
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.support import display
@@ -316,6 +317,7 @@ class PresentationRepository:
                     await store.discard_unstarted(connection, row[column], "not_selected")
             cleanup = None
             if row["phase"] == "controls":
+                await retire_context(connection, row["view_token"], now)
                 cleanup = await queue(
                     connection,
                     view,
