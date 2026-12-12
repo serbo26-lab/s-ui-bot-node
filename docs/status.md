@@ -347,3 +347,31 @@ intent attached to their own ticket. The final local suite passes 350 tests at
 Telegram workflow implementation remain pending.
 Progress stays at 56%; this component alone is not a completed support scenario.
 Details, source evidence and migration limitations are in support.md.
+
+PR #14 merged at `7188e6d` after final head `9a83804` passed both required
+checks, an OK Sonar quality gate and zero unresolved issues. The application
+runtime remains `056ca87`; support domain operations are not yet wired to
+polling or a delivery worker.
+
+## Shared input coordination
+
+Next branch: `feat/durable-input-context`. Support and FAQ must share one
+actor-scoped input coordinator, rather than independently capturing messages.
+It must preserve source context and survive restart; commands/main-menu
+navigation end input and old cards must not cancel a newer interaction.
+Transport update ordering also needs an explicit guard: comparing only the
+message ID of an edited old card is insufficient when earlier messages are
+still queued. Use the actual Telegram Update ID at activation/capture, keep
+domain source-message receipts and perform feature state changes in the same
+SQLite transaction as input-context transitions. Preserve existing FAQ drafts
+through the schema upgrade and retain current-role checks at every action.
+The shared primitive and migration 7 are implemented on this branch. Existing
+FAQ input and preview drafts are adopted without changing text/entities or
+inventing Update IDs. Short-lived actor cursors prevent delayed callbacks from
+starting an older workflow after finish/cancel while allowing Telegram's weekly
+ID randomization. Feature hooks, domain writes and ordering roll back together.
+Thirty-four focused cases pass; the full local suite passes 384 tests with
+97.44% statement/branch coverage. Ruff and strict mypy pass. CI/Sonar and the
+separate FAQ routing adoption remain pending. Do not deploy this intermediate
+primitive alone: current FAQ handlers still use their domain-only lifecycle.
+Progress remains 56%.

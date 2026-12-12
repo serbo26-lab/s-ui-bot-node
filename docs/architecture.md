@@ -90,6 +90,12 @@ and return path. Check administrative TGID at every protected action. Callback
 identifiers carry opaque references, not secrets or unrestricted object IDs.
 Stale and duplicate interactions are expected inputs.
 
+Features share one actor-scoped durable input coordinator. Input ownership,
+domain transitions and source-update ordering commit together; each feature
+registers a local cancellation hook. An edited card's message ID is not a
+source-update boundary. See [input-context.md](input-context.md) for ordering,
+expiry and migration rules. Telegram routing adoption is incremental.
+
 Production tokens are never used by development. Test deployment has a fixed
 test bot ID and a fixed test host allowlist. Secrets are provided through files
 outside the checkout. HTTP uses certificate verification and bounded timeouts;
