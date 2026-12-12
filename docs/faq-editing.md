@@ -90,5 +90,27 @@ validation failures and conflicts produce resource messages, never raw errors.
 Visibility controls, reordering, branch deletion/clear confirmation and route
 assignment are follow-up UI work; their existing domain operations remain
 available for tests and future wiring. They are not represented by inactive
-buttons. The first editor's live acceptance is pending and production FAQ has
-not been imported or changed.
+buttons. Production FAQ has not been imported or changed.
+
+## Live rehearsal
+
+Head `d9aa922` passed Linux CI and Sonar with zero unresolved issues and ran on
+the designated test bot and host. Telegram Desktop 7.5.2, light mode at 1088 x
+856, exercised the administrator menu, creation of a section, native bold
+input, preview, publication and the resulting user FAQ. Before Save, SQL still
+contained only the empty root. The unpublished draft retained its body and
+bold entity across an actual systemd service restart. Save then created one
+entry and returned to its management card in message 407. User browsing opened
+the published entry and returned to the root in message 411.
+
+The rehearsal ended by verifying the fixture's IDs, content and revision,
+closing its two cards through the real Bot API and clearing only that synthetic
+FAQ. The FAQ is empty again. The test service remained active with zero
+automatic restarts and no error markers in a bounded 15-minute journal sample.
+The deployment verified the test panel process and binary were unchanged.
+
+The local operational helper is
+`C:/Codex/s-ui-bot-operations/verify_faq_editor.py`; it rejects any other test
+deployment identity or revision and drops privileges before accessing SQL or
+the test token. This evidence does not claim mobile acceptance, production
+migration or live acceptance of the pending management actions.
