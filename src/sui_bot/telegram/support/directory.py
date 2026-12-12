@@ -24,6 +24,11 @@ class DirectoryViews:
         )
         actions: dict[str, dict[str, JsonValue]] = {}
         rows: list[tuple[ScreenButton, ...]] = []
+        if not actor.administrator:
+            actions["create"] = {}
+            rows.append(
+                (ScreenButton(await self.copy.text("support.input.create_button"), "create"),)
+            )
         for index, summary in enumerate(page.tickets):
             action = f"ticket_{index}"
             actions[action] = {"ticket_id": summary.ticket.id}

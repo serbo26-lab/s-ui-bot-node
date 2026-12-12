@@ -126,6 +126,14 @@ class HistoryViews:
         )
         actions: dict[str, dict[str, Any]] = {"refresh": {}, "latest": {}}
         rows: list[tuple[ScreenButton, ...]] = []
+        if current.status != "closed":
+            actions["reply"] = {}
+            rows.append(
+                (ScreenButton(await self.copy.text("support.input.reply_button"), "reply"),)
+            )
+        if actor.administrator:
+            actions["note"] = {}
+            rows.append((ScreenButton(await self.copy.text("support.input.note_button"), "note"),))
         if selected and (snapshot.has_older or len(selected) < len(snapshot.messages)):
             actions["older"] = {"before": selected[0].id}
             rows.append((ScreenButton(await self.copy.text("support.history.older"), "older"),))

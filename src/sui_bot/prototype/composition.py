@@ -16,6 +16,9 @@ from sui_bot.prototype.handlers import router
 from sui_bot.prototype.presenter import MENU, Presenter
 from sui_bot.prototype.support import support_browser
 from sui_bot.storage.database import Database
+from sui_bot.support.albums import SupportAlbums
+from sui_bot.support.forms.store import FEATURE as SUPPORT_INPUT
+from sui_bot.support.forms.store import cancel_context as cancel_support
 from sui_bot.telegram.admin.home import HOME, AdminHome
 from sui_bot.telegram.admin.home import router as admin_router
 from sui_bot.telegram.customers import CustomerMiddleware
@@ -36,6 +39,8 @@ from sui_bot.telegram.navigation import NavigationController
 from sui_bot.telegram.navigation import router as navigation_router
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.serialization import ActorIntake
+from sui_bot.telegram.support.forms.albums import router as album_router
+from sui_bot.telegram.support.forms.views import ADMIN_FORM, FORM
 from sui_bot.telegram.support.params import ADMIN_DIRECTORY, ADMIN_HISTORY, DIRECTORY, HISTORY
 from sui_bot.telegram.support.router import router as support_router
 from sui_bot.users.repository import CustomerRepository
@@ -54,6 +59,7 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
     publisher = ScreenPublisher(bot, NavigationRepository(database))
     inputs = InputCoordinator(database)
     inputs.register(FEATURE, cancel_context)
+    inputs.register(SUPPORT_INPUT, cancel_support)
     edits = FaqInputs(inputs)
 
     async def cancel_input(actor_id: int, update_id: int) -> None:
@@ -85,7 +91,7 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
         settings.is_administrator,
     )
     admin = AdminFaqController(screens, DraftViews(copy.repository), edits, locks)
-    support, worker = support_browser(bot, database, settings, publisher, locks)
+    support, worker = support_browser(bot, database, settings, publisher, locks, inputs)
     home = AdminHome(
         publisher,
         copy.repository,
@@ -100,7 +106,17 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
     navigation.register(HOME, home.act, requires_admin=True)
     for route in (DIRECTORY, HISTORY, ADMIN_DIRECTORY, ADMIN_HISTORY):
         navigation.register(
-            route, support.act, requires_admin=route in {ADMIN_DIRECTORY, ADMIN_HISTORY}
+            route,
+            support.act,
+            requires_admin=route in {ADMIN_DIRECTORY, ADMIN_HISTORY},
+            input_actions=frozenset({"create", "reply", "note"}),
+        )
+    for form_route in (FORM, ADMIN_FORM):
+        navigation.register(
+            form_route,
+            support.forms.cancel,
+            requires_admin=form_route == ADMIN_FORM,
+            preserves_input=True,
         )
     navigation.register(
         MANAGE,
@@ -125,7 +141,16 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
     dispatcher.include_router(support_router(support))
     dispatcher.include_router(faq_router(faq))
     dispatcher.include_router(
-        input_router(inputs, settings.is_administrator, {FEATURE: admin.capture})
+        album_router(
+            SupportAlbums(database), settings.is_administrator, settings.is_administrator, locks
+        )
+    )
+    dispatcher.include_router(
+        input_router(
+            inputs,
+            settings.is_administrator,
+            {FEATURE: admin.capture, SUPPORT_INPUT: support.forms.capture},
+        )
     )
     dispatcher.include_router(router(Presenter(bot, copy), settings))
     return dispatcher

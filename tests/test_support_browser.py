@@ -72,7 +72,9 @@ async def test_owner_view_filters_private_notes_even_when_the_owner_is_an_admini
         now=NOW,
     )
     await app.text("/support")
-    assert len((await app.view()).state.actions) == 6
+    actions = (await app.view()).state.actions
+    assert "ticket_0" in actions
+    assert "ticket_1" not in actions
     await app.click("ticket_0")
     assert "Own public message" in app.card_text()
     assert "Hidden owner note" not in app.card_text()

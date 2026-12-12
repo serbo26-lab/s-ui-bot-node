@@ -1,0 +1,38 @@
+"""SQL-backed one-message prompts keep the existing ticket card visible."""
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from sui_bot.navigation.models import ViewState
+from sui_bot.support.forms.models import Form, FormPhase
+from sui_bot.telegram.content import document_text
+from sui_bot.telegram.screens import Screen, ScreenButton
+from sui_bot.telegram.support.copy import SupportCopy
+
+FORM = "support.input"
+ADMIN_FORM = "admin.support.input"
+
+
+class FormParams(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
+    form_id: str = Field(pattern=r"^[0-9a-f]{32}$", repr=False)
+
+
+class FormViews:
+    def __init__(self, copy: SupportCopy) -> None:
+        self.copy = copy
+
+    async def build(self, form: Form, *, invalid: bool = False) -> Screen:
+        key = "support.input." + ("topic" if form.phase == FormPhase.TOPIC else form.kind.value)
+        body = await self.copy.content.get(key)
+        if invalid:
+            body = document_text(await self.copy.content.get("support.input.invalid"), body)
+        return Screen(
+            await self.copy.content.get("support.input.title"),
+            body,
+            ViewState(
+                route=ADMIN_FORM if form.requires_admin else FORM,
+                params=FormParams(form_id=form.id).model_dump(mode="json"),
+                actions={},
+            ),
+            ((ScreenButton(await self.copy.text("support.input.cancel"), "close"),),),
+        )

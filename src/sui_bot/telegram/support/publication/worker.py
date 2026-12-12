@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+from collections.abc import Awaitable, Callable
 from contextlib import suppress
 
 from sui_bot.telegram.support.publication.publisher import HistoryPublisher
@@ -10,8 +11,14 @@ LOGGER = logging.getLogger(__name__)
 
 
 class PublicationWorker:
-    def __init__(self, publisher: HistoryPublisher) -> None:
+    def __init__(
+        self,
+        publisher: HistoryPublisher,
+        *,
+        before_tick: Callable[[], Awaitable[bool]] | None = None,
+    ) -> None:
         self.publisher = publisher
+        self.before_tick = before_tick
         self.task: asyncio.Task[None] | None = None
         self._failed = False
 
@@ -39,7 +46,8 @@ class PublicationWorker:
     async def cycle(self) -> None:
         code = "item_failure"
         try:
-            failed = await self.publisher.tick() is False
+            ready = await self.before_tick() if self.before_tick is not None else True
+            failed = await self.publisher.tick() is False or not ready
         except Exception as error:
             failed, code = True, type(error).__name__
         if failed and not self._failed:

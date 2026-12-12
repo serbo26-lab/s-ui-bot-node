@@ -120,3 +120,9 @@ support history has an explicitly composed publication worker, sharing update
 actor locks and the durable Telegram delivery ledger. Worker lifecycle belongs
 to dispatcher startup/shutdown; importing or composing the application performs
 no recovery calls and starts no tasks.
+
+Database connection acquisition is shielded from caller cancellation until the
+worker thread returns ownership of the actual SQLite handle. A cancelled opener
+then closes that handle before propagating cancellation. Connection close also
+finishes before task shutdown. This avoids orphaning an in-progress open when
+the support worker is stopped; transaction cancellation still rolls back.

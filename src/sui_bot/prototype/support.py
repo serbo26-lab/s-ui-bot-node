@@ -6,8 +6,10 @@ from aiogram import Bot
 
 from sui_bot.config import TelegramSettings
 from sui_bot.content.repository import ContentRepository
+from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import NavigationUnavailable, View
 from sui_bot.storage.database import Database
+from sui_bot.support.forms.interaction import SupportInputs
 from sui_bot.support.repository import SupportRepository
 from sui_bot.telegram.admin.home import HOME, home_screen
 from sui_bot.telegram.locks import ActorLocks
@@ -15,6 +17,9 @@ from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.support.controller import SupportController
 from sui_bot.telegram.support.copy import SupportCopy
 from sui_bot.telegram.support.directory import DirectoryViews
+from sui_bot.telegram.support.forms.controller import FormController
+from sui_bot.telegram.support.forms.presenter import SenderPresenter
+from sui_bot.telegram.support.forms.views import FormViews
 from sui_bot.telegram.support.history import HistoryViews
 from sui_bot.telegram.support.publication.publisher import HistoryPublisher
 from sui_bot.telegram.support.publication.worker import PublicationWorker
@@ -26,6 +31,7 @@ def support_browser(
     settings: TelegramSettings,
     publisher: ScreenPublisher,
     locks: ActorLocks,
+    inputs: InputCoordinator,
 ) -> tuple[SupportController, PublicationWorker]:
     content = ContentRepository(database)
     support = SupportRepository(database)
@@ -35,6 +41,18 @@ def support_browser(
         publisher,
         HistoryViews(support, copy),
         support,
+        locks,
+        settings.is_administrator,
+        settings.is_administrator,
+    )
+    sender = SenderPresenter(
+        histories, settings.is_administrator, settings.is_administrator, lambda: datetime.now(UTC)
+    )
+    forms = FormController(
+        SupportInputs(inputs),
+        FormViews(copy),
+        publisher,
+        sender,
         locks,
         settings.is_administrator,
         settings.is_administrator,
@@ -62,6 +80,7 @@ def support_browser(
             settings.is_administrator,
             settings.is_administrator,
             restore,
+            forms,
         ),
-        PublicationWorker(histories),
+        PublicationWorker(histories, before_tick=sender.tick),
     )
