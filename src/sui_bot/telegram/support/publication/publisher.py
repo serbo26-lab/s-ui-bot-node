@@ -144,7 +144,7 @@ class HistoryPublisher:
 
     async def tick(self) -> bool:
         healthy = True
-        for publication in await self.repository.pending():
+        for publication in await self.repository.pending(now=self.clock()):
             try:
                 await self.resume(publication.token)
             except Exception:
@@ -199,7 +199,7 @@ class HistoryPublisher:
 
     async def clean_artifacts(self, *, actor_id: int | None = None) -> bool:
         healthy = True
-        for artifact in await self.artifacts.pending(actor_id):
+        for artifact in await self.artifacts.pending(actor_id, now=self.clock()):
             if artifact.cleanup_job is None:
                 continue
             try:

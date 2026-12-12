@@ -70,10 +70,10 @@ async def scalar(database, query):
 async def test_saved_form_links_completion_to_the_exact_confirmed_publication(application):
     value = await form(application)
     intents = SenderIntents(application.backend.database)
-    assert len(await intents.pending()) == 1
+    assert len(await intents.pending(now=NOW)) == 1
     row = await show(application, value)
     assert row.phase == "complete"
-    assert await intents.pending() == ()
+    assert await intents.pending(now=NOW) == ()
     async with (
         application.backend.database.connect() as connection,
         connection.execute(
@@ -119,7 +119,7 @@ async def test_unknown_fallback_send_remains_ambiguous_across_sender_replay(appl
         call for call in backend.bot.await_args_list if call.args[0].__api_method__ == "sendMessage"
     ]
     assert len(sends) == 1
-    assert await SenderIntents(backend.database).pending() == ()
+    assert await SenderIntents(backend.database).pending(now=NOW) == ()
 
 
 async def test_failed_intent_link_rolls_back_both_delivery_plans_and_the_publication(application):
@@ -134,7 +134,7 @@ async def test_failed_intent_link_rolls_back_both_delivery_plans_and_the_publica
         await show(application, value)
     assert await scalar(database, "SELECT COUNT(*) FROM telegram_delivery_jobs") == 0
     assert await scalar(database, "SELECT COUNT(*) FROM support_presentations") == 0
-    assert (await SenderIntents(database).pending())[0].publication_token is None
+    assert (await SenderIntents(database).pending(now=NOW))[0].publication_token is None
     application.backend.bot.assert_not_awaited()
 
 
@@ -149,7 +149,7 @@ async def test_history_page_must_actually_include_the_saved_message(application)
     value = await form(application)
     with pytest.raises(NavigationUnavailable):
         await show(application, value, before=value.result_message_id)
-    assert (await SenderIntents(application.backend.database).pending())[
+    assert (await SenderIntents(application.backend.database).pending(now=NOW))[
         0
     ].publication_token is None
     application.backend.bot.assert_not_awaited()
@@ -166,7 +166,7 @@ async def test_stopped_intent_is_not_reactivated_by_a_later_manual_replay(applic
     value = await form(application)
     intents = SenderIntents(application.backend.database)
     await intents.stop(value.id, "origin_unavailable")
-    assert await intents.pending() == ()
+    assert await intents.pending(now=NOW) == ()
     with pytest.raises(NavigationUnavailable):
         await show(application, value)
     application.backend.bot.assert_not_awaited()
@@ -181,7 +181,7 @@ async def test_newer_source_binding_rejects_sender_selection_and_rolls_back_its_
         await show(application, value)
     assert await scalar(backend.database, "SELECT COUNT(*) FROM support_presentations") == 0
     assert await scalar(backend.database, "SELECT COUNT(*) FROM telegram_delivery_jobs") == 0
-    assert (await SenderIntents(backend.database).pending())[0].publication_token is None
+    assert (await SenderIntents(backend.database).pending(now=NOW))[0].publication_token is None
     backend.bot.assert_not_awaited()
 
 
@@ -202,7 +202,7 @@ async def test_sender_recovery_resumes_the_selected_plan_after_a_fixed_target_ti
     )
     assert await sender.tick()
     assert (await restarted.repository.get(row.token)).phase == "complete"
-    assert await sender.intents.pending() == ()
+    assert await sender.intents.pending(now=NOW) == ()
     assert await scalar(backend.database, "SELECT COUNT(*) FROM support_presentations") == 1
 
 
@@ -216,7 +216,7 @@ async def test_revoked_sender_keeps_accepted_message_and_stops_unselected_presen
         lambda: NOW,
     )
     assert await sender.tick()
-    assert await sender.intents.pending() == ()
+    assert await sender.intents.pending(now=NOW) == ()
     history = await application.backend.support.history(ADMIN, value.ticket_id)
     assert history[-1].body.text == "Saved public reply"
     application.backend.bot.assert_not_awaited()
@@ -244,7 +244,7 @@ async def test_selected_plan_and_binding_survive_interruption_before_first_netwo
         application.administrators.__contains__,
         lambda: NOW,
     )
-    intent = (await sender.intents.pending())[0]
+    intent = (await sender.intents.pending(now=NOW))[0]
     assert intent.publication_token is not None
     assert await sender.tick()
     assert (await restarted.repository.get(intent.publication_token)).phase == "complete"
@@ -284,7 +284,7 @@ async def test_schema12_upgrade_preserves_a_saved_form_and_its_original_posting_
     )
     assert saved.receipt is not None
     await migrate(database)
-    intent = (await SenderIntents(database).pending())[0]
+    intent = (await SenderIntents(database).pending(now=NOW))[0]
     assert intent.form_id == selected.id
     assert intent.ticket_id == saved.receipt.ticket_id
     assert intent.message_id == saved.receipt.message_id

@@ -21,6 +21,7 @@ from sui_bot.support.queries import ticket
 from sui_bot.telegram.delivery import store
 from sui_bot.telegram.delivery.models import Job
 from sui_bot.telegram.delivery.requests import freeze
+from sui_bot.telegram.delivery.scheduling import PUBLICATION_JOB, RUNNABLE, WORK_JOIN
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.support.forms import intents as sender_intents
 from sui_bot.telegram.support.history import HistoryScreen
@@ -96,18 +97,20 @@ class PresentationRepository:
             row = await cursor.fetchone()
             return from_row(row) if row is not None else None
 
-    async def pending(self, *, limit: int = 32) -> tuple[Publication, ...]:
+    async def pending(self, *, now: datetime, limit: int = 32) -> tuple[Publication, ...]:
         if type(limit) is not int or not 1 <= limit <= 128:
             raise ValueError("Invalid support publication batch size")
         async with (
             self.database.connect() as connection,
             connection.execute(
                 "SELECT p.* FROM support_presentations p "
-                "WHERE p.phase IN ('primary','fallback','controls') OR "
-                "(p.phase='complete' AND EXISTS(SELECT 1 FROM telegram_delivery_steps s "
-                "WHERE s.job_id=p.cleanup_job AND s.phase IN ('ready','inflight'))) "
-                "ORDER BY p.rowid LIMIT ?",
-                (limit,),
+                + PUBLICATION_JOB
+                + WORK_JOIN
+                + " WHERE (p.phase IN ('primary','fallback','controls') OR "
+                "(p.phase='complete' AND work.phase IN ('ready','inflight'))) AND "
+                + RUNNABLE
+                + " ORDER BY p.rowid LIMIT :limit",
+                {"now": to_timestamp(now), "limit": limit},
             ) as cursor,
         ):
             return tuple(from_row(row) for row in await cursor.fetchall())

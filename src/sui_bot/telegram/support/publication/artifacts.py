@@ -8,9 +8,11 @@ from aiogram.methods import DeleteMessage
 
 from sui_bot.navigation.models import NavigationUnavailable
 from sui_bot.storage.database import Database
+from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.telegram.delivery import store
 from sui_bot.telegram.delivery.models import Job
 from sui_bot.telegram.delivery.requests import freeze
+from sui_bot.telegram.delivery.scheduling import RUNNABLE, WORK_JOIN
 
 SCOPE = "support.ui_cleanup"
 
@@ -152,15 +154,18 @@ class ArtifactRepository:
                     now=now,
                 )
 
-    async def pending(self, actor_id: int | None = None) -> tuple[Artifact, ...]:
+    async def pending(self, actor_id: int | None = None, *, now: datetime) -> tuple[Artifact, ...]:
         async with (
             self.database.connect() as connection,
             connection.execute(
-                "SELECT a.* FROM support_ui_artifacts a WHERE a.cleanup_job IS NOT NULL "
-                "AND (? IS NULL OR a.actor_id=?) "
-                "AND EXISTS(SELECT 1 FROM telegram_delivery_steps s WHERE s.job_id=a.cleanup_job "
-                "AND s.phase IN ('ready','inflight','done')) ORDER BY a.rowid LIMIT 32",
-                (actor_id, actor_id),
+                "SELECT a.* FROM support_ui_artifacts a "
+                "JOIN telegram_delivery_jobs j ON j.id=a.cleanup_job "
+                + WORK_JOIN
+                + " WHERE (:actor IS NULL OR a.actor_id=:actor) "
+                "AND (work.phase IS NULL OR work.phase IN ('ready','inflight')) AND "
+                + RUNNABLE
+                + " ORDER BY a.rowid LIMIT 32",
+                {"actor": actor_id, "now": to_timestamp(now)},
             ) as cursor,
         ):
             return tuple(

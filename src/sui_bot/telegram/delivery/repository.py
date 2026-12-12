@@ -11,6 +11,7 @@ from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.telegram.delivery import store
 from sui_bot.telegram.delivery.models import Claim, Job, KnownResult, Phase
 from sui_bot.telegram.delivery.requests import freeze
+from sui_bot.telegram.delivery.scheduling import RUNNABLE, WORK_JOIN
 
 
 class DeliveryRepository:
@@ -83,13 +84,12 @@ class DeliveryRepository:
         async with (
             self.database.connect() as connection,
             connection.execute(
-                "SELECT j.id FROM telegram_delivery_jobs j JOIN telegram_delivery_steps s "
-                "ON s.job_id=j.id WHERE j.scope=? AND s.phase IN ('ready','inflight') "
-                "AND s.not_before<=? AND (s.phase='ready' OR s.lease_until<=?) "
-                "AND NOT EXISTS(SELECT 1 FROM telegram_delivery_steps p "
-                "WHERE p.job_id=j.id AND p.ordinal<s.ordinal AND p.phase<>'done') "
-                "ORDER BY j.created_at,j.id LIMIT ?",
-                (scope, timestamp, timestamp, limit),
+                "SELECT j.id FROM telegram_delivery_jobs j "
+                + WORK_JOIN
+                + " WHERE j.scope=:scope AND work.phase IN ('ready','inflight') AND "
+                + RUNNABLE
+                + " ORDER BY j.created_at,j.id LIMIT :limit",
+                {"scope": scope, "now": timestamp, "limit": limit},
             ) as cursor,
         ):
             return tuple(row[0] for row in await cursor.fetchall())

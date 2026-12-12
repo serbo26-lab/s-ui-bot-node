@@ -318,6 +318,6 @@ async def test_display_failure_after_capture_does_not_roll_back_or_duplicate_the
     assert await current(app) is None
     sender._begin = original
     await worker.cycle()
-    assert await sender.intents.pending() == ()
+    assert await sender.intents.pending(now=NOW) == ()
     assert await count(app, "support_messages") == 1
     assert "Already saved; do not submit twice" in app.card_text()

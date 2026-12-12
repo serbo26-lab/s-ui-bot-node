@@ -699,3 +699,19 @@ The initial launch had one automatic recovery after a Telegram connection reset.
 The controlled restart for the search test then started successfully. No panel
 or production resources were changed. Final documentation checks remain required;
 overall verified progress stays at 56% until complete support acceptance.
+
+PR #28 merged at `471e86b` after final head `3bb23c0` passed both required
+checks, an OK gate and zero unresolved findings. Its final changes record the
+live acceptance only; the verified runtime code remains `6bbb80a`.
+
+## Support recovery scheduling in progress
+
+Branch `feat/support-delivery-fairness` selects the first incomplete delivery
+step before applying batch limits. Deferred work and live leases do not occupy
+a runnable batch. Finished jobs remain eligible for their feature's completion
+receipt, and expired leases retain uncertainty recovery. Generic delivery,
+history publication, sender presentation and UI cleanup share the same fixed
+SQL predicates. No migration or infrastructure change is introduced. All 89
+focused delivery, backlog, ordering, lease, sender and publisher regressions pass,
+along with Ruff, formatting and strict mypy. Final CI/Sonar remain pending.
+Overall verified progress remains 56%.
