@@ -5,13 +5,13 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest, TelegramNetworkError
 from aiogram.methods import DeleteMessage, EditMessageText
-from aiogram.types import Chat, Message, User
+from aiogram.types import CallbackQuery, Chat, Message, User
 
 from sui_bot.content.models import Entity, RichText
 from sui_bot.content.repository import ContentRepository
@@ -84,7 +84,8 @@ def query(browser, action, *, actor=1, message=10):
         for button in row
         if button.callback_data and button.callback_data.endswith(":" + action)
     )
-    return SimpleNamespace(
+    return Mock(
+        spec=CallbackQuery,
         from_user=User(id=actor, is_bot=False, first_name="Test"),
         message=Message(message_id=message, date=NOW, chat=Chat(id=actor, type="private")),
         data=target.callback_data,
@@ -317,7 +318,8 @@ async def test_unknown_callback_route_is_inert(browser):
     nav = browser.publisher.navigation
     view = await nav.create(1, 1, ViewState(route="other.route"), now=NOW)
     await nav.bind(view.token, 1, 1, 10, now=NOW)
-    item = SimpleNamespace(
+    item = Mock(
+        spec=CallbackQuery,
         from_user=User(id=1, is_bot=False, first_name="Test"),
         message=Message(message_id=10, date=NOW, chat=Chat(id=1, type="private")),
         data=callback_data(view.token, "close"),

@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from sui_bot.content.repository import ContentRepository
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction
+from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.screens import ScreenPublisher
 
@@ -44,15 +45,11 @@ class NavigationController:
         self.destinations[route] = Destination(handler, requires_admin)
 
     async def callback(self, query: CallbackQuery) -> None:
-        actor_id, message = query.from_user.id, query.message
-        if (
-            not self.allowed(actor_id)
-            or not isinstance(message, Message)
-            or message.chat.type != "private"
-            or message.chat.id != actor_id
-        ):
+        actor, message = private_actor(query), query.message
+        if actor is None or not self.allowed(actor.id) or not isinstance(message, Message):
             await query.answer()
             return
+        actor_id = actor.id
         async with self.locks.hold(actor_id):
             try:
                 administrator = self.administrator(actor_id)

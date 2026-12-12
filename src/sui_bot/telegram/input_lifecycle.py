@@ -7,6 +7,7 @@ from aiogram import BaseMiddleware
 from aiogram.types import Message, TelegramObject
 
 from sui_bot.content.repository import ContentRepository
+from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.locks import ActorLocks
 
 
@@ -28,16 +29,15 @@ class InputExitMiddleware(BaseMiddleware):
         event: TelegramObject,
         data: dict[str, Any],
     ) -> Any:
+        actor = private_actor(event)
         if (
             isinstance(event, Message)
-            and event.from_user is not None
-            and event.chat.type == "private"
-            and event.chat.id == event.from_user.id
-            and self.allowed(event.from_user.id)
-            and event.text is not None
+            and actor is not None
+            and self.allowed(actor.id)
+            and event.text
         ):
             labels = [(await self.content.get(key)).text for key in self.menu_keys]
             if event.text.startswith("/") or event.text in labels:
-                async with self.locks.hold(event.from_user.id):
-                    await self.cancel(event.from_user.id)
+                async with self.locks.hold(actor.id):
+                    await self.cancel(actor.id)
         return await handler(event, data)

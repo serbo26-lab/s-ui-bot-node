@@ -6,6 +6,7 @@ from aiogram import F, Router
 from aiogram.filters import BaseFilter, Command
 from aiogram.types import Message
 
+from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.faq.editing.controller import AdminFaqController
 
 
@@ -24,7 +25,7 @@ class ActiveDraft(BaseFilter):
         self.controller = controller
 
     async def __call__(self, message: Message) -> bool:
-        actor = message.from_user
+        actor = private_actor(message)
         if actor is None or not self.controller.administrator(actor.id):
             return False
         return await self.controller.edits.active(actor.id, now=datetime.now(UTC)) is not None

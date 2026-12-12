@@ -46,6 +46,57 @@ in one transaction. Future versions, gaps and modified migrations are refused.
 Behavior tests exercise concurrent registration, reordered observations,
 username appearance/change/removal/reuse, exact-ID lookup, unknown historical
 registration, tied activity pagination, invalid input and a concurrent v1
-upgrade preserving formatted, empty and deleted content. Runtime collection
-and user/admin profile screens are subsequent application work; this PR does
-not deploy a registry, import real users or claim those screens are complete.
+upgrade preserving formatted, empty and deleted content. The Telegram runtime
+now collects identities as described below; user/admin profile screens and
+production import remain subsequent application work.
+
+## Runtime observation
+
+`CustomerMiddleware` is attached to message and callback intake before feature
+handlers. It uses one shared `private_actor` boundary: an actual human actor,
+an accessible private message and a chat ID equal to that actor's TGID are
+required. Callback identity comes from `CallbackQuery.from_user`, never the
+bot-authored message. Bot actors, groups, inline/inaccessible messages and
+foreign private-chat contexts are ignored.
+
+The middleware's intake policy is supplied by the composition root. The
+dedicated test application admits configured administrators only; this does
+not define a future production payment policy. A declined observation does
+not swallow an update. The handler still receives it and performs its own
+authorization. Payment processing must continue to obey the separate financial
+verification rules when it is implemented.
+
+An accepted actor is projected into the existing registry with its current
+username, names and language. The observation time is the aware UTC time at
+application intake. It represents the observed interaction, not the creation
+date of the Telegram account, an old message date or proof of historical
+registration. The transaction commits before the handler receives a `customer`
+dependency. No Telegram call runs inside that transaction.
+
+The same private-actor boundary is used by existing menu, FAQ, navigation and
+input handlers. It also rejects a forged mismatch between `/start`'s actor
+and private chat when invoked outside router filters. The current registry
+survives application composition/restart without replacing the customer
+reference or first observation. Unknown historical first dates remain unknown.
+
+## Live collection rehearsal
+
+Runtime head `056ca87` passed Linux CI and Sonar with zero unresolved issues
+and ran only on the dedicated test host/bot. Before the rehearsal, the
+administrator had no row in the new registry. A real `/admin` message created
+one; the guarded verifier compared its username and names with Telegram's
+current private-chat data without printing those attributes or the token.
+The bot's own TGID was not registered.
+
+After an actual service restart, the existing administrator-menu callback
+advanced interaction time while preserving the original customer reference
+and first observation. The service remained active with zero automatic
+restarts; deployment verified that the panel process and binary were unchanged.
+The local helper is
+`C:/Codex/s-ui-bot-operations/verify_customer_observation.py`; it rejects other
+hosts/bot IDs/revisions and drops privileges before SQL/token access.
+
+The live test proves collection and restart behavior, not profile completeness
+or historical production import. Tests cover username changes/removal and
+concurrent/reordered observations independently; the real test account's
+username was not changed during rehearsal.
