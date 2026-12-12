@@ -815,3 +815,12 @@ Network delivery, confirmed controls, notice replacement/Open, incoming history
 refresh and runtime wiring are still being implemented. Migration 14 is not
 deployed; migrations 1-13 remain immutable. No completed notification scenario
 or progress credit is claimed. Overall verified progress stays at 56%.
+
+Notification transitions now require known send and control receipts before
+activation or old-notice cleanup. Eight transition tests pass, including
+out-of-order completion, an already-opened notice, unknown sends, live leases,
+access denial and superseded bindings. The combined notice/customer/WAL set
+passes 54 cases. Initial full CI exposed two fixed schema-version expectations;
+those expectations now include candidate version 14. Three test-clarity Sonar
+findings were corrected. Final CI/Sonar, runtime delivery/Open/refresh and live
+acceptance are still pending. Migration 14 remains undeployed.

@@ -1,9 +1,10 @@
 # Support counterpart notifications
 
-Status: under development. Audience resolution and frozen initial send jobs
-are implemented; Telegram delivery, controls, replacement, Open and history
-refresh are not wired. Migration 14 is an undeployed candidate. This is not a
-completed notification workflow or production-ready feature.
+Status: under development. Audience resolution, frozen plans and known-result
+control/replacement transitions are implemented. The authorized runtime delivery
+worker, Open and incoming history refresh are not wired. Migration 14 is an
+undeployed candidate. This is not a completed notification workflow or
+production-ready feature.
 
 Public messages already commit a delivery intent with their original history.
 An intent resolves its recipient plans once. Administrative plans exclude the
@@ -19,11 +20,19 @@ explicit and does not backfill later administrators. Changed/forged source
 data, inconsistent or expired navigation contexts and partial plan writes fail
 without publishing a resolution receipt.
 
-Initial sends contain no active controls. A known result will be required before
-binding the prepared context and queuing its keyboard. Delivery jobs retain
+Initial sends contain no active controls. A known send result is required before
+binding the prepared context and queuing its frozen keyboard. Delivery jobs retain
 original entities and complete bounded notification copy. Recipients, payloads
 and opaque references are excluded from object representations. Feature recovery
 uses the shared first-incomplete-step predicate before applying its batch limit.
+
+A confirmed keyboard precedes the current-notice commit. Only then may an older
+known notice be retired and queued for empty markup followed by deletion. A
+notice already converted into another current view is treated as opened; it is
+not deleted as an old notification. A delayed older job cannot displace a newer
+confirmed notice. Unknown new sends retain ambiguity and the previous current
+notice. Access denial does not falsely finalize a live send lease; expired
+uncertain work must first be reconciled by the shared ledger.
 
 Required remaining behavior:
 

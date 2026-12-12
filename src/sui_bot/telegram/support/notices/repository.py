@@ -15,6 +15,7 @@ from sui_bot.telegram.content import document_text
 from sui_bot.telegram.delivery import store
 from sui_bot.telegram.delivery.requests import freeze
 from sui_bot.telegram.delivery.scheduling import RUNNABLE, WORK_JOIN
+from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.support.notices.models import (
     ADMIN_NOTICE,
     NOTICE,
@@ -165,7 +166,7 @@ class NoticeRepository:
         )
         await connection.execute(
             "INSERT INTO support_notices(intent_id,ticket_id,actor_id,requires_admin,view_token,"
-            "send_job,created_at) VALUES(?,?,?,?,?,?,?)",
+            "send_job,created_at,markup_json) VALUES(?,?,?,?,?,?,?,?)",
             (
                 intent.id,
                 intent.ticket_id,
@@ -174,6 +175,7 @@ class NoticeRepository:
                 view.token,
                 job.id,
                 to_timestamp(now),
+                ScreenPublisher.markup(plan.screen, view.token).model_dump_json(),
             ),
         )
 

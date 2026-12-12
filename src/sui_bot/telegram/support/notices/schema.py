@@ -11,6 +11,7 @@ SCHEMA = (
         actor_id INTEGER NOT NULL CHECK(actor_id>0),
         requires_admin INTEGER NOT NULL CHECK(requires_admin IN (0,1)),
         view_token TEXT NOT NULL UNIQUE,
+        markup_json TEXT NOT NULL CHECK(json_valid(markup_json)),
         phase TEXT NOT NULL DEFAULT 'queued' CHECK(phase IN
             ('queued','controls','current','superseded','opened','failed','ambiguous','stopped')),
         send_job TEXT NOT NULL UNIQUE REFERENCES telegram_delivery_jobs(id),

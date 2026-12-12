@@ -64,7 +64,8 @@ async def test_resolution_freezes_all_recipients_once_without_sending_or_binding
     )
     assert first == replay
     assert len(first) == 2
-    assert all(row.phase == "queued" and row.message_id is None for row in first)
+    assert all(row.phase == "queued" for row in first)
+    assert all(row.message_id is None for row in first)
     assert await repo.unresolved() == ()
     assert await scalar(publication.database, "SELECT COUNT(*) FROM telegram_delivery_jobs") == 2
     assert await scalar(publication.database, "SELECT COUNT(*) FROM navigation_messages") == 0
@@ -105,10 +106,12 @@ async def test_public_admin_answer_targets_owner_and_auto_close_remains_owner_on
     assert answer.audience == "owner"
     plan = await prepare(publication, answer, actor=100, administrative=False)
     (row,) = await repo.resolve(answer, (plan,), now=NOW)
-    assert row.actor_id == 100 and not row.requires_admin
+    assert row.actor_id == 100
+    assert not row.requires_admin
     await publication.support.auto_close(now=NOW + timedelta(hours=48))
     closure = (await repo.unresolved())[-1]
-    assert closure.kind == "auto_close" and closure.audience == "owner"
+    assert closure.kind == "auto_close"
+    assert closure.audience == "owner"
     wrong = await prepare(publication, closure, actor=900)
     with pytest.raises(NoticeUnavailable):
         await repo.resolve(closure, (wrong,), now=NOW)
@@ -173,8 +176,9 @@ async def test_expired_prepared_context_and_oversized_copy_cannot_publish_partia
     repo = NoticeRepository(publication.database)
     (intent,) = await repo.unresolved()
     plan = await prepare(publication, intent)
+    expired = NOW + timedelta(days=8)
     with pytest.raises(NoticeUnavailable):
-        await repo.resolve(intent, (plan,), now=NOW + timedelta(days=8))
+        await repo.resolve(intent, (plan,), now=expired)
     large = PreparedNotice(plan.view, replace(plan.screen, body=RichText("X" * 4096)))
     with pytest.raises(ValueError):
         await repo.resolve(intent, (large,), now=NOW)
