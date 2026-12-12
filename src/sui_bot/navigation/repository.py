@@ -104,7 +104,7 @@ class NavigationRepository:
                 "UPDATE navigation_views SET message_id=? "
                 "WHERE token=? AND actor_id=? AND chat_id=? "
                 "AND closed_at IS NULL AND expires_at>? AND (requires_admin=0 OR ?=1) "
-                "AND (message_id IS NULL OR message_id=?)",
+                "AND message_id IS NULL",
                 (
                     message_id,
                     token,
@@ -112,11 +112,21 @@ class NavigationRepository:
                     chat_id,
                     to_timestamp(now),
                     administrator,
-                    message_id,
                 ),
             )
-            if cursor.rowcount != 1:
-                raise NavigationUnavailable()
+            if cursor.rowcount == 1:
+                await connection.execute(
+                    "INSERT INTO navigation_messages(actor_id,chat_id,message_id,active_token) "
+                    "VALUES(?,?,?,?) ON CONFLICT(actor_id,chat_id,message_id) "
+                    "DO UPDATE SET active_token=excluded.active_token",
+                    (actor_id, chat_id, message_id, token),
+                )
+            else:
+                view = await self._find(
+                    connection, token, actor_id, chat_id, to_timestamp(now), administrator
+                )
+                if view.message_id != message_id or not await self._is_current(connection, view):
+                    raise NavigationUnavailable()
 
     async def resolve(
         self,
@@ -135,8 +145,8 @@ class NavigationRepository:
             view = await self._find(
                 connection, token, actor_id, chat_id, to_timestamp(now), administrator
             )
-        if view.message_id != message_id:
-            raise NavigationUnavailable()
+            if view.message_id != message_id or not await self._is_current(connection, view):
+                raise NavigationUnavailable()
         if action == "close" or (action == "back" and view.parent_token is not None):
             return ResolvedAction(view, action, {})
         if action not in view.state.actions:
@@ -180,10 +190,16 @@ class NavigationRepository:
         if resolved.name != "close":
             raise NavigationUnavailable()
         async with self.database.transaction() as connection:
-            await connection.execute(
+            cursor = await connection.execute(
                 "UPDATE navigation_views SET closed_at=? "
-                "WHERE token=? AND actor_id=? AND chat_id=?",
-                (to_timestamp(now), resolved.view.token, actor_id, chat_id),
+                "WHERE token=? AND actor_id=? AND chat_id=? AND closed_at IS NULL "
+                "AND EXISTS(SELECT 1 FROM navigation_messages WHERE active_token=?)",
+                (to_timestamp(now), resolved.view.token, actor_id, chat_id, resolved.view.token),
+            )
+            if cursor.rowcount != 1:
+                raise NavigationUnavailable()
+            await connection.execute(
+                "DELETE FROM navigation_messages WHERE active_token=?", (resolved.view.token,)
             )
 
     async def purge(self, *, now: datetime, limit: int = 200) -> int:
@@ -196,6 +212,15 @@ class NavigationRepository:
                 (to_timestamp(now), limit),
             )
             return cursor.rowcount
+
+    @staticmethod
+    async def _is_current(connection: aiosqlite.Connection, view: View) -> bool:
+        async with connection.execute(
+            "SELECT 1 FROM navigation_messages "
+            "WHERE actor_id=? AND chat_id=? AND message_id=? AND active_token=?",
+            (view.actor_id, view.chat_id, view.message_id, view.token),
+        ) as cursor:
+            return await cursor.fetchone() is not None
 
     @staticmethod
     async def _find(

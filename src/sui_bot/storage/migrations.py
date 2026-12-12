@@ -45,6 +45,17 @@ CREATE TABLE navigation_views (
 );
 """
 
+NAVIGATION_MESSAGES_SCHEMA = """
+CREATE TABLE navigation_messages (
+    actor_id INTEGER NOT NULL,
+    chat_id INTEGER NOT NULL,
+    message_id INTEGER NOT NULL CHECK(message_id>0),
+    active_token TEXT NOT NULL UNIQUE REFERENCES navigation_views(token) ON DELETE CASCADE,
+    PRIMARY KEY(actor_id,chat_id,message_id),
+    CHECK(actor_id=chat_id)
+);
+"""
+
 
 @dataclass(frozen=True)
 class Migration:
@@ -70,6 +81,7 @@ MIGRATIONS = (
         3,
         (
             NAVIGATION_SCHEMA,
+            NAVIGATION_MESSAGES_SCHEMA,
             "CREATE INDEX navigation_expiry ON navigation_views(expires_at)",
         ),
     ),

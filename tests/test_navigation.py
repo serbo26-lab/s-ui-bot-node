@@ -167,6 +167,18 @@ async def test_close_only_invalidates_its_own_display_context(store):
     assert surviving.view.token == two.token
 
 
+async def test_concurrent_close_is_claimed_by_one_call(store):
+    view = await bound(store)
+    data = callback_data(view.token, "close")
+    results = await asyncio.gather(
+        store.close(data, 1, 1, 10, now=NOW),
+        store.close(data, 1, 1, 10, now=NOW),
+        return_exceptions=True,
+    )
+    assert results.count(None) == 1
+    assert sum(isinstance(value, NavigationUnavailable) for value in results) == 1
+
+
 async def test_old_button_payload_does_not_change_with_a_new_draft_or_mutated_dictionary(store):
     state = ViewState(
         route="admin.content.preview", actions={"save": {"draft_id": "old", "revision": 1}}
@@ -184,6 +196,24 @@ async def test_old_button_payload_does_not_change_with_a_new_draft_or_mutated_di
     )
     assert result.params == {"draft_id": "old", "revision": 1}
     assert view.state.actions["save"]["draft_id"] == "old"
+
+
+async def test_replacing_one_message_invalidates_old_buttons_but_preserves_back_context(store):
+    source = await bound(store)
+    current = await bound(
+        store,
+        ViewState(route="faq.article", actions={"open": {"page": 2}}),
+        parent=source.token,
+        message=10,
+    )
+    old_data = callback_data(source.token, "open")
+    with pytest.raises(NavigationUnavailable):
+        await store.resolve(old_data, 1, 1, 10, now=NOW)
+    with pytest.raises(NavigationUnavailable):
+        await store.bind(source.token, 1, 1, 10, now=NOW)
+    parent = await store.parent(callback_data(current.token, "back"), 1, 1, 10, now=NOW)
+    assert parent.state.route == "catalog.list"
+    assert parent.state.params == {"page": 3}
 
 
 async def test_unknown_context_version_is_rejected_without_showing_private_state(store):

@@ -8,7 +8,10 @@ entity IDs and cursors stay in SQL. A callback is only
 
 Tokens use 144 random bits. They are references, not bearer authorization.
 Resolution checks actor, chat, exact message, current administrator status,
-expiry, closed state and action allowlist before returning any parameters.
+expiry, closed state, current message binding and action allowlist before
+returning any parameters. Replacing a card's content supersedes its earlier
+button references. Retrying an old binding cannot reactivate it. Its historical
+context remains available as an origin for Back.
 Unknown, unauthorized, malformed, closed and expired references share one
 public failure. Unsupported state versions also fail without exposing their
 payload. The feature dispatcher must additionally check the current route's
@@ -60,6 +63,12 @@ State is limited to 8,192 UTF-8 bytes and contains JSON values only. Do not put
 subscription URLs, API credentials, attachments or whole drafts into it. State
 and action arguments are excluded from object representations. SQL migration 3
 adds navigation without changing the checksums of migrations 1 and 2.
+
+Each message has one current context. Its binding cascades when that context
+expires; the unique token constraint limits this to one binding per view.
+Publication and Close must also be serialized per message by the runtime,
+including Telegram I/O. Database checks protect stale callbacks but cannot
+serialize an external message edit against an already-running delete request.
 
 ## Evidence
 

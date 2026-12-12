@@ -152,5 +152,8 @@ scope are in navigation.md. It is not yet wired into runtime; no user-scenario
 percentage is awarded for this component alone. Existing migrations retain
 their checksums, and the v1 upgrade tests now verify arrival at schema 3.
 
-Local verification: 149 tests passed, including 33 navigation cases; overall
-statement/branch coverage 99.59%. Ruff and strict mypy pass. PR checks pending.
+Local verification: 151 tests passed, including 35 navigation cases; overall
+statement/branch coverage 99.60%. Ruff and strict mypy pass. An added regression
+first reproduced acceptance of an earlier button after editing its message;
+the current-message binding now rejects it without losing Back context.
+PR checks pending.
