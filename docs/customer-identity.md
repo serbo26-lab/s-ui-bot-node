@@ -78,3 +78,25 @@ input handlers. It also rejects a forged mismatch between `/start`'s actor
 and private chat when invoked outside router filters. The current registry
 survives application composition/restart without replacing the customer
 reference or first observation. Unknown historical first dates remain unknown.
+
+## Live collection rehearsal
+
+Runtime head `056ca87` passed Linux CI and Sonar with zero unresolved issues
+and ran only on the dedicated test host/bot. Before the rehearsal, the
+administrator had no row in the new registry. A real `/admin` message created
+one; the guarded verifier compared its username and names with Telegram's
+current private-chat data without printing those attributes or the token.
+The bot's own TGID was not registered.
+
+After an actual service restart, the existing administrator-menu callback
+advanced interaction time while preserving the original customer reference
+and first observation. The service remained active with zero automatic
+restarts; deployment verified that the panel process and binary were unchanged.
+The local helper is
+`C:/Codex/s-ui-bot-operations/verify_customer_observation.py`; it rejects other
+hosts/bot IDs/revisions and drops privileges before SQL/token access.
+
+The live test proves collection and restart behavior, not profile completeness
+or historical production import. Tests cover username changes/removal and
+concurrent/reordered observations independently; the real test account's
+username was not changed during rehearsal.

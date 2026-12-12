@@ -306,3 +306,13 @@ Seventeen new cases exercise actor boundaries and registry observation,
 including actual assembled routing and concurrent/reordered identities.
 Existing callback unit tests now use typed callback doubles so they exercise
 the same boundary as real aiogram updates. Ruff and strict mypy pass.
+
+Runtime head `056ca87` passed both required checks with zero unresolved Sonar
+issues and was deployed only to the designated test bot/host. A real `/admin`
+message created the previously absent customer. A callback after a real service
+restart advanced interaction time without changing customer reference or first
+observation. Guarded comparison confirmed current Telegram identity attributes;
+no attribute or token was printed. The bot itself was not registered. Service
+is active with zero automatic restarts and the test panel was unchanged.
+Final documentation still requires its own CI/Sonar checks before merge.
+Progress remains 56%; this is shared registry intake for upcoming user flows.
