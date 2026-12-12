@@ -11,6 +11,7 @@ from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.support.directory import DirectoryViews
+from sui_bot.telegram.support.forms.controller import FormController
 from sui_bot.telegram.support.params import (
     ADMIN_DIRECTORY,
     ADMIN_HISTORY,
@@ -37,10 +38,12 @@ class SupportController:
         allowed: Callable[[int], bool],
         administrator: Callable[[int], bool],
         restore_external: ExternalRestore,
+        forms: FormController,
     ) -> None:
         self.directories, self.histories, self.publisher = directories, histories, publisher
         self.locks, self.allowed, self.administrator = locks, allowed, administrator
         self.restore_external = restore_external
+        self.forms = forms
 
     def actor(self, view: View) -> Actor:
         if not self.allowed(view.actor_id):
@@ -100,6 +103,8 @@ class SupportController:
     async def act(self, action: ResolvedAction, data: str, message_id: int) -> str | None:
         self.actor(action.view)
         try:
+            if action.name in {"create", "reply", "note"}:
+                return await self.forms.begin(action, data, message_id)
             if action.name == "close":
                 await self._close(action, data, message_id)
             elif action.name == "back":
