@@ -1,8 +1,9 @@
 # Support search and ticket state controls
 
-Status: implemented on `feat/support-search-lifecycle`. Code revision `6bbb80a`
-passed required checks and dedicated API/Desktop acceptance. Final documentation
-checks remain required before merge. Production remains outside this deployment.
+Status: PR #28 merged at `471e86b` after final head `3bb23c0` passed required CI,
+Sonar and an OK gate with zero unresolved findings. Code revision `6bbb80a`
+passed dedicated API/Desktop and restart acceptance. Production remains outside
+this deployment.
 
 Search uses the existing ticket directory semantics and the shared input
 coordinator. It accepts a TGID, exact username, explicit `#ticket` number or

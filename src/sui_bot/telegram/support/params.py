@@ -1,5 +1,7 @@
 """Only identifiers, filters and source positions belong in callback view state."""
 
+from typing import Literal
+
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from sui_bot.support.directory_models import TicketFilter, TicketPosition
@@ -40,6 +42,7 @@ class HistoryParams(BaseModel):
     ticket_id: int = Field(strict=True, gt=0, le=9_223_372_036_854_775_807)
     before: int | None = Field(default=None, strict=True, gt=0, le=9_223_372_036_854_775_807)
     revision: int = Field(default=1, strict=True, gt=0)
+    presentation: Literal["native", "ordinary"] = "native"
     directory_token: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{24}$", repr=False)
 
 

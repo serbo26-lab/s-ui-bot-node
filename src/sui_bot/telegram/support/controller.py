@@ -187,13 +187,11 @@ class SupportController:
             )
             await self.restore(origin, message_id, replacing=action.view.token)
             return None
-        if action.name not in {"older", "latest", "refresh"}:
+        if action.name not in {"older", "latest", "refresh", "ordinary", "native"}:
             raise NavigationUnavailable()
         selected = HistoryParams.model_validate({**params.model_dump(), **action.params})
         if action.name == "latest":
-            selected = HistoryParams(
-                ticket_id=selected.ticket_id, directory_token=selected.directory_token
-            )
+            selected = selected.model_copy(update={"before": None})
         return await self._show_history(
             self.actor(action.view),
             selected,

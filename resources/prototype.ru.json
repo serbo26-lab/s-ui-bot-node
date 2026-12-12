@@ -119,6 +119,8 @@
   "support.history.system_entry": {"text": "{author} · {date}"},
   "support.history.older": {"text": "← Более ранние сообщения"},
   "support.history.latest": {"text": "К последним сообщениям"},
+  "support.history.ordinary": {"text": "Обычные сообщения"},
+  "support.history.native": {"text": "Компактный вид"},
   "support.history.media_unavailable": {"text": "Вложение пока не удалось показать. Исходная запись сохранена; повторите обновление позже или сообщите администратору."},
   "support.author.user": {"text": "Пользователь"},
   "support.author.admin": {"text": "Поддержка"},

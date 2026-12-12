@@ -1,10 +1,11 @@
 # Support presentation receipts
 
-Status: the persistence layer, runtime publisher, recovery worker and read-only
-Telegram controllers are implemented on the current branch. The dedicated
-runtime `5630335` passed API/Desktop read-flow acceptance and required checks.
-Final loading-context hardening still requires its own checks. Reply forms, search and counterpart
-notifications are separate unfinished work; this is not a complete support UI.
+Status: persistence, runtime publication/recovery, owner/admin controllers,
+reply forms, search and confirmed ticket-state controls are merged with their
+required checks. Dedicated API/Desktop and restart acceptance covers those
+flows. Explicit display choice is the current addition. Counterpart notices,
+automatic closure polling, verified original-input cleanup, shared profile
+navigation and migration remain incomplete.
 
 Migration 12 binds a prepared navigation context to its frozen primary and
 ordinary-fallback delivery plans. The primary edits a known card and then its
@@ -22,6 +23,33 @@ Only an explicit bad-request rejection of the primary allows the stored
 fallback transition. A pending, uncertain, unrelated API rejection or timed-out
 send is not permission to start a second representation. Exact known delivery
 results, not a guessed message ID, authorize footer controls.
+
+## Explicit display choice
+
+History controls also offer ordinary messages without requiring a failed native
+API call. This choice uses the same frozen fallback plan, footer binding,
+completion receipts and UI cleanup. It creates no native job. All original text,
+entities, files, captions and chronological paging remain available; the choice
+does not convert media into filenames or shorten messages.
+
+The selected presentation is stored in the navigation context. Older, Latest,
+Refresh, return from a cancelled lifecycle confirmation and the sender's saved
+reply preserve it after application reconstruction. A compact-view action can
+replace a complete ordinary view in its known footer; companion cleanup still
+waits for the replacement's positive display receipt. Existing stored contexts
+default to native presentation. SQL owns both button labels.
+
+An explicit new choice does not recover an unknown send by resending it. The
+stored publication and its uncertainty rules remain authoritative. API and
+Desktop acceptance do not establish mobile rendering compatibility.
+
+Dedicated runtime `6e0aef7` passed the ordinary-view API/Desktop rehearsal with
+existing synthetic media. The ordinary choice survived a real restart, earlier
+and latest paging, and returned to a compact card in its confirmed footer.
+Returning to the exact filtered list cleaned ordinary companions. Owner history
+excluded internal notes. Original history and FAQ rows were unchanged; no panel
+or production resources were changed. Android/iOS rendering and media playback
+were not part of this acceptance.
 
 Completion requires the actual current binding and a complete primary or footer
 control job. The application supplies the current actor and role. Exact accessible

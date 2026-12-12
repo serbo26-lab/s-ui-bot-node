@@ -1,8 +1,12 @@
 # Support lifecycle
 
-Status: persistence and domain operations under development. The Telegram
-support screens, delivery worker and production import are not yet wired.
-The test deployment still shows the explicitly synthetic support prototype.
+Status: domain operations, owner/admin directories, full-history publication,
+create/reply/note forms, search and confirmed close/reopen flows are merged.
+Dedicated API/Desktop and restart evidence is recorded in
+[support-navigation.md](support-navigation.md) and
+[support-publication.md](support-publication.md). Counterpart notices, runtime
+automatic closure, original-input cleanup, profile navigation and migration
+remain incomplete. Production is outside the test deployment.
 
 ## Source and compatibility
 
@@ -120,8 +124,8 @@ waiting for the customer (`answered`) and closed. Ordering keeps that priority,
 then descending public activity time and ticket ID. Notes and display receipts
 do not change public activity. Pages contain at most ten tickets and use a
 three-part keyset position. There is no global fifty-ticket cutoff. Query and
-filter are explicit request inputs and must remain in durable screen state;
-the UI still needs to wire the directory and its return path.
+filter are explicit request inputs retained in durable screen state. The shared
+owner/admin controller restores the same directory and its return path.
 
 `#126` and `№126` search only a ticket number. A bare number returns all matches
 by ticket number or owner TGID. Username lookup is exact and case-insensitive;
@@ -160,14 +164,15 @@ This tracks what the bot successfully displayed, not proof that a human read
 the message in a Telegram client. Legacy display evidence requires a separate
 verified import; this migration does not fabricate previous views.
 
-Twenty-seven focused cases cover 65-ticket complete pagination, status/time/ID
+At the schema-8 component boundary, twenty-seven focused cases covered 65-ticket complete pagination, status/time/ID
 ordering, filter/query retention, owner isolation, exact ticket/TGID searches,
 renamed/removed/ambiguous usernames, Unicode/literal subject search, private
 notes and exact display receipts. A schema-7 upgrade preserves the current FAQ
 input and existing support state/history. Its full local suite passes 427 tests
 with 97.48% statement/branch coverage; Ruff, formatting and strict mypy pass.
-Telegram screens and recording after real presentation are not yet wired by
-this component, and it is not deployed independently.
+That component was not deployed independently. The later durable publisher now
+records these receipts only after confirmed presentation; see
+[support-publication.md](support-publication.md).
 
 ## Incremental albums
 

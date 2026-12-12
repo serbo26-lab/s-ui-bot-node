@@ -135,6 +135,11 @@ class HistoryViews:
                 ScreenButton(await self.copy.text("support.history.latest"), "latest"),
             )
         )
+        alternative = "ordinary" if params.presentation == "native" else "native"
+        actions[alternative] = {"presentation": alternative}
+        rows.append(
+            (ScreenButton(await self.copy.text("support.history." + alternative), alternative),)
+        )
         if params.directory_token is not None:
             actions["directory"] = {}
             rows.append(
@@ -148,12 +153,9 @@ class HistoryViews:
             summary,
             ViewState(
                 route=route(actor.administrator, history=True),
-                params=HistoryParams(
-                    ticket_id=current.id,
-                    before=params.before,
-                    revision=current.revision,
-                    directory_token=params.directory_token,
-                ).model_dump(mode="json"),
+                params=params.model_copy(update={"revision": current.revision}).model_dump(
+                    mode="json"
+                ),
                 actions=actions,
             ),
             tuple(rows),

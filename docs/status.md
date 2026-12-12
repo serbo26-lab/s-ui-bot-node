@@ -713,5 +713,28 @@ receipt, and expired leases retain uncertainty recovery. Generic delivery,
 history publication, sender presentation and UI cleanup share the same fixed
 SQL predicates. No migration or infrastructure change is introduced. All 89
 focused delivery, backlog, ordering, lease, sender and publisher regressions pass,
-along with Ruff, formatting and strict mypy. Final CI/Sonar remain pending.
-Overall verified progress remains 56%.
+along with Ruff, formatting and strict mypy. PR #29 merged at `215f078` after
+exact head `4bcdb83` passed full Python quality CI, SonarCloud, an OK gate and
+zero unresolved findings. Overall verified progress remains 56%.
+
+## Support display choice in progress
+
+The next branch adds an explicit ordinary-message history view through the
+existing durable publisher. It preserves complete text/media, role scope,
+chronological paging, sender reply and source return after restart. A compact
+view remains selectable, and replacement cleanup retains known-result proof.
+No migration or panel operation is involved. All eight new mode regressions
+pass, including full media, long-page recovery, restart, source return, sender
+reply and unknown sends. The preceding combined run passed 48 other scenarios;
+its long-page test now waits for the actual worker and cleanup completion.
+Formatting, Ruff and strict mypy pass. Final CI/Sonar and live acceptance remain
+required. Overall verified progress stays at 56%.
+
+PR #30 runtime `6e0aef7` passed full Python quality CI, SonarCloud, an OK gate
+and zero unresolved findings before dedicated deployment. API/Desktop acceptance
+showed complete ordinary media history, preserved ordinary paging after a real
+service restart, returned to the latest page and compact view, and restored the
+exact filtered directory. Owner scope excluded private notes. Original history
+and FAQ rows were unchanged. Initial deployment had zero automatic restarts and
+the test panel was unchanged. Mobile acceptance is still unverified. Final
+documentation checks remain required; overall verified progress remains 56%.
