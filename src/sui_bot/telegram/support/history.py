@@ -102,7 +102,10 @@ class HistoryViews:
         size = sum(utf16_length(item.body.text) for item in selected)
         while len(selected) > 1 and size > PAGE_TEXT_BUDGET:
             size -= utf16_length(selected.pop(0).body.text)
-        entries = tuple([await self._entry(item) for item in selected])
+        prepared: list[Entry] = []
+        for item in selected:
+            prepared.append(await self._entry(item))
+        entries = tuple(prepared)
         current = snapshot.ticket
         summary = await self.copy.fill(
             "support.history.summary",
