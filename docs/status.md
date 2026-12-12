@@ -795,3 +795,23 @@ fixtures were closed after acceptance. Initial deployment had zero automatic
 restarts and the panel was unchanged. Final documentation checks/merge remain
 required. Overall verified progress remains 56%; notification delivery is still
 unfinished.
+
+PR #32 merged at `ac8c16e` after final head `8a6e725` passed full CI, Sonar,
+an OK gate and zero unresolved findings. Its runtime remains `ad1831e` and the
+post-restart test identity/service check passed.
+
+## Counterpart notification delivery in progress
+
+Branch `feat/support-counterpart-notices` introduces candidate migration 14
+for per-intent audience resolution and per-recipient frozen delivery jobs.
+Resolution and job selection share a transaction; current roles will still be
+rechecked by the delivery layer. Private notes create no work, the sender is
+excluded from administrative plans and closure targets only the owner. Recipient
+resolution is stable across concurrent/repeated requests. Sixteen focused cases
+pass, including rollback, forged/expired context, ownership and more than a batch
+of delayed jobs. Formatting, Ruff and strict mypy pass.
+
+Network delivery, confirmed controls, notice replacement/Open, incoming history
+refresh and runtime wiring are still being implemented. Migration 14 is not
+deployed; migrations 1-13 remain immutable. No completed notification scenario
+or progress credit is claimed. Overall verified progress stays at 56%.

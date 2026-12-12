@@ -1,0 +1,43 @@
+# Support counterpart notifications
+
+Status: under development. Audience resolution and frozen initial send jobs
+are implemented; Telegram delivery, controls, replacement, Open and history
+refresh are not wired. Migration 14 is an undeployed candidate. This is not a
+completed notification workflow or production-ready feature.
+
+Public messages already commit a delivery intent with their original history.
+An intent resolves its recipient plans once. Administrative plans exclude the
+message sender; owner plans must match the ticket's owner. Internal notes are
+never eligible. The automatic-closure intent remains owner-only. Configured
+administrative membership and current access are application responsibilities,
+checked again before each eventual Telegram attempt.
+
+Audience resolution, each recipient's notice record and its frozen send job
+commit in one SQLite transaction. A concurrent or repeated resolution returns
+the selected plans without adding another send. Resolving an empty audience is
+explicit and does not backfill later administrators. Changed/forged source
+data, inconsistent or expired navigation contexts and partial plan writes fail
+without publishing a resolution receipt.
+
+Initial sends contain no active controls. A known result will be required before
+binding the prepared context and queuing its keyboard. Delivery jobs retain
+original entities and complete bounded notification copy. Recipients, payloads
+and opaque references are excluded from object representations. Feature recovery
+uses the shared first-incomplete-step predicate before applying its batch limit.
+
+Required remaining behavior:
+
+- Send a fresh counterpart notice for each public logical reply even when its
+  history is displayed. A history edit alone is not a new notification.
+- Keep the previous known notice until a new one is positively confirmed.
+  Unknown sends never authorize a blind resend or removal of the previous UI.
+- Open converts the known notice into current history and releases the previous
+  card only after successful replacement. Current roles and ownership apply.
+- Preserve an active one-shot reply and its exact source during incoming updates.
+  Automatic refresh does not advance displayed-message receipts.
+- Retain complete original history and files, actor isolation, native and ordinary
+  display choices, source return, restart and uncertainty recovery.
+
+The focused tests use synthetic SQLite data and a local transport. Full CI/Sonar,
+composed dispatcher tests and dedicated live acceptance remain required before
+this scenario is complete. Mobile and independent-account checks remain distinct.
