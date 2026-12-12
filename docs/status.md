@@ -738,3 +738,22 @@ exact filtered directory. Owner scope excluded private notes. Original history
 and FAQ rows were unchanged. Initial deployment had zero automatic restarts and
 the test panel was unchanged. Mobile acceptance is still unverified. Final
 documentation checks remain required; overall verified progress remains 56%.
+
+PR #30 merged at `125877e` after final head `51239cb` passed full CI, Sonar,
+an OK gate and zero unresolved findings. Runtime code remains the verified
+`6e0aef7`; the final commit records acceptance only.
+
+## Inline support reply in progress
+
+The agreed single-card reply workflow still required removal of the extra reply
+prompt. Branch `feat/support-inline-reply` changes only lower history controls,
+retains the exact one-shot form/source and queues fixed-target markup recovery.
+It also protects ordinary-history companions while input or a replacement is
+unfinished. Administrative entry scope is kept for one's own ticket while
+public posting retains the user role. Focused integration tests are running;
+CI/Sonar and live acceptance remain pending. Initial integration passed 63
+support/form/display/sender regressions. All 14 dedicated inline cases also
+pass: same-card reply/note/help/cancel, original entities, invalid media, crash
+before controls, restart, revoked/expired/cancelled work, exact source takeover,
+owner/admin scope and retained ordinary companions during delayed replacement.
+Formatting, Ruff and strict mypy pass. Overall progress remains 56%.

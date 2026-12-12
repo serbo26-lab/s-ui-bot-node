@@ -15,24 +15,31 @@ ADMIN_FORM = "admin.support.input"
 class FormParams(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
     form_id: str = Field(pattern=r"^[0-9a-f]{32}$", repr=False)
+    inline: bool = Field(default=False, strict=True)
 
 
 class FormViews:
     def __init__(self, copy: SupportCopy) -> None:
         self.copy = copy
 
-    async def build(self, form: Form, *, invalid: bool = False) -> Screen:
+    async def build(self, form: Form, *, invalid: bool = False, inline: bool = False) -> Screen:
         key = "support.input." + ("topic" if form.phase == FormPhase.TOPIC else form.kind.value)
         body = await self.copy.content.get(key)
         if invalid:
             body = document_text(await self.copy.content.get("support.input.invalid"), body)
+        buttons = [(ScreenButton(await self.copy.text("support.input.cancel"), "close"),)]
+        if inline:
+            label = "invalid" if invalid else form.kind.value
+            buttons.insert(
+                0, (ScreenButton(await self.copy.text("support.input.inline." + label), "help"),)
+            )
         return Screen(
             await self.copy.content.get("support.input.title"),
             body,
             ViewState(
                 route=ADMIN_FORM if form.requires_admin else FORM,
-                params=FormParams(form_id=form.id).model_dump(mode="json"),
-                actions={},
+                params=FormParams(form_id=form.id, inline=inline).model_dump(mode="json"),
+                actions={"help": {}} if inline else {},
             ),
-            ((ScreenButton(await self.copy.text("support.input.cancel"), "close"),),),
+            tuple(buttons),
         )

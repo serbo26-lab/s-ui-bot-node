@@ -80,6 +80,11 @@ class FormController:
         ).text
 
     async def prompt(self, form: Form, *, invalid: bool = False) -> None:
+        if form.kind != FormKind.CREATE:
+            await self.sender.controls.show(
+                form, await self.views.build(form, invalid=invalid, inline=True)
+            )
+            return
         known = await self.prompts.current(
             form, now=datetime.now(UTC), administrator=self.administrator(form.actor_id)
         )
@@ -102,10 +107,18 @@ class FormController:
             action.view.actor_id,
             action.view.state.route == ADMIN_FORM and self.administrator(action.view.actor_id),
         )
+        if action.name == "help":
+            form = await self.inputs.get(params.form_id, actor, now=datetime.now(UTC))
+            return await self.views.copy.text("support.input." + form.kind.value)
+        if action.name != "close":
+            raise NavigationUnavailable()
         with suppress(FormUnavailable, InputUnavailable):
             await self.inputs.cancel(
                 params.form_id, actor, action.source_update_id, now=datetime.now(UTC)
             )
+        if params.inline:
+            await self._restore(action, message_id)
+            return None
         await self.screens.close(
             data,
             actor.user_id,
@@ -114,6 +127,24 @@ class FormController:
             administrator=self.administrator(actor.user_id),
         )
         return None
+
+    async def _restore(self, action: ResolvedAction, message_id: int) -> None:
+        if action.view.parent_token is None:
+            raise NavigationUnavailable()
+        origin = await self.screens.navigation.origin(
+            action.view.parent_token,
+            action.view.actor_id,
+            action.view.actor_id,
+            now=datetime.now(UTC),
+            administrator=self.administrator(action.view.actor_id),
+        )
+        await self.sender.histories.show(
+            Actor(origin.actor_id, origin.requires_admin),
+            HistoryParams.model_validate(origin.state.params),
+            message_id,
+            parent_token=origin.parent_token,
+            replaces_token=origin.token,
+        )
 
     async def capture(
         self, message: Message, input_context: InputContext, event_update: Update
