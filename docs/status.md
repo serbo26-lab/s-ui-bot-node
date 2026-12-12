@@ -427,3 +427,21 @@ directory and schema-7 upgrade retaining current FAQ input. The full local
 suite passes 427 tests with 97.48% statement/branch coverage; Ruff, formatting
 and strict mypy pass. CI/Sonar and Telegram wiring remain pending. This branch
 is not deployed on its own. Progress stays at 56%.
+
+PR #17 merged at `a6ed03a` after rebased head `3479ab1` passed CI, Sonar,
+an OK quality gate and zero unresolved issues on the sanitized main. The
+privacy runtime `97882b8` was deployed only to the dedicated test service;
+its private identity guard matches configuration and a real Desktop `/admin`
+received the normal response. No deployment identities were added to Git.
+Historical cleanup remains prepared locally and awaits a publication decision.
+
+## Support media input checkpoint
+
+Branch `feat/support-history-media` introduces shared native message extraction,
+neutral attachment references and a versioned support-album codec. A targeted
+legacy check confirmed the original `media_group` kind and JSON shape, which
+remain readable without rewriting historical records. New albums retain each
+caption and its native metadata, including repeated text. Thirty-five focused
+media cases and the FAQ input regression pass. The native renderer is being
+prepared separately on top of this input boundary. Full CI/Sonar of the input
+component and complete support workflows remain pending. Progress stays at 56%.
