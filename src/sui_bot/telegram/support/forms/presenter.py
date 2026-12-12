@@ -3,9 +3,9 @@
 from collections.abc import Callable
 from datetime import datetime
 
-from sui_bot.navigation.callbacks import callback_data
 from sui_bot.navigation.models import NavigationUnavailable
 from sui_bot.support.models import Actor, TicketUnavailable
+from sui_bot.telegram.support.forms.controls import FormControls
 from sui_bot.telegram.support.forms.intents import SenderIntent, SenderIntents
 from sui_bot.telegram.support.params import ADMIN_DIRECTORY, DIRECTORY, HistoryParams
 from sui_bot.telegram.support.publication.models import Publication
@@ -27,6 +27,7 @@ class SenderPresenter:
             clock,
         )
         self.intents = SenderIntents(histories.repository.database)
+        self.controls = FormControls(histories)
 
     async def show(self, intent: SenderIntent) -> Publication | None:
         async with self.histories.locks.hold(intent.actor_id):
@@ -61,13 +62,8 @@ class SenderPresenter:
         )
         if origin.message_id is None:
             raise NavigationUnavailable()
-        await navigation.resolve(
-            callback_data(origin.token, "close"),
-            intent.actor_id,
-            intent.actor_id,
-            origin.message_id,
-            now=self.clock(),
-            administrator=admin,
+        await self.controls.prompts.require_source(
+            intent.form_id, origin, now=self.clock(), administrator=admin
         )
         history = (
             None
@@ -89,7 +85,7 @@ class SenderPresenter:
         )
 
     async def tick(self) -> bool:
-        healthy = True
+        healthy = await self.controls.tick()
         for intent in await self.intents.pending(now=self.clock()):
             try:
                 await self.show(intent)

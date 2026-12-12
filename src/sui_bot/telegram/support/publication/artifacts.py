@@ -142,8 +142,15 @@ class ArtifactRepository:
                 "AND (n.active_token IS NULL OR n.active_token<>CASE "
                 "WHEN p.shown_message_id=p.original_message_id THEN p.view_token "
                 "ELSE p.footer_token END) "
+                "AND NOT EXISTS(SELECT 1 FROM support_form_ui u "
+                "JOIN support_forms f ON f.id=u.form_id WHERE u.prompt_token=n.active_token "
+                "AND f.origin_token IN (p.view_token,p.footer_token)) "
+                "AND NOT EXISTS(SELECT 1 FROM support_presentations replacement "
+                "WHERE n.active_token IN (replacement.view_token,replacement.footer_token) "
+                "AND replacement.replaces_token IN (p.view_token,p.footer_token) "
+                "AND replacement.phase<>'complete') "
                 "AND EXISTS(SELECT 1 FROM support_ui_artifacts a WHERE a.view_token=p.view_token "
-                "AND a.cleanup_job IS NULL) LIMIT 32"
+                "AND a.cleanup_job IS NULL) LIMIT 32",
             ) as cursor:
                 rows = list(await cursor.fetchall())
             for row in rows:

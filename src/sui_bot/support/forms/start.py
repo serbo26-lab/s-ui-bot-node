@@ -72,4 +72,4 @@ async def eligibility(
         raise TicketRule("note_not_allowed")
     if kind == FormKind.REPLY and current.status == "closed":
         raise TicketRule("ticket_closed")
-    return kind == FormKind.NOTE or current.user_id != actor.user_id
+    return actor.administrator

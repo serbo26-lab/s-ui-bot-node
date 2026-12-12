@@ -41,12 +41,12 @@ Later bound elements must route to `SupportAlbums.append` before generic current
 input routing, even if another feature is now awaiting text. Unknown groups
 continue through ordinary explicit-input routing. No completion timer is used.
 
-The current message-workflow branch connects these forms to the shared input
-router. Owner directories offer creation; open ticket pages offer Reply and
-administrative pages offer an explicitly private note. One SQL-backed prompt
-appears below the retained history card. Topic transitions and invalid input edit
-that known prompt rather than filling the chat with copies. Cancel affects only
-its specific form, so an old prompt cannot cancel a later input context.
+The shared input router connects the forms to owner creation, public replies and
+explicitly private administrative notes. New-ticket topic and body phases use
+one SQL-backed prompt because no history exists yet. Topic transitions and
+invalid input edit that known prompt. Reply and note control changes are
+described below. Cancel affects only its specific form, so an old prompt cannot
+cancel a later input context.
 
 Migration 13 links a saved form's presentation intent to one frozen history plan.
 Publication selection, job creation and conditional source-card binding commit
@@ -64,6 +64,34 @@ screen is not selected by that recovery query. There is no album completion
 timer or guessed last file.
 
 Original-input cleanup and counterpart notification delivery remain unfinished.
+
+## Inline reply controls
+
+Reply and internal-note input stay on the confirmed history message.
+Only its lower keyboard changes to an SQL-backed input instruction, Help and
+Cancel. History text and media are not re-sent or replaced by a prompt. New-ticket
+topic/message intake retains its separate initial prompt because no history
+exists yet. Input remains one-shot and is never enabled merely by viewing a ticket.
+
+Fixed-target markup jobs are persisted before I/O and recover through shared
+delivery leases. Their exact form, current navigation binding, role and expiry
+are checked before delivery. A saved reply may replace its original source or
+that form's own inline controls, never an unrelated newer screen. Cancellation
+restores the original history parameters. Ordinary-history companions stay
+owned while inline input is active and until a replacement is confirmed.
+
+An administrator answering their own customer ticket keeps the scope of the
+entry screen. Posting still records a user message and does not start the
+48-hour administrator-reply deadline. An owner-scoped entry never gains note
+visibility just because the actor is also a configured administrator.
+
+Code revision `b980ca2` passed required CI/Sonar and dedicated API/Desktop
+acceptance. The same history message retained its body during input, survived a
+real restart, accepted one public reply, and restored ordinary controls. Starting
+and cancelling a note added no message. SQL confirmed one completed sender
+presentation, preserved pre-existing history and FAQ, and finished input. The
+test panel was unchanged. This does not yet authorize deleting original input
+or establish mobile/independent-account acceptance.
 All repository fixtures are invented; production data and operational acceptance
 records remain outside Git. Migration 12 is already deployed on the test host
 and stays immutable. Migration 13 was subsequently deployed with runtime

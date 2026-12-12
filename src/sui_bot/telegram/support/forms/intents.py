@@ -11,6 +11,7 @@ from sui_bot.navigation.repository import bind_context, retire_context
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.telegram.delivery.scheduling import PUBLICATION_JOB, RUNNABLE, WORK_JOIN
+from sui_bot.telegram.support.forms.binding import source_token
 from sui_bot.telegram.support.history import HistoryScreen
 from sui_bot.telegram.support.publication import artifacts
 
@@ -60,6 +61,7 @@ async def link(
     if row is None:
         raise NavigationUnavailable()
     origin = str(row[0])
+    expected = await source_token(connection, form_id, view.actor_id, origin, message_id)
     await bind_context(
         connection,
         view.token,
@@ -68,7 +70,7 @@ async def link(
         message_id,
         now,
         view.requires_admin,
-        expected_token=origin,
+        expected_token=expected,
     )
 
 
