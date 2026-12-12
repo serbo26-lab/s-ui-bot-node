@@ -1,6 +1,5 @@
 """Administrative use cases; all writes use published or draft revision guards."""
 
-from collections.abc import Callable
 from contextlib import suppress
 from datetime import UTC, datetime
 
@@ -13,24 +12,18 @@ from sui_bot.faq.models import FaqConflict, FaqInvalid, FaqUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.telegram.content import send_text
 from sui_bot.telegram.faq.editing.draft_views import DraftViews
-from sui_bot.telegram.faq.editing.params import DRAFT, HOME, MANAGE, DraftParams, ManageParams
-from sui_bot.telegram.faq.editing.views import ManagementViews
+from sui_bot.telegram.faq.editing.params import DRAFT, HOME, DraftParams, ManageParams
+from sui_bot.telegram.faq.editing.screens import AdminFaqScreens
 from sui_bot.telegram.locks import ActorLocks
-from sui_bot.telegram.screens import Screen, ScreenPublisher
 
 
 class AdminFaqController:
     def __init__(
-        self,
-        views: ManagementViews,
-        drafts: DraftViews,
-        edits: FaqEdits,
-        publisher: ScreenPublisher,
-        locks: ActorLocks,
-        administrator: Callable[[int], bool],
+        self, screens: AdminFaqScreens, drafts: DraftViews, edits: FaqEdits, locks: ActorLocks
     ) -> None:
-        self.views, self.drafts, self.edits = views, drafts, edits
-        self.publisher, self.locks, self.administrator = publisher, locks, administrator
+        self.screens, self.drafts, self.edits, self.locks = screens, drafts, edits, locks
+        self.views, self.publisher = screens.views, screens.publisher
+        self.administrator = screens.administrator
 
     async def open_message(self, message: Message) -> None:
         actor = message.from_user
@@ -43,48 +36,12 @@ class AdminFaqController:
             return
         async with self.locks.hold(actor.id):
             await self.edits.cancel_actor(actor.id)
-            await self._publish(actor.id, await self.views.home())
-
-    async def _publish(
-        self,
-        actor_id: int,
-        screen: Screen,
-        *,
-        parent: str | None = None,
-        message_id: int | None = None,
-    ) -> None:
-        await self.publisher.show(
-            actor_id,
-            screen,
-            now=datetime.now(UTC),
-            parent_token=parent,
-            message_id=message_id,
-            requires_admin=True,
-            administrator=self.administrator(actor_id),
-        )
-
-    async def _restore(self, origin: View, message_id: int) -> None:
-        if origin.state.route == HOME:
-            screen = await self.views.home()
-        elif origin.state.route == MANAGE:
-            params = ManageParams.model_validate(origin.state.params)
-            screen = await self.views.build(params, back=origin.parent_token is not None)
-        else:
-            raise NavigationUnavailable()
-        await self._publish(
-            origin.actor_id, screen, parent=origin.parent_token, message_id=message_id
-        )
+            await self.screens.show(actor.id, await self.views.home())
 
     async def _origin(self, draft: EditDraft) -> View:
         if draft.origin_token is None:
             raise NavigationUnavailable()
-        return await self.publisher.navigation.origin(
-            draft.origin_token,
-            draft.actor_id,
-            draft.actor_id,
-            now=datetime.now(UTC),
-            administrator=self.administrator(draft.actor_id),
-        )
+        return await self.screens.origin(draft.origin_token, draft.actor_id)
 
     async def _draft(self, draft: EditDraft, *, text_page: int = 0) -> None:
         origin = await self._origin(draft)
@@ -93,7 +50,7 @@ class AdminFaqController:
         screen = await self.drafts.build(
             draft, DraftParams(draft_id=draft.id, revision=draft.revision, text_page=text_page)
         )
-        await self._publish(
+        await self.screens.show(
             draft.actor_id, screen, parent=draft.origin_token, message_id=origin.message_id
         )
 
@@ -106,34 +63,29 @@ class AdminFaqController:
             else:
                 await self._manage_action(action, data, message_id)
         except FaqConflict:
-            return await self.views.label("faq.edit.conflict")
+            key = "faq.edit.conflict" if action.view.state.route == DRAFT else "faq.manage.conflict"
+            return await self.views.label(key)
         except DraftUnavailable, FaqUnavailable, FaqInvalid:
             return await self.views.label("faq.edit.unavailable")
         return None
 
     async def _manage_action(self, action: ResolvedAction, data: str, message_id: int) -> None:
         view, name = action.view, action.name
-        if name == "close":
-            await self.publisher.close(
-                data, view.actor_id, message_id, now=datetime.now(UTC), administrator=True
-            )
-            return
-        if name == "back":
-            origin = await self.publisher.navigation.parent(
-                data,
-                view.actor_id,
-                view.actor_id,
-                message_id,
-                now=datetime.now(UTC),
-                administrator=True,
-            )
-            await self._restore(origin, message_id)
+        if await self.screens.navigate(action, data, message_id):
             return
         if view.state.route == HOME and name == "faq":
             screen = await self.views.build(ManageParams(), back=True)
-            await self._publish(view.actor_id, screen, parent=view.token, message_id=message_id)
+            await self.screens.show(view.actor_id, screen, parent=view.token, message_id=message_id)
             return
         params = ManageParams.model_validate(view.state.params)
+        if name == "settings":
+            await self.screens.show(
+                view.actor_id,
+                await self.screens.tree.settings(params.entry_id),
+                parent=view.token,
+                message_id=message_id,
+            )
+            return
         if name in {"title", "body", "url", "add_page", "add_link"}:
             await self._begin(action, params)
             return
@@ -148,7 +100,7 @@ class AdminFaqController:
             parent = view.parent_token
         else:
             raise NavigationUnavailable()
-        await self._publish(view.actor_id, screen, parent=parent, message_id=message_id)
+        await self.screens.show(view.actor_id, screen, parent=parent, message_id=message_id)
 
     async def _begin(self, action: ResolvedAction, params: ManageParams) -> None:
         kind = EditKind.ROOT if params.entry_id == 0 else EditKind.UPDATE
@@ -181,15 +133,17 @@ class AdminFaqController:
         draft = await self.edits.get(params.draft_id, actor_id, now=now)
         if name == "back":
             await self.edits.cancel(draft.id, actor_id, params.revision, now=now)
-            await self._restore(await self._origin(draft), message_id)
+            await self.screens.restore(await self._origin(draft), message_id)
         elif name == "save":
             receipt = await self.edits.save(draft.id, actor_id, params.revision, now=now)
             origin = await self._origin(draft)
             if draft.kind in {EditKind.CREATE_PAGE, EditKind.CREATE_LINK}:
                 screen = await self.views.build(ManageParams(entry_id=receipt.entry_id), back=True)
-                await self._publish(actor_id, screen, parent=origin.token, message_id=message_id)
+                await self.screens.show(
+                    actor_id, screen, parent=origin.token, message_id=message_id
+                )
             else:
-                await self._restore(origin, message_id)
+                await self.screens.restore(origin, message_id)
         else:
             await self._change_draft(action, draft, params)
 

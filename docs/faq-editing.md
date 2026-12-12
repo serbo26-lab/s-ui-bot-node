@@ -87,10 +87,10 @@ ID for that actor, preventing a repeated old message from entering a new edit.
 Target-specific cancellation checks both draft identity and revision. SQL
 validation failures and conflicts produce resource messages, never raw errors.
 
-Visibility controls, reordering, branch deletion/clear confirmation and route
-assignment are follow-up UI work; their existing domain operations remain
-available for tests and future wiring. They are not represented by inactive
-buttons. Production FAQ has not been imported or changed.
+Visibility, reordering and branch deletion/clear confirmation are now available
+through the manager's section settings; see [FAQ management](faq-management.md).
+Route-assignment screens remain follow-up work when the real feature routes
+are wired. Production FAQ has not been imported or changed.
 
 ## Live rehearsal
 
