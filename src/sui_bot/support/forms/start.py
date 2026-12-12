@@ -30,20 +30,7 @@ async def begin(
         raise ValueError("Invalid support input origin reference")
     if type(after_message_id) is not int or after_message_id < 0:
         raise ValueError("Invalid support input message boundary")
-    requires_admin = False
-    if kind == FormKind.CREATE:
-        if ticket_id is not None:
-            raise ValueError("New support input must not target an existing ticket")
-        await creation_allowed(connection, actor.user_id, now)
-    else:
-        if ticket_id is None:
-            raise ValueError("A support reply requires a ticket")
-        current = await ticket(connection, actor, ticket_id)
-        requires_admin = kind == FormKind.NOTE or current.user_id != actor.user_id
-        if kind == FormKind.NOTE and not actor.administrator:
-            raise TicketRule("note_not_allowed")
-        if kind == FormKind.REPLY and current.status == "closed":
-            raise TicketRule("ticket_closed")
+    requires_admin = await eligibility(connection, actor, kind, ticket_id, now)
     phase = FormPhase.TOPIC if kind == FormKind.CREATE else FormPhase.MESSAGE
     form_id = uuid4().hex
     await connection.execute(
@@ -64,3 +51,25 @@ async def begin(
         ),
     )
     return await find(connection, form_id, actor, now)
+
+
+async def eligibility(
+    connection: aiosqlite.Connection,
+    actor: Actor,
+    kind: FormKind,
+    ticket_id: int | None,
+    now: datetime,
+) -> bool:
+    if kind == FormKind.CREATE:
+        if ticket_id is not None:
+            raise ValueError("New support input must not target an existing ticket")
+        await creation_allowed(connection, actor.user_id, now)
+        return False
+    if ticket_id is None:
+        raise ValueError("A support reply requires a ticket")
+    current = await ticket(connection, actor, ticket_id)
+    if kind == FormKind.NOTE and not actor.administrator:
+        raise TicketRule("note_not_allowed")
+    if kind == FormKind.REPLY and current.status == "closed":
+        raise TicketRule("ticket_closed")
+    return kind == FormKind.NOTE or current.user_id != actor.user_id
