@@ -266,16 +266,15 @@ async def test_foreign_ticket_message_and_note_cannot_be_recorded_as_a_public_di
     receipt = await create(support)
     foreign = await create(support, OTHER)
     note = await reply(support, receipt.ticket_id, "note", actor=ADMIN, note=True)
+    own_display = shown(receipt.message_id)
+    foreign_batch = shown(receipt.message_id, foreign.message_id)
+    note_batch = shown(receipt.message_id, note.message_id)
     with pytest.raises(TicketUnavailable):
-        await support.record_displayed(OTHER, receipt.ticket_id, shown(receipt.message_id), now=NOW)
+        await support.record_displayed(OTHER, receipt.ticket_id, own_display, now=NOW)
     with pytest.raises(TicketUnavailable):
-        await support.record_displayed(
-            ADMIN, receipt.ticket_id, shown(receipt.message_id, foreign.message_id), now=NOW
-        )
+        await support.record_displayed(ADMIN, receipt.ticket_id, foreign_batch, now=NOW)
     with pytest.raises(TicketUnavailable):
-        await support.record_displayed(
-            ADMIN, receipt.ticket_id, shown(receipt.message_id, note.message_id), now=NOW
-        )
+        await support.record_displayed(ADMIN, receipt.ticket_id, note_batch, now=NOW)
     assert await support.unseen(ADMIN, receipt.ticket_id) == 1
     assert await support.record_displayed(ADMIN, receipt.ticket_id, (), now=NOW) == 0
     with pytest.raises(TicketUnavailable):
