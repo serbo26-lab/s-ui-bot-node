@@ -41,6 +41,7 @@ def message_from_row(row: aiosqlite.Row) -> TicketMessage:
         row["file_name"],
         row["mime_type"],
         from_timestamp(row["created_at"]),
+        row["content_revision"],
     )
 
 

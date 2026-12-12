@@ -8,6 +8,7 @@ from sui_bot.faq.schema import SCHEMA as FAQ_SCHEMA
 from sui_bot.interaction.schema import SCHEMA as INPUT_SCHEMA
 from sui_bot.storage.database import Database
 from sui_bot.storage.wal import enable_wal
+from sui_bot.support.album_schema import SCHEMA as SUPPORT_ALBUM_SCHEMA
 from sui_bot.support.display_schema import SCHEMA as SUPPORT_DISPLAY_SCHEMA
 from sui_bot.support.schema import SCHEMA as SUPPORT_SCHEMA
 
@@ -95,6 +96,7 @@ MIGRATIONS = (
     Migration(6, SUPPORT_SCHEMA),
     Migration(7, INPUT_SCHEMA),
     Migration(8, SUPPORT_DISPLAY_SCHEMA),
+    Migration(9, SUPPORT_ALBUM_SCHEMA),
 )
 
 

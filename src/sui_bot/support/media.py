@@ -44,8 +44,15 @@ class StoredPart(BaseModel):
 
 
 def album(parts: tuple[Attachment, ...]) -> Payload:
-    if not 2 <= len(parts) <= 10 or any(item.kind == "voice" for item in parts):
+    if len(parts) < 2:
         raise ValueError("A Telegram album requires two to ten supported media elements")
+    return group_snapshot(parts)
+
+
+def group_snapshot(parts: tuple[Attachment, ...]) -> Payload:
+    """One or more known elements; Telegram sends no album completion marker."""
+    if not 1 <= len(parts) <= 10 or any(item.kind == "voice" for item in parts):
+        raise ValueError("A Telegram media group requires one to ten supported media elements")
     kinds = {item.kind for item in parts}
     if kinds.intersection({"document", "audio"}) and len(kinds) > 1:
         raise ValueError("Telegram document/audio albums must use one media kind")

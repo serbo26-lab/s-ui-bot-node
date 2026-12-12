@@ -99,6 +99,17 @@ class TicketMessage:
     file_name: str | None = field(repr=False)
     mime_type: str | None = field(repr=False)
     created_at: datetime
+    content_revision: int
+
+
+@dataclass(frozen=True)
+class Displayed:
+    message_id: int
+    content_revision: int
+
+    def __post_init__(self) -> None:
+        positive(self.message_id)
+        positive(self.content_revision)
 
 
 @dataclass(frozen=True)

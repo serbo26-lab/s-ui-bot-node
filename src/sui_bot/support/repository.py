@@ -5,7 +5,15 @@ from datetime import datetime
 from sui_bot.storage.database import Database
 from sui_bot.support import directory, display, lifecycle, posting
 from sui_bot.support.directory_models import TicketFilter, TicketPage, TicketPosition
-from sui_bot.support.models import Actor, Payload, Receipt, Ticket, TicketMessage, positive
+from sui_bot.support.models import (
+    Actor,
+    Displayed,
+    Payload,
+    Receipt,
+    Ticket,
+    TicketMessage,
+    positive,
+)
 from sui_bot.support.queries import message_from_row, ticket
 
 
@@ -41,12 +49,12 @@ class SupportRepository:
         self,
         actor: Actor,
         ticket_id: int,
-        message_ids: tuple[int, ...],
+        messages: tuple[Displayed, ...],
         *,
         now: datetime,
     ) -> int:
         async with self.database.transaction() as connection:
-            return await display.record(connection, actor, ticket_id, message_ids, now)
+            return await display.record(connection, actor, ticket_id, messages, now)
 
     async def create(
         self,

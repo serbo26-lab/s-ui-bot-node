@@ -9,6 +9,7 @@ from aiogram.types import (
     Audio,
     Chat,
     Document,
+    LivePhoto,
     Message,
     MessageEntity,
     PhotoSize,
@@ -92,6 +93,17 @@ def test_photo_selects_largest_size_without_assuming_array_order_or_downloading(
     assert result.payload.file_id == "largest-photo"
     assert result.payload.body == BODY
     assert result.media_group_id == "synthetic-group"
+
+
+def test_live_photo_is_not_silently_downgraded_to_its_compatibility_photo():
+    source = message(
+        photo=[PhotoSize(file_id="still", file_unique_id="s", width=100, height=100)],
+        live_photo=LivePhoto(
+            file_id="motion", file_unique_id="m", width=100, height=100, duration=1
+        ),
+    )
+    with pytest.raises(UnsupportedMessage):
+        support_message(source)
 
 
 @pytest.mark.parametrize(
