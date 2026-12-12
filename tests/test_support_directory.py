@@ -12,7 +12,7 @@ from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import MIGRATIONS, migrate
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.support.directory_models import TicketFilter, TicketPosition
-from sui_bot.support.models import Actor, Payload, TicketUnavailable
+from sui_bot.support.models import Actor, Displayed, Payload, TicketUnavailable
 from sui_bot.support.repository import SupportRepository
 from sui_bot.users.models import TelegramIdentity
 from sui_bot.users.repository import CustomerRepository
@@ -64,6 +64,10 @@ async def imported(
 
 def identifiers(page):
     return [summary.ticket.id for summary in page.tickets]
+
+
+def shown(*identifiers):
+    return tuple(Displayed(identifier, 1) for identifier in identifiers)
 
 
 async def test_empty_directory_and_ownership_apply_before_every_search_and_filter(support):
@@ -178,7 +182,7 @@ async def test_notes_and_displaying_do_not_reorder_public_activity(support):
     await support.reply(
         ADMIN, first.ticket_id, TEXT, source_key="note", note=True, now=NOW + timedelta(days=1)
     )
-    await support.record_displayed(ADMIN, first.ticket_id, (first.message_id,), now=NOW)
+    await support.record_displayed(ADMIN, first.ticket_id, shown(first.message_id), now=NOW)
     assert (await support.get(ADMIN, first.ticket_id)).updated_at == before.updated_at
     assert identifiers(await support.directory(ADMIN)) == [second.ticket_id, first.ticket_id]
 
@@ -199,14 +203,14 @@ async def test_display_receipts_are_exact_idempotent_and_independent_for_each_ad
 ):
     receipt = await create(support)
     assert (
-        await support.record_displayed(ADMIN, receipt.ticket_id, (receipt.message_id,), now=NOW)
+        await support.record_displayed(ADMIN, receipt.ticket_id, shown(receipt.message_id), now=NOW)
         == 1
     )
     assert (
         await support.record_displayed(
             ADMIN,
             receipt.ticket_id,
-            (receipt.message_id, receipt.message_id),
+            shown(receipt.message_id, receipt.message_id),
             now=NOW + timedelta(hours=1),
         )
         == 0
@@ -227,14 +231,20 @@ async def test_viewing_an_old_page_never_marks_new_or_unshown_messages_displayed
     older = await support.history(ADMIN, receipt.ticket_id, before=13)
     assert len(older) == 12
     await support.record_displayed(
-        ADMIN, receipt.ticket_id, tuple(message.id for message in older), now=NOW
+        ADMIN,
+        receipt.ticket_id,
+        tuple(Displayed(message.id, message.content_revision) for message in older),
+        now=NOW,
     )
     assert await support.unseen(ADMIN, receipt.ticket_id) == 16
     await reply(support, receipt.ticket_id, "new-after-old-page")
     assert await support.unseen(ADMIN, receipt.ticket_id) == 17
     latest = await support.history(ADMIN, receipt.ticket_id)
     await support.record_displayed(
-        ADMIN, receipt.ticket_id, tuple(message.id for message in latest), now=NOW
+        ADMIN,
+        receipt.ticket_id,
+        tuple(Displayed(message.id, message.content_revision) for message in latest),
+        now=NOW,
     )
     assert await support.unseen(ADMIN, receipt.ticket_id) == 5
 
@@ -245,7 +255,7 @@ async def test_owner_counts_admin_replies_while_notes_and_own_messages_are_exclu
     await reply(support, receipt.ticket_id, "note", actor=ADMIN, note=True)
     assert await support.unseen(OWNER, receipt.ticket_id) == 1
     assert (await support.directory(OWNER)).tickets[0].unseen_messages == 1
-    await support.record_displayed(OWNER, receipt.ticket_id, (answer.message_id,), now=NOW)
+    await support.record_displayed(OWNER, receipt.ticket_id, shown(answer.message_id), now=NOW)
     assert await support.unseen(OWNER, receipt.ticket_id) == 0
     assert await support.unseen(SECOND_ADMIN, receipt.ticket_id) == 1
     own = await create(support, ADMIN)
@@ -257,14 +267,14 @@ async def test_foreign_ticket_message_and_note_cannot_be_recorded_as_a_public_di
     foreign = await create(support, OTHER)
     note = await reply(support, receipt.ticket_id, "note", actor=ADMIN, note=True)
     with pytest.raises(TicketUnavailable):
-        await support.record_displayed(OTHER, receipt.ticket_id, (receipt.message_id,), now=NOW)
+        await support.record_displayed(OTHER, receipt.ticket_id, shown(receipt.message_id), now=NOW)
     with pytest.raises(TicketUnavailable):
         await support.record_displayed(
-            ADMIN, receipt.ticket_id, (receipt.message_id, foreign.message_id), now=NOW
+            ADMIN, receipt.ticket_id, shown(receipt.message_id, foreign.message_id), now=NOW
         )
     with pytest.raises(TicketUnavailable):
         await support.record_displayed(
-            ADMIN, receipt.ticket_id, (receipt.message_id, note.message_id), now=NOW
+            ADMIN, receipt.ticket_id, shown(receipt.message_id, note.message_id), now=NOW
         )
     assert await support.unseen(ADMIN, receipt.ticket_id) == 1
     assert await support.record_displayed(ADMIN, receipt.ticket_id, (), now=NOW) == 0

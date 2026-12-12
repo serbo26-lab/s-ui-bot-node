@@ -36,14 +36,14 @@ class Incoming:
 def support_message(message: Message) -> Incoming:
     if message.text is not None:
         return Incoming(Payload(message_text(message)))
+    if message.animation is not None or message.live_photo is not None:
+        raise UnsupportedMessage()
     if message.photo:
         photo = max(message.photo, key=lambda item: (item.width * item.height, item.file_size or 0))
         return Incoming(
             Payload(message_text(message, caption=True), "photo", photo.file_id),
             message.media_group_id,
         )
-    if message.animation is not None:
-        raise UnsupportedMessage()
     candidates: tuple[tuple[ContentType, Document | Video | Audio | Voice | None], ...] = (
         ("document", message.document),
         ("video", message.video),

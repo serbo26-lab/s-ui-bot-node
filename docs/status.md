@@ -461,3 +461,24 @@ pending. Fourteen synthetic messages were removed using their private recorded
 receipts; no deployment identities or file references were committed. The final
 documentation revision requires its own CI/Sonar before merge. This rendering
 boundary does not complete the support UI or delivery worker. Progress is 56%.
+
+PR #20 merged at `5eab808` after final head `1433cf1` passed CI, Sonar,
+an OK quality gate and zero unresolved findings. Its runtime remains the
+live-verified `1c4ad15`; the final commit changed documentation only.
+
+## Incremental support albums checkpoint
+
+Branch `feat/durable-support-albums` adds migration 9 and transactional per-part
+intake without a completion timer. Original album parts survive restart and
+retain source order, entities and metadata; late files enrich the same logical
+message without reopening a ticket or creating another notification. Exact
+rendered revisions prevent an older presentation from clearing a newer file.
+The source-receipt API selects only the sender's accepted files within that
+revision and does not delete input. Live-photo compatibility still images are
+explicitly rejected instead of losing motion silently.
+
+Local verification passes 523 tests at 97.50% statement/branch coverage,
+including concurrency, restart, late-file/context isolation, role revocation,
+atomic rollback, display races and schema-8 upgrade. Ruff, formatting and strict
+mypy pass. CI/Sonar of the PR remains required. Forms, polling integration and
+the delivery worker remain pending, so overall progress stays at 56%.

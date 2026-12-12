@@ -141,10 +141,14 @@ unchanged for migration/history.
 Migration 8 adds exact per-actor, per-message display receipts and directory
 indexes. Querying a ticket, history or directory never records display. After
 successful presentation the application must record only the public message
-IDs actually included in the delivered history page. A failed presentation
+IDs and content revisions actually included in the delivered history page. A failed presentation
 records nothing. No high-water mark implicitly clears unshown old or new
 messages: opening an old page cannot clear a newer unseen reply. Repeated
-recording is idempotent and keeps the first display timestamp. Notes cannot be
+recording is idempotent and keeps the first timestamp for the same revision.
+Migration 9 retains old receipts at revision one. A newer album revision stays
+unseen until that exact or a later revision has been presented; an older screen
+cannot clear it or regress a newer receipt. Future revisions are rejected.
+Notes cannot be
 recorded as public display, and mixed/foreign-ticket batches fail atomically.
 
 Administrative counters include public customer messages from another sender;
@@ -164,3 +168,10 @@ input and existing support state/history. Its full local suite passes 427 tests
 with 97.48% statement/branch coverage; Ruff, formatting and strict mypy pass.
 Telegram screens and recording after real presentation are not yet wired by
 this component, and it is not deployed independently.
+
+## Incremental albums
+
+See [support-albums.md](support-albums.md) for transaction boundaries, original
+part retention, late-file behavior and revision-scoped source-message receipts.
+Album enrichment updates the message's presentation projection; the original
+parts remain append-only. It does not create another public reply or notification.
