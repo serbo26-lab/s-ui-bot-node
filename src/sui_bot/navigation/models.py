@@ -36,6 +36,7 @@ class ResolvedAction:
     view: View
     name: str
     params: dict[str, JsonValue] = field(repr=False)
+    source_update_id: int | None = None
 
 
 class NavigationUnavailable(RuntimeError):

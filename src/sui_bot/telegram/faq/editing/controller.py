@@ -3,12 +3,13 @@
 from contextlib import suppress
 from datetime import UTC, datetime
 
-from aiogram.types import Message
+from aiogram.types import Message, Update
 
 from sui_bot.content.models import Entity, RichText
-from sui_bot.faq.editing.models import DraftUnavailable, EditDraft, EditField, EditKind, EditPhase
-from sui_bot.faq.editing.repository import FaqEdits
+from sui_bot.faq.editing.interaction import FaqInputs
+from sui_bot.faq.editing.models import DraftUnavailable, EditDraft, EditField, EditKind
 from sui_bot.faq.models import FaqConflict, FaqInvalid, FaqUnavailable
+from sui_bot.interaction.models import InputContext, InputUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.content import send_text
@@ -20,7 +21,7 @@ from sui_bot.telegram.locks import ActorLocks
 
 class AdminFaqController:
     def __init__(
-        self, screens: AdminFaqScreens, drafts: DraftViews, edits: FaqEdits, locks: ActorLocks
+        self, screens: AdminFaqScreens, drafts: DraftViews, edits: FaqInputs, locks: ActorLocks
     ) -> None:
         self.screens, self.drafts, self.edits, self.locks = screens, drafts, edits, locks
         self.views, self.publisher = screens.views, screens.publisher
@@ -31,7 +32,6 @@ class AdminFaqController:
         if actor is None or not self.administrator(actor.id):
             return
         async with self.locks.hold(actor.id):
-            await self.edits.cancel_actor(actor.id)
             await self.screens.show(actor.id, await self.views.home())
 
     async def _origin(self, draft: EditDraft) -> View:
@@ -61,7 +61,7 @@ class AdminFaqController:
         except FaqConflict:
             key = "faq.edit.conflict" if action.view.state.route == DRAFT else "faq.manage.conflict"
             return await self.views.label(key)
-        except DraftUnavailable, FaqUnavailable, FaqInvalid:
+        except DraftUnavailable, FaqUnavailable, FaqInvalid, InputUnavailable:
             return await self.views.label("faq.edit.unavailable")
         return None
 
@@ -113,6 +113,7 @@ class AdminFaqController:
             after_message_id=action.view.message_id or 0,
             origin_token=action.view.token,
             expected_revision=params.revision,
+            update_id=self._source(action),
             now=datetime.now(UTC),
         )
         await self._draft(draft)
@@ -122,16 +123,26 @@ class AdminFaqController:
         actor_id, name = action.view.actor_id, action.name
         now = datetime.now(UTC)
         if name == "close":
-            with suppress(DraftUnavailable):
-                await self.edits.cancel(params.draft_id, actor_id, params.revision, now=now)
+            with suppress(DraftUnavailable, InputUnavailable):
+                await self.edits.cancel(
+                    params.draft_id,
+                    actor_id,
+                    params.revision,
+                    update_id=self._source(action),
+                    now=now,
+                )
             await self.publisher.close(data, actor_id, message_id, now=now, administrator=True)
             return
         draft = await self.edits.get(params.draft_id, actor_id, now=now)
         if name == "back":
-            await self.edits.cancel(draft.id, actor_id, params.revision, now=now)
+            await self.edits.cancel(
+                draft.id, actor_id, params.revision, update_id=self._source(action), now=now
+            )
             await self.screens.restore(await self._origin(draft), message_id)
         elif name == "save":
-            receipt = await self.edits.save(draft.id, actor_id, params.revision, now=now)
+            receipt = await self.edits.save(
+                draft.id, actor_id, params.revision, update_id=self._source(action), now=now
+            )
             origin = await self._origin(draft)
             if draft.kind in {EditKind.CREATE_PAGE, EditKind.CREATE_LINK}:
                 screen = await self.views.build(ManageParams(entry_id=receipt.entry_id), back=True)
@@ -154,10 +165,13 @@ class AdminFaqController:
                 params.revision,
                 EditField(name),
                 after_message_id=action.view.message_id or 0,
+                update_id=self._source(action),
                 now=now,
             )
         elif name == "empty":
-            draft = await self.edits.empty_body(draft.id, actor_id, params.revision, now=now)
+            draft = await self.edits.empty_body(
+                draft.id, actor_id, params.revision, update_id=self._source(action), now=now
+            )
         elif name in {"previous", "next"}:
             if draft.revision != params.revision:
                 raise DraftUnavailable()
@@ -168,35 +182,49 @@ class AdminFaqController:
             raise NavigationUnavailable()
         await self._draft(draft)
 
-    async def capture(self, message: Message) -> None:
+    @staticmethod
+    def _source(action: ResolvedAction) -> int:
+        if action.source_update_id is None:
+            raise NavigationUnavailable()
+        return action.source_update_id
+
+    @staticmethod
+    def _text(message: Message) -> RichText:
+        if message.text is None:
+            raise ValueError("A text message must answer the current prompt")
+        return RichText(
+            message.text,
+            tuple(
+                Entity.from_dict(entity.model_dump(mode="json", exclude_none=True))
+                for entity in message.entities or ()
+            ),
+        )
+
+    async def capture(
+        self, message: Message, input_context: InputContext, event_update: Update
+    ) -> None:
         actor = private_actor(message)
-        if actor is None or not self.administrator(actor.id):
+        if actor is None or actor.id != input_context.actor_id or not self.administrator(actor.id):
             return
         async with self.locks.hold(actor.id):
             try:
-                active = await self.edits.active(actor.id, now=datetime.now(UTC))
-                if active is None:
-                    return
-                if message.text is None or active.phase != EditPhase.INPUT:
-                    raise ValueError("A text message must answer the current prompt")
-                value = RichText(
-                    message.text,
-                    tuple(
-                        Entity.from_dict(entity.model_dump(mode="json", exclude_none=True))
-                        for entity in message.entities or ()
-                    ),
+                result = await self.edits.capture(
+                    input_context,
+                    event_update.update_id,
+                    message.message_id,
+                    lambda: self._text(message),
+                    now=datetime.now(UTC),
                 )
-                draft = await self.edits.capture(
-                    actor.id, message.message_id, value, now=datetime.now(UTC)
-                )
-                if draft is not None:
-                    await self._draft(draft)
-            except ValueError:
-                await send_text(
-                    self.publisher.bot,
-                    actor.id,
-                    await self.views.content.get("faq.edit.input_invalid"),
-                )
+                if result.invalid:
+                    await send_text(
+                        self.publisher.bot,
+                        actor.id,
+                        await self.views.content.get("faq.edit.input_invalid"),
+                    )
+                elif result.draft is not None:
+                    await self._draft(result.draft)
+            except InputUnavailable:
+                return
             except DraftUnavailable, NavigationUnavailable:
                 await send_text(
                     self.publisher.bot,

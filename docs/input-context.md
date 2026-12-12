@@ -50,11 +50,29 @@ orphaned context without attempting to execute a stored function name. Domain
 data is retained when no cancellation hook is registered. Runtime composition
 must register all supported features before accepting updates.
 
-## Current acceptance
+## Telegram and FAQ integration
 
-This PR supplies the shared primitive and migration only. Existing Telegram
-FAQ handlers have not yet switched to it; support forms are also pending.
-Tests cover restart, exact-reference cancellation, cross-actor isolation,
-queued/repeated updates, concurrent entry, rollback, expired and removed
-features, post-finish cursors, weekly ID randomization and migration of a
-formatted unpublished FAQ preview. UI acceptance is a separate follow-up.
+`ActorIntake` serializes the whole private update before asynchronous customer
+observation and routing filters. A quick answer waits until the preceding
+prompt commits and is published. Taking a lock only inside the final handler
+would let the input filter observe no active prompt and lose that answer.
+Locks are reentrant only for their owning asyncio task; child tasks still
+wait. Different actors remain independent. Ownership and waiter references
+are released on cancellation and error.
+
+Navigation carries the real aiogram `event_update.update_id` into the resolved
+action. `CurrentInput` routes a durable context snapshot into each feature's
+handler. Commands and SQL main-menu labels cancel the previous feature through
+the common middleware. An older queued command is ignored. The FAQ adapter
+performs its existing domain operations inside coordinator transactions; no
+nested transaction or alternative text store is introduced. Invalid input
+advances the ordering cursor while keeping the prompt and draft unchanged.
+Saving ends input in the same commit that publishes the document. An obsolete
+FAQ close action cannot cancel another feature's current context.
+
+The shared primitive merged in PR #15. FAQ routing adoption is the next PR;
+support forms are pending. Tests cover restart, exact-reference cancellation,
+cross-actor isolation, queued/repeated updates, immediate answers, concurrent
+entry, rollback, expired and removed features, post-finish cursors, weekly ID
+randomization and migration of a formatted unpublished FAQ preview. Live UI
+acceptance of the routing change remains separate.

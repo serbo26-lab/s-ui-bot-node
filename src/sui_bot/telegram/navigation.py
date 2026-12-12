@@ -5,10 +5,11 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from aiogram import F, Router
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import CallbackQuery, Message, Update
 from pydantic import ValidationError
 
 from sui_bot.content.repository import ContentRepository
+from sui_bot.interaction.models import InputUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction
 from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.locks import ActorLocks
@@ -44,7 +45,7 @@ class NavigationController:
             raise ValueError("Navigation routes must be nonempty and registered once")
         self.destinations[route] = Destination(handler, requires_admin)
 
-    async def callback(self, query: CallbackQuery) -> None:
+    async def callback(self, query: CallbackQuery, event_update: Update | None = None) -> None:
         actor, message = private_actor(query), query.message
         if actor is None or not self.allowed(actor.id) or not isinstance(message, Message):
             await query.answer()
@@ -64,10 +65,16 @@ class NavigationController:
                 destination = self.destinations.get(action.view.state.route)
                 if destination is None or (destination.requires_admin and not administrator):
                     raise NavigationUnavailable()
+                action = ResolvedAction(
+                    action.view,
+                    action.name,
+                    action.params,
+                    event_update.update_id if event_update is not None else None,
+                )
                 if self.before_action is not None:
                     await self.before_action(action)
                 alert = await destination.handler(action, query.data or "", message.message_id)
-            except NavigationUnavailable, ValidationError:
+            except NavigationUnavailable, InputUnavailable, ValidationError:
                 unavailable = await self.content.get("navigation.unavailable")
                 alert = unavailable.text
             await query.answer(alert, show_alert=alert is not None)
