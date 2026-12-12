@@ -32,9 +32,13 @@ async def test_nested_holds_are_task_scoped_and_do_not_release_the_outer_lock():
 
 async def test_error_in_nested_hold_releases_every_owner_and_waiter_reference():
     locks = ActorLocks()
-    with pytest.raises(RuntimeError, match="injected"):
+
+    async def fail_in_nested_holds():
         async with locks.hold(1), locks.hold(1):
             raise RuntimeError("injected")
+
+    with pytest.raises(RuntimeError, match="injected"):
+        await fail_in_nested_holds()
     assert not locks._entries
     async with locks.hold(1):
         pass
