@@ -1,8 +1,9 @@
 # Original support input cleanup
 
-Status: candidate implementation on `feat/support-input-cleanup`. Migration 15
-has not been deployed. Deployed migrations 1–14 stay immutable. No original
-input has been removed from the dedicated runtime by this implementation yet.
+Code revision `5362ce6` passed required CI/Sonar and dedicated text-source
+acceptance. Migration 15 is deployed on the test runtime and is immutable,
+along with migrations 1–14. Final documentation checks and PR merge remain
+required. Production is unchanged.
 
 ## Accepted source ownership
 
@@ -46,6 +47,25 @@ that fixed target; it never creates another history send or guesses message IDs.
 Telegram deletion rejection is retained as a terminal outcome. Invalid input and
 sources predating enrollment are preserved.
 
-Focused SQLite/transport tests are in progress. Broader compatibility, required
-CI/Sonar and dedicated live acceptance remain necessary before release. This
-candidate does not change the panel or production runtime.
+## Verification
+
+All 848 CI tests pass at 95% coverage. SonarCloud reports an OK quality gate and
+zero unresolved findings. The local compatibility set passes 95 cases. Focused
+cases cover source-registration rollback, schema-14 no-backfill upgrade,
+partial/unknown presentation, ordinary footer proof, exact late-album revisions,
+private notes, changed topics, access revocation, restart and uncertain fixed
+deletes. Historical-schema fixtures explicitly seed old columns rather than
+running modern intake against an unmigrated database.
+
+Dedicated API/Desktop acceptance enrolled one new synthetic text reply, confirmed
+its accessible history presentation and completed its fixed deletion job. The
+original disappeared from the client while its one stored history record
+remained visible. After a real service restart, a Telegram forward probe returned
+the specific missing-message result for that original. Prior message rows and
+FAQ were unchanged, old sources were not backfilled, and the synthetic ticket
+was closed afterward. Deployment and controlled restart had zero automatic
+restarts; the test panel was unchanged.
+
+Operational identities and receipts remain outside Git. Live album/topic cleanup
+and mobile/independent-account rendering were not exercised in this rehearsal;
+their local protocol tests do not establish client compatibility.

@@ -122,6 +122,7 @@ closure notice. Directory return, original history and FAQ were preserved.
 
 The initial deployment and controlled restarts had zero automatic restarts. The
 test panel was unchanged, and the synthetic tickets were closed afterward.
-Operational identities and receipts remain outside Git. Mobile rendering,
-independent-account acceptance and original-input cleanup remain separate work;
-this evidence does not establish those outcomes.
+Operational identities and receipts remain outside Git. Mobile rendering and
+independent-account acceptance remain separate work. Original-input cleanup has
+its own [proof protocol and acceptance](support-input-cleanup.md); notification
+delivery by itself never authorizes source deletion.
