@@ -63,7 +63,8 @@ advanced and republishes that page with its current controls. A newer ordinary
 screen is not selected by that recovery query. There is no album completion
 timer or guessed last file.
 
-Original-input cleanup and counterpart notification delivery remain unfinished.
+Original-input cleanup remains unfinished. Counterpart delivery and incoming
+refresh are described in [support-notifications.md](support-notifications.md).
 
 ## Inline reply controls
 
@@ -104,3 +105,9 @@ remained. Prompt cleanup was observed, original messages were retained, note
 privacy was checked through an owner-scoped read and FAQ rows were unchanged.
 Live incoming albums and mobile rendering remain unverified. Dispatcher tests
 cover late album enrichment, unrelated input isolation and revision refresh.
+
+Runtime `1568199` also passed a live incoming-message rehearsal during reply
+input. The body changed, a separate counterpart notice arrived, and the same
+form, input context and keyboard remained current with an unseen count. A real
+restart retained that state and one submitted answer was saved and presented.
+This does not authorize removal of original input or prove mobile behavior.

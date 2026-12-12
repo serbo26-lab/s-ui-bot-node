@@ -54,7 +54,8 @@ were not part of this acceptance.
 Completion requires the actual current binding and a complete primary or footer
 control job. The application supplies the current actor and role. Exact accessible
 public `(message_id, content_revision)` candidates are recorded in the same commit
-as publication completion. A partial send, stale card or abandoned operation
+as explicit publication completion. Automatic refresh retains its rendered
+references but does not advance those display receipts. A partial send, stale card or abandoned operation
 cannot clear unseen counters. A later album revision remains unseen when an
 older frozen page finishes.
 
@@ -83,8 +84,9 @@ SQLite/transport regressions cover partial versus complete delivery, footer
 binding, exact display revisions, wrong/revoked actors, stale views, unknown
 outcomes, interrupted access, abandoned work, rollback of both queued plans,
 navigation expiry and dense albums. Current tests drive the repository and
-delivery runner and actual composed dispatcher; a complete live support workflow
-remains pending.
+delivery runner and actual composed dispatcher. Dedicated live history, input,
+notice and restart evidence is recorded in the support input and notification
+documents. Independent-account and mobile acceptance remain outstanding.
 
 ## Runtime and navigation
 

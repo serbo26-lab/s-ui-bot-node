@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated: 2026-12-12. Goal remains active. No sub-agents are used.
+Updated: 2026-12-13. Goal remains active. No sub-agents are used.
 
 Progress is measured against these weighted deliverables. Partial credit is
 reported only with the completed evidence below; it does not mean a feature is
@@ -15,7 +15,7 @@ ready for production.
 | Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
 | Customer/catalog/subscription scenarios | 10% | Customer registry merged; runtime flows pending |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
-| Support, content and administrative scenarios | 10% | 3 points: SQL FAQ browsing, editing/publication and visibility/order/delete management verified; remaining routes/support/admin flows pending |
+| Support, content and administrative scenarios | 10% | 5 points: SQL FAQ management, core support workflow and counterpart notifications verified; remaining administration, original-input cleanup and broader acceptance pending |
 | Migration rehearsal and complete test-host acceptance | 10% | Not started |
 
 Verified discovery: the bot repository starts at `fc1bed6`, the panel reference
@@ -28,12 +28,14 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
-Overall verified progress: 56%; prototype, SQL FAQ browsing, editing and section management are recorded.
+Overall verified progress: 58%; prototype, SQL FAQ management and core support with notices are recorded.
 Thirteen of the prototype's fifteen percentage points have evidence. Mobile
 and larger-text checks retain the remaining two points.
-Three of the ten support/content/admin points are verified for user FAQ browsing,
-administrative creation/edit/publication and section management. Route wiring
-and the other application flows remain pending.
+Five of the ten support/content/admin points are verified: three for user FAQ
+browsing, administrative creation/edit/publication and section management; one
+for core support navigation/input/history; and one for counterpart delivery and
+runtime closure. Remaining administration, original-input cleanup, independent
+account/client acceptance and the other product scenarios remain pending.
 
 PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
 with zero unresolved findings. Main requires `Python quality` and
@@ -882,3 +884,26 @@ the complexity threshold and one exception-test construction. Shared source
 ownership and explicit-display receipt helpers now remove those findings
 without changing policy. The revised head requires its own CI/Sonar results
 before dedicated deployment.
+
+## Support notification acceptance
+
+Runtime `1568199` passed all 834 CI tests at 95% coverage, SonarCloud, an OK gate
+and zero unresolved findings before dedicated deployment. The final focused
+publication/refresh set passed 31 cases; the preceding compatibility set passed
+112 cases. The bounded refresh check cursor also keeps skipped sources from
+occupying every batch without advancing display receipts.
+
+API/Desktop acceptance verified notice Open in the known message, incoming
+body refresh with an unchanged reply form and unseen count, a real restart,
+one saved answer, newer-notice replacement, owner privacy, real background
+closure and its owner-only notice, another restart and directory return. All
+pre-existing message rows and FAQ were preserved; both synthetic tickets were
+closed after acceptance. The initial deployment and controlled restarts had
+zero automatic restarts. The test panel was unchanged.
+
+Migration 14 is now deployed and immutable. Runtime stays on `1568199`; final
+documentation checks and PR #33 merge remain pending. Core support and its
+notifications add two verified points, bringing overall progress to 58%.
+Original-input cleanup, shared profile/catalog/payment/admin scenarios,
+independent-account/mobile acceptance and migration remain required. Production
+and its token have not been used.

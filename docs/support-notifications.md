@@ -1,10 +1,10 @@
 # Support counterpart notifications
 
-Status: under development. Audience resolution, frozen plans and known-result
-control/replacement transitions and authorized delivery are implemented. The
-application worker, Open and incoming history refresh are wired in the candidate.
-Migration 14 is undeployed; final integration, CI/Sonar and
-live acceptance remain required before this workflow is ready.
+Code revision `1568199` passed full CI, SonarCloud, an OK quality gate and zero
+unresolved findings before dedicated API/Desktop deployment. Audience resolution,
+frozen delivery plans, confirmed controls, replacement/Open, incoming refresh
+and actual restart were verified. Migration 14 is deployed on the test runtime
+and is immutable. Final documentation checks and PR merge remain required.
 
 Public messages already commit a delivery intent with their original history.
 An intent resolves its recipient plans once. Administrative plans exclude the
@@ -65,8 +65,7 @@ Seven composed callback cases pass: same-message conversion and directory
 return, owner privacy, filtered-source replacement, unknown ordinary-send
 restart, transaction rollback, another administrator's rejected callback and
 closing an alert during an active reply. Existing sender/inline regressions
-also pass after introducing the shared source boundary. Full CI and live proof
-for this candidate remain pending.
+also pass after introducing the shared source boundary.
 
 ## Incoming history and ongoing input
 
@@ -103,19 +102,26 @@ intact during incoming events. Its notice offers the existing complete Open
 path. It is never silently replaced with a shortened native rendering, and an
 automatic edit does not create another footer or discard files.
 
-Required remaining behavior:
+## Verification
 
-- Send a fresh counterpart notice for each public logical reply even when its
-  history is displayed. A history edit alone is not a new notification.
-- Keep the previous known notice until a new one is positively confirmed.
-  Unknown sends never authorize a blind resend or removal of the previous UI.
-- Open converts the known notice into current history and releases the previous
-  card only after successful replacement. Current roles and ownership apply.
-- Preserve an active one-shot reply and its exact source during incoming updates.
-  Automatic refresh does not advance displayed-message receipts.
-- Retain complete original history and files, actor isolation, native and ordinary
-  display choices, source return, restart and uncertainty recovery.
+The final code head passed 834 tests in CI at 95% coverage. Local verification
+also passed 112 composed compatibility cases and a later set of 31 publication
+and refresh cases. Tests cover current roles, owner isolation, private notes,
+out-of-order controls, unknown new sends, frozen-plan recovery, target reuse,
+rollback, late albums, bounded scheduling and unseen preservation.
 
-The focused tests use synthetic SQLite data and a local transport. Full CI/Sonar,
-composed dispatcher tests and dedicated live acceptance remain required before
-this scenario is complete. Mobile and independent-account checks remain distinct.
+Dedicated API/Desktop acceptance opened an actual notice in its known message,
+began a reply, injected a synthetic counterpart message and confirmed a new
+alert plus updated history without changing the form or clearing unseen state.
+An actual service restart retained that input; one reply was then saved and
+presented. Opening the newer alert replaced the prior history. Owner-scoped Open
+excluded a stored internal note even though the same test actor had global
+administrator rights. The real background worker closed a due synthetic ticket
+and delivered an owner-only closure notice. Another restart produced no duplicate
+closure notice. Directory return, original history and FAQ were preserved.
+
+The initial deployment and controlled restarts had zero automatic restarts. The
+test panel was unchanged, and the synthetic tickets were closed afterward.
+Operational identities and receipts remain outside Git. Mobile rendering,
+independent-account acceptance and original-input cleanup remain separate work;
+this evidence does not establish those outcomes.
