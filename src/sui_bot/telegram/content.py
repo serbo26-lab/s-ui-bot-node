@@ -24,7 +24,7 @@ Markup = InlineKeyboardMarkup | ReplyKeyboardMarkup
 
 async def send_text(
     bot: Bot, chat_id: int, value: RichText, *, reply_markup: Markup | None = None
-) -> tuple[Message, ...]:
+) -> list[Message]:
     chunks = split(value)
     sent = []
     for index, chunk in enumerate(chunks):
@@ -36,7 +36,7 @@ async def send_text(
             reply_markup=reply_markup if index == len(chunks) - 1 else None,
         )
         sent.append(message)
-    return tuple(sent)
+    return sent
 
 
 def document_text(title: RichText, body: RichText) -> RichText:
@@ -70,10 +70,10 @@ async def send_document(
     body: RichText,
     *,
     actions: tuple[tuple[str, str], ...] = (),
-) -> tuple[Message, ...]:
+) -> list[Message]:
     value = document_text(title, body)
     if not value.text:
-        return ()
+        return []
     native = native_document(title, body)
     if native is not None:
         if actions:
@@ -87,7 +87,7 @@ async def send_document(
             )
         try:
             message = await bot.send_rich_message(chat_id, rich_message=native)
-            return (message,)
+            return [message]
         except TelegramBadRequest:
             pass
     markup = (
