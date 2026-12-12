@@ -113,3 +113,10 @@ shutdown stops intake, drains bounded work and closes clients.
 The prototype uses synthetic customers and orders with no panel mutation or
 payment collection. Production use cases are introduced as separate PRs after
 the corresponding panel capabilities are implemented and tested.
+
+The administrative home owns entry-point delegation rather than borrowing a
+feature-specific router. FAQ and support use that one root screen. Read-only
+support history has an explicitly composed publication worker, sharing update
+actor locks and the durable Telegram delivery ledger. Worker lifecycle belongs
+to dispatcher startup/shutdown; importing or composing the application performs
+no recovery calls and starts no tasks.

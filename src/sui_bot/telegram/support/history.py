@@ -135,6 +135,11 @@ class HistoryViews:
                 ScreenButton(await self.copy.text("support.history.latest"), "latest"),
             )
         )
+        if params.directory_token is not None:
+            actions["directory"] = {}
+            rows.append(
+                (ScreenButton(await self.copy.text("support.history.directory"), "directory"),)
+            )
         if back:
             rows.append((ScreenButton(await self.copy.text("button.back"), "back"),))
         rows.append((ScreenButton(await self.copy.text("button.close"), "close"),))

@@ -8,7 +8,8 @@ from sui_bot.content.repository import ContentRepository
 from sui_bot.faq.models import Entry
 from sui_bot.faq.repository import FaqRepository
 from sui_bot.navigation.models import ViewState
-from sui_bot.telegram.faq.editing.params import HOME, MANAGE, ManageParams
+from sui_bot.telegram.admin.home import home_screen
+from sui_bot.telegram.faq.editing.params import MANAGE, ManageParams
 from sui_bot.telegram.screens import Screen, ScreenButton
 
 
@@ -20,15 +21,7 @@ class ManagementViews:
         return (await self.content.get(key)).text
 
     async def home(self) -> Screen:
-        return Screen(
-            await self.content.get("menu.admin"),
-            await self.content.get("admin.intro"),
-            ViewState(route=HOME, actions={"faq": {}}),
-            (
-                (ScreenButton(await self.label("admin.faq"), "faq"),),
-                (ScreenButton(await self.label("button.close"), "close"),),
-            ),
-        )
+        return await home_screen(self.content)
 
     async def build(self, params: ManageParams, *, back: bool) -> Screen:
         page = await self.faq.page(

@@ -11,9 +11,10 @@ from sui_bot.faq.models import FaqConflict, FaqInvalid, FaqUnavailable
 from sui_bot.interaction.models import InputContext, InputUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.telegram.actors import private_actor
+from sui_bot.telegram.admin.home import HOME
 from sui_bot.telegram.content import send_text
 from sui_bot.telegram.faq.editing.draft_views import DraftViews
-from sui_bot.telegram.faq.editing.params import DRAFT, HOME, DraftParams, ManageParams
+from sui_bot.telegram.faq.editing.params import DRAFT, DraftParams, ManageParams
 from sui_bot.telegram.faq.editing.screens import AdminFaqScreens
 from sui_bot.telegram.incoming import message_text
 from sui_bot.telegram.locks import ActorLocks
@@ -26,13 +27,6 @@ class AdminFaqController:
         self.screens, self.drafts, self.edits, self.locks = screens, drafts, edits, locks
         self.views, self.publisher = screens.views, screens.publisher
         self.administrator = screens.administrator
-
-    async def open_message(self, message: Message) -> None:
-        actor = private_actor(message)
-        if actor is None or not self.administrator(actor.id):
-            return
-        async with self.locks.hold(actor.id):
-            await self.screens.show(actor.id, await self.views.home())
 
     async def _origin(self, draft: EditDraft) -> View:
         if draft.origin_token is None:

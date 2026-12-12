@@ -584,3 +584,13 @@ the combined set including the existing FAQ browser passed 110 before the
 additional interrupted-access regression. Ruff and strict mypy pass. Full
 CI/Sonar of this branch remains required. Its runtime publisher, worker and
 polling controllers are unfinished and are not deployed. Progress remains 56%.
+
+The working branch now also composes the history publisher, explicit-lifecycle
+worker, shared administrative home and owner/admin read controllers. Fifty-seven
+targeted dispatcher, publication, FAQ and prototype checks passed before the
+additional recovery cases. The full local suite then passed 677 tests at 96.20%
+statement/branch coverage. These verify current authorization, note visibility,
+complete fallback, paging, source restoration after reconstruction and Close
+without ticket deletion. The updated PR head's CI/Sonar
+remain required. No new revision is deployed; support forms, search and
+counterpart notifications remain unfinished, so overall progress stays at 56%.

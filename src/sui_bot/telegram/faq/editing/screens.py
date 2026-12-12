@@ -4,7 +4,8 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
-from sui_bot.telegram.faq.editing.params import HOME, MANAGE, SETTINGS, ManageParams
+from sui_bot.telegram.admin.home import HOME
+from sui_bot.telegram.faq.editing.params import MANAGE, SETTINGS, ManageParams
 from sui_bot.telegram.faq.editing.tree_views import TreeViews
 from sui_bot.telegram.faq.editing.views import ManagementViews
 from sui_bot.telegram.screens import Screen, ScreenPublisher
