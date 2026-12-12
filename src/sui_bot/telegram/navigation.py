@@ -1,0 +1,82 @@
+"""Resolve callbacks once and dispatch under the shared actor lock."""
+
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+
+from aiogram import F, Router
+from aiogram.types import CallbackQuery, Message
+from pydantic import ValidationError
+
+from sui_bot.content.repository import ContentRepository
+from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction
+from sui_bot.telegram.locks import ActorLocks
+from sui_bot.telegram.screens import ScreenPublisher
+
+ActionHandler = Callable[[ResolvedAction, str, int], Awaitable[str | None]]
+
+
+@dataclass(frozen=True)
+class Destination:
+    handler: ActionHandler
+    requires_admin: bool = False
+
+
+class NavigationController:
+    def __init__(
+        self,
+        publisher: ScreenPublisher,
+        content: ContentRepository,
+        locks: ActorLocks,
+        allowed: Callable[[int], bool],
+        administrator: Callable[[int], bool],
+        *,
+        before_action: Callable[[ResolvedAction], Awaitable[None]] | None = None,
+    ) -> None:
+        self.publisher, self.content, self.locks = publisher, content, locks
+        self.allowed, self.administrator = allowed, administrator
+        self.before_action = before_action
+        self.destinations: dict[str, Destination] = {}
+
+    def register(self, route: str, handler: ActionHandler, *, requires_admin: bool = False) -> None:
+        if not route or route in self.destinations:
+            raise ValueError("Navigation routes must be nonempty and registered once")
+        self.destinations[route] = Destination(handler, requires_admin)
+
+    async def callback(self, query: CallbackQuery) -> None:
+        actor_id, message = query.from_user.id, query.message
+        if (
+            not self.allowed(actor_id)
+            or not isinstance(message, Message)
+            or message.chat.type != "private"
+            or message.chat.id != actor_id
+        ):
+            await query.answer()
+            return
+        async with self.locks.hold(actor_id):
+            try:
+                administrator = self.administrator(actor_id)
+                action = await self.publisher.navigation.resolve(
+                    query.data or "",
+                    actor_id,
+                    actor_id,
+                    message.message_id,
+                    now=datetime.now(UTC),
+                    administrator=administrator,
+                )
+                destination = self.destinations.get(action.view.state.route)
+                if destination is None or (destination.requires_admin and not administrator):
+                    raise NavigationUnavailable()
+                if self.before_action is not None:
+                    await self.before_action(action)
+                alert = await destination.handler(action, query.data or "", message.message_id)
+            except NavigationUnavailable, ValidationError:
+                unavailable = await self.content.get("navigation.unavailable")
+                alert = unavailable.text
+            await query.answer(alert, show_alert=alert is not None)
+
+
+def router(controller: NavigationController) -> Router:
+    result = Router(name="durable_navigation")
+    result.callback_query.register(controller.callback, F.data.startswith("nav:"))
+    return result

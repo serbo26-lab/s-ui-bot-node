@@ -15,7 +15,7 @@ ready for production.
 | Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
 | Customer/catalog/subscription scenarios | 10% | Customer registry merged; runtime flows pending |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
-| Support, content and administrative scenarios | 10% | 1 point: SQL FAQ browsing verified; editing/support/admin flows pending |
+| Support, content and administrative scenarios | 10% | 2 points: SQL FAQ browsing and first administrative edit/publish flow verified; remaining management/support/admin flows pending |
 | Migration rehearsal and complete test-host acceptance | 10% | Not started |
 
 Verified discovery: the bot repository starts at `fc1bed6`, the panel reference
@@ -29,11 +29,12 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
-Overall verified progress: 54%; prototype checks and the first SQL FAQ browsing flow are recorded.
+Overall verified progress: 55%; prototype, SQL FAQ browsing and the first administrative edit/publish flow are recorded.
 Thirteen of the prototype's fifteen percentage points have evidence. Mobile
 and larger-text checks retain the remaining two points.
-One of the ten support/content/admin points is now verified for user FAQ
-browsing. Its administrator editor and other application flows remain pending.
+Two of the ten support/content/admin points are verified for user FAQ browsing
+and administrative creation/edit/publication. Further FAQ management and the
+other application flows remain pending.
 
 PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
 with zero unresolved findings. Main requires `Python quality` and
@@ -219,3 +220,38 @@ findings. They are addressed without exclusions: target snapshot validation is
 separate, the transaction reserves its revision before yielding, and assertions
 report individual failures. The receipt-failure regression still requires all
 content and revision changes to roll back together. Final checks remain required.
+
+PR #10 merged at `4add162` after final head `406d3af` passed both required
+checks with zero unresolved Sonar findings. Its component remains covered by
+the real SQLite receipt-failure and concurrent-publication regressions.
+
+## First administrative FAQ scenario
+
+`feat/faq-admin-editor` wires administrator entry, management pagination,
+section/link creation, formatted edits, preview, publication and cancellation.
+Callbacks now share the reusable navigation dispatcher and actor lock.
+Commands, menus and other navigation end the preceding input context.
+The dedicated prototype composition is separately testable without polling.
+
+The assembled aiogram application was exercised through a local Bot API
+transport and real SQLite: formatting, nested sections/links, exact Back page,
+restart, menu exit, conflict, role revocation, expired Close, stale callbacks
+and long previews. The initial full suite passed 258 tests at 97.19% coverage;
+the subsequent twelve focused integration cases pass. Ruff and strict mypy
+pass. Exact-head Linux CI/Sonar and live test-bot acceptance remain required.
+Progress stays at 54% until those checks complete. Visibility/order/delete/route
+management and the other administrative features are still pending.
+
+Live head `d9aa922` passed Linux CI and Sonar with zero unresolved issues and
+was deployed only to `177.202.77.234`. Desktop verified administrator entry,
+section creation, native bold input, unpublished preview, a real service
+restart, publication, user FAQ rendering and Back. SQL confirmed no published
+entry before Save, then exactly one entry with the original bold entity.
+The management card retained message ID 407; user browsing retained ID 411.
+
+After checked fixture cleanup the FAQ is empty again and both rehearsal cards
+were closed through the real Bot API. The service remains active with zero
+automatic restarts; the bounded 15-minute journal check found zero error
+markers. Deployment verified the panel process and binary were unchanged.
+This completes one additional support/content/admin point: progress is 55%.
+Final documentation still requires exact-head checks before PR #11 merges.

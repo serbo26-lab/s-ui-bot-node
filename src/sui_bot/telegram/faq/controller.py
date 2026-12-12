@@ -3,8 +3,7 @@
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 
-from aiogram.types import CallbackQuery, Message
-from pydantic import ValidationError
+from aiogram.types import Message
 
 from sui_bot.faq.models import FaqUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
@@ -54,29 +53,14 @@ class FaqController:
             actor_id, screen, now=datetime.now(UTC), parent_token=parent, message_id=message_id
         )
 
-    async def callback(self, query: CallbackQuery) -> None:
-        actor_id = query.from_user.id
-        message = query.message
-        if (
-            not self.allowed(actor_id)
-            or not isinstance(message, Message)
-            or message.chat.type != "private"
-            or message.chat.id != actor_id
-        ):
-            await query.answer()
-            return
-        async with self.locks.hold(actor_id):
-            try:
-                action = await self.publisher.navigation.resolve(
-                    query.data or "", actor_id, actor_id, message.message_id, now=datetime.now(UTC)
-                )
-                if action.view.state.route != FAQ_VIEW:
-                    raise NavigationUnavailable()
-                await self._act(action, query.data or "", message.message_id)
-            except NavigationUnavailable, FaqUnavailable, ValidationError:
-                await query.answer(await self.views.label("faq.unavailable"), show_alert=True)
-                return
-            await query.answer()
+    async def act(self, action: ResolvedAction, data: str, message_id: int) -> str | None:
+        if not self.allowed(action.view.actor_id):
+            raise NavigationUnavailable()
+        try:
+            await self._act(action, data, message_id)
+        except FaqUnavailable:
+            return await self.views.label("faq.unavailable")
+        return None
 
     async def _act(self, action: ResolvedAction, data: str, message_id: int) -> None:
         view = action.view

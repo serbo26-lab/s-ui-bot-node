@@ -1,5 +1,18 @@
 # Durable navigation
 
+The Telegram application registers destinations with a shared callback
+dispatcher. It resolves ownership, private chat, current message, expiry and
+current role under the shared actor lock before entering a feature handler.
+Administrative destinations declare their role independently of the stored
+view flag. The application input-lifecycle hook ends an edit when navigating
+elsewhere. Feature handlers retain domain-specific errors and publication
+rules; network calls happen after database transactions have ended.
+
+`NavigationRepository.origin` reads a historical return destination after
+owner/role/expiry checks. This is intentionally separate from `resolve`, which
+also demands the current message binding and a registered action. Loading an
+origin never makes its old buttons current again.
+
 Navigation stores one immutable serialized screen context per published card.
 It records actor, private chat, bound message, route/version, screen parameters,
 named action arguments, origin, role requirement and expiry. Search strings,

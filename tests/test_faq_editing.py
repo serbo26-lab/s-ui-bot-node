@@ -91,6 +91,19 @@ async def test_new_draft_and_cancel_never_rebind_old_confirmation(edits):
     assert await FaqRepository(edits.database).current_revision() == 1
 
 
+async def test_new_draft_does_not_recapture_an_earlier_drafts_message(edits):
+    await begin(edits)
+    old = await preview(edits)
+    draft = await begin(edits)
+    assert draft.after_message_id == 101
+    assert await edits.capture(10, 101, BODY, now=NOW) is None
+    with pytest.raises(DraftUnavailable):
+        await edits.cancel(old.id, 10, old.revision, now=NOW)
+    assert (await edits.active(10, now=NOW)).id == draft.id
+    await edits.cancel(draft.id, 10, draft.revision, now=NOW)
+    assert await edits.active(10, now=NOW) is None
+
+
 async def test_drafts_are_owner_bound_and_do_not_cross_administrators(edits):
     draft = await begin(edits)
     other = await edits.begin(20, EditKind.ROOT, expected_revision=1, now=NOW)

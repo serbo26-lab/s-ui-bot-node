@@ -60,5 +60,57 @@ one URL entry. A failing SQLite trigger on the saved-receipt write demonstrates
 rollback of the earlier content insert and tree revision, followed by a clean
 retry. A schema-4 database retains its existing FAQ through migration 5.
 
-This component does not yet provide administrative Telegram screens. Live
-editor acceptance remains pending; the deployed user browser is unchanged.
+## Administrative interface
+
+The test application now exposes `/admin` and the SQL-defined administrator
+menu. Its FAQ manager shows the current child page, including hidden entries,
+and opens the same stable IDs. URL entries can be inspected administratively
+without allowing the public browser to treat them as article parents.
+
+The first editor supports root body editing, section creation, nested sections,
+URL-button creation, renaming, body/URL edits and explicit empty bodies. Input
+prompts and unpublished previews use the shared publisher and existing message.
+Long previews paginate without truncating the saved value. Creating an entry
+opens its management card after publication; Back restores its actual parent
+and list page. Updating an entry restores its existing management origin.
+
+All entry, callback and message paths check the configured administrator.
+Shared navigation resolves callbacks and applies the current role under one
+actor lock. A route also declares its required role, so a missing stored flag
+does not grant access. Historical origin reads restore context but cannot
+reactivate superseded callbacks. Commands, main-menu selections and navigation
+outside the draft end input. Closing an unrelated card does not cancel a newer
+draft; closing an expired draft still removes its own card.
+
+Starting another draft carries forward the highest previously captured message
+ID for that actor, preventing a repeated old message from entering a new edit.
+Target-specific cancellation checks both draft identity and revision. SQL
+validation failures and conflicts produce resource messages, never raw errors.
+
+Visibility controls, reordering, branch deletion/clear confirmation and route
+assignment are follow-up UI work; their existing domain operations remain
+available for tests and future wiring. They are not represented by inactive
+buttons. Production FAQ has not been imported or changed.
+
+## Live rehearsal
+
+Head `d9aa922` passed Linux CI and Sonar with zero unresolved issues and ran on
+the designated test bot and host. Telegram Desktop 7.5.2, light mode at 1088 x
+856, exercised the administrator menu, creation of a section, native bold
+input, preview, publication and the resulting user FAQ. Before Save, SQL still
+contained only the empty root. The unpublished draft retained its body and
+bold entity across an actual systemd service restart. Save then created one
+entry and returned to its management card in message 407. User browsing opened
+the published entry and returned to the root in message 411.
+
+The rehearsal ended by verifying the fixture's IDs, content and revision,
+closing its two cards through the real Bot API and clearing only that synthetic
+FAQ. The FAQ is empty again. The test service remained active with zero
+automatic restarts and no error markers in a bounded 15-minute journal sample.
+The deployment verified the test panel process and binary were unchanged.
+
+The local operational helper is
+`C:/Codex/s-ui-bot-operations/verify_faq_editor.py`; it rejects any other test
+deployment identity or revision and drops privileges before accessing SQL or
+the test token. This evidence does not claim mobile acceptance, production
+migration or live acceptance of the pending management actions.
