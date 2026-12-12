@@ -66,3 +66,29 @@ lock waiters, body-size/URL-or-action invariants and native edit fallback.
 Live API/Desktop acceptance of this application revision is recorded separately
 before merge. Administrator editing, route assignment UI, a production import,
 global menu controls and the full subscription-origin workflow remain pending.
+
+## Live acceptance, 2026-12-12
+
+Revision `b8056cda99a40b5cd50d4658a046da6d8832d1ed` passed CI and Sonar with
+zero open issues and was deployed only to the designated test host. The test
+bot remained active with zero automatic restarts. Deployment verified that
+the test panel process and binary were unchanged.
+
+Telegram Desktop 7.5.2, light theme, was inspected at a 1,088-by-856 window:
+
+- The real menu opened the intentionally empty SQL FAQ and its Close control.
+- A synthetic twelve-entry root displayed child-list pagination and URL children.
+- Opening a section and returning restored the second child-list page.
+- The service was restarted with that section open; its existing Back control
+  still restored page two after restart.
+- All section transitions and paging retained message ID 405.
+- A nested article displayed bold text, a text-link entity and a Python code block.
+- Its separate root action returned to the FAQ root.
+
+The real Bot API then closed both test FAQ cards, confirmed deletion of both
+messages and rejected their invalidated navigation references. Close was
+tested through the API, not through desktop automation. The fixture cleanup
+checked its full set of IDs and expected FAQ revision before clearing only
+the synthetic data. The root is empty again. No production token or data was
+used. Android/iOS, enlarged text, editor and full subscription-origin acceptance
+remain outstanding; the recorded Desktop result does not imply those checks.
