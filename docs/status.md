@@ -445,3 +445,19 @@ caption and its native metadata, including repeated text. Thirty-five focused
 media cases and the FAQ input regression pass. The native renderer is being
 prepared separately on top of this input boundary. Full CI/Sonar of the input
 component and complete support workflows remain pending. Progress stays at 56%.
+
+PR #19 merged at `58c4d3b` after exact head `54038ae` passed both required
+checks, an OK quality gate and zero unresolved Sonar findings.
+
+## Native media rendering checkpoint
+
+Branch `feat/native-support-media` adds lossless Rich Text/Message rendering and
+ordinary attachment delivery plans. Runtime head `1c4ad15` passed exact-head
+CI/Sonar with an OK gate and zero unresolved findings. Real Bot API acceptance
+covered photo, document, video, audio and voice, formatted captions, a complete
+long-caption continuation and native quote/code blocks. Desktop displayed the
+combined card and opened its photograph. Playback and mobile acceptance remain
+pending. Fourteen synthetic messages were removed using their private recorded
+receipts; no deployment identities or file references were committed. The final
+documentation revision requires its own CI/Sonar before merge. This rendering
+boundary does not complete the support UI or delivery worker. Progress is 56%.

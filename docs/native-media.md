@@ -47,6 +47,15 @@ Twenty-six focused cases cover native node metadata, overlapping styles,
 quotes/code, future-field fallback, all five media kinds, long caption plans
 and UTF-16/custom-emoji boundaries. The combined local input/renderer suite
 passed 493 tests at 97.63% coverage before the additional future-field case;
-that new case also passes. Exact-head CI/Sonar and live native-media checks
-remain required. All repository fixtures are invented. The support screen,
-album collector and notification worker are not completed by these helpers.
+that new case also passes. Runtime head `1c4ad15` passed both required checks,
+an OK Sonar quality gate and zero unresolved findings before deployment to the
+dedicated test bot. Real Bot API responses verified all five media kinds,
+formatted captions, complete long-caption continuations and native quote/code
+blocks. Telegram Desktop displayed the combined rich message with actual
+attachments; its photograph opened in the media viewer. Audio and voice controls
+were present, but playback and mobile clients were not tested. All fourteen
+synthetic rehearsal messages were removed through their recorded API receipts.
+Operational identifiers and file references remain outside the repository.
+
+All repository fixtures are invented. The support screen, durable cross-update
+album intake and notification worker are not completed by these helpers.
