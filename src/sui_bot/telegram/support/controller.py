@@ -23,7 +23,6 @@ from sui_bot.telegram.support.params import (
 from sui_bot.telegram.support.publication.publisher import HistoryPublisher
 
 ExternalRestore = Callable[[View, int], Awaitable[None]]
-ADMIN_ROUTES = frozenset({ADMIN_DIRECTORY, ADMIN_HISTORY})
 DIRECTORIES = frozenset({DIRECTORY, ADMIN_DIRECTORY})
 HISTORIES = frozenset({HISTORY, ADMIN_HISTORY})
 
@@ -48,7 +47,7 @@ class SupportController:
     def actor(self, view: View) -> Actor:
         if not self.allowed(view.actor_id):
             raise NavigationUnavailable()
-        administrative = view.state.route in ADMIN_ROUTES
+        administrative = view.requires_admin
         if administrative and not self.administrator(view.actor_id):
             raise NavigationUnavailable()
         return Actor(view.actor_id, administrative)
@@ -58,13 +57,13 @@ class SupportController:
         if actor is None or not self.allowed(actor.id):
             return
         async with self.locks.hold(actor.id):
-            await self._directory(Actor(actor.id), DirectoryParams())
+            await self.directory(Actor(actor.id), DirectoryParams())
 
     async def open_callback(self, query: CallbackQuery) -> None:
         actor = private_actor(query)
         if actor is not None and self.allowed(actor.id) and isinstance(query.message, Message):
             async with self.locks.hold(actor.id):
-                await self._directory(
+                await self.directory(
                     Actor(actor.id),
                     DirectoryParams(),
                     message_id=query.message.message_id,
@@ -74,7 +73,7 @@ class SupportController:
     async def from_admin(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
         if not self.administrator(action.view.actor_id):
             raise NavigationUnavailable()
-        await self._directory(
+        await self.directory(
             Actor(action.view.actor_id, True),
             DirectoryParams(),
             parent=action.view.token,
@@ -82,7 +81,7 @@ class SupportController:
         )
         return None
 
-    async def _directory(
+    async def directory(
         self,
         actor: Actor,
         params: DirectoryParams,
@@ -166,9 +165,12 @@ class SupportController:
             parent = action.view.token
         elif action.name == "next":
             parent = action.view.token
+        elif action.name == "clear_search":
+            selected = DirectoryParams(selected=selected.selected)
+            parent = action.view.token
         elif action.name != "refresh":
             raise NavigationUnavailable()
-        await self._directory(actor, selected, parent=parent, message_id=message_id)
+        await self.directory(actor, selected, parent=parent, message_id=message_id)
         return None
 
     async def _history(self, action: ResolvedAction, message_id: int) -> str | None:
@@ -222,7 +224,7 @@ class SupportController:
 
     async def restore(self, origin: View, message_id: int, *, replacing: str) -> None:
         if origin.state.route in DIRECTORIES:
-            await self._directory(
+            await self.directory(
                 self.actor(origin),
                 DirectoryParams.model_validate(origin.state.params),
                 parent=origin.parent_token,

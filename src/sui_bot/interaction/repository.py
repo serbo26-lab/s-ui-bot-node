@@ -24,9 +24,9 @@ CancelHook = Callable[[aiosqlite.Connection, InputContext], Awaitable[None]]
 class InputCoordinator:
     def __init__(self, database: Database) -> None:
         self.database = database
-        self.features: dict[str, CancelHook] = {}
+        self.features: dict[str, CancelHook | None] = {}
 
-    def register(self, feature: str, cancel: CancelHook) -> None:
+    def register(self, feature: str, cancel: CancelHook | None = None) -> None:
         feature_name(feature)
         if feature in self.features:
             raise ValueError("An input feature must be registered once")
@@ -121,6 +121,15 @@ class InputCoordinator:
                 raise ValueError("An input transition requires an explicit next phase")
             await advance(connection, context.actor_id, update_id, timestamp)
             return change.value
+
+    async def finish(self, context: InputContext, update_id: int, *, now: datetime) -> None:
+        async def discard(connection: aiosqlite.Connection, current: InputContext) -> Change[None]:
+            hook = self.features.get(current.feature)
+            if hook is not None:
+                await hook(connection, current)
+            return Change(None, None)
+
+        await self.change(context, update_id, discard, now=now)
 
     async def cancel(self, actor_id: int, update_id: int, *, now: datetime) -> None:
         identifier(actor_id)

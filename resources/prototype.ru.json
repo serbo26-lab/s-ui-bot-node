@@ -146,5 +146,20 @@
   "support.input.rule.active": {"text": "У вас уже есть открытое обращение. Выберите его в списке и нажмите «Ответить»."},
   "support.input.rule.cooldown": {"text": "Новое обращение можно создать после {retry}. Продолжить существующую переписку можно из списка обращений."},
   "support.input.rule.closed": {"text": "Обращение закрыто. Перед ответом его нужно переоткрыть."},
-  "support.input.rule.unavailable": {"text": "Этот ввод уже недоступен. Откройте нужное обращение и начните действие заново."}
+  "support.input.rule.unavailable": {"text": "Этот ввод уже недоступен. Откройте нужное обращение и начните действие заново."},
+  "support.search.button": {"text": "🔎 Поиск"},
+  "support.search.clear": {"text": "Сбросить поиск"},
+  "support.search.title": {"text": "🔎 Найти обращение"},
+  "support.search.prompt": {"text": "Отправьте TG ID, @username, номер обращения с # или слова из темы. Поиск учитывает выбранный фильтр списка. Для поиска по всем обращениям сначала выберите «Все»."},
+  "support.search.invalid": {"text": "Для поиска нужен текст от 1 до 128 символов. Отправьте TG ID, @username, #номер или слова из темы."},
+  "support.lifecycle.button.close_ticket": {"text": "✅ Закрыть обращение"},
+  "support.lifecycle.button.reopen_ticket": {"text": "↩️ Переоткрыть обращение"},
+  "support.lifecycle.title": {"text": "Подтверждение"},
+  "support.lifecycle.close_ticket": {"text": "Закрыть обращение #{ticket}? История сохранится. Для нового ответа обращение нужно будет переоткрыть."},
+  "support.lifecycle.reopen_ticket": {"text": "Переоткрыть обращение #{ticket}? Оно вернётся в список ожидающих администратора. Новое обращение при этом не создаётся."},
+  "support.lifecycle.confirm": {"text": "Подтвердить"},
+  "support.lifecycle.cancel": {"text": "Отмена"},
+  "support.lifecycle.conflict": {"text": "Обращение изменилось после открытия карточки. Показана текущая переписка; проверьте её и повторите действие."},
+  "support.lifecycle.cooldown": {"text": "Это обращение можно переоткрыть после {retry}. История и сообщения сохранены."},
+  "support.lifecycle.active_ticket": {"text": "У пользователя уже есть другое открытое обращение. Сначала завершите его; история этого обращения сохранена."}
 }
