@@ -22,6 +22,7 @@ from sui_bot.telegram.delivery import store
 from sui_bot.telegram.delivery.models import Job
 from sui_bot.telegram.delivery.requests import freeze
 from sui_bot.telegram.screens import ScreenPublisher
+from sui_bot.telegram.support.forms import intents as sender_intents
 from sui_bot.telegram.support.history import HistoryScreen
 from sui_bot.telegram.support.params import HistoryParams
 from sui_bot.telegram.support.publication import artifacts
@@ -140,6 +141,7 @@ class PresentationRepository:
         loading: RichText | None = None,
         cancel_label: str | None = None,
         replaces_token: str | None = None,
+        source_form_id: str | None = None,
     ) -> Publication:
         if footer.actor_id != view.actor_id or footer.requires_admin != view.requires_admin:
             raise NavigationUnavailable()
@@ -150,6 +152,10 @@ class PresentationRepository:
         primary = None
         async with self.database.transaction() as connection:
             await source_contexts(connection, view, footer, now)
+            if source_form_id is not None:
+                known = await sender_intents.existing(connection, source_form_id, view, frame)
+                if known is not None:
+                    return from_row(await find(connection, known))
             if replaces_token is not None:
                 async with connection.execute(
                     "SELECT actor_id FROM navigation_views WHERE token=?", (replaces_token,)
@@ -236,6 +242,8 @@ class PresentationRepository:
                     replaces_token,
                 ),
             )
+            if source_form_id is not None:
+                await sender_intents.link(connection, source_form_id, view, message_id, now)
             return from_row(await find(connection, view.token))
 
     async def move(self, token: str, phase: PublicationPhase) -> Publication:
@@ -336,6 +344,7 @@ class PresentationRepository:
                 ),
             )
             await artifacts.collect(connection, await find(connection, view.token), complete=True)
+            await sender_intents.complete(connection, view.token, now)
             if row["replaces_token"] is not None:
                 async with connection.execute(
                     "SELECT view_token FROM support_presentations "

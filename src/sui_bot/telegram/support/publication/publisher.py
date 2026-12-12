@@ -5,6 +5,7 @@ from datetime import datetime
 
 from aiogram import Bot
 
+from sui_bot.navigation.callbacks import callback_data
 from sui_bot.navigation.models import NavigationUnavailable
 from sui_bot.support.models import Actor, TicketUnavailable
 from sui_bot.support.repository import SupportRepository
@@ -16,6 +17,7 @@ from sui_bot.telegram.support.history import HistoryViews
 from sui_bot.telegram.support.params import HistoryParams
 from sui_bot.telegram.support.publication.access import PublicationAccess
 from sui_bot.telegram.support.publication.advancing import PublicationAdvance
+from sui_bot.telegram.support.publication.albums import changed
 from sui_bot.telegram.support.publication.artifacts import ArtifactRepository
 from sui_bot.telegram.support.publication.models import Publication
 from sui_bot.telegram.support.publication.repository import PresentationRepository
@@ -61,6 +63,7 @@ class HistoryPublisher:
         *,
         parent_token: str | None = None,
         replaces_token: str | None = None,
+        source_form_id: str | None = None,
     ) -> Publication:
         if not self.access.allowed(actor.user_id) or (
             actor.administrator and not self.access.administrator(actor.user_id)
@@ -84,7 +87,7 @@ class HistoryPublisher:
                 requires_admin=actor.administrator,
                 administrator=self.access.administrator(actor.user_id),
             )
-            await self.repository.begin(
+            publication = await self.repository.begin(
                 view,
                 footer,
                 frame,
@@ -94,16 +97,18 @@ class HistoryPublisher:
                 loading=await self.views.copy.content.get("support.history.loading"),
                 cancel_label=await self.views.copy.text("support.history.cancel_view"),
                 replaces_token=replaces_token,
+                source_form_id=source_form_id,
             )
-            await self.screens.navigation.bind(
-                view.token,
-                actor.user_id,
-                actor.user_id,
-                message_id,
-                now=self.clock(),
-                administrator=self.access.administrator(actor.user_id),
-            )
-            return await self.resume(view.token)
+            if publication.token == view.token:
+                await self.screens.navigation.bind(
+                    view.token,
+                    actor.user_id,
+                    actor.user_id,
+                    message_id,
+                    now=self.clock(),
+                    administrator=self.access.administrator(actor.user_id),
+                )
+            return await self.resume(publication.token)
 
     async def resume(self, token: str, *, budget: int = 8) -> Publication:
         if type(budget) is not int or not 1 <= budget <= 32:
@@ -145,7 +150,38 @@ class HistoryPublisher:
             except Exception:
                 healthy = False
         await self.artifacts.queue_orphans(now=self.clock())
-        return await self.clean_artifacts() and healthy
+        albums_healthy = await self.refresh_albums()
+        return await self.clean_artifacts() and healthy and albums_healthy
+
+    async def refresh_albums(self) -> bool:
+        healthy = True
+        for selected in await changed(self.screens.navigation):
+            async with self.locks.hold(selected.actor_id):
+                try:
+                    if not self.access.allowed(selected.actor_id):
+                        continue
+                    origin = (
+                        await self.screens.navigation.resolve(
+                            callback_data(selected.token, "close"),
+                            selected.actor_id,
+                            selected.actor_id,
+                            selected.message_id,
+                            now=self.clock(),
+                            administrator=self.access.administrator(selected.actor_id),
+                        )
+                    ).view
+                    await self.show(
+                        Actor(selected.actor_id, selected.requires_admin),
+                        HistoryParams.model_validate(origin.state.params),
+                        selected.message_id,
+                        parent_token=origin.parent_token,
+                        replaces_token=origin.token,
+                    )
+                except NavigationUnavailable, TicketUnavailable:
+                    continue
+                except Exception:
+                    healthy = False
+        return healthy
 
     async def release(
         self, token: str, *, keep_message_id: int | None = None, close_message_id: int | None = None
