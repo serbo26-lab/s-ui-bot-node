@@ -38,11 +38,11 @@ use case and present its result. Business rules do not import aiogram.
 | `integrations.panel` | Versioned API client, capabilities, typed errors |
 | `integrations.platega` | Authenticated payment verification and provider events |
 | `users` | Telegram identity and customer directory |
+| `support` | Private tickets, immutable messages, lifecycle rules and delivery intent |
 | `catalog` | Offers, equal period choices and technical profile references |
 | `orders` | Immutable order terms and entitlement operation ledger |
 | `payments` | Money events, reconciliation and refunds |
 | `referrals` | Qualification, rewards and reversals |
-| `support` | Tickets, messages, media references and administration |
 | `notifications` | Reminders, broadcasts and direct messages |
 | `telegram` | Routing, reusable views, navigation and middleware |
 | `jobs` | Durable scheduling, retry policy and delivery outbox |

@@ -316,3 +316,34 @@ no attribute or token was printed. The bot itself was not registered. Service
 is active with zero automatic restarts and the test panel was unchanged.
 Final documentation still requires its own CI/Sonar checks before merge.
 Progress remains 56%; this is shared registry intake for upcoming user flows.
+
+PR #13 merged at `4a3369b` after final head `58aaeb1` passed CI, Sonar and an
+OK quality gate with zero unresolved issues. Runtime remains the live-tested
+`056ca87`; later changes in that PR were documentation only.
+
+## Panel contract handoff
+
+Panel PR #41 is open at
+https://github.com/serbo26-lab/s-ui-node/pull/41. It adds a read OpenAPI proposal,
+synthetic fixtures, static validation and an explicit entitlement acceptance
+boundary. Its current head `c85e444` passes contract checks, workflow validation,
+lint, test, race, restricted-node SSH and IP-control checks. Sonar passes with
+zero new issues; the former binary-distribution installation finding was fixed
+without an exclusion. The proposal does not implement routes or change the
+deployed panel, and is intentionally not merged. Actual API implementation and
+the additional complete-screen projections remain a live integration dependency.
+
+## Support lifecycle checkpoint
+
+`feat/support-lifecycle` introduces migration 6 and the legacy-compatible
+ticket/message model with atomic intake and explicit close/reopen rules.
+Creation, incoming-message receipt and notification intent commit together;
+notes remain private and do not move the 48-hour waiting-for-user deadline.
+Focused tests currently pass 49 cases, including nullable historical values and
+cross-ticket notification-reference rejection. Shared policy constants retain
+the agreed intervals; compound foreign keys keep message receipts and delivery
+intent attached to their own ticket. The final local suite passes 350 tests at
+97.32% statement/branch coverage; Ruff and strict mypy pass. CI/Sonar checks and
+Telegram workflow implementation remain pending.
+Progress stays at 56%; this component alone is not a completed support scenario.
+Details, source evidence and migration limitations are in support.md.
