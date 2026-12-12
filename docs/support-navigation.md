@@ -1,7 +1,8 @@
 # Support search and ticket state controls
 
-Status: implementation in progress on `feat/support-search-lifecycle`.
-It is not deployed; required checks and live acceptance remain pending.
+Status: implemented on `feat/support-search-lifecycle`. Code revision `6bbb80a`
+passed required checks and dedicated API/Desktop acceptance. Final documentation
+checks remain required before merge. Production remains outside this deployment.
 
 Search uses the existing ticket directory semantics and the shared input
 coordinator. It accepts a TGID, exact username, explicit `#ticket` number or
@@ -32,3 +33,23 @@ and recovery. Entry-action delegation is explicit; it does not add another
 navigation store or input state machine. Features with no local mutable input
 record can register without a cancellation hook. Snapshot-specific completion
 still goes through the coordinator's ownership and Update ID guards.
+
+## Verification
+
+The initial integration passed 74 dispatcher/input/form regressions; 44 focused
+search/lifecycle/presentation cases passed again after final extraction of ticket
+controls. Required Python quality and Sonar checks passed on `6bbb80a`, with an
+OK quality gate and zero unresolved findings. Repository data checks passed.
+
+The dedicated runtime accepted a search started before a real service restart,
+returned its exact ticket result and cleaned up the known prompt. Real callbacks
+then reopened and closed that synthetic ticket through separate confirmations.
+Returning to Directory retained the query. SQL verification confirmed one event
+for each mutation, completed input and unchanged original messages/entities and
+FAQ rows. No new schema migration or panel change was needed.
+
+Initial startup encountered a Telegram connection reset during `getMe`; systemd
+recovered on its first automatic restart. A later controlled restart used for
+the input test started successfully. The transient failure is retained in private
+operational evidence; it is not counted as a zero-restart initial deployment.
+Mobile acceptance remains pending.

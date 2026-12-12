@@ -689,3 +689,13 @@ return paths, invalid input, owner isolation, restart, confirmation cancellation
 stale revision, duplicate callbacks, current role revocation, actual reopen
 cooldown and the one-active-ticket rule. Ruff, formatting and strict mypy pass.
 Required final CI/Sonar and live navigation acceptance remain pending.
+
+PR #28 code head `6bbb80a` subsequently passed Python quality and SonarCloud,
+an OK quality gate and zero unresolved findings. Its dedicated API/Desktop
+rehearsal restored a pending search after a real restart, selected an exact
+ticket, confirmed one reopen and one close, then returned to the same query.
+Original history, native entities and FAQ rows were unchanged; input finished.
+The initial launch had one automatic recovery after a Telegram connection reset.
+The controlled restart for the search test then started successfully. No panel
+or production resources were changed. Final documentation checks remain required;
+overall verified progress stays at 56% until complete support acceptance.
