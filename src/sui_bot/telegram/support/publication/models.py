@@ -23,3 +23,4 @@ class Publication:
     cleanup_job: str | None = field(repr=False)
     shown_message_id: int | None
     replaces_token: str | None = field(repr=False)
+    automatic: bool

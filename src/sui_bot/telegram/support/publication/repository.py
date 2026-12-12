@@ -25,9 +25,12 @@ from sui_bot.telegram.delivery.scheduling import PUBLICATION_JOB, RUNNABLE, WORK
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.support.forms import intents as sender_intents
 from sui_bot.telegram.support.history import HistoryScreen
+from sui_bot.telegram.support.notices import source as notice_source
 from sui_bot.telegram.support.params import HistoryParams
 from sui_bot.telegram.support.publication import artifacts
 from sui_bot.telegram.support.publication.models import Publication, PublicationPhase
+from sui_bot.telegram.support.publication.replacement import deactivate_replaced
+from sui_bot.telegram.support.publication.source import PublicationSource
 
 SCOPE = "support.presentation"
 EMPTY_MARKUP = InlineKeyboardMarkup(inline_keyboard=[])
@@ -48,6 +51,7 @@ def from_row(row: aiosqlite.Row) -> Publication:
         row["cleanup_job"],
         row["shown_message_id"],
         row["replaces_token"],
+        row["refresh_source_token"] is not None,
     )
 
 
@@ -144,24 +148,21 @@ class PresentationRepository:
         loading: RichText | None = None,
         cancel_label: str | None = None,
         replaces_token: str | None = None,
-        source_form_id: str | None = None,
+        source: PublicationSource | None = None,
+        mark_seen: bool = True,
     ) -> Publication:
+        if type(mark_seen) is not bool:
+            raise ValueError("An explicit display receipt choice is required")
         params = frame_params(view, footer, frame)
         native = frame.native() if params.presentation == "native" else None
         primary = None
         async with self.database.transaction() as connection:
             await source_contexts(connection, view, footer, now)
-            if source_form_id is not None:
-                known = await sender_intents.existing(connection, source_form_id, view, frame)
+            if source is not None:
+                known = await source.existing(connection, view, frame, message_id, now)
                 if known is not None:
                     return from_row(await find(connection, known))
-            if replaces_token is not None:
-                async with connection.execute(
-                    "SELECT actor_id FROM navigation_views WHERE token=?", (replaces_token,)
-                ) as cursor:
-                    previous = await cursor.fetchone()
-                if previous is None or previous[0] != view.actor_id:
-                    raise NavigationUnavailable()
+            await replacement_owner(connection, replaces_token, view.actor_id)
             await ticket(
                 connection,
                 Actor(view.actor_id, view.requires_admin),
@@ -222,7 +223,7 @@ class PresentationRepository:
             await connection.execute(
                 "INSERT INTO support_presentations(view_token,footer_token,actor_id,ticket_id,"
                 "original_message_id,requires_admin,phase,primary_job,fallback_job,markup_json,"
-                "displayed_json,replaces_token) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) "
+                "displayed_json,replaces_token,mark_seen) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) "
                 "ON CONFLICT(view_token) DO NOTHING",
                 (
                     view.token,
@@ -239,10 +240,11 @@ class PresentationRepository:
                         [[item.message_id, item.content_revision] for item in frame.displayed]
                     ),
                     replaces_token,
+                    mark_seen,
                 ),
             )
-            if source_form_id is not None:
-                await sender_intents.link(connection, source_form_id, view, message_id, now)
+            if source is not None:
+                await source.link(connection, view, message_id, now)
             return from_row(await find(connection, view.token))
 
     async def move(self, token: str, phase: PublicationPhase) -> Publication:
@@ -317,8 +319,7 @@ class PresentationRepository:
             if row["phase"] == "complete":
                 return from_row(row)
             delivered = await confirmed_delivery(connection, row)
-            displayed = tuple(Displayed(*item) for item in json.loads(row["displayed_json"]))
-            await display.record(connection, actor, row["ticket_id"], displayed, now)
+            await record_explicit_display(connection, row, actor, now)
             for column in ("primary_job", "fallback_job", "controls_job"):
                 if row[column] != delivered.id:
                     await store.discard_unstarted(connection, row[column], "not_selected")
@@ -344,6 +345,7 @@ class PresentationRepository:
             )
             await artifacts.collect(connection, await find(connection, view.token), complete=True)
             await sender_intents.complete(connection, view.token, now)
+            await notice_source.complete(connection, view.token, now)
             if row["replaces_token"] is not None:
                 async with connection.execute(
                     "SELECT view_token FROM support_presentations "
@@ -352,6 +354,11 @@ class PresentationRepository:
                 ) as cursor:
                     previous = await cursor.fetchone()
                 if previous is not None:
+                    await deactivate_replaced(
+                        connection,
+                        previous[0],
+                        keep_message_id=row["shown_message_id"] or row["original_message_id"],
+                    )
                     await artifacts.release_in(
                         connection,
                         previous[0],
@@ -359,6 +366,27 @@ class PresentationRepository:
                         now=now,
                     )
             return from_row(await find(connection, view.token))
+
+
+async def replacement_owner(
+    connection: aiosqlite.Connection, token: str | None, actor_id: int
+) -> None:
+    if token is None:
+        return
+    async with connection.execute(
+        "SELECT actor_id FROM navigation_views WHERE token=?", (token,)
+    ) as cursor:
+        previous = await cursor.fetchone()
+    if previous is None or previous[0] != actor_id:
+        raise NavigationUnavailable()
+
+
+async def record_explicit_display(
+    connection: aiosqlite.Connection, row: aiosqlite.Row, actor: Actor, now: datetime
+) -> None:
+    if row["mark_seen"]:
+        displayed = tuple(Displayed(*item) for item in json.loads(row["displayed_json"]))
+        await display.record(connection, actor, row["ticket_id"], displayed, now)
 
 
 def frame_params(view: View, footer: View, frame: HistoryScreen) -> HistoryParams:

@@ -44,7 +44,9 @@ class PublicationAdvance:
         if outcome.phase == "failed":
             phase: PublicationPhase = (
                 "fallback"
-                if publication.phase == "primary" and outcome.outcome_code == "bad_request"
+                if publication.phase == "primary"
+                and outcome.outcome_code == "bad_request"
+                and not publication.automatic
                 else "failed"
             )
             return await self.repository.move(publication.token, phase), True

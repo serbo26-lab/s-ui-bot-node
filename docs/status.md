@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated: 2026-12-12. Goal remains active. No sub-agents are used.
+Updated: 2026-12-13. Goal remains active. No sub-agents are used.
 
 Progress is measured against these weighted deliverables. Partial credit is
 reported only with the completed evidence below; it does not mean a feature is
@@ -15,7 +15,7 @@ ready for production.
 | Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
 | Customer/catalog/subscription scenarios | 10% | Customer registry merged; runtime flows pending |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
-| Support, content and administrative scenarios | 10% | 3 points: SQL FAQ browsing, editing/publication and visibility/order/delete management verified; remaining routes/support/admin flows pending |
+| Support, content and administrative scenarios | 10% | 5 points: SQL FAQ management, core support workflow and counterpart notifications verified; remaining administration, original-input cleanup and broader acceptance pending |
 | Migration rehearsal and complete test-host acceptance | 10% | Not started |
 
 Verified discovery: the bot repository starts at `fc1bed6`, the panel reference
@@ -28,12 +28,14 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
-Overall verified progress: 56%; prototype, SQL FAQ browsing, editing and section management are recorded.
+Overall verified progress: 58%; prototype, SQL FAQ management and core support with notices are recorded.
 Thirteen of the prototype's fifteen percentage points have evidence. Mobile
 and larger-text checks retain the remaining two points.
-Three of the ten support/content/admin points are verified for user FAQ browsing,
-administrative creation/edit/publication and section management. Route wiring
-and the other application flows remain pending.
+Five of the ten support/content/admin points are verified: three for user FAQ
+browsing, administrative creation/edit/publication and section management; one
+for core support navigation/input/history; and one for counterpart delivery and
+runtime closure. Remaining administration, original-input cleanup, independent
+account/client acceptance and the other product scenarios remain pending.
 
 PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
 with zero unresolved findings. Main requires `Python quality` and
@@ -795,3 +797,113 @@ fixtures were closed after acceptance. Initial deployment had zero automatic
 restarts and the panel was unchanged. Final documentation checks/merge remain
 required. Overall verified progress remains 56%; notification delivery is still
 unfinished.
+
+PR #32 merged at `ac8c16e` after final head `8a6e725` passed full CI, Sonar,
+an OK gate and zero unresolved findings. Its runtime remains `ad1831e` and the
+post-restart test identity/service check passed.
+
+## Counterpart notification delivery in progress
+
+Branch `feat/support-counterpart-notices` introduces candidate migration 14
+for per-intent audience resolution and per-recipient frozen delivery jobs.
+Resolution and job selection share a transaction; current roles will still be
+rechecked by the delivery layer. Private notes create no work, the sender is
+excluded from administrative plans and closure targets only the owner. Recipient
+resolution is stable across concurrent/repeated requests. Sixteen focused cases
+pass, including rollback, forged/expired context, ownership and more than a batch
+of delayed jobs. Formatting, Ruff and strict mypy pass.
+
+Network delivery, confirmed controls, notice replacement/Open, incoming history
+refresh and runtime wiring are still being implemented. Migration 14 is not
+deployed; migrations 1-13 remain immutable. No completed notification scenario
+or progress credit is claimed. Overall verified progress stays at 56%.
+
+Notification transitions now require known send and control receipts before
+activation or old-notice cleanup. Eight transition tests pass, including
+out-of-order completion, an already-opened notice, unknown sends, live leases,
+access denial and superseded bindings. The combined notice/customer/WAL set
+passes 54 cases. Initial full CI exposed two fixed schema-version expectations;
+those expectations now include candidate version 14. Three test-clarity Sonar
+findings were corrected. Final CI/Sonar, runtime delivery/Open/refresh and live
+acceptance are still pending. Migration 14 remains undeployed.
+
+The authorized notice publisher now uses current access/roles, ticket ownership,
+frozen sends, confirmed controls and replacement cleanup through shared jobs
+and actor locks. Nine publisher cases pass, covering fresh alerts with an open
+history, private-note exclusion, sender-excluded administrative recipients,
+owner-only closure, expired context, role/access loss, unknown sends/restart
+and target reuse. Its application wiring, Open conversion and incoming refresh
+are still unfinished. Earlier head `f387233` passed full CI/Sonar with zero open
+findings; newer delivery changes require their own checks. No new runtime or
+migration has been deployed.
+
+Cross-message replacement now detaches only the confirmed old history or its
+finished inline generation, while retaining historical Back context. Explicit
+root-deletion rejection queues empty markup without claiming physical deletion;
+unrelated reused targets remain protected. The combined replacement, publisher,
+display-mode and inline set passes 49 cases. Head `a49be16` passed full CI/Sonar
+with zero unresolved findings before these replacement changes. Final checks,
+notice Open integration, incoming refresh, application wiring and live acceptance
+remain required. Overall verified progress stays at 56%.
+
+Notice Open now converts the known message through a typed shared publication
+source. Its directory return target, chosen plan and exact source binding
+survive restart without a second unknown send. Seven composed callback cases
+pass for conversion, owner privacy, filtered return, unknown fallback/restart,
+transaction rollback, recipient isolation and dismissal during a reply. The
+shared-source refactor passed 36 sender/inline/delivery regressions; the later
+worker wiring passed 26 inline/closure cases after the test transport gained
+explicit per-message focus and separate content/markup storage. A notification
+or old-UI cleanup must not be mistaken for changing the user's selected history.
+
+The notification worker is now composed in this candidate. Incoming automatic
+history refresh, final broad integration, exact CI/Sonar and dedicated live
+acceptance remain unfinished. Test runtime stays on schema 13 / `ad1831e`;
+candidate migration 14 is not deployed. Overall verified progress remains 56%.
+
+Automatic native history refresh and inline body refresh are implemented in the
+PR #33 candidate. Automatic work does not advance unseen-message receipts. A
+normal refresh atomically selects one replacement against its exact source;
+inline work keeps the form and frozen controls. Both use shared delivery leases
+and actor locks. Ordinary/unsupported histories keep their content and rely on
+the separate notice/Open path. Source validation revision `44ae17e` passed full
+Python quality CI and Sonar with zero unresolved findings before these newer
+refresh changes. Focused refresh tests are running; final CI/Sonar, composed
+regressions and real dedicated acceptance remain required. Migration 14 stays
+undeployed, and verified overall progress stays at 56%.
+
+All 18 focused normal/inline refresh cases pass, including same-card input,
+unseen preservation, revision ordering, late album files, restart, transaction
+rollback, access loss, expiry and unrelated target reuse. The album assertion
+inspects the actual rendered media references rather than treating a photo as
+visible text. Broader compatibility and final CI/Sonar remain pending.
+
+The composed compatibility set passed 112 cases. Full Python quality CI for
+f7a54aa also passed at 95% coverage. Sonar reported two functions just above
+the complexity threshold and one exception-test construction. Shared source
+ownership and explicit-display receipt helpers now remove those findings
+without changing policy. The revised head requires its own CI/Sonar results
+before dedicated deployment.
+
+## Support notification acceptance
+
+Runtime `1568199` passed all 834 CI tests at 95% coverage, SonarCloud, an OK gate
+and zero unresolved findings before dedicated deployment. The final focused
+publication/refresh set passed 31 cases; the preceding compatibility set passed
+112 cases. The bounded refresh check cursor also keeps skipped sources from
+occupying every batch without advancing display receipts.
+
+API/Desktop acceptance verified notice Open in the known message, incoming
+body refresh with an unchanged reply form and unseen count, a real restart,
+one saved answer, newer-notice replacement, owner privacy, real background
+closure and its owner-only notice, another restart and directory return. All
+pre-existing message rows and FAQ were preserved; both synthetic tickets were
+closed after acceptance. The initial deployment and controlled restarts had
+zero automatic restarts. The test panel was unchanged.
+
+Migration 14 is now deployed and immutable. Runtime stays on `1568199`; final
+documentation checks and PR #33 merge remain pending. Core support and its
+notifications add two verified points, bringing overall progress to 58%.
+Original-input cleanup, shared profile/catalog/payment/admin scenarios,
+independent-account/mobile acceptance and migration remain required. Production
+and its token have not been used.

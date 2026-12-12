@@ -54,7 +54,8 @@ were not part of this acceptance.
 Completion requires the actual current binding and a complete primary or footer
 control job. The application supplies the current actor and role. Exact accessible
 public `(message_id, content_revision)` candidates are recorded in the same commit
-as publication completion. A partial send, stale card or abandoned operation
+as explicit publication completion. Automatic refresh retains its rendered
+references but does not advance those display receipts. A partial send, stale card or abandoned operation
 cannot clear unseen counters. A later album revision remains unseen when an
 older frozen page finishes.
 
@@ -83,8 +84,9 @@ SQLite/transport regressions cover partial versus complete delivery, footer
 binding, exact display revisions, wrong/revoked actors, stale views, unknown
 outcomes, interrupted access, abandoned work, rollback of both queued plans,
 navigation expiry and dense albums. Current tests drive the repository and
-delivery runner and actual composed dispatcher; a complete live support workflow
-remains pending.
+delivery runner and actual composed dispatcher. Dedicated live history, input,
+notice and restart evidence is recorded in the support input and notification
+documents. Independent-account and mobile acceptance remain outstanding.
 
 ## Runtime and navigation
 
@@ -129,3 +131,19 @@ Restart recovery also detects completed presentations superseded by another
 binding, covering a crash between directory rendering and companion release.
 An independently open history card remains valid and is not treated as an orphan.
 User intake messages never enter this artifact table.
+
+## Replacement from another known message
+
+Notification Open reuses a known notice message rather than the old history
+message. After positive replacement completion, the old history's active
+callbacks must be detached before cleanup. Its historical context stays
+available for authorized Back restoration; detaching is distinct from closing
+that context. A finished inline form bound to the same history is a related
+generation. Active input and targets reused by unrelated views remain protected.
+
+An explicit rejection of deleting a recorded history root queues a fixed empty
+keyboard attempt. This does not claim that the old message was physically
+deleted. Media companions without actions do not receive redundant keyboard
+edits. The fallback rechecks current target ownership and uses finite shared
+delivery retries. These replacement changes are undergoing integration as part
+of counterpart notification work.

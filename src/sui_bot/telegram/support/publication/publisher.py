@@ -13,14 +13,21 @@ from sui_bot.telegram.delivery.repository import DeliveryRepository
 from sui_bot.telegram.delivery.runner import DeliveryRunner, utc_now
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.screens import ScreenPublisher
+from sui_bot.telegram.support.forms.refresh import InlineHistoryRefresh
 from sui_bot.telegram.support.history import HistoryViews
 from sui_bot.telegram.support.params import HistoryParams
 from sui_bot.telegram.support.publication.access import PublicationAccess
 from sui_bot.telegram.support.publication.advancing import PublicationAdvance
-from sui_bot.telegram.support.publication.albums import changed
 from sui_bot.telegram.support.publication.artifacts import ArtifactRepository
 from sui_bot.telegram.support.publication.models import Publication
+from sui_bot.telegram.support.publication.refresh import (
+    HistoryRefreshSource,
+    RefreshTarget,
+    changed,
+)
+from sui_bot.telegram.support.publication.refresh_checks import skip
 from sui_bot.telegram.support.publication.repository import PresentationRepository
+from sui_bot.telegram.support.publication.source import PublicationSource
 
 
 class HistoryPublisher:
@@ -54,6 +61,7 @@ class HistoryPublisher:
             self.access,
             clock,
         )
+        self.inline = InlineHistoryRefresh(self)
 
     async def show(
         self,
@@ -63,7 +71,8 @@ class HistoryPublisher:
         *,
         parent_token: str | None = None,
         replaces_token: str | None = None,
-        source_form_id: str | None = None,
+        source: PublicationSource | None = None,
+        mark_seen: bool = True,
     ) -> Publication:
         if not self.access.allowed(actor.user_id) or (
             actor.administrator and not self.access.administrator(actor.user_id)
@@ -97,7 +106,8 @@ class HistoryPublisher:
                 loading=await self.views.copy.content.get("support.history.loading"),
                 cancel_label=await self.views.copy.text("support.history.cancel_view"),
                 replaces_token=replaces_token,
-                source_form_id=source_form_id,
+                source=source,
+                mark_seen=mark_seen,
             )
             if publication.token == view.token:
                 await self.screens.navigation.bind(
@@ -150,38 +160,57 @@ class HistoryPublisher:
             except Exception:
                 healthy = False
         await self.artifacts.queue_orphans(now=self.clock())
-        albums_healthy = await self.refresh_albums()
-        return await self.clean_artifacts() and healthy and albums_healthy
+        refresh_healthy = await self.refresh_histories()
+        inline_healthy = await self.inline.tick()
+        return await self.clean_artifacts() and healthy and refresh_healthy and inline_healthy
 
-    async def refresh_albums(self) -> bool:
+    async def refresh_histories(self) -> bool:
         healthy = True
-        for selected in await changed(self.screens.navigation):
+        for selected in await changed(self.screens.navigation, now=self.clock()):
             async with self.locks.hold(selected.actor_id):
                 try:
-                    if not self.access.allowed(selected.actor_id):
-                        continue
-                    origin = (
-                        await self.screens.navigation.resolve(
-                            callback_data(selected.token, "close"),
-                            selected.actor_id,
-                            selected.actor_id,
-                            selected.message_id,
-                            now=self.clock(),
-                            administrator=self.access.administrator(selected.actor_id),
-                        )
-                    ).view
-                    await self.show(
-                        Actor(selected.actor_id, selected.requires_admin),
-                        HistoryParams.model_validate(origin.state.params),
-                        selected.message_id,
-                        parent_token=origin.parent_token,
-                        replaces_token=origin.token,
-                    )
+                    await self._refresh_history(selected)
                 except NavigationUnavailable, TicketUnavailable:
                     continue
                 except Exception:
                     healthy = False
         return healthy
+
+    async def _refresh_history(self, selected: RefreshTarget) -> None:
+        if not self.access.allowed(selected.actor_id) or (
+            selected.requires_admin and not self.access.administrator(selected.actor_id)
+        ):
+            await skip(
+                self.repository.database, selected.token, selected.revision, now=self.clock()
+            )
+            return
+        origin = (
+            await self.screens.navigation.resolve(
+                callback_data(selected.token, "close"),
+                selected.actor_id,
+                selected.actor_id,
+                selected.message_id,
+                now=self.clock(),
+                administrator=self.access.administrator(selected.actor_id),
+            )
+        ).view
+        actor = Actor(selected.actor_id, selected.requires_admin)
+        params = HistoryParams.model_validate(origin.state.params)
+        frame = await self.views.build(actor, params, back=origin.parent_token is not None)
+        if frame.native() is None:
+            await skip(
+                self.repository.database, selected.token, selected.revision, now=self.clock()
+            )
+            return
+        await self.show(
+            actor,
+            params,
+            selected.message_id,
+            parent_token=origin.parent_token,
+            replaces_token=origin.token,
+            source=HistoryRefreshSource(origin.token),
+            mark_seen=False,
+        )
 
     async def release(
         self, token: str, *, keep_message_id: int | None = None, close_message_id: int | None = None
@@ -205,7 +234,7 @@ class HistoryPublisher:
             try:
                 async with self.locks.hold(artifact.actor_id):
                     await self.artifact_runner.next(artifact.cleanup_job)
-                    await self.artifacts.confirmed(artifact)
+                    await self.artifacts.confirmed(artifact, now=self.clock())
             except Exception:
                 healthy = False
         return healthy

@@ -12,6 +12,7 @@ from sui_bot.support.forms.models import FormKind
 from sui_bot.support.forms.store import FEATURE, cancel_context
 from sui_bot.support.models import Actor, Payload
 from sui_bot.telegram.support.forms.presenter import SenderPresenter
+from sui_bot.telegram.support.forms.source import FormSource
 from sui_bot.telegram.support.params import ADMIN_DIRECTORY, DirectoryParams, HistoryParams
 from sui_bot.telegram.support.publication import artifacts
 from tests.test_support_publication import ADMIN, NOW
@@ -195,7 +196,7 @@ async def test_deferred_sender_intents_cannot_starve_an_unselected_saved_reply(a
                 ADMIN,
                 HistoryParams(ticket_id=backend.receipt.ticket_id),
                 message_id,
-                source_form_id=form.id,
+                source=FormSource(form.id),
             )
             await pause(application, row.primary_job, NOW + timedelta(days=1))
     sender = SenderPresenter(

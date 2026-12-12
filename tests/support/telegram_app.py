@@ -31,6 +31,11 @@ class LocalSession(BaseSession):
         self.counter = 100
         self.markup = None
         self.card_id = None
+        self.markups = {}
+        self.contents = {}
+
+    def focus(self, message_id):
+        self.card_id, self.markup = message_id, self.markups[message_id]
 
     async def close(self):
         pass
@@ -43,12 +48,17 @@ class LocalSession(BaseSession):
         name = method.__api_method__
         if name == "editMessageReplyMarkup":
             self.markup, self.card_id = method.reply_markup, method.message_id
+            self.markups[method.message_id] = method.reply_markup
         if name.startswith("editMessage"):
+            if name == "editMessageText":
+                self.contents[method.message_id] = method
             return Message(
                 message_id=method.message_id, date=NOW, chat=Chat(id=method.chat_id, type="private")
             )
         if name.startswith("send"):
             self.counter += 1
+            if name in {"sendMessage", "sendRichMessage"}:
+                self.contents[self.counter] = method
             return Message(
                 message_id=self.counter, date=NOW, chat=Chat(id=method.chat_id, type="private")
             )
@@ -104,12 +114,14 @@ class Harness:
             if button.callback_data and button.callback_data.endswith(":" + name)
         )
 
-    def card_text(self):
-        method = next(
-            call
-            for call in reversed(self.session.calls)
-            if call.__api_method__ in {"sendMessage", "sendRichMessage", "editMessageText"}
-        )
+    def card_text(self, *, focused=False):
+        method = self.session.contents.get(self.session.card_id) if focused else None
+        if method is None:
+            method = next(
+                call
+                for call in reversed(self.session.calls)
+                if call.__api_method__ in {"sendMessage", "sendRichMessage", "editMessageText"}
+            )
         rich = getattr(method, "rich_message", None)
         if rich is not None:
             return "\n".join(

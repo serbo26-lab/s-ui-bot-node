@@ -111,11 +111,13 @@ belong to the later application workflow.
 
 Each public message creates one intent addressed to the counterpart audience;
 auto-close addresses only the owner and notes create no notification. The
-intent persists in the same commit as the message. This establishes recoverable
-work, but does not yet deliver Telegram notifications, claim work or prove
-exactly-once Telegram delivery. The subsequent delivery worker must resolve
-current recipients, recheck access and retain attempts/results without
-reversing a saved message when rendering or sending fails.
+intent persists in the same commit as the message. The delivery worker resolves
+current recipients, rechecks access and retains attempts/results without
+reversing a saved message when rendering or sending fails. Known send receipts
+precede controls and replacement cleanup. An unknown new send is retained as
+ambiguous rather than claimed as exactly-once Telegram delivery or blindly
+repeated. See [support-notifications.md](support-notifications.md) for the
+delivery protocol, incoming refresh and dedicated acceptance scope.
 
 ## Verification scope
 
@@ -125,12 +127,12 @@ boundaries, active-ticket/reopen races, closed replies, internal notes,
 48-hour deadlines, concurrent reply/auto-close, bounded continuation, durable
 intent rollback, caption entities/media metadata and complete history paging.
 A schema-5 upgrade preserves a formatted FAQ entry and a live FAQ draft.
-Live support UI, real media rendering, notification retries and migration
-rehearsal remain required before this scenario is complete.
+Further UI, media, notification and restart evidence is recorded in the
+specialized support documents. Complete migration rehearsal remains outstanding.
 
-Local verification: 350 tests pass at 97.32% overall statement/branch coverage,
-including 49 support cases. Ruff and strict mypy pass. The implementation is
-not deployed or connected to polling in this PR.
+Initial domain verification: 350 tests passed at 97.32% statement/branch coverage,
+including 49 support cases. Ruff and strict mypy passed. The domain-only
+implementation was not yet connected to polling at that checkpoint.
 
 ## Directory and displayed-message tracking
 

@@ -116,6 +116,52 @@ class NavigationRepository:
         async with self.database.transaction() as connection:
             await bind_context(connection, token, actor_id, chat_id, message_id, now, administrator)
 
+    async def remember_return(
+        self, prepared: View, source: View, *, now: datetime, administrator: bool = False
+    ) -> View:
+        """Retain a return target on a known message without changing its active controls."""
+        if (
+            prepared.actor_id != source.actor_id
+            or prepared.chat_id != source.chat_id
+            or prepared.requires_admin != source.requires_admin
+            or prepared.message_id is not None
+        ):
+            raise NavigationUnavailable()
+        async with self.database.transaction() as connection:
+            current = await self._find(
+                connection,
+                source.token,
+                source.actor_id,
+                source.chat_id,
+                to_timestamp(now),
+                administrator,
+            )
+            if not await self._is_current(connection, current):
+                raise NavigationUnavailable()
+            cursor = await connection.execute(
+                "UPDATE navigation_views SET message_id=? WHERE token=? "
+                "AND actor_id=? AND chat_id=? AND requires_admin=? "
+                "AND message_id IS NULL AND closed_at IS NULL AND expires_at>?",
+                (
+                    current.message_id,
+                    prepared.token,
+                    current.actor_id,
+                    current.chat_id,
+                    current.requires_admin,
+                    to_timestamp(now),
+                ),
+            )
+            if cursor.rowcount != 1:
+                raise NavigationUnavailable()
+            return await self._find(
+                connection,
+                prepared.token,
+                current.actor_id,
+                current.chat_id,
+                to_timestamp(now),
+                administrator,
+            )
+
     async def resolve(
         self,
         data: str,
@@ -244,6 +290,11 @@ async def retire_context(connection: aiosqlite.Connection, token: str, now: date
     )
     if cursor.rowcount != 1:
         raise NavigationUnavailable()
+    await deactivate_context(connection, token)
+
+
+async def deactivate_context(connection: aiosqlite.Connection, token: str) -> None:
+    """Disable current callbacks while retaining an authorized historical return source."""
     await connection.execute("DELETE FROM navigation_messages WHERE active_token=?", (token,))
 
 

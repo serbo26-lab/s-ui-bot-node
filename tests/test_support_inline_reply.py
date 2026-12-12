@@ -54,11 +54,11 @@ async def test_inline_input_changes_only_controls_and_help_does_not_consume_the_
     app, support, receipt = browser
     await open_administrative(app)
     await app.click("ticket_0")
-    card, text = app.session.card_id, app.card_text()
+    card, text = app.session.card_id, app.card_text(focused=True)
     before = len(app.session.calls)
     await app.click(kind)
     assert app.session.card_id == card
-    assert app.card_text() == text
+    assert app.card_text(focused=True) == text
     calls = app.session.calls[before:]
     assert [call.__api_method__ for call in calls] == [
         "editMessageReplyMarkup",
@@ -97,18 +97,19 @@ async def test_plain_reply_updates_the_same_card_once_and_preserves_native_entit
     assert history[-1].body.entities == (Entity("bold", 0, 9),)
     assert history[-1].body.text == "Formatted answer"
     assert app.button_data("reply")
-    assert not any(call.__api_method__.startswith("send") for call in app.session.calls[before:])
+    notices = [call for call in app.session.calls[before:] if call.__api_method__ == "sendMessage"]
+    assert all("Новое сообщение" in call.text for call in notices)
 
 
 async def test_invalid_note_media_keeps_history_and_shows_only_an_inline_hint(browser):
     app, support, receipt = browser
     await open_administrative(app)
     await app.click("ticket_0")
-    text = app.card_text()
+    text = app.card_text(focused=True)
     await app.click("note")
     before = len(app.session.calls)
     await photo(app, None, 1)
-    assert app.card_text() == text
+    assert app.card_text(focused=True) == text
     assert await input_context(app) is not None
     assert any(
         "не принят" in button.text for row in app.session.markup.inline_keyboard for button in row
@@ -238,7 +239,7 @@ async def test_own_public_reply_keeps_entry_scope_without_becoming_an_administra
     else:
         await app.text("/support")
     await app.click("ticket_0")
-    assert ("Private owner note" in app.card_text()) is administrative
+    assert ("Private owner note" in app.card_text(focused=True)) is administrative
     card = app.session.card_id
     await app.click("reply")
     assert (await app.view()).requires_admin is administrative
@@ -246,7 +247,7 @@ async def test_own_public_reply_keeps_entry_scope_without_becoming_an_administra
     await settle(app)
     assert app.session.card_id == card
     assert (await app.view()).requires_admin is administrative
-    assert ("Private owner note" in app.card_text()) is administrative
+    assert ("Private owner note" in app.card_text(focused=True)) is administrative
     history = await support.history(Actor(1), own.ticket_id)
     assert history[-1].sender_role == "user"
     assert (await support.get(Actor(1), own.ticket_id)).last_admin_reply_at is None

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from sui_bot.navigation.models import ResolvedAction
 from sui_bot.telegram.support.controller import SupportController
 from sui_bot.telegram.support.lifecycle import LifecycleController
+from sui_bot.telegram.support.notices.controller import NoticeController
 from sui_bot.telegram.support.publication.worker import PublicationWorker
 from sui_bot.telegram.support.search import SearchController
 
@@ -15,6 +16,7 @@ class SupportFeature:
     worker: PublicationWorker
     search: SearchController
     lifecycle: LifecycleController
+    notices: NoticeController
 
     async def act(self, action: ResolvedAction, data: str, message_id: int) -> str | None:
         if action.name == "search":
