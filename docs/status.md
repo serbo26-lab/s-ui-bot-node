@@ -766,3 +766,32 @@ no duplicate answer or cancelled note message, preserved original history/FAQ,
 and finished input. The synthetic ticket was closed afterward. Deployment had
 zero automatic restarts; panel and production resources were unchanged. Final
 documentation checks remain required. Overall verified progress stays at 56%.
+
+## Runtime support closure in progress
+
+Branch `feat/support-closure-runtime` connects the existing transactional
+48-hour rule to dispatcher-owned polling. Checks run at startup and at most
+once per 30 seconds, with bounded batches and no work in read handlers.
+Maintenance, sender and history operations isolate failures. No schema, panel
+or posting-rule changes are introduced. Ruff, formatting and strict mypy pass;
+runtime boundary, pacing, deadline, restart and failure regressions are running.
+Notification delivery remains unfinished. Overall verified progress stays 56%.
+
+PR #31 merged at `5e40492` after final head `74d39b7` passed full CI, Sonar,
+an OK gate and zero unresolved findings. Its runtime remains the live-verified
+`b980ca2`. Closure integration passed 45 existing publisher/inline/runtime cases;
+all 12 dedicated closure regressions pass after correcting two fixture setup
+errors. The focused set covers exact deadlines, waiting-party exclusions,
+public/private deadline changes, pacing, bounded continuation, restart,
+concurrent workers and independent recovery after failure. Required CI/Sonar
+and real polling acceptance remain pending.
+
+PR #32 runtime `ad1831e` passed full Python quality CI, SonarCloud, an OK gate
+and zero unresolved findings before dedicated deployment. The real background
+worker closed a due synthetic ticket, preserved waiting-administrator and
+recent-answer tickets, then survived a real restart with one system record and
+one owner-only closure intent. History and FAQ were preserved; all synthetic
+fixtures were closed after acceptance. Initial deployment had zero automatic
+restarts and the panel was unchanged. Final documentation checks/merge remain
+required. Overall verified progress remains 56%; notification delivery is still
+unfinished.

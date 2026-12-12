@@ -14,6 +14,7 @@ from sui_bot.support.repository import SupportRepository
 from sui_bot.telegram.admin.home import HOME, home_screen
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.screens import ScreenPublisher
+from sui_bot.telegram.support.closure import SupportClosure
 from sui_bot.telegram.support.controller import SupportController
 from sui_bot.telegram.support.copy import SupportCopy
 from sui_bot.telegram.support.directory import DirectoryViews
@@ -86,7 +87,9 @@ def compose_support(
     )
     return SupportFeature(
         browser,
-        PublicationWorker(histories, before_tick=sender.tick),
+        PublicationWorker(
+            histories, before_tick=sender.tick, maintenance=SupportClosure(support).tick
+        ),
         SearchController(browser, inputs),
         LifecycleController(browser),
     )

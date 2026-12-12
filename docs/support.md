@@ -4,9 +4,11 @@ Status: domain operations, owner/admin directories, full-history publication,
 create/reply/note forms, search and confirmed close/reopen flows are merged.
 Dedicated API/Desktop and restart evidence is recorded in
 [support-navigation.md](support-navigation.md) and
-[support-publication.md](support-publication.md). Counterpart notices, runtime
-automatic closure, original-input cleanup, profile navigation and migration
-remain incomplete. Production is outside the test deployment.
+[support-publication.md](support-publication.md). Counterpart notices,
+original-input cleanup, profile navigation and migration remain incomplete.
+Bounded automatic-closure polling is implemented and verified on the dedicated
+candidate; final PR checks/merge remain required. Production is outside the test
+deployment.
 
 ## Source and compatibility
 
@@ -86,6 +88,19 @@ system event and an owner-only delivery intent. The stored event key
 `support.event.auto_closed` will resolve through SQL content when history is
 rendered. Notes, views and notifications never move this deadline. Historical
 rows with no verified deadline are not assigned a fabricated one.
+
+Runtime wiring uses the existing dispatcher-owned support worker. Closure checks
+run at startup and then no more than once per 30 seconds, with one bounded batch
+per check. Restart resets only this poll schedule; persisted deadlines and domain
+transactions prevent duplicate system events. A failed closure check retains
+pending work and does not prevent independent sender or history recovery in the
+same worker cycle. Cancellation still propagates during shutdown. This runtime
+wiring passed CI/Sonar and real worker acceptance at `ad1831e`: a synthetic due
+ticket closed, waiting-administrator and recent-answer tickets stayed active,
+and a real service restart left exactly one system record and owner-only intent.
+Original history and FAQ were preserved; fixtures were closed after acceptance.
+The test panel was unchanged. Notification delivery is still separate from the
+durable owner-only intent.
 
 ## History and delivery intent
 
