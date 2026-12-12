@@ -13,6 +13,7 @@ from sui_bot.telegram.delivery.repository import DeliveryRepository
 from sui_bot.telegram.delivery.runner import DeliveryRunner, utc_now
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.screens import ScreenPublisher
+from sui_bot.telegram.support.cleanup.worker import OriginalInputCleanup
 from sui_bot.telegram.support.forms.refresh import InlineHistoryRefresh
 from sui_bot.telegram.support.history import HistoryViews
 from sui_bot.telegram.support.params import HistoryParams
@@ -62,6 +63,7 @@ class HistoryPublisher:
             clock,
         )
         self.inline = InlineHistoryRefresh(self)
+        self.originals = OriginalInputCleanup(self)
 
     async def show(
         self,
@@ -162,7 +164,14 @@ class HistoryPublisher:
         await self.artifacts.queue_orphans(now=self.clock())
         refresh_healthy = await self.refresh_histories()
         inline_healthy = await self.inline.tick()
-        return await self.clean_artifacts() and healthy and refresh_healthy and inline_healthy
+        original_healthy = await self.originals.tick()
+        return (
+            await self.clean_artifacts()
+            and healthy
+            and refresh_healthy
+            and inline_healthy
+            and original_healthy
+        )
 
     async def refresh_histories(self) -> bool:
         healthy = True

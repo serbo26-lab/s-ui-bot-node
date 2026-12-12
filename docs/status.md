@@ -15,7 +15,7 @@ ready for production.
 | Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
 | Customer/catalog/subscription scenarios | 10% | Customer registry merged; runtime flows pending |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
-| Support, content and administrative scenarios | 10% | 5 points: SQL FAQ management, core support workflow and counterpart notifications verified; remaining administration, original-input cleanup and broader acceptance pending |
+| Support, content and administrative scenarios | 10% | 6 points: SQL FAQ management, core support, counterpart notifications and original-input cleanup verified; remaining administration and broader acceptance pending |
 | Migration rehearsal and complete test-host acceptance | 10% | Not started |
 
 Verified discovery: the bot repository starts at `fc1bed6`, the panel reference
@@ -28,14 +28,15 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
-Overall verified progress: 58%; prototype, SQL FAQ management and core support with notices are recorded.
+Overall verified progress: 59%; prototype, SQL FAQ management and core support with notices and cleanup are recorded.
 Thirteen of the prototype's fifteen percentage points have evidence. Mobile
 and larger-text checks retain the remaining two points.
-Five of the ten support/content/admin points are verified: three for user FAQ
+Six of the ten support/content/admin points are verified: three for user FAQ
 browsing, administrative creation/edit/publication and section management; one
-for core support navigation/input/history; and one for counterpart delivery and
-runtime closure. Remaining administration, original-input cleanup, independent
-account/client acceptance and the other product scenarios remain pending.
+for core support navigation/input/history; one for counterpart delivery and
+runtime closure; and one for original-input ownership, proof and cleanup.
+Remaining administration, independent account/client acceptance and the other
+product scenarios remain pending.
 
 PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
 with zero unresolved findings. Main requires `Python quality` and
@@ -907,3 +908,51 @@ notifications add two verified points, bringing overall progress to 58%.
 Original-input cleanup, shared profile/catalog/payment/admin scenarios,
 independent-account/mobile acceptance and migration remain required. Production
 and its token have not been used.
+
+PR #33 merged at `7942411` after final documentation head `e853a32` passed
+Python quality CI, SonarCloud, an OK gate and zero unresolved findings. The live
+test runtime remains the verified `1568199` / schema 14.
+
+## Original input cleanup in progress
+
+Branch `feat/support-input-cleanup` adds candidate migration 15. Accepted
+topic/body/late-album ownership is recorded with intake; accessible history
+references and a subject hash establish explicit cleanup proof. Confirmed
+publication completion selects fixed original-message deletion jobs, separate
+from bot UI artifacts. The worker shares current access checks, actor locks,
+leases and bounded retries. Existing sources are not guessed or backfilled.
+Initial ten source/cleanup cases passed; broader and revision/upgrade tests are
+running. CI/Sonar and real dedicated acceptance remain required. Schema 15 is
+undeployed, and overall verified progress remains 58%.
+
+The first expanded run passed 67 cases and exposed two obsolete test setups:
+one prohibited all original cleanup instead of separating it from prompt cleanup;
+the other ran modern intake against a deliberately old schema. The former now
+requires complete original-source proof and rejects UI-artifact ownership. The
+latter explicitly seeds the historical saved form and posting receipt before
+upgrade. All 16 focused source/cleanup and corrected compatibility cases pass,
+including late-album revision boundaries, ordinary-footer proof, restart,
+unknown fixed deletes, ownership and schema-14 no-backfill behavior. Final CI,
+Sonar and dedicated acceptance are still pending.
+
+## Original input cleanup acceptance
+
+Runtime `5362ce6` passed all 848 CI tests at 95% coverage, SonarCloud, an OK gate
+and zero unresolved findings before dedicated deployment. The local source,
+cleanup, inline, notification, storage and migration compatibility set passed
+95 cases. An online snapshot of schema 14 passed integrity checks before upgrade.
+
+The live API/Desktop rehearsal accepted a new synthetic reply, confirmed its
+accessible history and source-deletion job, retained the answer in history and
+removed the exact original. A real restart retained the receipt; a Telegram
+forward probe then confirmed that the original no longer existed. Existing
+message rows and FAQ were preserved, older sources were not enrolled, and the
+synthetic ticket was closed afterward. Deployment and controlled restart had
+zero automatic restarts; the test panel was unchanged.
+
+Migration 15 is now deployed and immutable. Final documentation checks and
+PR #34 merge remain pending; runtime stays on `5362ce6`. This adds one verified
+point for original-input ownership/proof/cleanup, bringing overall progress to
+59%. Live album/topic cleanup, mobile and independent-account acceptance remain
+explicitly unverified. Shared profile/catalog/payment/admin scenarios and
+migration remain required. Production and its token are unchanged.

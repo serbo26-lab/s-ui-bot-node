@@ -12,7 +12,9 @@ from sui_bot.support.album_schema import SCHEMA as SUPPORT_ALBUM_SCHEMA
 from sui_bot.support.display_schema import SCHEMA as SUPPORT_DISPLAY_SCHEMA
 from sui_bot.support.forms.schema import SCHEMA as SUPPORT_FORM_SCHEMA
 from sui_bot.support.schema import SCHEMA as SUPPORT_SCHEMA
+from sui_bot.support.source_schema import SCHEMA as SUPPORT_SOURCE_SCHEMA
 from sui_bot.telegram.delivery.schema import SCHEMA as TELEGRAM_DELIVERY_SCHEMA
+from sui_bot.telegram.support.cleanup.schema import SCHEMA as SUPPORT_CLEANUP_SCHEMA
 from sui_bot.telegram.support.forms.schema import SCHEMA as SUPPORT_FORM_UI_SCHEMA
 from sui_bot.telegram.support.notices.schema import SCHEMA as SUPPORT_NOTICE_SCHEMA
 from sui_bot.telegram.support.publication.schema import SCHEMA as SUPPORT_PRESENTATION_SCHEMA
@@ -107,6 +109,7 @@ MIGRATIONS = (
     Migration(12, SUPPORT_PRESENTATION_SCHEMA),
     Migration(13, SUPPORT_FORM_UI_SCHEMA),
     Migration(14, SUPPORT_NOTICE_SCHEMA),
+    Migration(15, SUPPORT_SOURCE_SCHEMA + SUPPORT_CLEANUP_SCHEMA),
 )
 
 

@@ -7,7 +7,7 @@ import aiosqlite
 from sui_bot.content.codec import encode_entities
 from sui_bot.content.media import Attachment
 from sui_bot.content.models import RichText
-from sui_bot.support import posting, receipts
+from sui_bot.support import posting, receipts, sources
 from sui_bot.support.album_models import AlbumSource, AlbumTarget, NewTicket
 from sui_bot.support.media import decode_album, group_snapshot
 from sui_bot.support.models import Actor, Payload, Receipt, TicketConflict, TicketUnavailable
@@ -130,6 +130,9 @@ async def append(
     )
     await connection.execute(
         "UPDATE support_tickets SET revision=revision+1 WHERE id=?", (group["ticket_id"],)
+    )
+    await sources.album_part(
+        connection, actor.user_id, source.message_id, group["message_id"], revision
     )
     await refresh(connection, group["message_id"], revision)
     return await receipts.save(

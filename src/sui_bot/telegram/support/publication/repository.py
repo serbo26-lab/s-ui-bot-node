@@ -23,6 +23,7 @@ from sui_bot.telegram.delivery.models import Job
 from sui_bot.telegram.delivery.requests import freeze
 from sui_bot.telegram.delivery.scheduling import PUBLICATION_JOB, RUNNABLE, WORK_JOIN
 from sui_bot.telegram.screens import ScreenPublisher
+from sui_bot.telegram.support.cleanup import proofs as original_cleanup
 from sui_bot.telegram.support.forms import intents as sender_intents
 from sui_bot.telegram.support.history import HistoryScreen
 from sui_bot.telegram.support.notices import source as notice_source
@@ -223,7 +224,8 @@ class PresentationRepository:
             await connection.execute(
                 "INSERT INTO support_presentations(view_token,footer_token,actor_id,ticket_id,"
                 "original_message_id,requires_admin,phase,primary_job,fallback_job,markup_json,"
-                "displayed_json,replaces_token,mark_seen) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) "
+                "displayed_json,replaces_token,mark_seen,accessible_json,subject_hash) "
+                "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) "
                 "ON CONFLICT(view_token) DO NOTHING",
                 (
                     view.token,
@@ -241,6 +243,14 @@ class PresentationRepository:
                     ),
                     replaces_token,
                     mark_seen,
+                    json.dumps(
+                        [
+                            [item.source.id, item.source.content_revision]
+                            for item in frame.entries
+                            if item.accessible
+                        ]
+                    ),
+                    frame.subject_hash,
                 ),
             )
             if source is not None:
@@ -346,6 +356,7 @@ class PresentationRepository:
             await artifacts.collect(connection, await find(connection, view.token), complete=True)
             await sender_intents.complete(connection, view.token, now)
             await notice_source.complete(connection, view.token, now)
+            await original_cleanup.queue(connection, view.token, now)
             if row["replaces_token"] is not None:
                 async with connection.execute(
                     "SELECT view_token FROM support_presentations "

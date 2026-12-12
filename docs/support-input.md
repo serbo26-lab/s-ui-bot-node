@@ -63,8 +63,10 @@ advanced and republishes that page with its current controls. A newer ordinary
 screen is not selected by that recovery query. There is no album completion
 timer or guessed last file.
 
-Original-input cleanup remains unfinished. Counterpart delivery and incoming
-refresh are described in [support-notifications.md](support-notifications.md).
+Original-input cleanup uses separate accepted-source ownership and accessible
+presentation proof; see [support-input-cleanup.md](support-input-cleanup.md).
+Counterpart delivery and incoming refresh are described in
+[support-notifications.md](support-notifications.md).
 
 ## Inline reply controls
 
