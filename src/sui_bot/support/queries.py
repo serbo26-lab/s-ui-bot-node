@@ -3,8 +3,9 @@
 import aiosqlite
 
 from sui_bot.content.codec import decode_text
+from sui_bot.identifiers import positive
 from sui_bot.storage.timestamps import from_timestamp
-from sui_bot.support.models import Actor, Ticket, TicketMessage, TicketUnavailable, positive
+from sui_bot.support.models import Actor, Ticket, TicketMessage, TicketUnavailable
 
 
 def ticket_from_row(row: aiosqlite.Row) -> Ticket:

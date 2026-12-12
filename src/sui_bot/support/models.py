@@ -5,6 +5,7 @@ from datetime import datetime
 from typing import Literal
 
 from sui_bot.content.models import RichText
+from sui_bot.identifiers import positive
 
 Status = Literal["open", "answered", "closed"]
 WaitingFor = Literal["admin", "user", "closed"]
@@ -37,11 +38,6 @@ class Actor:
         positive(self.user_id)
         if type(self.administrator) is not bool:
             raise ValueError("An explicit support role is required")
-
-
-def positive(value: int) -> None:
-    if type(value) is not int or not 1 <= value <= 9_223_372_036_854_775_807:
-        raise ValueError("Invalid support identifier")
 
 
 @dataclass(frozen=True)

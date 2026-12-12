@@ -4,8 +4,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 
+from sui_bot.identifiers import positive
 from sui_bot.storage.timestamps import to_timestamp
-from sui_bot.support.models import Ticket, positive
+from sui_bot.support.models import Ticket
 
 
 class TicketFilter(StrEnum):

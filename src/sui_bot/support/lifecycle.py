@@ -4,9 +4,10 @@ from datetime import datetime
 
 import aiosqlite
 
+from sui_bot.identifiers import positive
 from sui_bot.storage.timestamps import from_timestamp, to_timestamp
 from sui_bot.support import messages
-from sui_bot.support.models import Actor, Ticket, TicketConflict, TicketRule, positive
+from sui_bot.support.models import Actor, Ticket, TicketConflict, TicketRule
 from sui_bot.support.policy import USER_COOLDOWN, USER_RESPONSE_TIMEOUT
 from sui_bot.support.queries import active_id, ticket
 

@@ -2,7 +2,8 @@
 
 from dataclasses import dataclass, field
 
-from sui_bot.support.models import Actor, positive
+from sui_bot.identifiers import positive
+from sui_bot.support.models import Actor
 from sui_bot.support.receipts import telegram_source
 
 
