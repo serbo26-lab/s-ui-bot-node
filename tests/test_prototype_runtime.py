@@ -18,6 +18,7 @@ async def test_runtime_checks_identity_before_polling(case: str) -> None:
         telegram=SimpleNamespace(
             expected_bot_id=TEST_BOT_ID if case != "wrong_config" else 123,
             token=lambda: SecretStr("fixture"),
+            is_administrator=lambda identifier: identifier == 1317627872,
         ),
         database=Path("unused.sqlite"),
     )

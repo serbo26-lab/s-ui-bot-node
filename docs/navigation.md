@@ -27,6 +27,12 @@ authorization and business policy before invoking a use case.
    while publication is incomplete. If sending has an unknown outcome, do not
    publish an unbound context or guess a message ID.
 
+For replacement of an already-known message, bind the replacement context
+before editing its body, then attach its new controls after that edit succeeds.
+This invalidates old references even when the edit response is lost. The
+screen publisher and actor lock pool implement this lifecycle for adopted
+features. An unpublished replacement can be recovered by reopening the menu.
+
 All interactive cards expose Close. Back is available only with a real origin.
 Following Back loads the origin's saved route, selection, filter, search and
 page, then reads current feature data and rechecks access. Rename or status
