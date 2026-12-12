@@ -154,8 +154,8 @@ class FaqRepository:
             async with connection.execute(
                 "SELECT id FROM faq_entries WHERE parent_id=? ORDER BY id", (parent_id,)
             ) as cursor:
-                actual = tuple(row[0] for row in await cursor.fetchall())
-            if sorted(ordered_ids) != list(actual):
+                actual = [row[0] for row in await cursor.fetchall()]
+            if sorted(ordered_ids) != actual:
                 raise ValueError("FAQ ordering must name each current child exactly once")
             await connection.executemany(
                 "UPDATE faq_entries SET sort_order=?,updated_at=? WHERE id=?",

@@ -55,5 +55,5 @@ class Page:
     entry: Entry
     children: tuple[Entry, ...]
     total_children: int
-    page: int
+    page_index: int
     revision: int

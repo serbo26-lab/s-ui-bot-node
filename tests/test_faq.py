@@ -173,10 +173,9 @@ async def test_url_buttons_cannot_be_parents_or_page_targets(store):
     link = await create(store, url="http://example.test/guide")
     assert link.url == "http://example.test/guide"
     draft = EntryDraft("Child")
+    revision = await store.current_revision()
     with pytest.raises(ValueError):
-        await store.create(
-            link.id, draft, expected_revision=await store.current_revision(), now=NOW
-        )
+        await store.create(link.id, draft, expected_revision=revision, now=NOW)
     with pytest.raises(FaqUnavailable):
         await store.page(link.id)
     entry = await create(store)
@@ -262,8 +261,9 @@ async def test_clear_preserves_intentional_empty_state_and_never_reuses_old_ids(
     assert (await routes.list())[0].entry_id is None
     new = await create(store)
     assert new.id > entry.id
+    revision = await store.current_revision()
     with pytest.raises(ValueError):
-        await store.delete(0, expected_revision=await store.current_revision())
+        await store.delete(0, expected_revision=revision)
 
 
 async def test_stale_clear_delete_or_edit_cannot_touch_new_changes(store):

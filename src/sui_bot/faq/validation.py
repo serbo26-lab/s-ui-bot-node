@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 from sui_bot.content.models import utf16_length
 
 ROUTE = re.compile(r"[a-z][a-z0-9_.:]{0,63}")
+INVALID_URL = "Invalid FAQ button URL"
 
 
 def validate_title(value: str) -> None:
@@ -15,7 +16,7 @@ def validate_title(value: str) -> None:
 
 def validate_url(value: str) -> None:
     if not value or len(value) > 2048 or any(char.isspace() or ord(char) < 32 for char in value):
-        raise ValueError("Invalid FAQ button URL")
+        raise ValueError(INVALID_URL)
     try:
         url = urlsplit(value)
         if (
@@ -25,11 +26,11 @@ def validate_url(value: str) -> None:
             or url.password is not None
             or url.port == 0
         ):
-            raise ValueError("Invalid FAQ button URL")
+            raise ValueError(INVALID_URL)
         if url.scheme in {"http", "https"}:
             url.hostname.encode("idna")
-    except ValueError, UnicodeError:
-        raise ValueError("Invalid FAQ button URL") from None
+    except ValueError:
+        raise ValueError(INVALID_URL) from None
 
 
 def validate_id(value: int) -> None:
