@@ -8,6 +8,7 @@ import aiosqlite
 from sui_bot.identifiers import positive
 from sui_bot.navigation.models import NavigationUnavailable, View, ViewState
 from sui_bot.navigation.repository import bind_context
+from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.telegram.support.history import HistoryScreen
 from sui_bot.telegram.support.notices.models import ADMIN_NOTICE, NOTICE, NoticeUnavailable
 from sui_bot.telegram.support.notices.transitions import find, retire_known
@@ -62,8 +63,8 @@ class NoticeSource:
         DirectoryParams.model_validate(directory.state.params)
         async with connection.execute(
             "SELECT state_json FROM navigation_views WHERE token=? AND actor_id=? "
-            "AND requires_admin=?",
-            (directory.token, view.actor_id, administrative),
+            "AND requires_admin=? AND closed_at IS NULL AND expires_at>?",
+            (directory.token, view.actor_id, administrative, to_timestamp(now)),
         ) as cursor:
             stored = await cursor.fetchone()
         if stored is None or ViewState.model_validate_json(stored[0]) != directory.state:
