@@ -85,7 +85,7 @@ exact synthetic IDs/content before each mutation and closed the rehearsal
 card through the real Bot API. The FAQ is empty again.
 
 The local helper is
-`C:/Codex/s-ui-bot-operations/verify_faq_management.py`. It checks the fixed test
+the private operational launcher `verify_faq_management.py`. It checks the fixed test
 host, bot ID and deployment revision and drops privileges before SQL/token
 access. It does not send a forged Telegram callback to polling: Windows UI
 exercised preview/cancel/navigation; the actual domain mutation and real API

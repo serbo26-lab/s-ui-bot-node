@@ -110,7 +110,7 @@ automatic restarts and no error markers in a bounded 15-minute journal sample.
 The deployment verified the test panel process and binary were unchanged.
 
 The local operational helper is
-`C:/Codex/s-ui-bot-operations/verify_faq_editor.py`; it rejects any other test
+the private operational launcher `verify_faq_editor.py`; it rejects any other test
 deployment identity or revision and drops privileges before accessing SQL or
 the test token. This evidence does not claim mobile acceptance, production
 migration or live acceptance of the pending management actions.

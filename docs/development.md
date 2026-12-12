@@ -21,10 +21,16 @@ Pin the panel commit or release used by integration tests and record observed
 capabilities. Production is excluded from all automated test and deployment
 targets.
 
-The dedicated prototype will run on `177.202.77.234` using test bot ID
-`8770568864`. Copy its token from the user-supplied local file into a protected
-configuration location through SSH stdin. Never put the token in command-line
-arguments, Git, screenshots or documentation. Verify `getMe` before polling.
+The prototype requires an independently configured private test-bot identity
+in `SUI_BOT_TEST_BOT_ID`, matching both configuration and `getMe` before polling.
+Keep its value, host, token and acceptance records outside the repository.
+Transfer the token to protected configuration through SSH stdin; never put it
+in arguments, Git, screenshots, documentation or PR descriptions. A missing
+or mismatched test identity prevents intake.
+
+All repository examples, fixtures and tests use invented identities and
+reserved example addresses. Live evidence records the checked revision, method
+and outcome without naming the deployed host, bot, administrator or workstation.
 
 Configuration files are confined to `/etc/s-ui-node-bot` by default. Local
 development can set `SUI_BOT_CONFIG_DIRECTORY` to a trusted directory before

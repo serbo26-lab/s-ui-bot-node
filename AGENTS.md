@@ -13,6 +13,10 @@
 - Production is read-only and its bot token must not be used. Runtime work uses
   the dedicated test bot and explicitly designated test host only.
 - Keep tokens, personal data and runtime databases outside Git, logs and docs.
+- Documentation, tests, fixtures and examples use invented data only. Never copy
+  deployment IPs/domains, Telegram identities, account details or workstation
+  paths into the repository or PR descriptions. Keep live acceptance details in
+  private operational records; publish only revision, method and outcome.
 - Persist all user-facing copy in SQL. Seed resources must never overwrite
   existing, empty or deleted content. Preserve native Telegram entities.
 - Develop on branches and merge reviewed PRs only after CI and Sonar succeed.

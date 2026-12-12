@@ -1,25 +1,36 @@
 """Compose and start only the dedicated test interface."""
 
+import os
 from pathlib import Path
 
 from aiogram import Bot
+from pydantic import TypeAdapter
 
 from sui_bot.cli import initialize
 from sui_bot.config import load_settings
 from sui_bot.prototype.composition import compose
 from sui_bot.storage.database import Database
+from sui_bot.users.models import TelegramId
 
-TEST_BOT_ID = 8770568864
+
+def test_identity() -> int:
+    try:
+        return TypeAdapter(TelegramId).validate_python(int(os.environ["SUI_BOT_TEST_BOT_ID"]))
+    except KeyError, ValueError:
+        raise ValueError(
+            "A private test-bot identity must be configured before prototype intake"
+        ) from None
 
 
 async def run_prototype(config_path: Path) -> None:
     settings = load_settings(config_path)
-    if settings.telegram.expected_bot_id != TEST_BOT_ID:
+    expected_test_bot_id = test_identity()
+    if settings.telegram.expected_bot_id != expected_test_bot_id:
         raise ValueError("The interface prototype is restricted to the designated test bot")
     await initialize(config_path)
     async with Bot(settings.telegram.token().get_secret_value()) as bot:
         identity = await bot.get_me()
-        if identity.id != TEST_BOT_ID:
+        if identity.id != expected_test_bot_id:
             raise RuntimeError("Telegram returned an unexpected bot identity")
         webhook = await bot.get_webhook_info()
         if webhook.url:

@@ -77,7 +77,7 @@ entry, rollback, expired and removed features, post-finish cursors, weekly ID
 randomization and migration of a formatted unpublished FAQ preview.
 
 Runtime `d77e00c` passed its exact-head CI/Sonar and was deployed to the dedicated
-test bot on `177.202.77.234`. Real Desktop input established its actual Update
+test bot on the dedicated private test host. Real Desktop input established its actual Update
 ID, survived a service restart and populated the same unpublished preview.
 Cancel returned to the original management card, removed shared input and
 cancelled the domain draft. Published FAQ text/revision and the test panel
