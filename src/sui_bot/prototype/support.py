@@ -17,22 +17,25 @@ from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.support.controller import SupportController
 from sui_bot.telegram.support.copy import SupportCopy
 from sui_bot.telegram.support.directory import DirectoryViews
+from sui_bot.telegram.support.feature import SupportFeature
 from sui_bot.telegram.support.forms.controller import FormController
 from sui_bot.telegram.support.forms.presenter import SenderPresenter
 from sui_bot.telegram.support.forms.views import FormViews
 from sui_bot.telegram.support.history import HistoryViews
+from sui_bot.telegram.support.lifecycle import LifecycleController
 from sui_bot.telegram.support.publication.publisher import HistoryPublisher
 from sui_bot.telegram.support.publication.worker import PublicationWorker
+from sui_bot.telegram.support.search import SearchController
 
 
-def support_browser(
+def compose_support(
     bot: Bot,
     database: Database,
     settings: TelegramSettings,
     publisher: ScreenPublisher,
     locks: ActorLocks,
     inputs: InputCoordinator,
-) -> tuple[SupportController, PublicationWorker]:
+) -> SupportFeature:
     content = ContentRepository(database)
     support = SupportRepository(database)
     copy = SupportCopy(content)
@@ -71,16 +74,19 @@ def support_browser(
             administrator=True,
         )
 
-    return (
-        SupportController(
-            DirectoryViews(support, copy),
-            histories,
-            publisher,
-            locks,
-            settings.is_administrator,
-            settings.is_administrator,
-            restore,
-            forms,
-        ),
+    browser = SupportController(
+        DirectoryViews(support, copy),
+        histories,
+        publisher,
+        locks,
+        settings.is_administrator,
+        settings.is_administrator,
+        restore,
+        forms,
+    )
+    return SupportFeature(
+        browser,
         PublicationWorker(histories, before_tick=sender.tick),
+        SearchController(browser, inputs),
+        LifecycleController(browser),
     )

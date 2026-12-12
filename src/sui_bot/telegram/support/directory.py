@@ -43,7 +43,18 @@ class DirectoryViews:
             filters.append(ScreenButton(label, action))
         rows.extend((tuple(filters[:2]), tuple(filters[2:])))
         actions["refresh"] = {}
-        rows.append((ScreenButton(await self.copy.text("support.refresh"), "refresh"),))
+        actions["search"] = {}
+        rows.append(
+            (
+                ScreenButton(await self.copy.text("support.search.button"), "search"),
+                ScreenButton(await self.copy.text("support.refresh"), "refresh"),
+            )
+        )
+        if params.query is not None:
+            actions["clear_search"] = {}
+            rows.append(
+                (ScreenButton(await self.copy.text("support.search.clear"), "clear_search"),)
+            )
         if page.next_position is not None:
             cursor = Cursor.from_position(page.next_position)
             actions["next"] = {"after": cursor.model_dump(mode="json")}

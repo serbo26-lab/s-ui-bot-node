@@ -134,6 +134,15 @@ class HistoryViews:
         if actor.administrator:
             actions["note"] = {}
             rows.append((ScreenButton(await self.copy.text("support.input.note_button"), "note"),))
+        lifecycle = "reopen_ticket" if current.status == "closed" else "close_ticket"
+        actions[lifecycle] = {}
+        rows.append(
+            (
+                ScreenButton(
+                    await self.copy.text("support.lifecycle.button." + lifecycle), lifecycle
+                ),
+            )
+        )
         if selected and (snapshot.has_older or len(selected) < len(snapshot.messages)):
             actions["older"] = {"before": selected[0].id}
             rows.append((ScreenButton(await self.copy.text("support.history.older"), "older"),))

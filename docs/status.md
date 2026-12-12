@@ -669,3 +669,23 @@ The remaining PR changes record this evidence only. Exact final CI/Sonar remain
 required before merge. Search, lifecycle UI, counterpart delivery, source-input
 cleanup and complete support acceptance are still pending. Overall verified
 progress stays at 56%.
+
+PR #27 merged at `69f93f5` after final head `2a87a2c` passed both required
+checks, an OK quality gate and zero unresolved findings. Its code is identical
+to the live-tested `f76690b`; the final commit records acceptance only.
+
+## Support search and lifecycle in progress
+
+Branch `feat/support-search-lifecycle` starts from `69f93f5`. Search reuses the
+shared coordinator and current directory predicates. Close/reopen controls
+require a revision-bound confirmation and restore the existing complete history.
+See [support-navigation.md](support-navigation.md) for semantics. Initial strict
+typing and lint pass; dispatcher regressions are running. No new revision is
+deployed and overall progress remains 56%.
+
+Initial integration passed 74 dispatcher/input/form regressions. The final
+focused set passed 44 search/lifecycle/presentation cases, including exact query
+return paths, invalid input, owner isolation, restart, confirmation cancellation,
+stale revision, duplicate callbacks, current role revocation, actual reopen
+cooldown and the one-active-ticket rule. Ruff, formatting and strict mypy pass.
+Required final CI/Sonar and live navigation acceptance remain pending.
