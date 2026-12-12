@@ -43,6 +43,14 @@ An explicit new choice does not recover an unknown send by resending it. The
 stored publication and its uncertainty rules remain authoritative. API and
 Desktop acceptance do not establish mobile rendering compatibility.
 
+Dedicated runtime `6e0aef7` passed the ordinary-view API/Desktop rehearsal with
+existing synthetic media. The ordinary choice survived a real restart, earlier
+and latest paging, and returned to a compact card in its confirmed footer.
+Returning to the exact filtered list cleaned ordinary companions. Owner history
+excluded internal notes. Original history and FAQ rows were unchanged; no panel
+or production resources were changed. Android/iOS rendering and media playback
+were not part of this acceptance.
+
 Completion requires the actual current binding and a complete primary or footer
 control job. The application supplies the current actor and role. Exact accessible
 public `(message_id, content_revision)` candidates are recorded in the same commit

@@ -729,3 +729,12 @@ reply and unknown sends. The preceding combined run passed 48 other scenarios;
 its long-page test now waits for the actual worker and cleanup completion.
 Formatting, Ruff and strict mypy pass. Final CI/Sonar and live acceptance remain
 required. Overall verified progress stays at 56%.
+
+PR #30 runtime `6e0aef7` passed full Python quality CI, SonarCloud, an OK gate
+and zero unresolved findings before dedicated deployment. API/Desktop acceptance
+showed complete ordinary media history, preserved ordinary paging after a real
+service restart, returned to the latest page and compact view, and restored the
+exact filtered directory. Owner scope excluded private notes. Original history
+and FAQ rows were unchanged. Initial deployment had zero automatic restarts and
+the test panel was unchanged. Mobile acceptance is still unverified. Final
+documentation checks remain required; overall verified progress remains 56%.
