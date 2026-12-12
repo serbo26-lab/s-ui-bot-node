@@ -83,7 +83,7 @@ def album(parts: tuple[Attachment, ...]) -> Payload:
     )
 
 
-def decode_album(raw: str, fallback: RichText) -> tuple[Attachment, ...]:
+def decode_album(raw: str, fallback: RichText) -> list[Attachment]:
     try:
         value = json.loads(raw)
         if isinstance(value, dict):
@@ -93,10 +93,10 @@ def decode_album(raw: str, fallback: RichText) -> tuple[Attachment, ...]:
             value = value.get("items")
         if not isinstance(value, list) or not 1 <= len(value) <= 10:
             raise MediaUnavailable()
-        return tuple(
+        return [
             StoredPart.model_validate(item).part(fallback if index == 0 else RichText(""))
             for index, item in enumerate(value)
-        )
+        ]
     except ValueError, KeyError, TypeError:
         raise MediaUnavailable() from None
 
@@ -107,15 +107,15 @@ def stored_media(
     file_id: str | None,
     file_name: str | None = None,
     mime_type: str | None = None,
-) -> tuple[Attachment, ...]:
+) -> list[Attachment]:
     if content_type == "text":
-        return ()
+        return []
     if not file_id:
         raise MediaUnavailable()
     if content_type in {"album", "media_group"}:
         return decode_album(file_id, body)
     try:
-        return (
+        return [
             StoredPart.model_validate(
                 {
                     "type": content_type,
@@ -124,6 +124,6 @@ def stored_media(
                     "mime_type": mime_type,
                 }
             ).part(body),
-        )
+        ]
     except ValidationError:
         raise MediaUnavailable() from None

@@ -145,11 +145,12 @@ def test_supported_attachments_retain_file_metadata_and_native_caption(kind, att
 
 
 def test_absent_caption_is_empty_but_text_input_requires_actual_text():
-    assert message_text(message(), caption=True) == RichText("")
+    empty = message()
+    assert message_text(empty, caption=True) == RichText("")
     with pytest.raises(ValueError):
-        message_text(message())
+        message_text(empty)
     with pytest.raises(UnsupportedMessage):
-        support_message(message())
+        support_message(empty)
 
 
 def test_animation_is_not_misclassified_as_a_document():
@@ -174,7 +175,7 @@ def test_new_album_preserves_every_caption_in_order_including_identical_captions
     )
     assert payload.content_type == "album"
     assert json.loads(payload.file_id)["version"] == 2
-    assert stored_media("album", payload.body, payload.file_id) == parts
+    assert stored_media("album", payload.body, payload.file_id) == list(parts)
     assert "first-photo" not in repr(parts[0])
 
 
@@ -199,7 +200,7 @@ def test_single_stored_attachment_retains_known_and_unknown_metadata(kind):
     assert result[0].caption == BODY
     assert result[0].file_name == "fixture.bin"
     assert result[0].mime_type == "application/octet-stream"
-    assert stored_media("text", BODY, None) == ()
+    assert stored_media("text", BODY, None) == []
 
 
 @pytest.mark.parametrize(
