@@ -20,10 +20,9 @@ class SupportClosure:
         self.support, self.clock, self.limit = support, clock, limit
         self.next_run: datetime | None = None
 
-    async def tick(self) -> bool:
+    async def tick(self) -> None:
         now = self.clock()
         if self.next_run is not None and now < self.next_run:
-            return True
+            return
         self.next_run = now + timedelta(seconds=30)
         await self.support.auto_close(now=now, limit=self.limit)
-        return True

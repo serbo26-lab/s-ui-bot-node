@@ -16,7 +16,7 @@ class PublicationWorker:
         publisher: HistoryPublisher,
         *,
         before_tick: Callable[[], Awaitable[bool]] | None = None,
-        maintenance: Callable[[], Awaitable[bool]] | None = None,
+        maintenance: Callable[[], Awaitable[None]] | None = None,
     ) -> None:
         self.publisher = publisher
         self.before_tick = before_tick

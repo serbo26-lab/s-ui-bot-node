@@ -131,7 +131,7 @@ async def test_bounded_batches_continue_on_later_ticks_and_restart_does_not_dupl
     await runtime.worker.cycle()
     assert [row[0] for row in await closures(runtime)] == identifiers
     restart = SupportClosure(runtime.support, clock=lambda: runtime.clock.now)
-    assert await restart.tick()
+    await restart.tick()
     assert [row[0] for row in await closures(runtime)] == identifiers
 
 
@@ -139,7 +139,7 @@ async def test_overlapping_closure_workers_commit_each_system_message_and_intent
     identifier = await waiting(runtime)
     now = NOW + timedelta(hours=48)
     first, second = [SupportClosure(runtime.support, clock=lambda: now) for _ in range(2)]
-    assert await asyncio.gather(first.tick(), second.tick()) == [True, True]
+    await asyncio.gather(first.tick(), second.tick())
     assert await closures(runtime) == [(identifier, "owner", "auto_close")]
     assert len(await runtime.support.history(Actor(100), identifier)) == 3
 
