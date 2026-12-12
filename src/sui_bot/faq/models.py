@@ -57,3 +57,13 @@ class Page:
     total_children: int
     page_index: int
     revision: int
+
+
+@dataclass(frozen=True)
+class EntrySettings:
+    entry: Entry
+    revision: int
+    visible: bool
+    branch_size: int
+    can_move_up: bool
+    can_move_down: bool

@@ -15,8 +15,11 @@ from sui_bot.storage.database import Database
 from sui_bot.telegram.faq.controller import FaqController
 from sui_bot.telegram.faq.editing.controller import AdminFaqController
 from sui_bot.telegram.faq.editing.draft_views import DraftViews
-from sui_bot.telegram.faq.editing.params import DRAFT, HOME, MANAGE
+from sui_bot.telegram.faq.editing.params import CONFIRM, DRAFT, HOME, MANAGE, SETTINGS
 from sui_bot.telegram.faq.editing.router import router as admin_faq_router
+from sui_bot.telegram.faq.editing.screens import AdminFaqScreens
+from sui_bot.telegram.faq.editing.tree_actions import TreeActions
+from sui_bot.telegram.faq.editing.tree_views import TreeViews
 from sui_bot.telegram.faq.editing.views import ManagementViews
 from sui_bot.telegram.faq.router import router as faq_router
 from sui_bot.telegram.faq.views import FAQ_VIEW, FaqViews
@@ -52,17 +55,19 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
         locks,
         settings.is_administrator,
     )
-    admin = AdminFaqController(
+    screens = AdminFaqScreens(
         ManagementViews(FaqRepository(database), copy.repository),
-        DraftViews(copy.repository),
-        edits,
+        TreeViews(FaqRepository(database), copy.repository),
         publisher,
-        locks,
         settings.is_administrator,
     )
+    admin = AdminFaqController(screens, DraftViews(copy.repository), edits, locks)
+    tree = TreeActions(screens)
     navigation.register(FAQ_VIEW, faq.act)
     for route in (HOME, MANAGE, DRAFT):
         navigation.register(route, admin.act, requires_admin=True)
+    for route in (SETTINGS, CONFIRM):
+        navigation.register(route, tree.act, requires_admin=True)
     dispatcher.message.outer_middleware(
         InputExitMiddleware(
             copy.repository,

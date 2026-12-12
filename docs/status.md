@@ -125,12 +125,13 @@ zero open issues. Runtime remains the tested `e139bf2`; later changes were docs.
 
 ## Next application work
 
-Introduce reusable, durable navigation before wiring shared components into
-customer/catalog and content-editor flows. Preserve the actor, source entity,
-page/filter/search and return destination across restart and stale clicks.
-Keep the current prototype and all commercial mutations separate until those
-use cases and the panel operation API are accepted. Do not start a second
-polling process with the same test token. Production remains frozen.
+Complete FAQ management and actual feature-route wiring, then introduce the
+customer/catalog scenarios using the merged registry and shared navigation.
+The versioned panel API is still absent at refreshed reference `5aceb16`;
+its required implementation needs a separate panel PR before live entitlement
+tests. Keep synthetic commerce separate until those use cases and the panel
+operation API are accepted. Do not start a second polling process with the
+same test token. Production remains frozen.
 
 ## Concurrent initialization correction
 
@@ -255,3 +256,21 @@ automatic restarts; the bounded 15-minute journal check found zero error
 markers. Deployment verified the panel process and binary were unchanged.
 This completes one additional support/content/admin point: progress is 55%.
 Final documentation still requires exact-head checks before PR #11 merges.
+
+PR #11 merged at `4eaab47` after final head `30eb42c` passed both required
+checks with zero unresolved Sonar findings. Runtime remains the accepted
+`d9aa922`; subsequent changes in that PR were documentation only.
+
+## FAQ visibility, ordering and deletion
+
+`feat/faq-management` adds section settings, explicit visibility, adjacent
+ordering and distinct branch-delete/root-clear previews. All FAQ workflows
+share administrative publication and return handling. The application tests
+now reuse one isolated Telegram/SQLite harness. No migration or infrastructure
+change is required. Acceptance details are in faq-management.md.
+Progress remains 55% until exact-head checks and live rehearsal complete.
+
+Local verification: 284 tests passed at 97.14% statement/branch coverage,
+including twelve management integration cases and twelve metadata cases.
+Ruff and strict mypy pass. The final callback state omits unused ordering
+arguments; direction is fixed by the registered adjacent-move action.

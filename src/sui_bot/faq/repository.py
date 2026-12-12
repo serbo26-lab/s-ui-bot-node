@@ -4,7 +4,7 @@ from datetime import datetime
 
 from sui_bot.content.models import RichText
 from sui_bot.faq import writes
-from sui_bot.faq.models import Entry, EntryDraft, FaqUnavailable, Page
+from sui_bot.faq.models import Entry, EntryDraft, EntrySettings, FaqUnavailable, Page
 from sui_bot.faq.queries import (
     BRANCH,
     ENTRY_SELECT,
@@ -30,6 +30,67 @@ class FaqRepository:
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
             return await get_entry(connection, entry_id, hidden=hidden)
+
+    async def settings(self, entry_id: int) -> EntrySettings:
+        async with self.database.connect() as connection:
+            await connection.execute("BEGIN")
+            entry = await get_entry(connection, entry_id, hidden=True)
+            visible = True
+            try:
+                await get_entry(connection, entry_id)
+            except FaqUnavailable:
+                visible = False
+            identifiers = (
+                await writes.sibling_ids(connection, entry.parent_id)
+                if entry.parent_id is not None
+                else [entry.id]
+            )
+            index = identifiers.index(entry.id)
+            async with connection.execute(
+                BRANCH + "SELECT COUNT(*) FROM branch", (entry_id,)
+            ) as cursor:
+                row = await cursor.fetchone()
+            if row is None:
+                raise RuntimeError("FAQ branch count is unavailable")
+            return EntrySettings(
+                entry,
+                await revision(connection),
+                visible,
+                int(row[0]),
+                entry.parent_id is not None and index > 0,
+                entry.parent_id is not None and index < len(identifiers) - 1,
+            )
+
+    async def set_enabled(
+        self, entry_id: int, enabled: bool, *, expected_revision: int, now: datetime
+    ) -> None:
+        validate_id(entry_id)
+        if entry_id == 0 or type(enabled) is not bool:
+            raise ValueError("An explicit visibility is required for a non-root FAQ entry")
+        async with changing(self.database, expected_revision) as connection:
+            await get_entry(connection, entry_id, hidden=True)
+            await connection.execute(
+                "UPDATE faq_entries SET enabled=?,updated_at=? WHERE id=?",
+                (enabled, to_timestamp(now), entry_id),
+            )
+
+    async def shift(
+        self, entry_id: int, offset: int, *, expected_revision: int, now: datetime
+    ) -> None:
+        validate_id(entry_id)
+        if entry_id == 0 or type(offset) is not int or offset not in {-1, 1}:
+            raise ValueError("FAQ shift requires a non-root entry and an adjacent direction")
+        async with changing(self.database, expected_revision) as connection:
+            entry = await get_entry(connection, entry_id, hidden=True)
+            if entry.parent_id is None:
+                raise ValueError("A movable FAQ entry requires a parent")
+            identifiers = await writes.sibling_ids(connection, entry.parent_id)
+            index = identifiers.index(entry_id)
+            target = index + offset
+            if not 0 <= target < len(identifiers):
+                raise ValueError("The FAQ entry is already at the list boundary")
+            identifiers[index], identifiers[target] = identifiers[target], identifiers[index]
+            await writes.set_order(connection, identifiers, to_timestamp(now))
 
     async def page(
         self,
@@ -108,13 +169,7 @@ class FaqRepository:
                 actual = [row[0] for row in await cursor.fetchall()]
             if sorted(ordered_ids) != actual:
                 raise ValueError("FAQ ordering must name each current child exactly once")
-            await connection.executemany(
-                "UPDATE faq_entries SET sort_order=?,updated_at=? WHERE id=?",
-                (
-                    (index * 10, timestamp, identifier)
-                    for index, identifier in enumerate(ordered_ids)
-                ),
-            )
+            await writes.set_order(connection, ordered_ids, timestamp)
 
     async def delete(self, entry_id: int, *, expected_revision: int) -> int:
         validate_id(entry_id)

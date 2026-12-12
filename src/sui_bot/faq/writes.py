@@ -83,3 +83,19 @@ async def set_root(connection: aiosqlite.Connection, body: RichText, timestamp: 
         (body.text, encode_entities(body)),
     )
     await connection.execute("UPDATE faq_entries SET updated_at=? WHERE id=0", (timestamp,))
+
+
+async def sibling_ids(connection: aiosqlite.Connection, parent_id: int) -> list[int]:
+    async with connection.execute(
+        "SELECT id FROM faq_entries WHERE parent_id=? ORDER BY sort_order,id", (parent_id,)
+    ) as cursor:
+        return [row[0] for row in await cursor.fetchall()]
+
+
+async def set_order(
+    connection: aiosqlite.Connection, identifiers: tuple[int, ...] | list[int], timestamp: int
+) -> None:
+    await connection.executemany(
+        "UPDATE faq_entries SET sort_order=?,updated_at=? WHERE id=?",
+        ((index * 10, timestamp, identifier) for index, identifier in enumerate(identifiers)),
+    )

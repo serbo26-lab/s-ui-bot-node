@@ -3,6 +3,7 @@
 from pydantic import JsonValue
 
 from sui_bot.content.models import RichText
+from sui_bot.content.rendering import render
 from sui_bot.content.repository import ContentRepository
 from sui_bot.faq.models import Entry
 from sui_bot.faq.repository import FaqRepository
@@ -45,7 +46,12 @@ class ManagementViews:
         for entry in page.children:
             action = "open_" + str(entry.id)
             actions[action] = {"entry_id": entry.id}
-            rows.append((ScreenButton(entry.title, action),))
+            label = entry.title
+            if not entry.enabled:
+                label = render(
+                    await self.content.get("faq.manage.hidden_label"), {"title": entry.title}
+                ).text
+            rows.append((ScreenButton(label, action),))
         for name in self._entry_actions(page.entry):
             actions[name] = {}
             rows.append((ScreenButton(await self.label("faq.edit." + name), name),))
@@ -73,6 +79,6 @@ class ManagementViews:
     @staticmethod
     def _entry_actions(entry: Entry) -> list[str]:
         if entry.url is not None:
-            return ["title", "url", "refresh"]
+            return ["title", "url", "settings", "refresh"]
         prefix = ["title"] if entry.id else []
-        return prefix + ["body", "add_page", "add_link", "refresh"]
+        return prefix + ["body", "add_page", "add_link", "settings", "refresh"]
