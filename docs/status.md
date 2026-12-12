@@ -15,7 +15,7 @@ ready for production.
 | Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
 | Customer/catalog/subscription scenarios | 10% | Customer registry merged; runtime flows pending |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
-| Support, content and administrative scenarios | 10% | Shared content delivery verified; editors and application flows pending |
+| Support, content and administrative scenarios | 10% | 1 point: SQL FAQ browsing verified; editing/support/admin flows pending |
 | Migration rehearsal and complete test-host acceptance | 10% | Not started |
 
 Verified discovery: the bot repository starts at `fc1bed6`, the panel reference
@@ -29,9 +29,11 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
-Overall verified progress: 53%; prototype API/Desktop and dark-theme checks are recorded.
+Overall verified progress: 54%; prototype checks and the first SQL FAQ browsing flow are recorded.
 Thirteen of the prototype's fifteen percentage points have evidence. Mobile
 and larger-text checks retain the remaining two points.
+One of the ten support/content/admin points is now verified for user FAQ
+browsing. Its administrator editor and other application flows remain pending.
 
 PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
 with zero unresolved findings. Main requires `Python quality` and
@@ -171,3 +173,28 @@ Local checks: 198 tests pass, including 47 FAQ cases; coverage is 99.09%.
 Ruff and strict mypy pass. A 1,100-level tree is read/deleted successfully.
 The user browser, administrator editor and live acceptance are pending.
 Percentage remains 53% until a complete application flow is verified.
+
+PR #8 merged at `8a86208` after final head `4c4594a` passed CI and Sonar with
+zero open issues. Its tree/domain operations remain separate from polling UI.
+
+## FAQ browser checkpoint
+
+`feat/faq-browser` wires the real SQL FAQ menu into the dedicated test runtime.
+It adopts shared message publication and actor serialization, edits cards in
+place and retains text, child-list and origin context. The external-origin
+restorer is defined and behavior-tested; the real subscription feature and
+administrator editor remain pending. Existing prototype help is explicitly
+synthetic and is not used as a fallback by this browser.
+
+Local suite: 221 tests passed, including 23 new browser/publication cases;
+coverage was 99.03%. Further display refactoring reuses one pagination helper.
+Ruff and strict mypy pass. Final CI/Sonar and live API/Desktop acceptance are
+required before this browser PR merges. Production remains untouched.
+
+Live head `b8056cd` passed CI and Sonar with zero open issues and was deployed
+only on the test host. Desktop verified empty state, nested pages, pagination,
+formatting, root return and Back after a real service restart. The same message
+ID was retained through transitions. The real API deleted both test cards and
+their old references no longer resolve. Fixture IDs/revision were checked before
+cleanup; the FAQ is empty again. Full evidence and limitations are in
+faq-browser.md. Final documentation still requires its own checks before merge.

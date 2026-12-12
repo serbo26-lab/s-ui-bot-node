@@ -10,6 +10,7 @@ from aiogram.types import (
     InputRichBlockSectionHeading,
     InputRichBlockUnion,
     InputRichMessage,
+    Message,
     MessageEntity,
     ReplyKeyboardMarkup,
     RichMessageButton,
@@ -23,19 +24,22 @@ Markup = InlineKeyboardMarkup | ReplyKeyboardMarkup
 
 async def send_text(
     bot: Bot, chat_id: int, value: RichText, *, reply_markup: Markup | None = None
-) -> None:
+) -> list[Message]:
     chunks = split(value)
+    sent = []
     for index, chunk in enumerate(chunks):
-        await bot.send_message(
+        message = await bot.send_message(
             chat_id,
             chunk.text,
             entities=[MessageEntity.model_validate(entity.to_dict()) for entity in chunk.entities],
             parse_mode=None,
             reply_markup=reply_markup if index == len(chunks) - 1 else None,
         )
+        sent.append(message)
+    return sent
 
 
-def _document_text(title: RichText, body: RichText) -> RichText:
+def document_text(title: RichText, body: RichText) -> RichText:
     separator = "\n\n" if title.text and body.text else ""
     shift = utf16_length(title.text + separator)
     entities = title.entities
@@ -48,6 +52,17 @@ def _document_text(title: RichText, body: RichText) -> RichText:
     return RichText(title.text + separator + body.text, entities)
 
 
+def native_document(title: RichText, body: RichText) -> InputRichMessage | None:
+    if title.entities or body.entities or utf16_length(document_text(title, body).text) > 4096:
+        return None
+    blocks: list[InputRichBlockUnion] = []
+    if title.text:
+        blocks.append(InputRichBlockSectionHeading(text=title.text, size=1))
+    if body.text:
+        blocks.append(InputRichBlockParagraph(text=body.text))
+    return InputRichMessage(blocks=blocks)
+
+
 async def send_document(
     bot: Bot,
     chat_id: int,
@@ -55,18 +70,15 @@ async def send_document(
     body: RichText,
     *,
     actions: tuple[tuple[str, str], ...] = (),
-) -> None:
-    value = _document_text(title, body)
+) -> list[Message]:
+    value = document_text(title, body)
     if not value.text:
-        return
-    if not title.entities and not body.entities and utf16_length(value.text) <= 4096:
-        blocks: list[InputRichBlockUnion] = []
-        if title.text:
-            blocks.append(InputRichBlockSectionHeading(text=title.text, size=1))
-        if body.text:
-            blocks.append(InputRichBlockParagraph(text=body.text))
+        return []
+    native = native_document(title, body)
+    if native is not None:
         if actions:
-            blocks.append(
+            assert native.blocks is not None
+            native.blocks.append(
                 InputRichBlockButtons(
                     buttons=[
                         RichMessageButton(text=text, callback_data=data) for text, data in actions
@@ -74,8 +86,8 @@ async def send_document(
                 )
             )
         try:
-            await bot.send_rich_message(chat_id, rich_message=InputRichMessage(blocks=blocks))
-            return
+            message = await bot.send_rich_message(chat_id, rich_message=native)
+            return [message]
         except TelegramBadRequest:
             pass
     markup = (
@@ -87,4 +99,35 @@ async def send_document(
         if actions
         else None
     )
-    await send_text(bot, chat_id, value, reply_markup=markup)
+    return await send_text(bot, chat_id, value, reply_markup=markup)
+
+
+async def edit_document(
+    bot: Bot, chat_id: int, message_id: int, title: RichText, body: RichText
+) -> None:
+    value = document_text(title, body)
+    if not value.text or utf16_length(value.text) > 4096:
+        raise ValueError("An editable card must have 1..4096 UTF-16 units")
+    empty = InlineKeyboardMarkup(inline_keyboard=[])
+    native = native_document(title, body)
+    if native is not None:
+        try:
+            await bot.edit_message_text(
+                chat_id=chat_id, message_id=message_id, rich_message=native, reply_markup=empty
+            )
+            return
+        except TelegramBadRequest as error:
+            if "message is not modified" in error.message:
+                return
+    try:
+        await bot.edit_message_text(
+            chat_id=chat_id,
+            message_id=message_id,
+            text=value.text,
+            entities=[MessageEntity.model_validate(entity.to_dict()) for entity in value.entities],
+            parse_mode=None,
+            reply_markup=empty,
+        )
+    except TelegramBadRequest as error:
+        if "message is not modified" not in error.message:
+            raise
