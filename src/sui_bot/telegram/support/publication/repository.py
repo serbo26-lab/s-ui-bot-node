@@ -18,6 +18,7 @@ from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.support import display
 from sui_bot.support.models import Actor, Displayed
 from sui_bot.support.queries import ticket
+from sui_bot.telegram import screen_receipts
 from sui_bot.telegram.delivery import store
 from sui_bot.telegram.delivery.models import Job
 from sui_bot.telegram.delivery.requests import freeze
@@ -253,6 +254,7 @@ class PresentationRepository:
                     frame.subject_hash,
                 ),
             )
+            await screen_receipts.begin(connection, view, message_id, now)
             if source is not None:
                 await source.link(connection, view, message_id, now)
             return from_row(await find(connection, view.token))
@@ -354,6 +356,7 @@ class PresentationRepository:
                 ),
             )
             await artifacts.collect(connection, await find(connection, view.token), complete=True)
+            await screen_receipts.confirmed_history(connection, view.token, now)
             await sender_intents.complete(connection, view.token, now)
             await notice_source.complete(connection, view.token, now)
             await original_cleanup.queue(connection, view.token, now)

@@ -14,8 +14,8 @@ from aiogram.exceptions import (
     TelegramRetryAfter,
     TelegramServerError,
 )
-from aiogram.types import Message
 
+from sui_bot.telegram.confirmations import known_message
 from sui_bot.telegram.delivery.models import Claim, Job, Phase
 from sui_bot.telegram.delivery.repository import DeliveryRepository
 from sui_bot.telegram.delivery.requests import FIXED_TARGET, fixed_message_id, thaw
@@ -115,17 +115,14 @@ class DeliveryRunner:
             await self.repository.finish(claim, "failed", "bad_request", not_before=self.clock())
 
     async def _confirmed(self, claim: Claim, result: Any) -> None:
-        message_id: int | None = None
-        if isinstance(result, Message) and result.chat.id == claim.recipient_id:
-            message_id = result.message_id
-            if claim.request_name in FIXED_TARGET and message_id != fixed_message_id(
-                claim.request_name, claim.request_json, claim.recipient_id
-            ):
-                message_id = None
-        elif claim.request_name == "deleteMessage" and result is True:
-            message_id = fixed_message_id(
-                claim.request_name, claim.request_json, claim.recipient_id
-            )
+        expected = (
+            fixed_message_id(claim.request_name, claim.request_json, claim.recipient_id)
+            if claim.request_name in FIXED_TARGET
+            else None
+        )
+        message_id = known_message(result, claim.recipient_id, expected=expected)
+        if claim.request_name == "deleteMessage" and result is True:
+            message_id = expected
         if message_id is None or message_id <= 0:
             await self._uncertain(claim)
             return

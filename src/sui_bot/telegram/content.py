@@ -18,6 +18,7 @@ from aiogram.types import (
 
 from sui_bot.content.models import Entity, RichText, utf16_length
 from sui_bot.content.splitting import split
+from sui_bot.telegram.confirmations import require_message
 
 Markup = InlineKeyboardMarkup | ReplyKeyboardMarkup
 
@@ -112,15 +113,16 @@ async def edit_document(
     native = native_document(title, body)
     if native is not None:
         try:
-            await bot.edit_message_text(
+            confirmed = await bot.edit_message_text(
                 chat_id=chat_id, message_id=message_id, rich_message=native, reply_markup=empty
             )
+            require_message(confirmed, chat_id, message_id)
             return
         except TelegramBadRequest as error:
             if "message is not modified" in error.message:
                 return
     try:
-        await bot.edit_message_text(
+        confirmed = await bot.edit_message_text(
             chat_id=chat_id,
             message_id=message_id,
             text=value.text,
@@ -128,6 +130,7 @@ async def edit_document(
             parse_mode=None,
             reply_markup=empty,
         )
+        require_message(confirmed, chat_id, message_id)
     except TelegramBadRequest as error:
         if "message is not modified" not in error.message:
             raise

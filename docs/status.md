@@ -956,3 +956,33 @@ point for original-input ownership/proof/cleanup, bringing overall progress to
 59%. Live album/topic cleanup, mobile and independent-account acceptance remain
 explicitly unverified. Shared profile/catalog/payment/admin scenarios and
 migration remain required. Production and its token are unchanged.
+
+PR #34 merged at `d1f4113` after final documentation head `d43aa5c` passed
+Python quality CI, SonarCloud, an OK gate and zero unresolved findings. The live
+runtime remains `5362ce6` / schema 15.
+
+## Shared profile preparation
+
+Review of the actual profile entry identified an ownership dependency: replacing
+an ordinary multi-message history with a compact profile must not clean its
+companions before positive body/control delivery. Branch
+`feat/screen-replacement-receipts` implements the shared compact-screen receipt
+and carried source ownership in candidate migration 16. Current binding and
+chat/message acknowledgements are checked, using common target validation with
+the delivery runner. Focused and existing-screen regressions are running.
+Migration 16 is undeployed; profile implementation and final checks remain
+pending. Verified progress stays at 59%.
+
+The initial compact/FAQ/history/delivery compatibility set passed 106 cases.
+Two earlier FAQ unit mocks returned a boolean or an unconfigured mock for a
+private edit; they now acknowledge the requested actual synthetic message.
+Mixed compact/history ownership and held-delete scheduling were then added and
+their focused regressions are running. Both publisher types share one source
+lineage boundary. Current runtime and migrations 1–15 remain unchanged.
+
+Mixed replacement, expired held-lease recovery and pre-limit cleanup fairness
+passed a 33-case focused set. Schema-15 pending ownership upgrade, compact
+replacement, customer migration and WAL compatibility passed 45 cases. Existing
+pending work retains explicit source references and timestamps without a false
+completion. Formatting, Ruff and strict typing pass; full CI/Sonar and dedicated
+acceptance remain pending. The profile itself is still unimplemented.
