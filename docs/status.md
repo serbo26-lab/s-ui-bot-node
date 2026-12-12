@@ -156,4 +156,18 @@ Local verification: 151 tests passed, including 35 navigation cases; overall
 statement/branch coverage 99.60%. Ruff and strict mypy pass. An added regression
 first reproduced acceptance of an earlier button after editing its message;
 the current-message binding now rejects it without losing Back context.
-PR checks pending.
+PR #7 merged at `9c537c6` after final head `9f028e2` passed CI and Sonar
+with zero open issues. Runtime adoption remains application work.
+
+## FAQ tree checkpoint
+
+`feat/faq-tree` implements the SQL FAQ tree, shared text/entity serialization,
+stable route assignments, ancestor visibility and transactional editing,
+reordering, branch deletion and clear. Migration 4 leaves an empty FAQ on new
+installs and preserves earlier schema checksums. No production data was read
+or imported. The schema-3 upgrade retains existing content and navigation.
+
+Local checks: 198 tests pass, including 47 FAQ cases; coverage is 99.09%.
+Ruff and strict mypy pass. A 1,100-level tree is read/deleted successfully.
+The user browser, administrator editor and live acceptance are pending.
+Percentage remains 53% until a complete application flow is verified.
