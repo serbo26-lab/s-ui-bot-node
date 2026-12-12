@@ -5,7 +5,13 @@ import json
 
 import aiosqlite
 
-from sui_bot.support.models import Actor, Payload, Receipt, TicketConflict
+from sui_bot.support.models import Actor, Payload, Receipt, TicketConflict, positive
+
+
+def telegram_source(chat_id: int, message_id: int) -> str:
+    positive(chat_id)
+    positive(message_id)
+    return f"telegram:{chat_id}:{message_id}"
 
 
 def request_hash(

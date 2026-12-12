@@ -83,3 +83,13 @@ Cancel returned to the original management card, removed shared input and
 cancelled the domain draft. Published FAQ text/revision and the test panel
 process remained unchanged. This is Desktop/restart evidence, not a mobile or
 support workflow acceptance claim.
+
+## Support adoption
+
+The support form adapter uses the same coordinator for topic, message and
+cancellation transitions; see [support-input.md](support-input.md). Saving one
+explicit reply finishes input with its posting and presentation intents in the
+same commit. Invalid input rolls back attempted domain writes before retaining
+the prompt. Its polling handlers remain pending. Bound late album parts use
+their durable original-message binding before generic input routing and must
+not consume or cancel a newer feature's context.

@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 
 from sui_bot.support.models import Actor, positive
+from sui_bot.support.receipts import telegram_source
 
 
 @dataclass(frozen=True)
@@ -27,7 +28,7 @@ class AlbumSource:
 
     @property
     def key(self) -> str:
-        return f"telegram:{self.chat_id}:{self.message_id}"
+        return telegram_source(self.chat_id, self.message_id)
 
     def group_key(self, actor: Actor) -> tuple[int, int, str]:
         self.authorize(actor)
