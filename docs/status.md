@@ -13,7 +13,7 @@ ready for production.
 | Modular foundation, SQL content and validated configuration | 10% | Merged and verified |
 | CI, coverage and successful Sonar quality gate | 10% | CI and Sonar successful; required on main |
 | Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
-| Customer/catalog/subscription scenarios | 10% | 2 points: customer identity and administrative draft metadata verified; periods, publication, subscription and customer sales flows pending |
+| Customer/catalog/subscription scenarios | 10% | 3 points: customer identity, draft metadata and independent period editing verified; publication, subscription and customer sales flows pending |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
 | Support, content and administrative scenarios | 10% | 6 points: SQL FAQ management, core support, counterpart notifications and original-input cleanup verified; remaining administration and broader acceptance pending |
 | Migration rehearsal and complete test-host acceptance | 10% | Not started |
@@ -28,8 +28,9 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
-Overall verified progress: 60%; prototype, SQL FAQ management, core support with
-notices and cleanup, customer identity and administrative catalog metadata are recorded.
+Overall verified progress: 61%; prototype, SQL FAQ management, core support with
+notices and cleanup, customer identity, draft metadata and independent period
+editing are recorded.
 Thirteen of the prototype's fifteen percentage points have evidence. Mobile
 and larger-text checks retain the remaining two points.
 Six of the ten support/content/admin points are verified: three for user FAQ
@@ -38,9 +39,9 @@ for core support navigation/input/history; one for counterpart delivery and
 runtime closure; and one for original-input ownership, proof and cleanup.
 Remaining administration, independent account/client acceptance and the other
 product scenarios remain pending.
-Two customer/catalog points are verified: one for stable customer identity and
-one for the complete hidden-draft metadata scenario. This does not credit period
-editing, publication, purchases or technical subscription operations.
+Three customer/catalog points are verified: one for stable customer identity,
+one for hidden-draft metadata and one for independent draft-period editing.
+This does not credit publication, purchases or technical subscription operations.
 
 PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
 with zero unresolved findings. Main requires `Python quality` and
@@ -1188,3 +1189,26 @@ conflict, preserved siblings, exact page return and post-commit display failure.
 Ruff and strict typing pass across 227 source files. A private online schema-18
 snapshot passed integrity verification; schema 19 remains undeployed. CI/Sonar
 and real Telegram period acceptance remain required. Progress stays at 60%.
+
+## Independent period acceptance
+
+PR #40 runtime `b78be80` passed all 1,026 CI tests at 95% coverage, both required
+checks, an OK Sonar quality gate and zero unresolved findings before dedicated
+deployment. A verified online schema-18 snapshot preceded migration 19; applied
+migrations 1–19 are now immutable. Upgrade verification preserved all old SQL
+copy and catalog/FAQ/support data. The test panel was unchanged.
+
+Actual Telegram Desktop actions verified a new period's prompt/input through
+a real restart, staged finite/reset/disabled terms, confirmation-only creation,
+editing the same stable key, explicit unlimited quota with reset clearing and
+enabled availability. A second real restart retained the saved result, and Back
+restored the exact period directory with a completed screen receipt. Both
+restarts had zero automatic restarts. Old catalog metadata, periods, FAQ, support,
+copy and customer identity were preserved. A recognized prototype copy default
+was revised explicitly for the rehearsal after normal seeding had preserved it.
+
+The flow and remaining client limits are recorded in [catalog-periods.md](catalog-periods.md).
+One synthetic hidden period is retained on the dedicated test bot. Production
+was not accessed. Final documentation checks and PR merge are pending. Overall
+verified progress is 61%; publication/group selection, usage guards, commercial
+flows and the remaining full goal stay open.
