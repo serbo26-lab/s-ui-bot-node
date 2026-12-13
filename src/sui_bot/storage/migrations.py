@@ -22,6 +22,7 @@ from sui_bot.support.forms.schema import SCHEMA as SUPPORT_FORM_SCHEMA
 from sui_bot.support.schema import SCHEMA as SUPPORT_SCHEMA
 from sui_bot.support.source_schema import SCHEMA as SUPPORT_SOURCE_SCHEMA
 from sui_bot.telegram.delivery.schema import SCHEMA as TELEGRAM_DELIVERY_SCHEMA
+from sui_bot.telegram.menu.receipts.schema import SCHEMA as MENU_RECEIPT_SCHEMA
 from sui_bot.telegram.screen_schema import SCHEMA as SCREEN_SCHEMA
 from sui_bot.telegram.support.cleanup.schema import SCHEMA as SUPPORT_CLEANUP_SCHEMA
 from sui_bot.telegram.support.forms.schema import SCHEMA as SUPPORT_FORM_UI_SCHEMA
@@ -128,6 +129,7 @@ MIGRATIONS = (
     Migration(22, INFORMATION_SCHEMA),
     Migration(23, INFORMATION_EDIT_SCHEMA),
     Migration(24, FEATURE_SCHEMA),
+    Migration(25, MENU_RECEIPT_SCHEMA),
 )
 
 

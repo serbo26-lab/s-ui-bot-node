@@ -30,7 +30,8 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 Information/link management has passed its domain, composed adapter, CI/Sonar and
 dedicated Telegram Desktop acceptance. It adds one support/content/admin point,
-bringing overall verified progress to 63%. The deployed code is `b092c2a`.
+bringing overall verified progress to 63%. That acceptance used `b092c2a`; the
+current dedicated test runtime is the menu adapter `bb4a982`.
 PR #51 final documentation head `2db0cbf` passed both required checks and an OK
 Sonar quality gate with zero unresolved issues; it merged at `ce81c24`.
 Automatic menu refresh, other administration, commercial scenarios and migration
@@ -50,7 +51,23 @@ merged at `1624acb`. The separate keyboard/admin/root-entry adapter passed an
 initial 78-case combined set and a subsequent 49-case runtime/FAQ-input/support
 regression set. It still requires its own CI/Sonar and live acceptance; event/
 periodic deduplicated keyboard refresh and actual order-boundary enforcement
-remain separate work. The deployed test runtime is still `b092c2a`, schema 23.
+remain separate work.
+
+Menu adapter PR #53 final head `bb4a982` passed all 1,369 Linux CI cases at 94%
+coverage, both required checks and an OK Sonar quality gate with zero unresolved
+issues. It merged at `73d5369`. The exact runtime was deployed to the dedicated
+test bot, upgrading schema 23 to 24 while retaining previous copy and business
+data. Actual Desktop actions verified confirmation through a real restart,
+save/return, keyboard preview, rejection of an obsolete disabled label and return
+to the administrative home. Original flags were restored. The panel process and
+binary were unchanged. Applied migrations 1–24 are now immutable.
+
+The next menu-delivery boundary stores one latest keyboard intent per existing
+customer and reuses the shared delivery ledger. Its focused cases cover parallel
+scans, restart, source-update replay, change/reversion, terminal uncertainty,
+rate-limit retry, access withdrawal and schema-24 upgrade. Event/periodic runtime
+integration and live refresh acceptance remain required; no new goal point is
+assigned to this storage boundary alone.
 
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar

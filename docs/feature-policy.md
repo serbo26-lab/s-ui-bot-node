@@ -47,8 +47,8 @@ provider.
 
 Domain PR #52 final head `925f292` passed 1,332 Linux CI tests at 94% coverage,
 both required checks and an OK Sonar quality gate with zero unresolved issues.
-It merged at `1624acb`. Migration 24 has not been deployed; applied migrations
-1–23 remain immutable.
+It merged at `1624acb`. Migration 24 has since been deployed with the accepted
+administrative adapter. Applied migrations 1–24 remain immutable.
 
 The following adapter supplies a unified administrative card, persistent keyboard
 rendering and checks for known root entries. Event/periodic keyboard refresh and
@@ -110,12 +110,32 @@ one database connection per label on every message.
 
 The initial menu/information/welcome/prototype adapter set passed 78 local cases.
 After adding the empty-customer-menu state, 49 runtime, FAQ-input and existing
-support-workflow cases passed. Own final CI/Sonar and live adapter acceptance are
-still required. The deployed test runtime remains the accepted information build;
-these policy screens and guards have not been installed there yet.
+support-workflow cases passed. Adapter PR #53 final head `bb4a982` passed all
+1,369 Linux CI cases at 94% coverage, both required checks and an OK Sonar quality
+gate with zero unresolved issues. It merged at `73d5369`.
 
 Menu assembly and protected route registration belong to `prototype.menu`.
 The main composition root delegates to its named keyboard, administrative and
 guard components instead of growing another route-registration branch. After
 that extraction, all 37 focused menu-administration and root-runtime cases passed;
 Ruff and strict mypy passed across 287 source files.
+
+## Test-bot acceptance
+
+The exact `bb4a982` runtime was installed on the dedicated test bot after a
+protected online SQLite snapshot. Its direct schema-23 upgrade retained previous
+copy, FAQ, catalog, support and customer identity data. The test panel process and
+binary were unchanged.
+
+Actual Telegram Desktop actions opened the unified card, prepared trial
+disablement and retained the unsaved confirmation through a real service restart.
+The first selection made no configuration write. Confirming changed the target
+and returned to the settings card. Keyboard preview omitted the trial entry;
+submitting its obsolete label received the current unavailable notice and keyboard.
+Further confirmed actions restored the original flags and returned to the original
+administrative home. No pending input or test configuration remained.
+
+The next delivery module adds a rendered-keyboard receipt backed by the existing
+Telegram delivery ledger; see [menu-refresh.md](menu-refresh.md). It is not wired
+into runtime intake or periodic work yet. Menu acceptance does not prove a real
+trial, invoice, renewal or entitlement command.
