@@ -99,5 +99,7 @@ passed 74 cases. Tests cover duplicate creation, concurrent revision conflicts,
 rollback after insertion failure, missing edits, independent period values,
 formatted/empty content, invalid prices/policies, rejection of live-offer edits
 and idempotent migration. Existing identity, content tombstones, support history
-and pending screen ownership survive upgrade. CI/Sonar remain required before
-merge. Schema 17 is undeployed; migrations 1–16 remain immutable.
+and pending screen ownership survive upgrade. Code revision `d29bfeb` passed all
+931 CI tests at 95% coverage, SonarCloud, an OK gate and zero unresolved findings.
+Schema 17 is undeployed; migrations 1–16 remain immutable. This verifies the
+draft-storage boundary, not the future catalog interface or sales acceptance.

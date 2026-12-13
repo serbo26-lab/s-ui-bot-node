@@ -1074,3 +1074,11 @@ Ruff and strict typing pass across 195 source files. Schema-16 identity, rich an
 deleted content, support history and pending screen ownership survive upgrade;
 the new draft survives migration rerun. CI/Sonar and PR merge remain pending.
 Runtime stays on `cce2e2b` / schema 16; the candidate is not deployed.
+
+PR #37 code head `d29bfeb` passed all 931 CI tests at 95% coverage, SonarCloud,
+an OK gate and zero unresolved findings. Final documentation checks and merge
+remain pending. No candidate-17 deployment or complete catalog UI/sales
+acceptance is claimed. Next, integrate draft editing through the shared input
+coordinator using transaction-local domain commands, then verified group and
+publication/usage guards. Do not nest repository transactions inside input
+transactions or duplicate catalog SQL in handlers.
