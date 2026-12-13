@@ -54,3 +54,7 @@ class PeriodParams(Params):
     key: CatalogKey
     period_key: CatalogKey
     revision: Positive
+
+
+class NewPeriodParams(Params):
+    revision: Positive
