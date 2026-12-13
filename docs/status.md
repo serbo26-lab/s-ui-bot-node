@@ -1232,3 +1232,33 @@ The coordinated panel OpenAPI proposal has five reads and passed 11 static
 validation tests with synthetic examples. Both catalog selection/publication
 and live read acceptance still require the actual panel API. No new percentage
 is assigned for a proposed contract alone; the full goal remains at 61%.
+
+Bot PR #41 merged at `9c75d25` after head `0d472ea` passed all 1,050 CI tests at
+95% coverage, both required checks, an OK Sonar quality gate and zero unresolved
+findings. Panel PR #41 remains open at `ec1b97a`: all eight reported checks
+succeeded, including the 11 static bot-contract cases. It is still a proposal,
+without endpoints, deployment or authorization to merge the panel PR.
+
+## Confirmed draft group binding implementation
+
+Branch `feat/catalog-group-binding` adds candidate schema 20 and a confirmed
+mapping use case through the panel read port and shared form sessions. It
+rechecks group facts outside SQL writes, then commits the mapping, parent
+revision, input completion and receipt atomically. Live-offer migration and
+publication are separate required work. This feature is not exposed in Telegram.
+
+The initial binding set passed 19 cases; the expanded binding/upgrade/customer/
+WAL set passed 56. This includes source expiry during I/O, changed group facts,
+concurrent confirmation, post-write rollback, draft rebinding, preserved newer
+input and a pending schema-19 period prompt surviving upgrade. The final binding
+set passed 25 cases, including bounded revision validation and concurrent
+saved-receipt recovery after remote validation fails. Ruff and
+strict typing pass across 232 source files. See
+[catalog-group-binding.md](catalog-group-binding.md). Schema 20 is undeployed;
+runtime remains `b78be80` / schema 19. Overall progress stays at 61%.
+
+PR #42 head `e0ee851` passed all 1,075 CI tests at 95% coverage, both required
+checks, an OK Sonar quality gate and zero unresolved findings. Final
+documentation checks and merge are pending. The binding remains unwired and
+schema 20 undeployed; no real panel, group-selection UI or publication acceptance
+is claimed. Overall verified progress remains 61%.
