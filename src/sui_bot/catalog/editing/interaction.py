@@ -1,7 +1,5 @@
 """Catalog staging, one-shot save and input ordering commit in the same transaction."""
 
-from collections.abc import Awaitable, Callable
-from contextlib import suppress
 from datetime import datetime, timedelta
 from uuid import uuid4
 
@@ -14,8 +12,8 @@ from sui_bot.catalog.editing.models import Capture, EditField, EditForm, EditPha
 from sui_bot.catalog.models import OfferMetadata
 from sui_bot.content.codec import encode_entities
 from sui_bot.content.models import RichText
-from sui_bot.identifiers import positive
-from sui_bot.interaction.models import Change, InputContext, InputUnavailable, Target
+from sui_bot.interaction.forms import FormSessions
+from sui_bot.interaction.models import Change, InputContext, Target
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import NavigationUnavailable, View
 from sui_bot.navigation.sources import require_current
@@ -27,25 +25,12 @@ FEATURE = "catalog.edit"
 class CatalogEdits:
     def __init__(self, inputs: InputCoordinator) -> None:
         self.inputs = inputs
+        self.sessions = FormSessions(
+            inputs, FEATURE, store.find, EditUnavailable, frozenset({"input", "preview"})
+        )
 
     async def get(self, form_id: str, actor_id: int, *, now: datetime) -> EditForm:
-        async with self.inputs.database.connect() as connection:
-            form = await store.find(connection, form_id, actor_id, to_timestamp(now))
-        if form.phase != EditPhase.SAVED:
-            try:
-                await self._context(form_id, actor_id, now)
-            except EditUnavailable:
-                async with self.inputs.database.connect() as connection:
-                    form = await store.find(connection, form_id, actor_id, to_timestamp(now))
-                if form.phase != EditPhase.SAVED:
-                    raise
-        return form
-
-    async def _context(self, form_id: str, actor_id: int, now: datetime) -> InputContext:
-        current = await self.inputs.current(actor_id, now=now)
-        if current is None or current.feature != FEATURE or current.reference != form_id:
-            raise EditUnavailable()
-        return current
+        return await self.sessions.get(form_id, actor_id, now=now)
 
     async def begin(
         self,
@@ -120,24 +105,6 @@ class CatalogEdits:
 
         return await self.inputs.change(context, update_id, accept, now=now, require_input=True)
 
-    async def _change[T](
-        self,
-        form_id: str,
-        actor_id: int,
-        revision: int,
-        update_id: int,
-        operation: Callable[[aiosqlite.Connection, EditForm], Awaitable[Change[T]]],
-        now: datetime,
-    ) -> T:
-        current = await self._context(form_id, actor_id, now)
-
-        async def apply(connection: aiosqlite.Connection, own: InputContext) -> Change[T]:
-            form = await store.find(connection, own.reference, actor_id, to_timestamp(now))
-            store.expect(form, revision, EditPhase.INPUT, EditPhase.PREVIEW)
-            return await operation(connection, form)
-
-        return await self.inputs.change(current, update_id, apply, now=now)
-
     async def input_again(
         self, form_id: str, actor_id: int, revision: int, update_id: int, *, now: datetime
     ) -> EditForm:
@@ -149,7 +116,7 @@ class CatalogEdits:
             )
             return Change(await store.find(connection, form.id, actor_id, to_timestamp(now)), True)
 
-        return await self._change(form_id, actor_id, revision, update_id, change, now)
+        return await self.sessions.change(form_id, actor_id, revision, update_id, change, now)
 
     async def empty(
         self, form_id: str, actor_id: int, revision: int, update_id: int, *, now: datetime
@@ -160,16 +127,12 @@ class CatalogEdits:
             await store.preview(connection, form, RichText(""))
             return Change(await store.find(connection, form.id, actor_id, to_timestamp(now)), False)
 
-        return await self._change(form_id, actor_id, revision, update_id, change, now)
+        return await self.sessions.change(form_id, actor_id, revision, update_id, change, now)
 
     async def save(
         self, form_id: str, actor_id: int, revision: int, update_id: int, *, now: datetime
     ) -> str:
-        known = await self.get(form_id, actor_id, now=now)
-        if known.phase == EditPhase.SAVED:
-            return await self._replay(known, revision, update_id, now)
-
-        async def change(connection: aiosqlite.Connection, form: EditForm) -> Change[str]:
+        async def change(connection: aiosqlite.Connection, form: EditForm) -> str:
             store.expect(form, revision, EditPhase.PREVIEW)
             key = await self._save(connection, form, now)
             await connection.execute(
@@ -177,31 +140,9 @@ class CatalogEdits:
                 "revision=revision+1,result_key=? WHERE id=?",
                 (key, form.id),
             )
-            return Change(key, None)
+            return key
 
-        try:
-            return await self._change(form_id, actor_id, revision, update_id, change, now)
-        except InputUnavailable, EditUnavailable:
-            async with self.inputs.database.connect() as connection:
-                latest = await store.find(connection, form_id, actor_id, to_timestamp(now))
-            return await self._replay(latest, revision, update_id, now)
-
-    async def _replay(self, form: EditForm, revision: int, update_id: int, now: datetime) -> str:
-        key = self._receipt(form, revision)
-        with suppress(InputUnavailable):
-            await self.inputs.record_update(form.actor_id, update_id, now=now)
-        return key
-
-    @staticmethod
-    def _receipt(form: EditForm, revision: int) -> str:
-        positive(revision)
-        if (
-            form.phase != EditPhase.SAVED
-            or form.saved_from_revision != revision
-            or form.result_key is None
-        ):
-            raise EditUnavailable()
-        return form.result_key
+        return await self.sessions.save(form_id, actor_id, revision, update_id, change, now=now)
 
     @staticmethod
     async def _save(connection: aiosqlite.Connection, form: EditForm, now: datetime) -> str:
@@ -227,17 +168,10 @@ class CatalogEdits:
     async def cancel(
         self, form_id: str, actor_id: int, revision: int, update_id: int, *, now: datetime
     ) -> None:
-        known = await self.get(form_id, actor_id, now=now)
-        if known.phase == EditPhase.SAVED:
-            with suppress(InputUnavailable):
-                await self.inputs.record_update(actor_id, update_id, now=now)
-            return
-
-        async def discard(connection: aiosqlite.Connection, form: EditForm) -> Change[None]:
+        async def discard(connection: aiosqlite.Connection, form: EditForm) -> None:
             await connection.execute(
                 "UPDATE catalog_edit_forms SET phase='cancelled',revision=revision+1 WHERE id=?",
                 (form.id,),
             )
-            return Change(None, None)
 
-        await self._change(form_id, actor_id, revision, update_id, discard, now)
+        await self.sessions.cancel(form_id, actor_id, revision, update_id, discard, now=now)
