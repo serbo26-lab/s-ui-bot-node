@@ -59,8 +59,8 @@ generic input guidance uses new keys and does not overwrite customized content.
 Menu visibility updates on the next `/menu` or `/start`. Automatic deduplicated
 menu refresh remains a separate application task. The link-management adapter
 adds administrative creation, field editing, visibility, ordering and removal
-through the confirmed forms below. Its own CI/Sonar and live acceptance remain
-required before the complete information-section scenario can receive credit.
+through the confirmed forms below. Runtime `b092c2a` passed CI/Sonar and dedicated
+Desktop acceptance; automatic menu refresh remains a separate application task.
 
 ## Confirmed link forms
 
@@ -110,10 +110,53 @@ The initial composed browser/link set passed 29 local cases, including all mutat
 types, native input, duplicate confirmations, invalid values, revoked targets,
 concurrent changes, restart return and publication recovery. These tests use an
 independent checkout and its imported source; they do not mutate a checkout while
-its full regression run is reading files. Independent CI/Sonar and actual Telegram
-acceptance are still pending. The expanded combined link/information/FAQ set
+its full regression run is reading files. The expanded combined link/information/FAQ set
 passed 45 cases after adding complete native-size URLs, revoked administrator
 access and old saved-receipt replay while a newer FAQ prompt remains active.
+
+## Live acceptance
+
+Runtime `014cd10` passed 1,290 Linux CI tests at 94% coverage and both required
+checks with zero unresolved Sonar findings. It was deployed to the dedicated
+test bot after an online SQLite backup with successful integrity verification.
+The direct schema-21-to-23 upgrade retained all previously published copy,
+catalog metadata/periods/bindings, FAQ, support messages and customer identity
+facts. No prior fixture or welcome rehearsal was reseeded. Applied migrations
+1–23 are immutable.
+
+Actual Telegram Desktop actions opened the information settings and its empty
+link list, submitted a label, and stopped at the URL prompt. A real service
+restart retained the same input, source and label. Submitting the URL produced an
+unpublished preview; confirmation saved one link, its receipt and input completion.
+A second real restart retained the same link and returned through its original
+list to information settings.
+
+Actual visibility confirmation enabled the section. The shared text editor then
+accepted a native bold description containing `{bot_name}`, displayed the verified
+bot name and published one content revision after Save. `/menu` showed the section;
+its public card displayed the formatted description and confirmed document button.
+Feedback showed the configured empty-contact state and retained a public return.
+No external document was opened or fetched during this test.
+
+Exact test-fixture cleanup removed only that link and restored the original empty
+description and visibility with revision checks. Updating the old feedback card
+replaced it with an unavailable state and removed its former controls. A subsequent
+`/menu` omitted the hidden section. All pre-upgrade content and other domain data
+remained unchanged; the test panel process and executable were unchanged.
+
+The live description card exposed welcome-specific guidance. Runtime `b092c2a`
+corrected the slot's copy namespace using a new SQL key, without overwriting
+existing welcome/custom content. Both information-description regression cases
+passed, and the complete 1,290-test CI/Sonar gate passed for that revision. The
+corrected card was inspected in Desktop and its SQL publication verified after
+deployment. Both test releases were active with zero automatic restarts.
+
+This verifies the Desktop information/link scenario and adds one administrative
+acceptance point. Mobile, independent-account and larger-display acceptance remain
+part of the broader goal. Populated public contacts, all link mutations, collection
+bounds and concurrent/error paths have composed SQLite/Telegram tests; they are
+not claimed as separate live provider or multi-client acceptance. Production and
+the production token were not used.
 
 ## Explicit public contacts
 

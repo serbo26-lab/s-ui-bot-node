@@ -15,7 +15,7 @@ ready for production.
 | Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
 | Customer/catalog/subscription scenarios | 10% | 3 points: customer identity, draft metadata and independent period editing verified; publication, subscription and customer sales flows pending |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
-| Support, content and administrative scenarios | 10% | 7 points: SQL FAQ management, core support, counterpart notifications, original-input cleanup and welcome editing/commands verified; remaining administration and broader acceptance pending |
+| Support, content and administrative scenarios | 10% | 8 points: SQL FAQ management, core support, notices, input cleanup, welcome editing and information/link management verified; remaining administration and broader acceptance pending |
 | Migration rehearsal and complete test-host acceptance | 10% | Not started |
 
 Verified discovery: the bot repository starts at `fc1bed6`, the panel reference
@@ -28,15 +28,11 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
-The next independent slice adds SQL information settings and ordered public links
-with an initially hidden menu. It does not depend on the unmerged panel API.
-Its domain, Telegram adapter and live acceptance are separate checkpoints; the
-overall verified percentage remains 62 until a complete scenario is accepted.
-
-The information adapter now wires public browsing, confirmed visibility changes,
-explicit feedback contacts and the two descriptions through the existing SQL text
-editor. Administrative link forms and live acceptance remain pending, so this
-component does not advance the percentage yet.
+Information/link management has passed its domain, composed adapter, CI/Sonar and
+dedicated Telegram Desktop acceptance. It adds one support/content/admin point,
+bringing overall verified progress to 63%. The deployed code is `b092c2a`; later
+documentation still requires its own CI/Sonar checks before merge. Automatic menu
+refresh, other administration, commercial scenarios and migration remain pending.
 
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar
@@ -46,19 +42,16 @@ PR #41 nor #42 has been merged or deployed. Bot documentation PR #47 merged at
 `e86e5ce` after its own 1,163-test CI and successful Sonar checks.
 
 The information domain passed 89 focused information, direct-upgrade, FAQ and
-text-editor upgrade cases locally. Ruff and strict mypy pass. This does not credit
-its unfinished Telegram and live scenarios; full CI/Sonar remain required.
+text-editor upgrade cases locally. Ruff and strict mypy pass.
 
 The domain PR #48 final head `a610e3f` passed all 1,204 CI tests at 95% coverage,
 both required checks and an OK Sonar quality gate with zero unresolved issues.
 It merged at `d58cd1d`. The separate browser, feedback and visibility adapter
-passed its initial 48 local cases and expanded 40-case set; its own final CI/Sonar
-and complete information-section acceptance remain pending.
+passed its initial 48 local cases and expanded 40-case set.
 
 The next link-form domain passed 105 focused native SQLite, direct-upgrade,
 information, customer and concurrent-startup cases locally. Migration 23 adds
-staged commands and atomic saved receipts; its Telegram management adapter,
-independent CI/Sonar and live acceptance are still pending.
+staged commands and atomic saved receipts.
 
 Browser PR #49 final head `b4e1e55` passed all 1,238 Linux CI tests at 94% coverage,
 both required checks and an OK Sonar quality gate with zero unresolved issues.
@@ -67,31 +60,41 @@ It merged at `9d2416f`. No runtime or panel deployment occurred.
 The link-form domain baseline `4670749` passed all 1,273 local tests at 94.43%
 statement/branch coverage. A subsequent native URL-size regression was first
 reproduced and then corrected with 17 focused validation/staging cases. The final
-domain head still requires its own CI/Sonar result before merge; its interface
-and actual Telegram acceptance remain separate work.
+domain head subsequently passed its own CI/Sonar checks before merging.
 
-Link-form PR #50 final head `08be3d0` passed both required checks and an OK Sonar
-quality gate with zero unresolved issues. It merged at `25d4f80`. The URL-button
+Link-form PR #50 final head `08be3d0` passed all 1,275 CI tests at 94% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved issues.
+It merged at `25d4f80`. The URL-button
 adapter additionally passed 45 composed link, information and existing FAQ cases,
 including maximum native URL/label sizes, lost-publication replay and preservation
-of a newer FAQ input. Its own CI/Sonar and live acceptance are still pending.
-The separate link-management adapter passed 29 composed Telegram/SQLite cases
-locally. It exposes creation, label/URL editing, visibility, removal and ordering
-through the common confirmed input engine, with original list-page return.
-Its code, own CI/Sonar and live acceptance are not yet a merged delivery checkpoint;
-overall verified progress remains 62%.
+of a newer FAQ input. Final runtime `b092c2a` passed all 1,290 Linux CI tests at
+94% coverage, both required checks and an OK Sonar gate with zero unresolved issues.
+It was deployed only to the designated test bot after a verified online schema-21
+snapshot. The direct 21-to-23 upgrade retained all prior content and catalog,
+support, FAQ and customer identity facts. Migrations 1–23 are now immutable.
 
-Overall verified progress: 62%; prototype, SQL FAQ management, core support with
+Actual Desktop actions created one link, retained its URL-input step through a
+real restart and retained the saved result through a second restart. Visibility
+changed only after confirmation. The public menu showed the section, its native
+formatted description and document button. Feedback with absent contacts used the
+explicit empty state. After exact fixture cleanup, refreshing the old feedback
+card removed its previous controls; `/menu` omitted the restored hidden section.
+An information card initially reused welcome-specific guidance. The correction
+uses a new SQL key, preserves existing copy and was separately checked on the
+deployed `b092c2a` card. See information.md for evidence and remaining limits.
+
+Overall verified progress: 63%; prototype, SQL FAQ management, core support with
 notices and cleanup, customer identity, draft metadata and independent period
-editing and confirmed welcome editing are recorded.
+editing, confirmed welcome editing and information/link management are recorded.
 Thirteen of the prototype's fifteen percentage points have evidence. Mobile
 and larger-text checks retain the remaining two points.
-Seven of the ten support/content/admin points are verified: three for user FAQ
+Eight of the ten support/content/admin points are verified: three for user FAQ
 browsing, administrative creation/edit/publication and section management; one
 for core support navigation/input/history; one for counterpart delivery and
 runtime closure; one for original-input ownership, proof and cleanup; and one
 for confirmed SQL welcome editing with bot-name substitution and distinct
-`/start`/`/menu` behavior through real restarts.
+`/start`/`/menu` behavior through real restarts; and one for SQL information,
+explicit feedback, confirmed link management and current visibility checks.
 Remaining administration, independent account/client acceptance and the other
 product scenarios remain pending.
 Three customer/catalog points are verified: one for stable customer identity,
@@ -99,7 +102,7 @@ one for hidden-draft metadata and one for independent draft-period editing.
 This does not credit publication, purchases or technical subscription operations.
 The contract currently contributes nine points; its final point is reserved for
 live conformance against the implemented scoped panel API. Architecture,
-foundation and CI contribute ten each. These credits total 62 of 100.
+foundation and CI contribute ten each. These credits total 63 of 100.
 
 PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
 with zero unresolved findings. Main requires `Python quality` and
