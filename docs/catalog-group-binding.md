@@ -78,3 +78,9 @@ actual panel implementation, configuration, administrative group selection
 screens and live acceptance remain required before exposing this feature.
 There is no completion-percentage credit or runtime deployment for this domain
 boundary alone.
+
+PR #42 code/documentation head `e0ee851` passed all 1,075 Linux CI tests at
+95% coverage, both required checks, an OK Sonar quality gate and zero unresolved
+findings. This is local domain/read-port verification, not acceptance against
+an installed panel endpoint. Final documentation checks and PR merge remain
+pending; candidate schema 20 is not deployed.

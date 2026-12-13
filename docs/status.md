@@ -1256,3 +1256,9 @@ validation fails. Ruff and
 strict typing pass across 232 source files. See
 [catalog-group-binding.md](catalog-group-binding.md). Schema 20 is undeployed;
 runtime remains `b78be80` / schema 19. Overall progress stays at 61%.
+
+PR #42 head `e0ee851` passed all 1,075 CI tests at 95% coverage, both required
+checks, an OK Sonar quality gate and zero unresolved findings. Final
+documentation checks and merge are pending. The binding remains unwired and
+schema 20 undeployed; no real panel, group-selection UI or publication acceptance
+is claimed. Overall verified progress remains 61%.
