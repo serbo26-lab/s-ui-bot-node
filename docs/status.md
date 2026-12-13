@@ -69,6 +69,11 @@ statement/branch coverage. A subsequent native URL-size regression was first
 reproduced and then corrected with 17 focused validation/staging cases. The final
 domain head still requires its own CI/Sonar result before merge; its interface
 and actual Telegram acceptance remain separate work.
+The separate link-management adapter passed 29 composed Telegram/SQLite cases
+locally. It exposes creation, label/URL editing, visibility, removal and ordering
+through the common confirmed input engine, with original list-page return.
+Its code, own CI/Sonar and live acceptance are not yet a merged delivery checkpoint;
+overall verified progress remains 62%.
 
 Overall verified progress: 62%; prototype, SQL FAQ management, core support with
 notices and cleanup, customer identity, draft metadata and independent period

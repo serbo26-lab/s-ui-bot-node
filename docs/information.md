@@ -57,9 +57,10 @@ the common text directory. Existing welcome-specific SQL keys are preserved;
 generic input guidance uses new keys and does not overwrite customized content.
 
 Menu visibility updates on the next `/menu` or `/start`. Automatic deduplicated
-menu refresh remains a separate application task. The ordered link repository
-is rendered, but administrative link creation/edit/removal is not connected yet.
-Live acceptance and the complete information-section scenario remain pending.
+menu refresh remains a separate application task. The link-management adapter
+adds administrative creation, field editing, visibility, ordering and removal
+through the confirmed forms below. Its own CI/Sonar and live acceptance remain
+required before the complete information-section scenario can receive credit.
 
 ## Confirmed link forms
 
@@ -82,8 +83,35 @@ and retains the staged preview. Saved replay or cancellation preserves a newer
 input. The URL bound is checked during input and final value validation, so an
 astral-character URL cannot pass a character count yet overflow its complete
 Telegram preview. A synthetic regression reproduced that gap before correction.
-These domain forms still need their separate Telegram list/detail adapter;
-they do not expose an additional editor or alter FAQ storage.
+The separate Telegram list/detail adapter uses these forms rather than
+creating another editor or altering FAQ storage.
+
+## Link-management adapter
+
+The information settings card opens an eight-row paginated list. A detail card
+shows the real label, complete URL, visibility and available movement controls.
+Creation asks for a label and then a URL. Editing an existing field asks only for
+that field. Every mutation displays the explicit command and staged values before
+confirmation; text sent during a review-only command cannot change it.
+
+Form input uses the shared `TextFormInput`, actor locks and durable input coordinator.
+Screen publication, administrator checks and callback binding reuse the existing
+components. Callbacks contain opaque navigation references and short action names,
+never labels or document URLs. The information feature has its own composition
+module; the main dispatcher only delegates routes, input and lifecycle ownership.
+
+After creation, the detail card returns to its source list page. Field changes and
+movement return to the same detail context. Confirmed removal returns to the
+original list, with its page clamped if it became empty. Restart reconstruction
+retains that context. A publication failure after a committed save leaves a durable
+receipt; replay resolves the same link instead of creating another one.
+
+The initial composed browser/link set passed 29 local cases, including all mutation
+types, native input, duplicate confirmations, invalid values, revoked targets,
+concurrent changes, restart return and publication recovery. These tests use an
+independent checkout and its imported source; they do not mutate a checkout while
+its full regression run is reading files. Independent CI/Sonar and actual Telegram
+acceptance are still pending.
 
 ## Explicit public contacts
 

@@ -20,9 +20,11 @@ class InformationAdmin(AdminScreens):
         publisher: ScreenPublisher,
         administrator: Callable[[int], bool],
         open_text: Callable[[View, str, int], Awaitable[None]],
+        open_links: Callable[[View, int], Awaitable[None]],
     ) -> None:
         super().__init__(publisher, administrator)
         self.views, self.open_text = views, open_text
+        self.open_links = open_links
 
     async def from_admin(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
         self.require(action.view)
@@ -92,6 +94,9 @@ class InformationAdmin(AdminScreens):
         view = action.view
         parent: str | None
         params = SettingsParams.model_validate(view.state.params)
+        if action.name == "links":
+            await self.open_links(view, message_id)
+            return
         if action.name in {"body", "feedback_body"}:
             key = "information.body" if action.name == "body" else "information.feedback.body"
             await self.open_text(view, key, message_id)
