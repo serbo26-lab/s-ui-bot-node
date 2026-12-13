@@ -5,10 +5,10 @@ create/reply/note forms, search and confirmed close/reopen flows are merged.
 Dedicated API/Desktop and restart evidence is recorded in
 [support-navigation.md](support-navigation.md) and
 [support-publication.md](support-publication.md). Counterpart notices,
-original-input cleanup, profile navigation and migration remain incomplete.
-Bounded automatic-closure polling is implemented and verified on the dedicated
-candidate; final PR checks/merge remain required. Production is outside the test
-deployment.
+bounded automatic closure and original-input cleanup are merged and verified.
+The shared local administrative profile entry and exact return are verified in
+PR #36; its full commercial fields and migration remain incomplete. See
+[customer-profile.md](customer-profile.md). Production is outside test deployment.
 
 ## Source and compatibility
 

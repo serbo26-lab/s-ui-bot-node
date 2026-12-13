@@ -1,6 +1,6 @@
 # Administrative customer profile
 
-Status: local profile and support entry under implementation. This is the shared
+Status: local profile and support entry verified on the dedicated test bot. This is the shared
 profile boundary, not acceptance of the complete commercial customer profile.
 Payment, access, referral and bot-restriction sections remain required.
 
@@ -43,3 +43,22 @@ domain modules, the panel's verified owner-filtered access API, profile entries
 from the real customer/payment registries, and the agreed actions. Last Telegram
 interaction is never used to infer active VPN access. No legacy panel endpoints,
 panel database, SSH or credentials are used by this feature.
+
+## Verification
+
+Runtime `cce2e2b` passed all 888 CI tests at 95% coverage, SonarCloud, an OK gate
+and zero unresolved findings before deployment. Focused compatibility passed
+83 cases, final profile/owner cases passed 25, and seven selected transition
+cases passed after the control-builder refactor. Tests cover current identity
+changes/removal, unknown historical dates, literal names, typed owner scope,
+cross-owner denial, paging/search, closed tickets, ordinary history, role loss,
+reconstructed dispatch and exact Back behavior.
+
+A dedicated API/Desktop rehearsal opened the actual synthetic ticket owner in
+the shared profile. The profile survived a real restart; Refresh and the ticket
+action retained the target and exact history parent. The typed owner directory
+returned to the profile, then to the original completed history with its source
+filter/query. Existing message rows and FAQ were preserved; viewing the unknown
+historical owner did not register a customer. Deployment and controlled restart
+had zero automatic restarts; the test panel was unchanged. This validates the
+local profile entry, not unimplemented commercial projections or mobile use.
