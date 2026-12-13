@@ -43,13 +43,17 @@ class OfferHeader:
     period_count: int
 
 
+def page_limit(limit: int) -> None:
+    if type(limit) is not int or not 1 <= limit <= 100:
+        raise ValueError("Catalog pages require between one and one hundred rows")
+
+
 class CatalogQueries:
     def __init__(self, database: Database) -> None:
         self.database = database
 
     async def drafts(self, *, limit: int = 10, after: CatalogPosition | None = None) -> Page:
-        if type(limit) is not int or not 1 <= limit <= 100:
-            raise ValueError("Catalog pages require between one and one hundred rows")
+        page_limit(limit)
         position = ""
         args: tuple[int | str, ...] = ()
         if after is not None:
