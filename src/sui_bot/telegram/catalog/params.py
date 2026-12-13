@@ -3,7 +3,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 
 from sui_bot.catalog.models import CatalogKey, Positive
-from sui_bot.catalog.queries import Position
+from sui_bot.catalog.queries import CatalogPosition
 
 SALES = "admin.sales"
 DIRECTORY = "admin.catalog.directory"
@@ -19,8 +19,8 @@ class Cursor(Params):
     position: int = Field(strict=True, ge=0, le=9_223_372_036_854_775_807)
     key: CatalogKey
 
-    def value(self) -> Position:
-        return Position(self.position, self.key)
+    def value(self) -> CatalogPosition:
+        return CatalogPosition(self.position, self.key)
 
 
 class DirectoryParams(Params):

@@ -4,8 +4,10 @@ import re
 
 import aiosqlite
 
+from sui_bot.catalog import draft_store
+from sui_bot.catalog import rows as catalog_rows
 from sui_bot.catalog.editing.models import EditField, EditForm, EditPhase, EditUnavailable
-from sui_bot.catalog.models import OfferMetadata
+from sui_bot.catalog.models import CatalogConflict, OfferMetadata
 from sui_bot.content.codec import decode_text, encode_entities
 from sui_bot.content.models import RichText, utf16_length
 from sui_bot.identifiers import positive
@@ -74,4 +76,22 @@ async def preview(connection: aiosqlite.Connection, form: EditForm, value: RichT
         "UPDATE catalog_edit_forms SET phase='preview',value_text=?,entities_json=?,"
         "revision=revision+1 WHERE id=?",
         (value.text, encode_entities(value), form.id),
+    )
+
+
+async def initial_value(
+    connection: aiosqlite.Connection, selected: EditField, key: str | None, revision: int | None
+) -> RichText:
+    if selected == EditField.NEW:
+        return RichText("")
+    if key is None or revision is None:
+        raise EditUnavailable()
+    positive(revision)
+    row = await draft_store.require_draft(connection, draft_store.KEY.validate_python(key))
+    if row["revision"] != revision:
+        raise CatalogConflict()
+    return (
+        RichText(row["title"])
+        if selected == EditField.TITLE
+        else catalog_rows.metadata(row).description
     )

@@ -9,7 +9,7 @@ from sui_bot.storage.database import Database
 
 
 @dataclass(frozen=True)
-class Position:
+class CatalogPosition:
     position: int
     key: str
 
@@ -32,7 +32,7 @@ class Summary:
 class Page:
     items: tuple[Summary, ...]
     total: int
-    next_position: Position | None
+    next_position: CatalogPosition | None
 
 
 @dataclass(frozen=True)
@@ -47,7 +47,7 @@ class CatalogQueries:
     def __init__(self, database: Database) -> None:
         self.database = database
 
-    async def drafts(self, *, limit: int = 10, after: Position | None = None) -> Page:
+    async def drafts(self, *, limit: int = 10, after: CatalogPosition | None = None) -> Page:
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("Catalog pages require between one and one hundred rows")
         position = ""
@@ -77,7 +77,7 @@ class CatalogQueries:
             for r in rows[:limit]
         )
         last = items[-1] if len(rows) > limit else None
-        return Page(items, counted[0], Position(last.position, last.key) if last else None)
+        return Page(items, counted[0], CatalogPosition(last.position, last.key) if last else None)
 
     async def header(self, key: str) -> OfferHeader:
         identifier = draft_store.KEY.validate_python(key)

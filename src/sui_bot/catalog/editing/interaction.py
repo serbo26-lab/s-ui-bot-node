@@ -11,7 +11,7 @@ from sui_bot.catalog import draft_store
 from sui_bot.catalog import rows as catalog_rows
 from sui_bot.catalog.editing import store
 from sui_bot.catalog.editing.models import Capture, EditField, EditForm, EditPhase, EditUnavailable
-from sui_bot.catalog.models import CatalogConflict, OfferMetadata
+from sui_bot.catalog.models import OfferMetadata
 from sui_bot.content.codec import encode_entities
 from sui_bot.content.models import RichText
 from sui_bot.identifiers import positive
@@ -65,20 +65,7 @@ class CatalogEdits:
 
         async def build(connection: aiosqlite.Connection) -> Target[EditForm]:
             await require_current(connection, origin, now=now)
-            value = RichText("")
-            if selected != EditField.NEW:
-                if offer_key is None or expected_revision is None:
-                    raise EditUnavailable()
-                row = await draft_store.require_draft(
-                    connection, draft_store.KEY.validate_python(offer_key)
-                )
-                if row["revision"] != expected_revision:
-                    raise CatalogConflict()
-                value = (
-                    RichText(row["title"])
-                    if selected == EditField.TITLE
-                    else catalog_rows.metadata(row).description
-                )
+            value = await store.initial_value(connection, selected, offer_key, expected_revision)
             await connection.execute(
                 "INSERT INTO catalog_edit_forms(id,actor_id,origin_token,selected,offer_key,"
                 "base_revision,value_text,entities_json,expires_at) VALUES(?,?,?,?,?,?,?,?,?)",
