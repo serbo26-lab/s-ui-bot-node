@@ -1,9 +1,7 @@
 # Commercial catalog
 
-Status: hidden-draft storage and administrative metadata editing are merged
-and accepted on the dedicated Telegram bot. Runtime migrations 1–18 are
-immutable in their historical checkpoints. Period editing and its Telegram
-interface have now passed dedicated acceptance; applied schemas 1–19 are
+Status: hidden-draft storage, metadata and independent period editing are
+merged and accepted on the dedicated Telegram bot. Applied schemas 1–19 are
 immutable. Publication, real group selection and commercial subscription
 operations remain unfinished.
 
@@ -40,8 +38,10 @@ enabled positive-price period. Make the network read outside the local write
 transaction; verify the offer revision and unchanged group reference again when
 committing. Checkout must independently recheck current eligibility. A missing
 or failed panel read is an unavailable source, never a zero limit or a valid
-publication proof. The current proposed panel projection still lacks assigned
-location count/IP-limit presentation needed for complete cards.
+publication proof. The coordinated proposed group projection now includes
+assigned-location count and effective group IP policy, with explicit unknown
+states and a fresh selected-profile read. It remains fixture-verified only;
+the actual panel namespace is not implemented or connected to this runtime.
 
 Hidden offers remain serviceable for their existing subscriptions. They are
 unavailable as new purchases or plan-change targets. Disabled periods cannot

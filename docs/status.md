@@ -1212,3 +1212,23 @@ One synthetic hidden period is retained on the dedicated test bot. Production
 was not accessed. Final documentation checks and PR merge are pending. Overall
 verified progress is 61%; publication/group selection, usage guards, commercial
 flows and the remaining full goal stay open.
+
+PR #40 merged at `1a15077` after final head `f8cf9ec` passed all 1,026 CI tests at
+95% coverage, both required checks, an OK Sonar quality gate and zero unresolved
+findings. Dedicated runtime remains the accepted `b78be80` / schema 19.
+
+## Panel group projection coordination
+
+Branch `feat/panel-profile-projections` extends the proposed read adapter with
+required assigned-location availability and effective group IP-limit states,
+plus direct selected-profile reads. Source inspection at refreshed panel
+`1104c59` confirms exact string group membership and explicit-zero/default IP
+inheritance. It does not provide a versioned integration projection or scoped
+API route. No group registry, credentials or infrastructure logic is introduced
+in the bot to compensate for that missing implementation.
+
+The fixture-backed panel suite passed 61 cases; Ruff and strict typing pass.
+The coordinated panel OpenAPI proposal has five reads and passed 11 static
+validation tests with synthetic examples. Both catalog selection/publication
+and live read acceptance still require the actual panel API. No new percentage
+is assigned for a proposed contract alone; the full goal remains at 61%.
