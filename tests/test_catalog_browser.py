@@ -5,11 +5,14 @@ import json
 import pytest
 from aiogram.types import MessageEntity, User
 
-from sui_bot.catalog.editing.interaction import FEATURE
+from sui_bot.catalog.editing.interaction import FEATURE, CatalogEdits
+from sui_bot.catalog.editing.models import EditField
+from sui_bot.catalog.editing.store import cancel_context
 from sui_bot.catalog.models import OfferMetadata
 from sui_bot.catalog.queries import CatalogQueries
 from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import Entity, RichText
+from sui_bot.interaction.models import InputUnavailable
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.telegram.catalog.params import DIRECTORY, FORM, OFFER, SALES
 from tests.support.telegram_app import NOW, Harness, create_harness
@@ -238,4 +241,27 @@ async def test_lost_presentation_after_save_keeps_one_draft_and_recovers_through
     await restarted.click("offer_0")
     assert "Saved before unknown presentation" in restarted.card_text()
     await restarted.click("save", data=stale, message_id=source_message)
+    assert (await CatalogQueries(app.database).drafts()).total == 1
+
+
+async def test_saved_metadata_non_save_button_recovers_receipt_without_ending_newer_input(app):
+    await directory(app)
+    await app.click("new")
+    await app.text("Saved result")
+    preview = await app.view()
+    form_id, revision = preview.state.params["form_id"], preview.state.params["revision"]
+    inputs = InputCoordinator(app.database)
+    inputs.register(FEATURE, cancel_context)
+    edits = CatalogEdits(inputs)
+    app.updates += 1
+    key = await edits.save(form_id, 1, revision, app.updates, now=NOW)
+    app.updates += 1
+    await edits.begin(preview, EditField.NEW, app.updates, now=NOW)
+    newer = await inputs.current(1, now=NOW)
+    await app.click("edit_again")
+    assert (await inputs.current(1, now=NOW)).id == newer.id
+    assert (await app.view()).state.params["key"] == key
+    late = RichText("An earlier answer")
+    with pytest.raises(InputUnavailable):
+        await edits.capture(newer, late, app.updates - 1, now=NOW)
     assert (await CatalogQueries(app.database).drafts()).total == 1
