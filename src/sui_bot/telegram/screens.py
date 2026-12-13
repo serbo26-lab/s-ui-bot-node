@@ -11,7 +11,9 @@ from sui_bot.content.models import RichText, utf16_length
 from sui_bot.navigation.callbacks import callback_data
 from sui_bot.navigation.models import View, ViewState
 from sui_bot.navigation.repository import NavigationRepository
+from sui_bot.telegram.confirmations import require_message
 from sui_bot.telegram.content import document_text, edit_document, send_document
+from sui_bot.telegram.screen_receipts import ScreenReceipts
 
 
 @dataclass(frozen=True)
@@ -36,6 +38,7 @@ class Screen:
 class ScreenPublisher:
     def __init__(self, bot: Bot, navigation: NavigationRepository) -> None:
         self.bot, self.navigation = bot, navigation
+        self.receipts = ScreenReceipts(navigation.database)
 
     async def show(
         self,
@@ -61,19 +64,18 @@ class ScreenPublisher:
         )
         if message_id is None:
             messages = await send_document(self.bot, actor_id, screen.title, screen.body)
+            require_message(messages[0], actor_id, messages[0].message_id)
             message_id = messages[0].message_id
-            await self.navigation.bind(
-                view.token, actor_id, actor_id, message_id, now=now, administrator=administrator
-            )
+            await self.receipts.bind(view, message_id, now=now, administrator=administrator)
         else:
             # Supersede previous callbacks before I/O. Unknown edit outcomes stay inert.
-            await self.navigation.bind(
-                view.token, actor_id, actor_id, message_id, now=now, administrator=administrator
-            )
+            await self.receipts.bind(view, message_id, now=now, administrator=administrator)
             await edit_document(self.bot, actor_id, message_id, screen.title, screen.body)
-        await self.bot.edit_message_reply_markup(
+        confirmed = await self.bot.edit_message_reply_markup(
             chat_id=actor_id, message_id=message_id, reply_markup=self.markup(screen, view.token)
         )
+        require_message(confirmed, actor_id, message_id)
+        await self.receipts.complete(view, message_id, now=now)
         return View(
             view.token,
             view.actor_id,

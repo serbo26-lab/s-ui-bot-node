@@ -14,6 +14,7 @@ from sui_bot.telegram.delivery import store
 from sui_bot.telegram.delivery.models import Job
 from sui_bot.telegram.delivery.requests import freeze
 from sui_bot.telegram.delivery.scheduling import RUNNABLE, WORK_JOIN
+from sui_bot.telegram.support.publication import screen_holds
 
 SCOPE = "support.ui_cleanup"
 
@@ -150,6 +151,7 @@ class ArtifactRepository:
                 "WHERE n.active_token IN (replacement.view_token,replacement.footer_token) "
                 "AND replacement.replaces_token IN (p.view_token,p.footer_token) "
                 "AND replacement.phase<>'complete') "
+                "AND NOT EXISTS(" + screen_holds.PENDING + ") "
                 "AND EXISTS(SELECT 1 FROM support_ui_artifacts a WHERE a.view_token=p.view_token "
                 "AND a.cleanup_job IS NULL) LIMIT 32",
             ) as cursor:
@@ -162,18 +164,25 @@ class ArtifactRepository:
                     now=now,
                 )
 
-    async def pending(self, actor_id: int | None = None, *, now: datetime) -> tuple[Artifact, ...]:
+    async def pending(
+        self, actor_id: int | None = None, *, now: datetime, limit: int = 32
+    ) -> tuple[Artifact, ...]:
+        if type(limit) is not int or not 1 <= limit <= 128:
+            raise ValueError("Invalid UI cleanup batch size")
         async with (
             self.database.connect() as connection,
             connection.execute(
                 "SELECT a.* FROM support_ui_artifacts a "
                 "JOIN telegram_delivery_jobs j ON j.id=a.cleanup_job "
+                "JOIN support_presentations p ON p.view_token=a.view_token "
                 + WORK_JOIN
                 + " WHERE (:actor IS NULL OR a.actor_id=:actor) "
                 "AND (work.phase IS NULL OR work.phase IN ('ready','inflight')) AND "
                 + RUNNABLE
-                + " ORDER BY a.rowid LIMIT 32",
-                {"actor": actor_id, "now": to_timestamp(now)},
+                + " AND (work.phase IS NULL OR work.phase='inflight' OR NOT EXISTS("
+                + screen_holds.PENDING
+                + ")) ORDER BY a.rowid LIMIT :limit",
+                {"actor": actor_id, "now": to_timestamp(now), "limit": limit},
             ) as cursor,
         ):
             return tuple(
@@ -193,6 +202,8 @@ class ArtifactRepository:
             ) as cursor:
                 artifact = await cursor.fetchone()
             if artifact is None:
+                return False
+            if await screen_holds.pending(connection, artifact["view_token"]):
                 return False
             async with connection.execute(
                 "SELECT active_token FROM navigation_messages WHERE actor_id=? AND chat_id=? "

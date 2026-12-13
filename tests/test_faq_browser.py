@@ -46,6 +46,8 @@ async def browser(tmp_path: Path):
     message = Message(message_id=10, date=NOW, chat=Chat(id=1, type="private"))
     bot.send_message.return_value = message
     bot.send_rich_message.return_value = message
+    bot.edit_message_text.return_value = message
+    bot.edit_message_reply_markup.return_value = message
     navigation = NavigationRepository(database)
     views = FaqViews(FaqRepository(database), content)
     publisher = ScreenPublisher(bot, navigation)
@@ -439,8 +441,9 @@ async def test_actor_serialization_has_no_leak_when_waiters_are_cancelled():
 async def test_edit_document_handles_native_rejection_and_already_updated_text(plain):
     bot = AsyncMock(spec=Bot)
     method = EditMessageText(chat_id=1, message_id=10, text="test")
+    message = Message(message_id=10, date=NOW, chat=Chat(id=1, type="private"))
     bot.edit_message_text.side_effect = (
-        [TelegramBadRequest(method=method, message="not supported"), True]
+        [TelegramBadRequest(method=method, message="not supported"), message]
         if plain
         else TelegramBadRequest(method=method, message="message is not modified")
     )
@@ -450,6 +453,9 @@ async def test_edit_document_handles_native_rejection_and_already_updated_text(p
 
 async def test_formatted_edit_preserves_entities_and_does_not_swallow_other_errors():
     bot = AsyncMock(spec=Bot)
+    bot.edit_message_text.return_value = Message(
+        message_id=10, date=NOW, chat=Chat(id=1, type="private")
+    )
     body = RichText("Body", (Entity("bold", 0, 4),))
     await edit_document(bot, 1, 10, RichText("Title"), body)
     assert bot.edit_message_text.await_args.kwargs["text"] == "Title\n\nBody"
