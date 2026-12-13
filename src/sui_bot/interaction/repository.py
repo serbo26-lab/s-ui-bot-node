@@ -140,6 +140,15 @@ class InputCoordinator:
             await self._cancel(connection, actor_id)
             await advance(connection, actor_id, update_id, timestamp)
 
+    async def record_update(self, actor_id: int, update_id: int, *, now: datetime) -> None:
+        """Record an accepted out-of-input action without ending a newer context."""
+        identifier(actor_id)
+        identifier(update_id)
+        timestamp = to_timestamp(now)
+        async with self.database.transaction() as connection:
+            await guard(connection, actor_id, update_id, timestamp)
+            await advance(connection, actor_id, update_id, timestamp)
+
     async def _cancel(self, connection: aiosqlite.Connection, actor_id: int) -> None:
         current = await load(connection, actor_id)
         if current is None:
