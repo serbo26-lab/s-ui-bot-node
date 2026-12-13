@@ -194,6 +194,7 @@ async def test_revision_exhaustion_is_a_conflict_not_sqlite_real_coercion(reposi
         {"url": "file:///document"},
         {"url": "https://documents.example.test/ two"},
         {"url": "https://[bad/"},
+        {"url": "https://documents.example.test/" + "😀" * 1024},
         {"enabled": 1},
     ],
 )

@@ -20,7 +20,7 @@ future confirmed form to commit its input completion and saved receipt with the
 change. A repository call alone is not a Telegram confirmation or replay receipt.
 
 Up to 32 ordered links have stable opaque IDs. Labels are single-line and limited
-to 64 UTF-16 units. URLs are limited to 2,048 characters and use the same validated
+to 64 UTF-16 units. URLs are limited to 2,048 UTF-16 units and use the same validated
 HTTP, HTTPS or Telegram button destinations as FAQ. Credentials, whitespace and
 invalid ports are rejected. Destinations are never fetched; private addresses in
 administrator-created links are not an SSRF capability. This validation does not
@@ -60,6 +60,30 @@ Menu visibility updates on the next `/menu` or `/start`. Automatic deduplicated
 menu refresh remains a separate application task. The ordered link repository
 is rendered, but administrative link creation/edit/removal is not connected yet.
 Live acceptance and the complete information-section scenario remain pending.
+
+## Confirmed link forms
+
+Migration 23 adds staged owner/source-bound link forms without changing published
+settings or links. Creation requires a real single-line label followed by a real
+URL. There is no fabricated destination during label validation. Changes to a
+label or URL accept one field and keep the other original field. Visibility,
+removal and movement are review-only commands with explicit staged values.
+
+Beginning a form checks the actual current administrative message, collection
+revision, target and capacity before replacing earlier input. Forms expire within
+one hour and cannot outlive their navigation source. Invalid input keeps its
+current prompt. Starting creation again requires both fields again.
+
+Confirmation uses the shared `FormSessions` ledger. The collection mutation,
+revision, saved result and input completion share one transaction. Duplicate or
+concurrent saves resolve the same result. A failed saved-receipt write rolls back
+the link change. Another administrator's intervening change produces a conflict
+and retains the staged preview. Saved replay or cancellation preserves a newer
+input. The URL bound is checked during input and final value validation, so an
+astral-character URL cannot pass a character count yet overflow its complete
+Telegram preview. A synthetic regression reproduced that gap before correction.
+These domain forms still need their separate Telegram list/detail adapter;
+they do not expose an additional editor or alter FAQ storage.
 
 ## Explicit public contacts
 

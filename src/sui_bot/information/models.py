@@ -12,6 +12,23 @@ MAX_LINKS = 32
 LinkId = Annotated[str, StringConstraints(strict=True, pattern=r"^[0-9a-f]{32}$")]
 
 
+def validate_link_label(value: str) -> str:
+    if (
+        not value.strip()
+        or utf16_length(value) > 64
+        or any(ord(char) < 32 or ord(char) == 127 for char in value)
+    ):
+        raise ValueError("An information button needs a short single-line label")
+    return value
+
+
+def validate_link_url(value: str) -> str:
+    if utf16_length(value) > 2048:
+        raise ValueError("An information URL must fit its complete native preview")
+    validate_button_url(value)
+    return value
+
+
 class InformationConflict(RuntimeError):
     def __init__(self) -> None:
         super().__init__("Information changed; review its current revision")
@@ -39,19 +56,12 @@ class LinkValue(BaseModel):
     @field_validator("label")
     @classmethod
     def single_line(cls, value: str) -> str:
-        if (
-            not value.strip()
-            or utf16_length(value) > 64
-            or any(ord(char) < 32 or ord(char) == 127 for char in value)
-        ):
-            raise ValueError("An information button needs a short single-line label")
-        return value
+        return validate_link_label(value)
 
     @field_validator("url")
     @classmethod
     def destination(cls, value: str) -> str:
-        validate_button_url(value)
-        return value
+        return validate_link_url(value)
 
 
 @dataclass(frozen=True)
