@@ -92,6 +92,7 @@ async def test_invalid_label_retains_input_without_a_fabricated_destination(edit
         "javascript:alert(1)",
         "https://login:password@documents.example.test/",
         "https://documents.example.test/ two",
+        "https://documents.example.test/" + "😀" * 1024,
     ],
 )
 async def test_invalid_url_retains_real_label_and_url_prompt(editor, value):

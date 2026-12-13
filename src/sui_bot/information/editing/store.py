@@ -4,11 +4,15 @@ import re
 
 import aiosqlite
 
-from sui_bot.content.urls import validate_button_url
 from sui_bot.identifiers import positive
 from sui_bot.information import store as information
 from sui_bot.information.editing.models import LinkEditUnavailable, LinkForm, LinkRequest
-from sui_bot.information.models import MAX_LINKS, InformationUnavailable, validate_link_label
+from sui_bot.information.models import (
+    MAX_LINKS,
+    InformationUnavailable,
+    validate_link_label,
+    validate_link_url,
+)
 from sui_bot.interaction.models import InputContext
 from sui_bot.storage.timestamps import from_timestamp
 
@@ -77,7 +81,7 @@ async def stage(connection: aiosqlite.Connection, form: LinkForm, text: str) -> 
         )
         return phase == "url"
     if form.phase == "url":
-        validate_button_url(text)
+        validate_link_url(text)
         await connection.execute(
             "UPDATE information_link_forms SET url=?,phase='preview',revision=revision+1 "
             "WHERE id=?",

@@ -22,6 +22,13 @@ def validate_link_label(value: str) -> str:
     return value
 
 
+def validate_link_url(value: str) -> str:
+    if utf16_length(value) > 2048:
+        raise ValueError("An information URL must fit its complete native preview")
+    validate_button_url(value)
+    return value
+
+
 class InformationConflict(RuntimeError):
     def __init__(self) -> None:
         super().__init__("Information changed; review its current revision")
@@ -54,8 +61,7 @@ class LinkValue(BaseModel):
     @field_validator("url")
     @classmethod
     def destination(cls, value: str) -> str:
-        validate_button_url(value)
-        return value
+        return validate_link_url(value)
 
 
 @dataclass(frozen=True)
