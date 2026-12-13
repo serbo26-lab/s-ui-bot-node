@@ -110,6 +110,7 @@ async def test_group_binding_is_local_confirmed_stable_and_replay_does_not_read_
     "fields",
     [
         {"revision": 2},
+        {"revision": 1 << 63},
         {"name": "Renamed group"},
         {"id": "wrong-group"},
         {"enabled": False},

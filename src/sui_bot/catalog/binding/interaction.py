@@ -65,7 +65,10 @@ class GroupBindings:
             or value.ip_limit.mode == "unavailable"
         ):
             raise GroupUnavailable()
-        positive(value.revision)
+        try:
+            positive(value.revision)
+        except ValueError:
+            raise GroupUnavailable() from None
         return value
 
     async def get(self, form_id: str, actor_id: int) -> BindingForm:

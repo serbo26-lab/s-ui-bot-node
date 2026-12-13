@@ -71,7 +71,8 @@ pending period prompt; migration rerun is harmless and the original period
 edit can finish afterward. The mapped group remains absent until a separate
 confirmation. Ruff and strict typing pass across 232 source files.
 
-The final binding set passed all 24 cases, including recovery when one concurrent
+The final binding set passed all 25 cases, including rejection of an unrepresentable
+profile revision and recovery when one concurrent
 validation fails only after the other confirmation commits. The test explicitly
 orders that interleaving instead of assuming task-scheduling order. CI/Sonar,
 actual panel implementation, configuration, administrative group selection

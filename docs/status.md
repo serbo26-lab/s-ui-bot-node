@@ -1251,8 +1251,8 @@ The initial binding set passed 19 cases; the expanded binding/upgrade/customer/
 WAL set passed 56. This includes source expiry during I/O, changed group facts,
 concurrent confirmation, post-write rollback, draft rebinding, preserved newer
 input and a pending schema-19 period prompt surviving upgrade. The final binding
-set passed 24 cases, including concurrent saved-receipt recovery after remote
-validation fails. Ruff and
+set passed 25 cases, including bounded revision validation and concurrent
+saved-receipt recovery after remote validation fails. Ruff and
 strict typing pass across 232 source files. See
 [catalog-group-binding.md](catalog-group-binding.md). Schema 20 is undeployed;
 runtime remains `b78be80` / schema 19. Overall progress stays at 61%.
