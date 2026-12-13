@@ -1050,3 +1050,27 @@ No migration was introduced; applied schemas 1–16 remain immutable. Final
 documentation checks and PR merge are pending. Full commercial profile data,
 bot restrictions, customer/payment registry entries and remaining product
 scenarios still require implementation. Overall verified progress stays at 59%.
+
+PR #36 merged at `3c0192d` after final documentation head `181c37d` passed Python
+quality CI, SonarCloud, an OK gate and zero unresolved findings. The dedicated
+runtime remains `cce2e2b` / schema 16. The next branch,
+`feat/catalog-foundation`, starts the commercial catalog design in
+[catalog.md](catalog.md); no catalog schema or runtime changes exist yet.
+
+Candidate migration 17 and `CatalogDrafts` now implement hidden draft creation,
+formatted metadata, independent period terms and revision-guarded edits.
+Period insertion and parent revision change are atomic. These methods reject
+hidden/published live offers; no publication, deletion, group assignment or
+customer/VPN operation is exposed. Prices explicitly use integer RUB minor
+units and scale two; unlimited quota and reset policy are explicit.
+
+The initial catalog/customer/WAL set passed 68 cases. A lint-only nested-context
+warning was corrected; schema-16 upgrade, strict keys and availability-flag
+regressions are being added. Schema 17 remains undeployed and editable; deployed
+migrations 1–16 remain immutable. Progress remains 59% pending complete scenarios.
+
+The expanded catalog/upgrade/customer/WAL/pending-screen set passed all 74 cases.
+Ruff and strict typing pass across 195 source files. Schema-16 identity, rich and
+deleted content, support history and pending screen ownership survive upgrade;
+the new draft survives migration rerun. CI/Sonar and PR merge remain pending.
+Runtime stays on `cce2e2b` / schema 16; the candidate is not deployed.
