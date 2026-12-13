@@ -986,3 +986,22 @@ replacement, customer migration and WAL compatibility passed 45 cases. Existing
 pending work retains explicit source references and timestamps without a false
 completion. Formatting, Ruff and strict typing pass; full CI/Sonar and dedicated
 acceptance remain pending. The profile itself is still unimplemented.
+
+## Shared screen replacement acceptance
+
+PR #35 runtime `faa4b7c` passed 863 CI tests at 95% coverage, SonarCloud, an OK
+gate and zero unresolved findings. A schema-15 online snapshot passed integrity
+checks before upgrade; migration 16 is now deployed and immutable.
+
+The dedicated API/Desktop rehearsal injected a lost control acknowledgement
+after a real compact replacement. Old ordinary-history companions survived
+background work and a real restart. An actual Refresh callback confirmed a new
+screen and released the companions while retaining the reused footer. Late stale
+completion was rejected. Back restored the original ordinary page, query and
+role; existing support messages and FAQ were unchanged. Deployment and controlled
+restart had zero automatic restarts; the test panel was unchanged. This is
+injected uncertainty, not evidence of a naturally occurring network outage.
+
+Final documentation checks and PR merge remain pending. The shared customer
+profile is next and remains unimplemented; overall verified progress stays at
+59%. No production or production-token changes were made.

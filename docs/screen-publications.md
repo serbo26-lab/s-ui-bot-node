@@ -1,7 +1,7 @@
 # Compact screen replacement receipts
 
-Status: candidate migration 16. The dedicated runtime still uses schema 15;
-deployed migrations 1–15 are immutable. This change precedes the shared
+Status: migration 16 is deployed on the dedicated test runtime. Applied
+migrations 1–16 are immutable. This change precedes the shared
 administrative customer profile and does not implement that profile.
 
 `ScreenPublisher` keeps a receipt when binding a compact screen to a known
@@ -40,7 +40,17 @@ edit leaves prior callbacks inert, and a subsequent explicit screen can replace
 that known target. Expiring navigation removes its associated transient holds.
 Original user input remains governed by its separate accessible-history proof.
 
-Focused regressions and broader CI/Sonar are still required. Tests use synthetic
-data and exercise positive and uncertain responses, transitive replacement,
-rollback, current binding, restart and preserved ordinary-history companions.
-No panel or production changes are involved.
+Runtime revision `faa4b7c` passed 863 CI tests at 95% coverage, SonarCloud, an
+OK quality gate and zero unresolved findings before dedicated deployment.
+Focused regressions cover positive and uncertain responses, transitive
+replacement, rollback, migration, current binding and held-cleanup fairness.
+
+A dedicated API/Desktop rehearsal published ordinary history, performed a real
+compact replacement and injected a lost control acknowledgement after Telegram
+had responded. Its companions survived background work and a real restart.
+An actual Refresh callback confirmed the replacement, released the companions
+and retained the reused footer. A late stale completion was rejected. Back
+restored the exact ordinary page and source context; message rows and FAQ
+remained unchanged. This demonstrates injected uncertainty, not an observed
+network outage. Deployment and controlled restart had zero automatic restarts;
+the test panel was unchanged. No production changes were involved.
