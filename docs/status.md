@@ -33,6 +33,11 @@ with an initially hidden menu. It does not depend on the unmerged panel API.
 Its domain, Telegram adapter and live acceptance are separate checkpoints; the
 overall verified percentage remains 62 until a complete scenario is accepted.
 
+The information adapter now wires public browsing, confirmed visibility changes,
+explicit feedback contacts and the two descriptions through the existing SQL text
+editor. Administrative link forms and live acceptance remain pending, so this
+component does not advance the percentage yet.
+
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar
 reported an OK quality gate and zero unresolved findings. One unrelated existing

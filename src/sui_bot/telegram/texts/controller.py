@@ -23,9 +23,18 @@ class TextController(AdminScreens):
         publisher: ScreenPublisher,
         administrator: Callable[[int], bool],
         begin_edit: Callable[[ResolvedAction], Awaitable[None]],
+        *,
+        restore_origin: Callable[[View, int], Awaitable[None]] | None = None,
     ) -> None:
         super().__init__(publisher, administrator)
         self.views, self.begin_edit = views, begin_edit
+        self.restore_origin = restore_origin
+
+    async def open_slot(self, origin: View, key: str, message_id: int) -> None:
+        self.require(origin)
+        template = await self.views.content.snapshot(key)
+        frame = await self.views.slot(SlotParams(key=key, revision=template.revision), back=True)
+        await self.show(origin.actor_id, frame, parent=origin.token, message_id=message_id)
 
     async def from_admin(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
         self.require(action.view)
@@ -105,6 +114,9 @@ class TextController(AdminScreens):
             frame = await self.views.directory(back=back)
         elif origin.state.route == SLOT:
             frame = await self.views.slot(SlotParams.model_validate(origin.state.params), back=back)
+        elif self.restore_origin is not None:
+            await self.restore_origin(origin, message_id)
+            return
         else:
             raise NavigationUnavailable()
         await self.show(origin.actor_id, frame, parent=origin.parent_token, message_id=message_id)

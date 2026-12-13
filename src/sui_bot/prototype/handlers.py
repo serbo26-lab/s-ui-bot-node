@@ -33,6 +33,7 @@ class Handlers:
             "support",
             "faq",
             "proxy",
+            "information",
             "admin",
         ]
         action = dict(zip(labels, actions, strict=True)).get(message.text or "", "menu")

@@ -29,9 +29,51 @@ Representations omit labels and destinations.
 
 ## Delivery state
 
-This PR supplies the domain and direct schema-21 upgrade boundary only. It does
-not expose an information button, edit public contacts, change the reply menu or
-claim live Telegram acceptance. The adapter must check current flags on entry,
-old callbacks, pagination and feedback transitions, with an explicit unavailable
-state after withdrawal. The public menu remains hidden until that adapter exists
-and an administrator explicitly enables the section.
+The domain PR supplies the direct schema-21 upgrade boundary. Its separate
+Telegram adapter adds `/information`, a conditional reply-menu entry, bounded
+document/text pages and feedback with contextual return. The dedicated prototype
+retains its existing test-actor allowlist; it does not enable production intake.
+
+Current flags are checked at entry, feedback transitions and page refreshes.
+Withdrawal replaces the old message and its controls with an unavailable state.
+URL buttons already delivered to Telegram clients cannot be retroactively revoked
+by a bot callback check. Contacts are rendered only for currently available
+feedback; they never come from the administrator list or customer registry.
+
+The administrative entry offers explicit visibility previews and confirmation.
+Targets contain both boolean choices and the expected SQL revision, rather than
+an instruction to toggle whatever value exists later. A stale card cannot adopt
+a concurrent change. The shared owner/message-bound navigation rejects duplicate
+old controls; a failed publication does not roll back an already committed flag
+choice. Reopen or refresh reads that saved choice. These settings are ordinary
+configuration, not commercial or entitlement operations.
+
+Both section descriptions use the existing SQL text editor, including native
+entities, `{bot_name}`, empty values, conditional publication and saved receipts.
+Its declared slot registry also selects editor copy; information editing does not
+display welcome-specific save/clear labels. Opening a description from information
+settings returns to that exact source, and the same slots remain accessible in
+the common text directory. Existing welcome-specific SQL keys are preserved;
+generic input guidance uses new keys and does not overwrite customized content.
+
+Menu visibility updates on the next `/menu` or `/start`. Automatic deduplicated
+menu refresh remains a separate application task. The ordered link repository
+is rendered, but administrative link creation/edit/removal is not connected yet.
+Live acceptance and the complete information-section scenario remain pending.
+
+## Explicit public contacts
+
+Optional configuration is separate from the Telegram administrator identities:
+
+```toml
+[public_contacts]
+telegram_username = "example_contact"
+email = "public@example.test"
+```
+
+Omit either field when unavailable. The username omits `@`; the email is a plain
+ASCII mailbox address, without display names or mail headers. This validates
+syntax, not ownership or deliverability. Settings changes take effect after the
+normal controlled bot restart. Contact values are not included in representations
+or validation-error input. With no contacts configured, feedback displays the
+SQL-backed empty state and directs access questions to the existing support entry.

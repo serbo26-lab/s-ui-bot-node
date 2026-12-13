@@ -36,7 +36,7 @@ class TextViews:
         )
 
     async def display(
-        self, value: RichText, page: int, raw: bool
+        self, value: RichText, page: int, raw: bool, *, slot: str = "welcome"
     ) -> tuple[RichText, int, int, bool, RichText]:
         notice = await self.copy.content.get("texts.mode.template" if raw else "texts.mode.result")
         if not raw:
@@ -45,14 +45,16 @@ class TextViews:
             except ValueError:
                 raw = True
                 notice = await self.copy.content.get("texts.invalid_existing")
-        parts = split(value, 2600) or (await self.copy.content.get("texts.empty"),)
+        parts = split(value, 2600) or (
+            await self.copy.content.get(self.slot_key("texts.empty", slot)),
+        )
         selected = min(page, len(parts) - 1)
         return parts[selected], selected, len(parts), raw, notice
 
     async def body(
-        self, key: str, value: RichText, page: int, raw: bool
+        self, key: str, value: RichText, page: int, raw: bool, *, slot: str = "welcome"
     ) -> tuple[RichText, int, int, bool]:
-        shown, page, count, raw, notice = await self.display(value, page, raw)
+        shown, page, count, raw, notice = await self.display(value, page, raw, slot=slot)
         return (
             await self.copy.fill(
                 key, value=shown, page=str(page + 1), pages=str(count), mode=notice
@@ -79,7 +81,7 @@ class TextViews:
         template(params.key)
         current = await self.content.snapshot(params.key)
         body, page, count, raw = await self.body(
-            "texts.slot.body", current.value, params.text_page, params.raw
+            "texts.slot.body", current.value, params.text_page, params.raw, slot=params.key
         )
         selected = params.model_copy(
             update={
@@ -101,3 +103,7 @@ class TextViews:
             ViewState(route=SLOT, params=selected.model_dump(), actions=actions),
             tuple(rows),
         )
+
+    @staticmethod
+    def slot_key(key: str, slot: str) -> str:
+        return template(slot).copy_key(key)

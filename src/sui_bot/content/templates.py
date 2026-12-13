@@ -11,6 +11,10 @@ from sui_bot.content.rendering import VARIABLE, render
 class TextTemplate:
     key: str
     variables: frozenset[str]
+    copy_namespace: str = ""
+
+    def copy_key(self, key: str) -> str:
+        return key + "." + self.copy_namespace if self.copy_namespace else key
 
     def validate(self, value: RichText) -> RichText:
         if utf16_length(value.text) > 32768:
@@ -24,5 +28,12 @@ class TextTemplate:
 
 
 TEMPLATES = MappingProxyType(
-    {item.key: item for item in (TextTemplate("welcome", frozenset({"bot_name"})),)}
+    {
+        item.key: item
+        for item in (
+            TextTemplate("welcome", frozenset({"bot_name"})),
+            TextTemplate("information.body", frozenset({"bot_name"}), "information"),
+            TextTemplate("information.feedback.body", frozenset({"bot_name"}), "information"),
+        )
+    }
 )

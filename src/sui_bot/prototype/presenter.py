@@ -20,6 +20,7 @@ from aiogram.types import (
 )
 
 from sui_bot.content.models import Entity, RichText, utf16_length
+from sui_bot.information.repository import InformationRepository
 from sui_bot.prototype import cards
 from sui_bot.prototype.cards import Card
 from sui_bot.prototype.copy import Copy
@@ -27,16 +28,21 @@ from sui_bot.telegram.content import send_document, send_text
 from sui_bot.telegram.links import can_copy
 from sui_bot.telegram.templates import bot_template
 
-MENU = ("trial", "catalog", "subscriptions", "profile", "support", "faq", "proxy")
+MENU = ("trial", "catalog", "subscriptions", "profile", "support", "faq", "proxy", "information")
 MENU_PROMPT = "menu.prompt"
 
 
 class Presenter:
-    def __init__(self, bot: Bot, copy: Copy) -> None:
+    def __init__(
+        self, bot: Bot, copy: Copy, information: InformationRepository | None = None
+    ) -> None:
         self.bot, self.copy = bot, copy
+        self.information = information
 
     async def keyboard(self) -> ReplyKeyboardMarkup:
-        labels = await self.copy.values(*(f"menu.{key}" for key in MENU), "menu.admin")
+        visible = self.information is not None and (await self.information.get()).visibility.enabled
+        selected = tuple(key for key in MENU if key != "information" or visible)
+        labels = await self.copy.values(*(f"menu.{key}" for key in selected), "menu.admin")
         rows = [[KeyboardButton(text=labels[0])]]
         rows.extend(
             [KeyboardButton(text=value) for value in labels[i : i + 2]]

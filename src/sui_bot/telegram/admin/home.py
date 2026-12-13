@@ -15,7 +15,7 @@ from sui_bot.telegram.navigation import ActionHandler
 from sui_bot.telegram.screens import Screen, ScreenButton, ScreenPublisher
 
 HOME = "admin.home"
-ENTRIES = ("faq", "support", "sales", "texts")
+ENTRIES = ("faq", "support", "sales", "texts", "information")
 
 
 async def home_screen(content: ContentRepository) -> Screen:
