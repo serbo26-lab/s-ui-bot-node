@@ -61,6 +61,27 @@ menu refresh remains a separate application task. The ordered link repository
 is rendered, but administrative link creation/edit/removal is not connected yet.
 Live acceptance and the complete information-section scenario remain pending.
 
+## Confirmed link forms
+
+Migration 23 adds staged owner/source-bound link forms without changing published
+settings or links. Creation requires a real single-line label followed by a real
+URL. There is no fabricated destination during label validation. Changes to a
+label or URL accept one field and keep the other original field. Visibility,
+removal and movement are review-only commands with explicit staged values.
+
+Beginning a form checks the actual current administrative message, collection
+revision, target and capacity before replacing earlier input. Forms expire within
+one hour and cannot outlive their navigation source. Invalid input keeps its
+current prompt. Starting creation again requires both fields again.
+
+Confirmation uses the shared `FormSessions` ledger. The collection mutation,
+revision, saved result and input completion share one transaction. Duplicate or
+concurrent saves resolve the same result. A failed saved-receipt write rolls back
+the link change. Another administrator's intervening change produces a conflict
+and retains the staged preview. Saved replay or cancellation preserves a newer
+input. These domain forms still need their separate Telegram list/detail adapter;
+they do not expose an additional editor or alter FAQ storage.
+
 ## Explicit public contacts
 
 Optional configuration is separate from the Telegram administrator identities:

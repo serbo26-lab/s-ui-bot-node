@@ -55,6 +55,11 @@ It merged at `d58cd1d`. The separate browser, feedback and visibility adapter
 passed its initial 48 local cases and expanded 40-case set; its own final CI/Sonar
 and complete information-section acceptance remain pending.
 
+The next link-form domain passed 105 focused native SQLite, direct-upgrade,
+information, customer and concurrent-startup cases locally. Migration 23 adds
+staged commands and atomic saved receipts; its Telegram management adapter,
+independent CI/Sonar and live acceptance are still pending.
+
 Overall verified progress: 62%; prototype, SQL FAQ management, core support with
 notices and cleanup, customer identity, draft metadata and independent period
 editing and confirmed welcome editing are recorded.
