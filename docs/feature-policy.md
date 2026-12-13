@@ -45,9 +45,77 @@ provider.
 
 ## Delivery state
 
-This domain does not yet replace runtime root-route guards, expose the unified
-administrative card or refresh delivered reply keyboards. Those are required
-adapter work, including event/periodic refresh and deduplicated delivery. Existing
-information behavior continues to use its original switch. This PR claims no
-completed new-order, proxy, trial or notification scenario; the full payment and
-entitlement boundaries remain separate work.
+Domain PR #52 final head `925f292` passed 1,332 Linux CI tests at 94% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved issues.
+It merged at `1624acb`. Migration 24 has not been deployed; applied migrations
+1–23 remain immutable.
+
+The following adapter supplies a unified administrative card, persistent keyboard
+rendering and checks for known root entries. Event/periodic keyboard refresh and
+deduplicated delivery remain required separate work. Existing information behavior
+continues to use its original switch. No completed actual new-order, proxy or
+trial scenario is claimed; commercial and technical application flows still need
+their corresponding panel capabilities and order-boundary policy checks.
+
+## Administrative adapter
+
+The administrative home opens one card containing the eight root entries and the
+two independent actions in fixed order. Selecting a control shows its explicit
+target and scope explanation. Confirmation compares the stored revision pair;
+duplicate old callbacks cannot reverse the saved target. Returning restores the
+same policy card and its actual administrative parent.
+
+These are ordinary configuration writes. A publication failure after the SQL
+change leaves the saved choice intact; another attempt with the stale revision
+reports a conflict rather than toggling again. Reopening reads the current state.
+They do not use or pretend to be commercial entitlement receipts. Preview sends
+only the requesting administrator's current keyboard and a short SQL prompt,
+without starting a trial or order.
+
+The information card and menu card operate on the same underlying switch.
+Changing feedback through information settings invalidates a stale menu preview;
+changing information visibility through the menu preserves the actual feedback
+choice. Administrator controls stay available to configured identities even when
+every user entry is hidden.
+
+## Keyboard and entry checks
+
+`MenuKeyboard` renders the canonical order from one policy snapshot. The enabled
+trial occupies its own first row; all remaining entries use two columns. An
+administrator button comes only from the configured role predicate. An ordinary
+user with no visible entries receives `ReplyKeyboardRemove` and an SQL empty-state
+prompt instead of an invalid empty keyboard or an invented administrative entry.
+Trial eligibility still requires its future customer/panel flow in addition to
+this visibility switch; the renderer alone proves no trial entitlement.
+
+The message middleware recognizes current SQL root labels and supported direct
+root commands. Shared input-exit handling precedes it, so a hidden stale menu
+label cannot become a ticket answer or an administrative text edit. The known
+prototype purchase CTA is also checked after purchase visibility changes. This
+is a synthetic interface check, not verification of a commercial order engine.
+Future order creation must check its action flag in the order's own transaction.
+
+Bound feature navigation is not classified as a new root request. Existing FAQ
+browsing and ticket cards retain their feature authorization and state checks.
+Information keeps its own complete-section withdrawal/unavailable-card behavior.
+Unknown callbacks and existing financial obligations are not reclassified by a
+text pattern. Missing policy fails closed for user root entries while preserving
+configured administrator access for repair.
+
+Menu labels use a bounded, parameterized `ContentRepository.get_many()` snapshot.
+It preserves requested order, duplicate keys, native entities and explicit empty
+values; deleted or missing keys fail rather than reappearing from defaults. The
+same operation supplies prototype copy batches and input-exit labels, avoiding
+one database connection per label on every message.
+
+The initial menu/information/welcome/prototype adapter set passed 78 local cases.
+After adding the empty-customer-menu state, 49 runtime, FAQ-input and existing
+support-workflow cases passed. Own final CI/Sonar and live adapter acceptance are
+still required. The deployed test runtime remains the accepted information build;
+these policy screens and guards have not been installed there yet.
+
+Menu assembly and protected route registration belong to `prototype.menu`.
+The main composition root delegates to its named keyboard, administrative and
+guard components instead of growing another route-registration branch. After
+that extraction, all 37 focused menu-administration and root-runtime cases passed;
+Ruff and strict mypy passed across 287 source files.

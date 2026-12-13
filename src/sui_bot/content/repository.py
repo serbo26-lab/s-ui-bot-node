@@ -3,7 +3,7 @@
 from collections.abc import Mapping
 
 from sui_bot.content import store
-from sui_bot.content.codec import encode_entities
+from sui_bot.content.codec import decode_text, encode_entities
 from sui_bot.content.models import RichText
 from sui_bot.content.store import ContentConflict as ContentConflict
 from sui_bot.content.store import ContentSnapshot
@@ -31,6 +31,26 @@ class ContentRepository:
 
     async def get(self, key: str) -> RichText:
         return (await self.snapshot(key)).value
+
+    async def get_many(self, keys: tuple[str, ...]) -> tuple[RichText, ...]:
+        if len(keys) > 128:
+            raise ValueError("A content read batch is bounded to 128 keys")
+        if not keys:
+            return ()
+        async with (
+            self.database.connect() as connection,
+            connection.execute(
+                "SELECT key,text,entities_json FROM content WHERE deleted=0 AND key IN ("
+                + ",".join("?" for _ in keys)
+                + ")",
+                keys,
+            ) as cursor,
+        ):
+            found = {
+                row["key"]: decode_text(row["text"], row["entities_json"])
+                for row in await cursor.fetchall()
+            }
+        return tuple(found[key] for key in keys)
 
     async def snapshot(self, key: str) -> ContentSnapshot:
         async with self.database.connect() as connection:

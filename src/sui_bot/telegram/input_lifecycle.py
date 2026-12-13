@@ -37,7 +37,7 @@ class InputExitMiddleware(BaseMiddleware):
             and self.allowed(actor.id)
             and event.text
         ):
-            labels = [(await self.content.get(key)).text for key in self.menu_keys]
+            labels = [value.text for value in await self.content.get_many(self.menu_keys)]
             if event.text.startswith("/") or event.text in labels:
                 update = data.get("event_update")
                 if not isinstance(update, Update):

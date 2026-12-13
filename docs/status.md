@@ -44,6 +44,14 @@ retains a pending link confirmation. Runtime guards, the unified administrative
 card and deduplicated keyboard refresh remain required adapter work; no additional
 acceptance point is assigned to this domain alone.
 
+Policy PR #52 final head `925f292` passed 1,332 CI tests at 94% coverage, both
+required checks and an OK Sonar quality gate with zero unresolved issues. It
+merged at `1624acb`. The separate keyboard/admin/root-entry adapter passed an
+initial 78-case combined set and a subsequent 49-case runtime/FAQ-input/support
+regression set. It still requires its own CI/Sonar and live acceptance; event/
+periodic deduplicated keyboard refresh and actual order-boundary enforcement
+remain separate work. The deployed test runtime is still `b092c2a`, schema 23.
+
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar
 reported an OK quality gate and zero unresolved findings. One unrelated existing
