@@ -31,6 +31,7 @@ def test_price_is_integer_minor_units(text, minor):
         (PeriodField.PRICE, "1.001"),
         (PeriodField.PRICE, "1e2"),
         (PeriodField.PRICE, "NaN"),
+        (PeriodField.PRICE, "١٠"),
         (PeriodField.PRICE, "1 000"),
         (PeriodField.PRICE, str(SQLITE_INTEGER_MAX)),
         (PeriodField.DAYS, "30.0"),

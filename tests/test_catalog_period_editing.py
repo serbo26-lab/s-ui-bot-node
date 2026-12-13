@@ -184,8 +184,9 @@ async def test_saved_period_replay_cannot_cancel_metadata_input_or_accept_its_la
     context = await edits.inputs.current(100, now=NOW)
     assert await edits.save(form.id, 100, form.revision, 10, now=NOW) == form.period_key
     assert (await edits.inputs.current(100, now=NOW)).id == context.id
+    late = RichText("Late answer")
     with pytest.raises(InputUnavailable):
-        await metadata.capture(context, RichText("Late answer"), 9, now=NOW)
+        await metadata.capture(context, late, 9, now=NOW)
     await edits.cancel(form.id, 100, form.revision, 11, now=NOW)
     assert (await edits.inputs.current(100, now=NOW)).id == context.id
     accepted = await metadata.capture(context, RichText("Fresh answer"), 12, now=NOW)

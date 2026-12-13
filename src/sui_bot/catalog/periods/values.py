@@ -20,7 +20,7 @@ class PeriodField(StrEnum):
 
 def _scaled(text: str, scale: int, precision: int) -> int:
     normalized = text.strip().replace(",", ".")
-    if len(normalized) > 32 or re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", normalized) is None:
+    if len(normalized) > 32 or re.fullmatch(r"\d+(?:\.\d+)?", normalized, re.ASCII) is None:
         raise ValueError("A positive decimal number is required")
     whole, _, fraction = normalized.partition(".")
     if len(fraction) > precision:
