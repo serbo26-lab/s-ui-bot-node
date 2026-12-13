@@ -1,8 +1,8 @@
 # Administrative group selection
 
-Status: merged in PR #43. It is not deployed
-or accepted against an installed panel endpoint. Candidate schema 20 remains
-undeployed; applied migrations 1–19 are immutable.
+Status: merged in PR #43; adapter code was deployed with welcome runtime
+`77f693d`. The dedicated runtime has no panel connection configured, and no
+installed group API acceptance is claimed. Applied migrations 1–21 are immutable.
 
 ## Connection ownership
 

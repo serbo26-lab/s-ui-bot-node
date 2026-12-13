@@ -9,7 +9,6 @@ from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.interaction.models import InputUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.telegram.catalog.controller import CatalogController
-from sui_bot.telegram.catalog.forms import update_id
 from sui_bot.telegram.catalog.groups.params import (
     GROUP_FORM,
     GROUPS,
@@ -19,7 +18,7 @@ from sui_bot.telegram.catalog.groups.params import (
 from sui_bot.telegram.catalog.groups.views import GroupViews
 from sui_bot.telegram.catalog.params import OFFER, InputFormParams, OfferParams
 from sui_bot.telegram.form_input import InputCopy, ReviewInput, TextFormRuntime
-from sui_bot.telegram.form_navigation import administrative_origin, leave_form
+from sui_bot.telegram.form_navigation import administrative_origin, leave_form, update_id
 from sui_bot.telegram.locks import ActorLocks
 
 

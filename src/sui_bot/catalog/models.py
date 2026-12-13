@@ -14,10 +14,10 @@ from pydantic import (
 )
 
 from sui_bot.content.models import RichText
+from sui_bot.identifiers import SQLITE_INTEGER_MAX as SQLITE_INTEGER_MAX
+from sui_bot.identifiers import Positive as Positive
 
-SQLITE_INTEGER_MAX = 9_223_372_036_854_775_807
 CatalogKey = Annotated[str, StringConstraints(strict=True, pattern=r"^[a-z][a-z0-9_]{0,47}$")]
-Positive = Annotated[int, Field(strict=True, gt=0, le=SQLITE_INTEGER_MAX)]
 
 
 class CatalogConflict(RuntimeError):

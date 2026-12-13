@@ -1,9 +1,11 @@
 """Opaque view state retains identifiers and positions, never draft text."""
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field
 
 from sui_bot.catalog.models import CatalogKey, Positive
 from sui_bot.catalog.queries import CatalogPosition
+from sui_bot.telegram.form_params import InputFormParams as InputFormParams
+from sui_bot.telegram.form_params import Params as Params
 
 SALES = "admin.sales"
 DIRECTORY = "admin.catalog.directory"
@@ -12,10 +14,6 @@ FORM = "admin.catalog.edit"
 PERIODS = "admin.catalog.periods"
 PERIOD = "admin.catalog.period"
 PERIOD_FORM = "admin.catalog.period_edit"
-
-
-class Params(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
 
 
 class Cursor(Params):
@@ -35,11 +33,6 @@ class OfferParams(Params):
     key: CatalogKey
     revision: Positive
     text_page: int = Field(default=0, strict=True, ge=0)
-
-
-class InputFormParams(Params):
-    form_id: str = Field(pattern=r"^[0-9a-f]{32}$", repr=False)
-    revision: Positive
 
 
 class FormParams(InputFormParams):

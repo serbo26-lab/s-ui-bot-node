@@ -31,6 +31,7 @@ async def presentation(tmp_path: Path) -> tuple[Presenter, AsyncMock]:
     resources = json.loads(path.read_text(encoding="utf-8"))
     await store.seed({key: RichText(value["text"]) for key, value in resources.items()})
     bot = AsyncMock(spec=Bot)
+    bot.me.return_value = User(id=123456789, is_bot=True, first_name="Example Bot")
     return Presenter(bot, Copy(store)), bot
 
 

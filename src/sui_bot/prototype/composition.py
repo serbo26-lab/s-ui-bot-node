@@ -11,6 +11,8 @@ from sui_bot.catalog.editing.store import cancel_context as cancel_catalog
 from sui_bot.catalog.periods.interaction import FEATURE as PERIOD_INPUT
 from sui_bot.catalog.periods.store import cancel_context as cancel_period
 from sui_bot.config import TelegramSettings
+from sui_bot.content.editing.interaction import FEATURE as TEXT_INPUT
+from sui_bot.content.editing.store import cancel_context as cancel_text
 from sui_bot.content.repository import ContentRepository
 from sui_bot.faq.editing.interaction import FEATURE, FaqInputs, cancel_context
 from sui_bot.faq.repository import FaqRepository
@@ -24,6 +26,7 @@ from sui_bot.prototype.copy import Copy
 from sui_bot.prototype.handlers import router
 from sui_bot.prototype.presenter import MENU, Presenter
 from sui_bot.prototype.support import compose_support
+from sui_bot.prototype.texts import compose_texts
 from sui_bot.storage.database import Database
 from sui_bot.support.albums import SupportAlbums
 from sui_bot.support.forms.store import FEATURE as SUPPORT_INPUT
@@ -75,6 +78,9 @@ from sui_bot.telegram.support.profile import SupportProfileEntry
 from sui_bot.telegram.support.router import router as support_router
 from sui_bot.telegram.support.search import ADMIN_SEARCH, SEARCH
 from sui_bot.telegram.support.search import FEATURE as SUPPORT_SEARCH
+from sui_bot.telegram.texts.params import DIRECTORY as TEXT_DIRECTORY
+from sui_bot.telegram.texts.params import FORM as TEXT_FORM
+from sui_bot.telegram.texts.params import SLOT as TEXT_SLOT
 from sui_bot.users.repository import CustomerRepository
 
 
@@ -98,6 +104,7 @@ def compose(
     inputs.register(CATALOG_INPUT, cancel_catalog)
     inputs.register(PERIOD_INPUT, cancel_period)
     inputs.register(GROUP_INPUT, cancel_group)
+    inputs.register(TEXT_INPUT, cancel_text)
     edits = FaqInputs(inputs)
 
     async def cancel_input(actor_id: int, update_id: int) -> None:
@@ -162,11 +169,17 @@ def compose(
     )
     support, worker = support_feature.browser, support_feature.worker
     catalog = compose_catalog(database, publisher, settings, locks, inputs, panel)
+    texts = compose_texts(database, publisher, settings, locks, inputs)
     home = AdminHome(
         publisher,
         copy.repository,
         settings.is_administrator,
-        {"faq": admin.act, "support": support.from_admin, "sales": catalog.browser.from_admin},
+        {
+            "faq": admin.act,
+            "support": support.from_admin,
+            "sales": catalog.browser.from_admin,
+            "texts": texts.browser.from_admin,
+        },
         locks,
     )
     dispatcher.startup.register(worker.start)
@@ -183,6 +196,11 @@ def compose(
             input_actions=frozenset({"new", "title", "description"}),
         )
     navigation.register(CATALOG_FORM, catalog.forms.act, requires_admin=True, preserves_input=True)
+    for selected in (TEXT_DIRECTORY, TEXT_SLOT):
+        navigation.register(
+            selected, texts.browser.act, requires_admin=True, input_actions=frozenset({"edit"})
+        )
+    navigation.register(TEXT_FORM, texts.forms.act, requires_admin=True, preserves_input=True)
     navigation.register(
         GROUPS,
         catalog.groups.act,
@@ -267,6 +285,7 @@ def compose(
                 CATALOG_INPUT: catalog.forms.capture,
                 PERIOD_INPUT: catalog.periods.forms.capture,
                 GROUP_INPUT: catalog.groups.input.capture,
+                TEXT_INPUT: texts.forms.capture,
             },
         )
     )

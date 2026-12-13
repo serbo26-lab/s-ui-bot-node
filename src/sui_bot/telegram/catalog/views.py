@@ -6,6 +6,7 @@ from sui_bot.catalog.queries import CatalogQueries
 from sui_bot.content.models import RichText
 from sui_bot.content.splitting import split
 from sui_bot.navigation.models import ViewState
+from sui_bot.telegram import controls
 from sui_bot.telegram.catalog.params import (
     DIRECTORY,
     OFFER,
@@ -23,7 +24,7 @@ class CatalogViews:
         self.queries, self.copy = queries, copy
 
     async def button(self, key: str, action: str) -> ScreenButton:
-        return ScreenButton(await self.copy.text(key), action)
+        return await controls.button(self.copy, key, action)
 
     async def sales(self, *, back: bool) -> Screen:
         rows: list[tuple[ScreenButton, ...]] = [(await self.button("catalog.menu", "catalog"),)]
@@ -111,17 +112,9 @@ class CatalogViews:
         actions: dict[str, dict[str, JsonValue]],
         rows: list[tuple[ScreenButton, ...]],
     ) -> None:
-        buttons = []
-        for action, target in (("text_previous", page - 1), ("text_next", page + 1)):
-            if 0 <= target < count:
-                actions[action] = {"text_page": target}
-                buttons.append(await self.button("catalog." + action, action))
-        if buttons:
-            rows.append(tuple(buttons))
+        await controls.text_pages(self.copy, page, count, actions, rows, prefix="catalog")
 
     async def tail(
         self, rows: list[tuple[ScreenButton, ...]], *, back: bool, back_key: str = "button.back"
     ) -> None:
-        if back:
-            rows.append((await self.button(back_key, "back"),))
-        rows.append((await self.button("button.close", "close"),))
+        await controls.tail(self.copy, rows, back=back, back_key=back_key)

@@ -40,7 +40,7 @@ class Handlers:
 
     async def action(self, chat_id: int, action: str) -> None:
         if action == "menu":
-            await self.presenter.start(chat_id)
+            await self.presenter.menu(chat_id)
         elif action in {"catalog", "subscription", "month", "year"}:
             await self.presenter.card(chat_id, action)
         elif action.startswith("text:") and action[5:] in {
@@ -80,7 +80,8 @@ def router(presenter: Presenter, settings: TelegramSettings) -> Router:
     result = Router(name="interface_prototype")
     handlers = Handlers(presenter, settings)
     result.message.filter(F.chat.type == "private")
-    result.message.register(handlers.start, Command("start", "menu"))
+    result.message.register(handlers.start, Command("start"))
+    result.message.register(handlers.menu, Command("menu"))
     result.message.register(handlers.menu, F.text)
     result.callback_query.register(handlers.callback, F.data.startswith(CALLBACK_PREFIX))
     return result
