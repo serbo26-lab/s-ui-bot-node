@@ -113,3 +113,9 @@ After adding the empty-customer-menu state, 49 runtime, FAQ-input and existing
 support-workflow cases passed. Own final CI/Sonar and live adapter acceptance are
 still required. The deployed test runtime remains the accepted information build;
 these policy screens and guards have not been installed there yet.
+
+Menu assembly and protected route registration belong to `prototype.menu`.
+The main composition root delegates to its named keyboard, administrative and
+guard components instead of growing another route-registration branch. After
+that extraction, all 37 focused menu-administration and root-runtime cases passed;
+Ruff and strict mypy passed across 287 source files.
