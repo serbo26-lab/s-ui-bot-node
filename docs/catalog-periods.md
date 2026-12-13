@@ -74,3 +74,11 @@ Ruff and strict typing pass across 218 source files.
 CI/Sonar, bounded period projections, actual Telegram controls and live
 restart/return acceptance remain required. This component alone earns no
 additional completion percentage.
+
+Initial Linux CI at `44bbbc4` passed all 1,002 tests with 94% coverage. Sonar
+feedback was addressed without changing numeric-input semantics: the decimal
+pattern uses explicit ASCII matching, and exception fixtures are prepared
+before the call under test. The focused period/value set passed 42 cases after
+the first correction; the final expiry/foreign-feature case passed afterward.
+Every final PR revision must still pass both required checks and the quality
+gate with zero unresolved findings before merge.

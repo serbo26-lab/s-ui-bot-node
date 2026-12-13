@@ -1160,3 +1160,10 @@ across 218 source files. See [catalog-periods.md](catalog-periods.md).
 No period Telegram interface or candidate-19 deployment is claimed. CI/Sonar
 and remaining administrative/commercial scenarios are still required; progress
 remains 60%.
+
+PR #39 initial head `44bbbc4` passed all 1,002 Linux CI tests with 94% coverage.
+Sonar feedback was addressed using explicit ASCII decimal matching and isolated
+exception-test calls. The focused set passed 42 cases after the first correction,
+and the final expiry/foreign-feature case passed. The final PR revision still
+requires its own successful required checks, OK quality gate and zero unresolved
+findings. No candidate-19 deployment is planned ahead of the Telegram adapter.

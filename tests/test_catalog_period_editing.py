@@ -217,11 +217,13 @@ async def test_owner_expiry_and_foreign_feature_are_enforced(editor):
         await edits.get(form.id, 101, now=NOW)
     with pytest.raises(PeriodEditUnavailable):
         await edits.get("malformed", 100, now=NOW)
+    expiry = NOW + timedelta(hours=1)
     with pytest.raises(PeriodEditUnavailable):
-        await edits.get(form.id, 100, now=NOW + timedelta(hours=1))
+        await edits.get(form.id, 100, now=expiry)
     context = await edits.inputs.current(100, now=NOW)
+    foreign = replace(context, feature=METADATA)
     with pytest.raises(PeriodEditUnavailable):
-        await edits.capture(replace(context, feature=METADATA), "30", 2, now=NOW)
+        await edits.capture(foreign, "30", 2, now=NOW)
     with pytest.raises(PeriodEditUnavailable):
         await edits.select(form.id, 100, form.revision, 2, PeriodField.RESET_DAYS, now=NOW)
 
