@@ -108,3 +108,9 @@ That PR verified the draft-storage boundary. PR #38 subsequently added the
 administrative metadata interface and deployed schemas 17–18 after an online
 backup. Its actual Telegram acceptance is in [catalog-editing.md](catalog-editing.md).
 The independent period editor is documented in [catalog-periods.md](catalog-periods.md).
+
+The next binding use case is described in
+[catalog-group-binding.md](catalog-group-binding.md). Its preview and fresh
+read-port confirmation are local domain work only; an installed scoped panel
+API and actual Telegram selection are still required. Confirming a draft's
+commercial mapping never changes technical clients or publishes it.
