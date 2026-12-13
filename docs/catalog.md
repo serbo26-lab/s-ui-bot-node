@@ -1,8 +1,9 @@
 # Commercial catalog
 
-Status: candidate migration 17 and a draft-only repository passed focused local
-verification. Commercial handlers, publication and entitlement writes remain
-unimplemented. Deployed migrations 1–16 are unchanged.
+Status: hidden-draft storage and administrative metadata editing are merged
+and accepted on the dedicated Telegram bot. Runtime migrations 1–18 are
+immutable. Durable period editing is under local verification; its Telegram
+interface, publication and commercial subscription operations remain unfinished.
 
 ## Ownership and identities
 
@@ -101,5 +102,7 @@ formatted/empty content, invalid prices/policies, rejection of live-offer edits
 and idempotent migration. Existing identity, content tombstones, support history
 and pending screen ownership survive upgrade. Code revision `d29bfeb` passed all
 931 CI tests at 95% coverage, SonarCloud, an OK gate and zero unresolved findings.
-Schema 17 is undeployed; migrations 1–16 remain immutable. This verifies the
-draft-storage boundary, not the future catalog interface or sales acceptance.
+That PR verified the draft-storage boundary. PR #38 subsequently added the
+administrative metadata interface and deployed schemas 17–18 after an online
+backup. Its actual Telegram acceptance is in [catalog-editing.md](catalog-editing.md).
+The independent period editor is documented in [catalog-periods.md](catalog-periods.md).

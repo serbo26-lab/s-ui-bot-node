@@ -1138,3 +1138,32 @@ client limits are recorded in [catalog-editing.md](catalog-editing.md). Final
 documentation checks and PR merge remain pending. Overall verified progress is
 60%; full catalog periods, group selection/publication and commercial/runtime
 scenarios remain part of the active goal.
+
+PR #38 merged at `68b1b8d` after final documentation head `6f5d91d` passed Python
+quality CI, SonarCloud, an OK gate and zero unresolved findings. Dedicated runtime
+remains the accepted `946f139` / schema 18.
+
+## Independent period editing implementation
+
+Branch `feat/catalog-period-forms` adds explicit partial period values and
+candidate schema 19. Days, price, finite/unlimited quota, reset and availability
+are staged independently; Save uses the existing catalog commands inside the
+input transaction. Metadata and period forms reuse `FormSessions` for owner,
+revision, input ordering and saved-result recovery instead of duplicating it.
+
+The shared extraction passed 49 metadata/UI/value cases; the expanded
+catalog/period/upgrade/customer/WAL set passed 91. The period/value/schema-18
+upgrade set passed 42; 36 metadata/UI/period/upgrade cases passed after sharing
+cancellation as well. Pending metadata previews and existing independent terms
+survive the additive upgrade and migration rerun. Ruff and strict typing pass
+across 218 source files. See [catalog-periods.md](catalog-periods.md).
+No period Telegram interface or candidate-19 deployment is claimed. CI/Sonar
+and remaining administrative/commercial scenarios are still required; progress
+remains 60%.
+
+PR #39 initial head `44bbbc4` passed all 1,002 Linux CI tests with 94% coverage.
+Sonar feedback was addressed using explicit ASCII decimal matching and isolated
+exception-test calls. The focused set passed 42 cases after the first correction,
+and the final expiry/foreign-feature case passed. The final PR revision still
+requires its own successful required checks, OK quality gate and zero unresolved
+findings. No candidate-19 deployment is planned ahead of the Telegram adapter.

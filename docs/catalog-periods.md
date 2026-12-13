@@ -1,0 +1,84 @@
+# Independent period editing
+
+Status: domain implementation on `feat/catalog-period-forms`, under local
+verification. Candidate migration 19 is not deployed. The running dedicated
+bot remains on accepted metadata revision `946f139`, schema 18. Period controls
+are not yet wired into Telegram; publication and customer checkout remain open.
+
+## Staged values
+
+Every period has independent days, RUB price, quota, automatic-reset policy and
+availability. There is no base period or derived additional period. New forms
+start with unspecified duration, price and quota. A new period is not valid
+until those choices are explicit; unset quota does not mean unlimited.
+
+`PeriodValues` parses positive whole days and RUB with at most two fractional
+digits, accepting a decimal comma or point. It stores price in integer minor
+units without binary floating point. Finite quota input uses GiB, represented
+as GB in the Russian interface: one unit is 1,073,741,824 bytes. Up to nine
+decimal places are converted using integer arithmetic and rounded to the
+nearest byte, with half bytes rounded up. Zero and values outside SQLite's
+positive integer range are rejected. These are storage/input bounds; verified
+panel and expiry bounds remain publication/checkout responsibilities.
+
+Enabling reset requires finite quota. Its interval must be explicitly entered
+before Save. Selecting unlimited quota clears the staged reset policy. Changing
+duration does not recalculate price or quota, and editing one period does not
+change sibling terms. No paid subscription or issued order is changed here.
+
+## Input and save lifecycle
+
+`PeriodEdits` uses the shared `InputCoordinator`. One durable form retains
+partial values, source context, stable offer/period keys, expected offer revision,
+current field and form revision. Creation derives the period key from the form
+ID. Existing-period forms preserve its original key. Form lifetime is at most
+one hour and is bounded by the originating view.
+
+Beginning a form verifies the actual administrative source binding in the same
+transaction as input replacement. Field selection starts text intake; valid
+capture stages a value and stops intake. Invalid input retains the prompt while
+advancing update ordering. Toggle and quota choices also stage values only.
+No period is inserted or edited until explicit Save.
+
+`interaction.forms.FormSessions` is used by both metadata and period editing.
+It centralizes owner/current-input checks, revision/phase guards, saved-result
+replay and concurrent-save recovery. A replay cannot end a newer input, but it
+advances the actor's update barrier so an older answer cannot attach to it.
+
+Save calls the existing transaction-local `catalog.draft_store` command.
+Catalog mutation, parent revision, saved-form receipt, input completion and
+source-update ordering commit together. Failure after the catalog write rolls
+them all back. A concurrent catalog edit conflicts and retains staged terms.
+Receipts refer to catalog keys logically; they do not become commercial usage
+references or recreate a later-removed unused period. Removal remains a separate
+feature requiring full usage guards and confirmation.
+
+Cancel/menu exit leave catalog data intact. A cancelled/expired/wrong-owner form
+cannot be applied. Saved-form replay and Cancel preserve a newer feature's input.
+Presentation and contextual return remain responsibilities of the forthcoming
+Telegram adapter and existing navigation/screen receipts.
+
+## Verification and remaining delivery
+
+The shared-session extraction passed 49 metadata/UI/value cases. The expanded
+catalog/period/upgrade/customer/WAL set passed 91 cases. These include real
+SQLite concurrent confirmations, rollback after an injected receipt failure,
+explicit field validation, stable-key editing, sibling preservation, conflict,
+owner/expiry/source-role checks and cross-feature update ordering.
+
+The period/value/schema-18 upgrade set subsequently passed 42 cases. Following
+shared cancellation extraction, 36 metadata/UI/period/upgrade cases passed.
+The upgrade retains a pending formatted metadata preview and existing period
+terms, survives migration rerun and then completes the original metadata Save.
+Ruff and strict typing pass across 218 source files.
+CI/Sonar, bounded period projections, actual Telegram controls and live
+restart/return acceptance remain required. This component alone earns no
+additional completion percentage.
+
+Initial Linux CI at `44bbbc4` passed all 1,002 tests with 94% coverage. Sonar
+feedback was addressed without changing numeric-input semantics: the decimal
+pattern uses explicit ASCII matching, and exception fixtures are prepared
+before the call under test. The focused period/value set passed 42 cases after
+the first correction; the final expiry/foreign-feature case passed afterward.
+Every final PR revision must still pass both required checks and the quality
+gate with zero unresolved findings before merge.

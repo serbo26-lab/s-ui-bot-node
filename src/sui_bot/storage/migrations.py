@@ -4,6 +4,7 @@ import hashlib
 from dataclasses import dataclass
 
 from sui_bot.catalog.editing.schema import SCHEMA as CATALOG_EDIT_SCHEMA
+from sui_bot.catalog.periods.schema import SCHEMA as CATALOG_PERIOD_SCHEMA
 from sui_bot.catalog.schema import SCHEMA as CATALOG_SCHEMA
 from sui_bot.faq.editing.schema import SCHEMA as FAQ_EDIT_SCHEMA
 from sui_bot.faq.schema import SCHEMA as FAQ_SCHEMA
@@ -116,6 +117,7 @@ MIGRATIONS = (
     Migration(16, SCREEN_SCHEMA),
     Migration(17, CATALOG_SCHEMA),
     Migration(18, CATALOG_EDIT_SCHEMA),
+    Migration(19, CATALOG_PERIOD_SCHEMA),
 )
 
 
