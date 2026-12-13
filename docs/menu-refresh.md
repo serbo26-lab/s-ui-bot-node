@@ -70,7 +70,8 @@ the refresh service does not maintain its own splitting/formatting implementatio
 
 After a completed private interaction, the middleware compares an existing
 keyboard intent. It does not append another prompt when an explicit response has
-already handled that update. It defers automatic refresh while an input form or
+already handled that update. Automatic prompts disable notification sounds.
+It defers automatic refresh while an input form or
 its confirmation is active. Input cancellation and existing feature navigation
 keep their own state and ownership checks. A busy explicit request receives an
 SQL retry explanation without replacing the live inflight plan or its keyboard.

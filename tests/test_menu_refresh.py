@@ -74,6 +74,7 @@ async def test_explicit_menu_sends_once_and_normal_activity_does_not_repeat_it(m
     await menu.runtime.text("/menu")
     assert len(sent(menu.runtime)) == 1
     assert "Выберите раздел" in sent(menu.runtime)[0].text
+    assert sent(menu.runtime)[0].disable_notification is None
     await menu.runtime.text("/admin")
     assert len(sent(menu.runtime)) == 1
     await menu.runtime.text("/menu")
@@ -92,6 +93,7 @@ async def test_policy_confirmation_sends_one_current_keyboard_and_no_invoice(men
     assert len(sent(menu.runtime)) == 2
     refreshed = sent(menu.runtime)[-1]
     assert refreshed.text == "Меню обновлено. Выберите раздел ниже."
+    assert refreshed.disable_notification is True
     assert "🎁 Тестовый доступ" not in labels(refreshed.reply_markup)
     assert (await menu.runtime.view()).state.route == "admin.menu"
     await menu.runtime.click("refresh")

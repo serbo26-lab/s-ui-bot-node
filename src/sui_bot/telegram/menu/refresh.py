@@ -58,11 +58,15 @@ class MenuRefresh:
         if not self.allowed(actor_id):
             return None
         async with self.locks.hold(actor_id):
+            methods = text_methods(actor_id, value, reply_markup=markup)
+            if reason != Reason.EXPLICIT:
+                for method in methods:
+                    method.disable_notification = True
             try:
                 job = await self.receipts.prepare(
                     actor_id,
                     markup,
-                    text_methods(actor_id, value, reply_markup=markup),
+                    methods,
                     reason=reason,
                     now=self.clock(),
                     update_id=update_id,
