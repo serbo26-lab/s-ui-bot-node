@@ -30,6 +30,19 @@ def link(label="Example document", *, enabled=True):
     return LinkValue(label=label, url="https://documents.example.test/document", enabled=enabled)
 
 
+def command(repository, operation, identifier, *, revision):
+    if operation == "configure":
+        value = Visibility(enabled=True, feedback_enabled=True)
+        return repository.configure(value, expected_revision=revision)
+    if operation == "add":
+        return repository.add(link(), expected_revision=revision)
+    if operation == "edit":
+        return repository.edit(identifier, link("Changed"), expected_revision=revision)
+    if operation == "remove":
+        return repository.remove(identifier, expected_revision=revision)
+    return repository.move(identifier, 1, expected_revision=revision)
+
+
 async def test_default_is_hidden_and_explicit_choice_survives_restart_and_migration(repository):
     original = await repository.get()
     assert original.revision == 1
@@ -86,19 +99,9 @@ async def test_order_edit_remove_and_reinsert_keep_stable_references(repository)
 async def test_stale_actions_never_change_current_information(repository, operation):
     identifier = await repository.add(link(), expected_revision=1)
     before = await repository.get()
+    pending = command(repository, operation, identifier, revision=1)
     with pytest.raises(InformationConflict):
-        if operation == "configure":
-            await repository.configure(
-                Visibility(enabled=True, feedback_enabled=True), expected_revision=1
-            )
-        elif operation == "add":
-            await repository.add(link(), expected_revision=1)
-        elif operation == "edit":
-            await repository.edit(identifier, link("Changed"), expected_revision=1)
-        elif operation == "remove":
-            await repository.remove(identifier, expected_revision=1)
-        else:
-            await repository.move(identifier, 1, expected_revision=1)
+        await pending
     assert await repository.get() == before
 
 
@@ -115,13 +118,9 @@ async def test_concurrent_choices_have_one_winner_and_one_reviewable_conflict(re
 
 @pytest.mark.parametrize("operation", ["edit", "remove", "move"])
 async def test_unknown_reference_does_not_change_revision(repository, operation):
+    pending = command(repository, operation, "a" * 32, revision=1)
     with pytest.raises(InformationUnavailable):
-        if operation == "edit":
-            await repository.edit("a" * 32, link(), expected_revision=1)
-        elif operation == "remove":
-            await repository.remove("a" * 32, expected_revision=1)
-        else:
-            await repository.move("a" * 32, 1, expected_revision=1)
+        await pending
     assert (await repository.get()).revision == 1
 
 
@@ -145,34 +144,40 @@ async def test_bounded_collection_rejects_overflow_and_accepts_replacement(repos
     identifiers = [
         await repository.add(link(str(i)), expected_revision=i + 1) for i in range(MAX_LINKS)
     ]
+    value = link()
     with pytest.raises(InformationUnavailable):
-        await repository.add(link(), expected_revision=MAX_LINKS + 1)
+        await repository.add(value, expected_revision=MAX_LINKS + 1)
     await repository.remove(identifiers[0], expected_revision=MAX_LINKS + 1)
     await repository.add(link(), expected_revision=MAX_LINKS + 2)
     assert len((await repository.get()).links) == MAX_LINKS
 
 
 async def test_receipt_failure_rolls_back_transaction_local_link_change(repository):
-    with pytest.raises(aiosqlite.IntegrityError):
+    async def write_with_failed_receipt():
         async with repository.database.transaction() as connection:
             await store.add(connection, link(), expected_revision=1)
             await connection.execute("INSERT INTO information_settings(singleton) VALUES(1)")
+
+    with pytest.raises(aiosqlite.IntegrityError):
+        await write_with_failed_receipt()
     assert not (await repository.get()).links
     assert (await repository.get()).revision == 1
 
 
 @pytest.mark.parametrize("value", [True, 0, -1, 2**63])
 async def test_invalid_revision_is_not_coerced(repository, value):
+    proposed = link()
     with pytest.raises(ValueError):
-        await repository.add(link(), expected_revision=value)
+        await repository.add(proposed, expected_revision=value)
     assert (await repository.get()).revision == 1
 
 
 async def test_revision_exhaustion_is_a_conflict_not_sqlite_real_coercion(repository):
     async with repository.database.transaction() as connection:
         await connection.execute("UPDATE information_settings SET revision=?", (2**63 - 1,))
+    value = link()
     with pytest.raises(InformationConflict):
-        await repository.add(link(), expected_revision=2**63 - 1)
+        await repository.add(value, expected_revision=2**63 - 1)
     assert not (await repository.get()).links
 
 
