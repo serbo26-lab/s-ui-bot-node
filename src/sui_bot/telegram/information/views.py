@@ -148,6 +148,7 @@ class InformationViews:
         current = await self.repository.get()
         params = SettingsParams(revision=current.revision, visibility=current.visibility)
         rows: list[tuple[ScreenButton, ...]] = [
+            (await controls.button(self.copy, "information.link.menu", "links"),),
             (await controls.button(self.copy, "information.setting.menu", "menu"),),
             (await controls.button(self.copy, "information.setting.feedback", "feedback"),),
             (await controls.button(self.copy, "texts.slot.information.body", "body"),),
@@ -171,7 +172,8 @@ class InformationViews:
                 route=ADMIN,
                 params=params.model_dump(),
                 actions={
-                    key: {} for key in ("menu", "feedback", "body", "feedback_body", "refresh")
+                    key: {}
+                    for key in ("links", "menu", "feedback", "body", "feedback_body", "refresh")
                 },
             ),
             tuple(rows),

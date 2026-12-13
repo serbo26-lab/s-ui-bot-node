@@ -81,7 +81,11 @@ class TextViews:
         template(params.key)
         current = await self.content.snapshot(params.key)
         body, page, count, raw = await self.body(
-            "texts.slot.body", current.value, params.text_page, params.raw, slot=params.key
+            self.slot_key("texts.slot.body", params.key),
+            current.value,
+            params.text_page,
+            params.raw,
+            slot=params.key,
         )
         selected = params.model_copy(
             update={
