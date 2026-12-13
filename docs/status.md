@@ -1358,3 +1358,17 @@ typed adapter and group use cases reject absent permissions before resource
 I/O. The focused panel/group set passed 107 cases, including missing/duplicate
 capabilities, explicit permission refresh and revoked group-detail selection.
 No installed API or runtime change is claimed. Verified progress stays at 62%.
+
+PR #46 merged at `0cee046` after head `d0e0d2b` passed all 1,163 Linux CI tests
+at 94% coverage, both required checks, an OK Sonar quality gate and zero
+unresolved findings. Runtime remains the accepted `77f693d` without a panel
+connection. Panel contract PR #41 now has the coordinated required
+`supported_reads` schema and 13 passing static validation cases.
+
+Panel PR #42 proposes a separate, explicitly enrolled group-only API on top of
+that contract. It has independent hashed integration credentials, scoped native
+group facts, signed pagination, observed-state revisions and backup/compatibility
+coverage. It remains open and is not authorized for an implicit merge or
+deployment. Complete customer reads and paid operations still require their
+own ownership and atomic operation implementation. This proposal alone does
+not increase verified progress.
