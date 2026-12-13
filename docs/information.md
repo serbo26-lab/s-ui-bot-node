@@ -111,7 +111,9 @@ types, native input, duplicate confirmations, invalid values, revoked targets,
 concurrent changes, restart return and publication recovery. These tests use an
 independent checkout and its imported source; they do not mutate a checkout while
 its full regression run is reading files. Independent CI/Sonar and actual Telegram
-acceptance are still pending.
+acceptance are still pending. The expanded combined link/information/FAQ set
+passed 45 cases after adding complete native-size URLs, revoked administrator
+access and old saved-receipt replay while a newer FAQ prompt remains active.
 
 ## Explicit public contacts
 

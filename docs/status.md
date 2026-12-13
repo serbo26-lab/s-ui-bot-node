@@ -69,6 +69,12 @@ statement/branch coverage. A subsequent native URL-size regression was first
 reproduced and then corrected with 17 focused validation/staging cases. The final
 domain head still requires its own CI/Sonar result before merge; its interface
 and actual Telegram acceptance remain separate work.
+
+Link-form PR #50 final head `08be3d0` passed both required checks and an OK Sonar
+quality gate with zero unresolved issues. It merged at `25d4f80`. The URL-button
+adapter additionally passed 45 composed link, information and existing FAQ cases,
+including maximum native URL/label sizes, lost-publication replay and preservation
+of a newer FAQ input. Its own CI/Sonar and live acceptance are still pending.
 The separate link-management adapter passed 29 composed Telegram/SQLite cases
 locally. It exposes creation, label/URL editing, visibility, removal and ordering
 through the common confirmed input engine, with original list-page return.
