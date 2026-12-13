@@ -69,6 +69,15 @@ rate-limit retry, access withdrawal and schema-24 upgrade. Event/periodic runtim
 integration and live refresh acceptance remain required; no new goal point is
 assigned to this storage boundary alone.
 
+Receipt PR #54 final head `8b4a4a8` passed all 1,402 Linux CI tests at 94%
+coverage, both required checks and an OK Sonar quality gate with zero unresolved
+issues. It merged at `05ece3e`. Its runtime adapter passed an initial 88-case
+composed menu/administrator/prototype/native-content set. After adding the
+busy-request explanation, all 163 expanded receipt, welcome, information/link,
+FAQ-input and support-closure regression cases passed. Final adapter CI/Sonar and
+live periodic-refresh acceptance remain pending. Migration
+25 has not been installed on the dedicated test host.
+
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar
 reported an OK quality gate and zero unresolved findings. One unrelated existing

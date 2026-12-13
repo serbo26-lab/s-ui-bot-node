@@ -6,8 +6,10 @@ from aiogram.methods import SendMessage
 
 from sui_bot.identifiers import positive
 from sui_bot.storage.database import Database
+from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.telegram.delivery import store
 from sui_bot.telegram.delivery.models import DeliveryUnavailable, Job
+from sui_bot.telegram.delivery.scheduling import RUNNABLE, WORK_JOIN
 from sui_bot.telegram.menu.receipts import plans
 from sui_bot.telegram.menu.receipts.decisions import reuse
 from sui_bot.telegram.menu.receipts.models import Keyboard, Reason, fingerprint
@@ -112,3 +114,20 @@ class MenuReceipts:
             ) as cursor:
                 row = await cursor.fetchone()
             return await store.job(connection, row[0]) if row is not None else None
+
+    async def due(self, *, now: datetime, limit: int = 16) -> tuple[str, ...]:
+        if type(limit) is not int or not 1 <= limit <= 128:
+            raise ValueError("Invalid menu retry batch size")
+        async with (
+            self.database.connect() as connection,
+            connection.execute(
+                "SELECT j.id FROM menu_keyboard_receipts receipt "
+                "JOIN telegram_delivery_jobs j ON j.id=receipt.job_id "
+                + WORK_JOIN
+                + " WHERE work.phase IN ('ready','inflight') AND "
+                + RUNNABLE
+                + " ORDER BY j.created_at,j.id LIMIT :limit",
+                {"now": to_timestamp(now), "limit": limit},
+            ) as cursor,
+        ):
+            return tuple(row[0] for row in await cursor.fetchall())

@@ -135,7 +135,8 @@ submitting its obsolete label received the current unavailable notice and keyboa
 Further confirmed actions restored the original flags and returned to the original
 administrative home. No pending input or test configuration remained.
 
-The next delivery module adds a rendered-keyboard receipt backed by the existing
-Telegram delivery ledger; see [menu-refresh.md](menu-refresh.md). It is not wired
-into runtime intake or periodic work yet. Menu acceptance does not prove a real
-trial, invoice, renewal or entitlement command.
+Receipt PR #54 adds a rendered-keyboard intent backed by the existing Telegram
+delivery ledger; see [menu-refresh.md](menu-refresh.md). The following adapter
+wires it into explicit commands, completed interactions and bounded periodic
+work. Its final CI/Sonar and live acceptance remain required. Menu acceptance
+does not prove a real trial, invoice, renewal or entitlement command.

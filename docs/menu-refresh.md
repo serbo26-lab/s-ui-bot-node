@@ -55,7 +55,43 @@ from representations, logs, documentation and repository fixtures.
 
 ## Delivery state
 
-The receipt module is not yet attached to event intake, explicit command delivery
-or a periodic runtime worker. Migration 25 is undeployed. Applied migrations
-1–24 remain immutable. No progress point is assigned to this storage boundary
-alone. Its test evidence and required CI/Sonar results are recorded in status.md.
+Receipt PR #54 final head `8b4a4a8` passed 1,402 Linux CI cases at 94% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved issues.
+It merged at `05ece3e`. Migration 25 is undeployed; applied migrations 1–24 remain
+immutable.
+
+## Runtime adapter
+
+Explicit `/start`, `/menu`, administrative keyboard preview and withdrawn-root
+notices use the same delivery service and actual source-update identity. Welcome
+rendering retains SQL text, native entities and verified bot-name substitution.
+The generic native text planner is shared by immediate and durable text delivery;
+the refresh service does not maintain its own splitting/formatting implementation.
+
+After a completed private interaction, the middleware compares an existing
+keyboard intent. It does not append another prompt when an explicit response has
+already handled that update. It defers automatic refresh while an input form or
+its confirmation is active. Input cancellation and existing feature navigation
+keep their own state and ownership checks. A busy explicit request receives an
+SQL retry explanation without replacing the live inflight plan or its keyboard.
+
+The lifecycle-owned worker scans at most 16 existing customers per cycle, using
+a five-second pause and a keyset position. A separate bounded retry selection
+joins only current keyboard intents and applies the shared first-incomplete-step
+and due-time predicates before its limit. Obsolete jobs, future rate limits and
+live leases cannot starve current runnable recipients. Terminal failed or
+ambiguous sends do not enter that retry selection.
+
+Each actor shares the same locks with normal Telegram intake. Current allowed
+role, current rendered keyboard and intent identity are rechecked before network
+I/O. Merely being present in the customer catalog does not grant prototype
+access. Construction starts no task; dispatcher startup/shutdown owns the single
+worker. Failed automatic refresh does not turn a successfully completed business
+action into a handler error. Diagnostic records include bounded operation labels
+and exception classes, never payloads or recipient details.
+
+The initial adapter set passed 88 local menu, administrator, prototype and native
+content-delivery cases. After adding the busy-request explanation, all 163
+expanded receipt, welcome, information/link, FAQ-input and support-closure cases
+passed. Final CI/Sonar and dedicated live acceptance are still required. No
+additional goal point is assigned yet.

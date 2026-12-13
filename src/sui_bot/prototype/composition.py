@@ -204,7 +204,7 @@ def compose(
         public_contacts or PublicContacts(),
         texts.browser.open_slot,
     )
-    menu = compose_menu(database, publisher, settings)
+    menu = compose_menu(database, publisher, settings, locks, inputs)
     home = AdminHome(
         publisher,
         copy.repository,
@@ -221,6 +221,8 @@ def compose(
     )
     dispatcher.startup.register(worker.start)
     dispatcher.shutdown.register(worker.stop)
+    dispatcher.startup.register(menu.worker.start)
+    dispatcher.shutdown.register(menu.worker.stop)
     tree = TreeActions(screens)
     navigation.register(FAQ_VIEW, faq.act)
     navigation.register(HOME, home.act, requires_admin=True)
@@ -308,6 +310,8 @@ def compose(
     navigation.register(DRAFT, admin.act, requires_admin=True, preserves_input=True)
     for route in (SETTINGS, CONFIRM):
         navigation.register(route, tree.act, requires_admin=True)
+    dispatcher.message.outer_middleware(menu.middleware)
+    dispatcher.callback_query.outer_middleware(menu.middleware)
     dispatcher.message.outer_middleware(
         InputExitMiddleware(
             copy.repository,
@@ -345,5 +349,7 @@ def compose(
             },
         )
     )
-    dispatcher.include_router(router(Presenter(bot, copy, menu.keyboard), settings))
+    dispatcher.include_router(
+        router(Presenter(bot, copy, menu.keyboard, refresh=menu.refresh), settings)
+    )
     return dispatcher

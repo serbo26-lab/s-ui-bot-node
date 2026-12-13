@@ -2,6 +2,7 @@
 
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
+from aiogram.methods import SendMessage
 from aiogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
@@ -27,18 +28,33 @@ Markup = InlineKeyboardMarkup | ReplyKeyboardMarkup | ReplyKeyboardRemove
 async def send_text(
     bot: Bot, chat_id: int, value: RichText, *, reply_markup: Markup | None = None
 ) -> list[Message]:
-    chunks = split(value)
-    sent = []
-    for index, chunk in enumerate(chunks):
-        message = await bot.send_message(
+    return [
+        await bot.send_message(
             chat_id,
-            chunk.text,
+            method.text,
+            entities=method.entities,
+            parse_mode=None,
+            reply_markup=method.reply_markup,
+        )
+        for method in text_methods(chat_id, value, reply_markup=reply_markup)
+    ]
+
+
+def text_methods(
+    chat_id: int, value: RichText, *, reply_markup: Markup | None = None
+) -> list[SendMessage]:
+    """One shared native text plan for immediate or durable transport."""
+    chunks = split(value)
+    return [
+        SendMessage(
+            chat_id=chat_id,
+            text=chunk.text,
             entities=[MessageEntity.model_validate(entity.to_dict()) for entity in chunk.entities],
             parse_mode=None,
             reply_markup=reply_markup if index == len(chunks) - 1 else None,
         )
-        sent.append(message)
-    return sent
+        for index, chunk in enumerate(chunks)
+    ]
 
 
 def document_text(title: RichText, body: RichText) -> RichText:
