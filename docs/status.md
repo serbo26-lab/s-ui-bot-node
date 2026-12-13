@@ -1346,3 +1346,15 @@ Full evidence and remaining client limits are in
 point: verified progress is 62%. Final documentation checks and PR #45 merge are
 pending. The full remaining goal, actual panel contract acceptance, publication,
 commercial flows, migration and broader client checks remain open.
+
+PR #45 merged at `216e5d5` after final documentation head `3473268` passed all
+1,149 Linux CI tests at 94% coverage, both required checks, an OK Sonar quality
+gate and zero unresolved findings. Dedicated runtime remains the accepted
+`77f693d` / schema 21; all earlier rehearsal checkpoints are finished.
+
+The next contract candidate requires explicit read-operation advertisement so a
+group-only panel API cannot imply support for customer subscription reads. The
+typed adapter and group use cases reject absent permissions before resource
+I/O. The focused panel/group set passed 107 cases, including missing/duplicate
+capabilities, explicit permission refresh and revoked group-detail selection.
+No installed API or runtime change is claimed. Verified progress stays at 62%.

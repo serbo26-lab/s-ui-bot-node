@@ -12,8 +12,11 @@ from pydantic import (
     model_validator,
 )
 
+from sui_bot.integrations.panel.errors import PanelError
+
 Reference = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")]
 Counter = Annotated[int, Field(strict=True, ge=0)]
+ReadOperation = Annotated[str, StringConstraints(pattern=r"^[a-z][a-z0-9_.]{0,63}$")]
 
 
 class Projection(BaseModel):
@@ -26,6 +29,17 @@ class Capabilities(Projection):
     commands: tuple[str, ...]
     link_formats: tuple[Literal["ordinary", "clash", "happ"], ...]
     max_page_size: int = Field(strict=True, ge=1, le=100)
+    supported_reads: tuple[ReadOperation, ...] = Field(max_length=100)
+
+    @model_validator(mode="after")
+    def unique_reads(self) -> Capabilities:
+        if len(set(self.supported_reads)) != len(self.supported_reads):
+            raise ValueError("Read capabilities must be unique")
+        return self
+
+    def require_read(self, operation: str) -> None:
+        if operation not in self.supported_reads:
+            raise PanelError("read_not_supported")
 
 
 class AssignedLocations(Projection):
