@@ -15,9 +15,10 @@ Panel [PR #41](https://github.com/serbo26-lab/s-ui-node/pull/41) contains a
 reviewable read OpenAPI proposal, synthetic examples, static checks and the
 required entitlement acceptance boundary. It remains open and does not
 implement endpoints or authorize a panel deployment. The minimum read schema
-matches this adapter; lifetime traffic, effective IP statistics and assigned
-location count/group presentation still need coordinated read-model additions
-before complete user subscription/catalog screens are accepted.
+matches this adapter. The coordinated proposal now includes assigned-location
+count and effective group IP policy plus a direct selected-profile read.
+Lifetime traffic, current effective IP statistics and history still require
+read-model additions before complete subscription screens are accepted.
 
 ## Existing capabilities and limitations
 
@@ -46,6 +47,7 @@ error code describe failures; human-readable error messages are not parsed.
 | --- | --- |
 | `GET /capabilities` | Contract version, supported commands, link formats and limits |
 | `GET /access-profiles` | Paginated panel-managed technical profile references |
+| `GET /access-profiles/{id}` | Fresh selected group projection for selection/publication checks |
 | `GET /customers/{customer_ref}/subscriptions` | Owner-filtered cursor pagination |
 | `GET /subscriptions/{id}` | Revision, access state, totals, reset state and URLs |
 | `POST /operations` | Atomic, idempotent entitlement command |
@@ -139,6 +141,52 @@ limits connections and response bodies, and performs one HTTP attempt per call.
 Scheduling owns retry decisions; authentication/ownership failures are not
 transient. Cancellation propagates. No entitlement-writing method is exposed
 until atomic operation semantics are implemented and accepted in the panel PR.
+
+### Configured group facts
+
+`AccessProfile.name` is the exact native group name, preserving spelling and
+case. Its opaque stable reference and revision come from the panel. The bot's
+offer title is independent. A profile is a projection of actual configured
+group access, not an additional bot-owned group registry. The bot neither
+creates native groups nor infers one from an arbitrary client description.
+The native model currently uses string group names rather than a versioned
+group entity; stable references, revisions and authoritative local-only
+selection still need panel implementation.
+
+Required `locations` has `count` and `availability`. Count is the number of
+distinct existing nodes assigned through native group membership, without a
+health probe or a client's direct override. Available zero is valid for a
+local-only group. An unavailable source has a null count, never zero. Native
+group assignments, including assignments without existing clients, are actual
+configuration; an empty legacy client list is not proof that a group is absent.
+
+Required `ip_limit` has `mode` (`limited`, `unlimited`, `unavailable`) and `limit`.
+Only limited mode contains a positive native unsigned-32-bit value. The other
+modes require null. Compute group/default inheritance without any client
+override. Native explicit zero means unlimited and does not inherit a finite
+default. With global enforcement disabled, effective access is unlimited even
+when a finite rule is configured. A failed/missing policy read is unavailable.
+Do not silently substitute an advertised finite limit when it is not enforced.
+
+The direct detail read has the same integration permissions as the directory.
+Unknown and inaccessible references are indistinguishable. It performs a fresh
+read on every call; the adapter rejects a response carrying a different profile
+ID and does not scan all directory pages or retain a group-fact cache. Revision
+must change with relevant assignments or effective group policy. Publication
+and checkout must read current facts; this addition does not authorize either
+operation ahead of a verified live panel API.
+
+Source evidence is at `database/model/model.go`, `database/model/nodes.go`,
+`database/node_access.go`, `antiabuse/model/model.go`,
+`antiabuse/engine/policy.go` and `antiabuse/panel/plan.go` in the refreshed panel
+reference. These are native data/enforcement facts, not implemented bot routes.
+
+The fixture-backed panel suite passed 61 cases after this extension. It covers
+zero/unavailable locations, unlimited/unknown/finite IP policy, strict numeric
+validation, required facts, direct-read identity, refreshed revisions and path
+validation. Panel OpenAPI examples are coordinated from the same models; its
+conditional schemas independently reject contradictory availability/limit
+states. No live panel acceptance is claimed.
 
 ## Contract acceptance
 
