@@ -1082,3 +1082,32 @@ acceptance is claimed. Next, integrate draft editing through the shared input
 coordinator using transaction-local domain commands, then verified group and
 publication/usage guards. Do not nest repository transactions inside input
 transactions or duplicate catalog SQL in handlers.
+
+PR #37 merged at `7377943` after final head `c5ccb8e` passed Python quality CI,
+SonarCloud, an OK gate and zero unresolved findings. Runtime stays on `cce2e2b`
+/ schema 16; catalog schema 17 has not been deployed.
+
+## Administrative catalog metadata implementation
+
+Branch `feat/catalog-admin-drafts` adds transaction-local catalog commands,
+caller-owned input integration, bounded read projections, candidate metadata
+form schema 18 and an administrative Sales/draft interface. Creation and rich
+metadata changes require explicit preview/save. Save receipts prevent duplicate
+creation and preserve a newer input context. Replayed actions still advance the
+actor's update barrier. Source ownership and revision guards remain mandatory.
+
+The transaction boundary passed 44 cases; form capture/save/cancel/replay and
+rollback passed a 55-case set. The latest catalog/upgrade/form set passed 56
+cases. Ruff and strict typing pass across 211 source files. Composed catalog and
+profile compatibility tests are running. No PR or candidate deployment has been
+made for this branch. See [catalog-editing.md](catalog-editing.md).
+
+Period editing, real group selection/publication, usage guards, commercial
+scenarios and the rest of the full goal remain required. Progress stays at 59%.
+
+Composed catalog/profile compatibility passed 22 cases. An expanded 59-case
+browser/query/form/transaction/identity/WAL set also passed, including a lost
+post-save presentation: one draft remains saved and is recoverable from the
+catalog without duplicate creation. Exact list-page return, literal names,
+native description entities, cancellation, menu exit and role loss are covered.
+Full CI/Sonar and real dedicated acceptance are still required.

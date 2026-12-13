@@ -1,0 +1,41 @@
+"""Construct the administrative draft feature with explicit source restoration callbacks."""
+
+from dataclasses import dataclass
+
+from sui_bot.catalog.editing.interaction import CatalogEdits
+from sui_bot.catalog.queries import CatalogQueries
+from sui_bot.config import TelegramSettings
+from sui_bot.content.repository import ContentRepository
+from sui_bot.interaction.repository import InputCoordinator
+from sui_bot.navigation.models import ResolvedAction
+from sui_bot.storage.database import Database
+from sui_bot.telegram.catalog.controller import CatalogController
+from sui_bot.telegram.catalog.form_views import FormViews
+from sui_bot.telegram.catalog.forms import CatalogForms
+from sui_bot.telegram.catalog.views import CatalogViews
+from sui_bot.telegram.copy import SqlCopy
+from sui_bot.telegram.locks import ActorLocks
+from sui_bot.telegram.screens import ScreenPublisher
+
+
+@dataclass(frozen=True)
+class CatalogFeature:
+    browser: CatalogController
+    forms: CatalogForms
+
+
+def compose_catalog(
+    database: Database,
+    publisher: ScreenPublisher,
+    settings: TelegramSettings,
+    locks: ActorLocks,
+    inputs: InputCoordinator,
+) -> CatalogFeature:
+    views = CatalogViews(CatalogQueries(database), SqlCopy(ContentRepository(database)))
+
+    async def begin(action: ResolvedAction) -> None:
+        await forms.begin(action)
+
+    browser = CatalogController(views, publisher, settings.is_administrator, begin)
+    forms = CatalogForms(CatalogEdits(inputs), FormViews(views), browser, locks)
+    return CatalogFeature(browser, forms)

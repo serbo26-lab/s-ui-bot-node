@@ -1,0 +1,150 @@
+"""Administrative catalog browsing restores the real source and current draft state."""
+
+from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
+
+from sui_bot.catalog.editing.models import EditField, EditForm, EditUnavailable
+from sui_bot.catalog.models import CatalogConflict, CatalogUnavailable
+from sui_bot.interaction.models import InputUnavailable
+from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
+from sui_bot.telegram.admin.home import HOME, home_screen
+from sui_bot.telegram.catalog.params import DIRECTORY, OFFER, SALES, DirectoryParams, OfferParams
+from sui_bot.telegram.catalog.views import CatalogViews
+from sui_bot.telegram.screens import Screen, ScreenPublisher
+
+
+class CatalogController:
+    def __init__(
+        self,
+        views: CatalogViews,
+        publisher: ScreenPublisher,
+        administrator: Callable[[int], bool],
+        begin_edit: Callable[[ResolvedAction], Awaitable[None]],
+    ) -> None:
+        self.views, self.publisher, self.administrator, self.begin_edit = (
+            views,
+            publisher,
+            administrator,
+            begin_edit,
+        )
+
+    def require(self, view: View) -> None:
+        if not view.requires_admin or not self.administrator(view.actor_id):
+            raise NavigationUnavailable()
+
+    async def show(
+        self, actor_id: int, screen: Screen, *, parent: str | None, message_id: int
+    ) -> View:
+        if not self.administrator(actor_id):
+            raise NavigationUnavailable()
+        return await self.publisher.show(
+            actor_id,
+            screen,
+            now=datetime.now(UTC),
+            parent_token=parent,
+            message_id=message_id,
+            requires_admin=True,
+            administrator=True,
+        )
+
+    async def from_admin(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
+        self.require(action.view)
+        await self.show(
+            action.view.actor_id,
+            await self.views.sales(back=True),
+            parent=action.view.token,
+            message_id=message_id,
+        )
+        return None
+
+    async def act(self, action: ResolvedAction, data: str, message_id: int) -> str | None:
+        self.require(action.view)
+        try:
+            if action.name == "close":
+                await self.publisher.close(
+                    data,
+                    action.view.actor_id,
+                    message_id,
+                    now=datetime.now(UTC),
+                    administrator=True,
+                )
+            elif action.name == "back":
+                origin = await self.publisher.navigation.parent(
+                    data,
+                    action.view.actor_id,
+                    action.view.actor_id,
+                    message_id,
+                    now=datetime.now(UTC),
+                    administrator=True,
+                )
+                await self.restore(origin, message_id)
+            elif action.name in {"new", "title", "description"}:
+                await self.begin_edit(action)
+            else:
+                await self._browse(action, message_id)
+        except CatalogConflict:
+            return await self.views.copy.text("catalog.edit.conflict")
+        except CatalogUnavailable, EditUnavailable, InputUnavailable:
+            return await self.views.copy.text("catalog.unavailable")
+        return None
+
+    async def _browse(self, action: ResolvedAction, message_id: int) -> None:
+        view, name = action.view, action.name
+        parent: str | None
+        if view.state.route == SALES and name == "catalog":
+            frame = await self.views.directory(DirectoryParams(), back=True)
+            parent = view.token
+        elif view.state.route == DIRECTORY:
+            if name.startswith("offer_"):
+                frame = await self.views.offer(OfferParams.model_validate(action.params), back=True)
+                parent = view.token
+            elif name in {"next", "refresh"}:
+                params = DirectoryParams.model_validate({**view.state.params, **action.params})
+                parent = view.token if name == "next" else view.parent_token
+                frame = await self.views.directory(params, back=parent is not None)
+            else:
+                raise NavigationUnavailable()
+        elif view.state.route == OFFER and name in {"text_previous", "text_next", "refresh"}:
+            selected = OfferParams.model_validate({**view.state.params, **action.params})
+            parent = view.parent_token
+            frame = await self.views.offer(selected, back=parent is not None)
+        else:
+            raise NavigationUnavailable()
+        await self.show(view.actor_id, frame, parent=parent, message_id=message_id)
+
+    async def restore(self, origin: View, message_id: int) -> None:
+        self.require(origin)
+        back = origin.parent_token is not None
+        if origin.state.route == HOME:
+            frame = await home_screen(self.views.copy.content)
+        elif origin.state.route == SALES:
+            frame = await self.views.sales(back=back)
+        elif origin.state.route == DIRECTORY:
+            frame = await self.views.directory(
+                DirectoryParams.model_validate(origin.state.params), back=back
+            )
+        elif origin.state.route == OFFER:
+            frame = await self.views.offer(
+                OfferParams.model_validate(origin.state.params), back=back
+            )
+        else:
+            raise NavigationUnavailable()
+        await self.show(origin.actor_id, frame, parent=origin.parent_token, message_id=message_id)
+
+    async def saved(self, form: EditForm, key: str, message_id: int) -> None:
+        origin = await self.publisher.navigation.origin(
+            form.origin_token,
+            form.actor_id,
+            form.actor_id,
+            now=datetime.now(UTC),
+            administrator=self.administrator(form.actor_id),
+        )
+        self.require(origin)
+        if form.selected == EditField.NEW:
+            header = await self.views.queries.header(key)
+            frame = await self.views.offer(
+                OfferParams(key=key, revision=header.revision), back=True
+            )
+            await self.show(form.actor_id, frame, parent=origin.token, message_id=message_id)
+        else:
+            await self.restore(origin, message_id)

@@ -4,6 +4,8 @@ from datetime import UTC, datetime
 
 from aiogram import Bot, Dispatcher
 
+from sui_bot.catalog.editing.interaction import FEATURE as CATALOG_INPUT
+from sui_bot.catalog.editing.store import cancel_context as cancel_catalog
 from sui_bot.config import TelegramSettings
 from sui_bot.content.repository import ContentRepository
 from sui_bot.faq.editing.interaction import FEATURE, FaqInputs, cancel_context
@@ -12,6 +14,7 @@ from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.navigation.repository import NavigationRepository
 from sui_bot.profiles.repository import ProfileRepository
+from sui_bot.prototype.catalog import compose_catalog
 from sui_bot.prototype.copy import Copy
 from sui_bot.prototype.handlers import router
 from sui_bot.prototype.presenter import MENU, Presenter
@@ -24,6 +27,10 @@ from sui_bot.support.models import Actor
 from sui_bot.support.repository import SupportRepository
 from sui_bot.telegram.admin.home import HOME, AdminHome
 from sui_bot.telegram.admin.home import router as admin_router
+from sui_bot.telegram.catalog.params import DIRECTORY as CATALOG_DIRECTORY
+from sui_bot.telegram.catalog.params import FORM as CATALOG_FORM
+from sui_bot.telegram.catalog.params import OFFER as CATALOG_OFFER
+from sui_bot.telegram.catalog.params import SALES as CATALOG_SALES
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.customers import CustomerMiddleware
 from sui_bot.telegram.faq.controller import FaqController
@@ -79,6 +86,7 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
     inputs.register(FEATURE, cancel_context)
     inputs.register(SUPPORT_INPUT, cancel_support)
     inputs.register(SUPPORT_SEARCH)
+    inputs.register(CATALOG_INPUT, cancel_catalog)
     edits = FaqInputs(inputs)
 
     async def cancel_input(actor_id: int, update_id: int) -> None:
@@ -142,11 +150,12 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
         restore_external=profiles.restore,
     )
     support, worker = support_feature.browser, support_feature.worker
+    catalog = compose_catalog(database, publisher, settings, locks, inputs)
     home = AdminHome(
         publisher,
         copy.repository,
         settings.is_administrator,
-        {"faq": admin.act, "support": support.from_admin},
+        {"faq": admin.act, "support": support.from_admin, "sales": catalog.browser.from_admin},
         locks,
     )
     dispatcher.startup.register(worker.start)
@@ -155,6 +164,14 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
     navigation.register(FAQ_VIEW, faq.act)
     navigation.register(HOME, home.act, requires_admin=True)
     navigation.register(PROFILE, profiles.act, requires_admin=True)
+    for selected in (CATALOG_SALES, CATALOG_DIRECTORY, CATALOG_OFFER):
+        navigation.register(
+            selected,
+            catalog.browser.act,
+            requires_admin=True,
+            input_actions=frozenset({"new", "title", "description"}),
+        )
+    navigation.register(CATALOG_FORM, catalog.forms.act, requires_admin=True, preserves_input=True)
     for route in (DIRECTORY, HISTORY, ADMIN_DIRECTORY, ADMIN_HISTORY):
         navigation.register(
             route,
@@ -219,6 +236,7 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
                 FEATURE: admin.capture,
                 SUPPORT_INPUT: support.forms.capture,
                 SUPPORT_SEARCH: support_feature.search.capture,
+                CATALOG_INPUT: catalog.forms.capture,
             },
         )
     )
