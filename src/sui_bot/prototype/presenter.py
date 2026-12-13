@@ -28,6 +28,7 @@ from sui_bot.telegram.links import can_copy
 from sui_bot.telegram.templates import bot_template
 
 MENU = ("trial", "catalog", "subscriptions", "profile", "support", "faq", "proxy")
+MENU_PROMPT = "menu.prompt"
 
 
 class Presenter:
@@ -49,7 +50,7 @@ class Presenter:
         await send_text(
             self.bot,
             chat_id,
-            await self.copy.repository.get("menu.prompt"),
+            await self.copy.repository.get(MENU_PROMPT),
             reply_markup=await self.keyboard(),
         )
 
@@ -59,9 +60,9 @@ class Presenter:
             welcome = await bot_template(self.bot, welcome)
         except ValueError:
             logging.getLogger(__name__).warning("welcome_template_unavailable")
-            welcome = await self.copy.repository.get("menu.prompt")
+            welcome = await self.copy.repository.get(MENU_PROMPT)
         if not welcome.text:
-            welcome = await self.copy.repository.get("menu.prompt")
+            welcome = await self.copy.repository.get(MENU_PROMPT)
         await send_text(
             self.bot,
             chat_id,
