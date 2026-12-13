@@ -6,6 +6,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
+from sui_bot.integrations.panel.settings import PanelSettings
+
 CONFIG_DIRECTORY = Path(os.environ.get("SUI_BOT_CONFIG_DIRECTORY", "/etc/s-ui-node-bot"))
 
 
@@ -39,6 +41,7 @@ class Settings(BaseModel):
     telegram: TelegramSettings
     database: Path
     content_file: Path
+    panel: PanelSettings | None = None
 
 
 def load_settings(path: Path) -> Settings:

@@ -37,15 +37,17 @@ class GroupBindings:
     def __init__(
         self,
         inputs: InputCoordinator,
-        reader: GroupReader,
-        panel_id: str,
+        reader: GroupReader | None,
+        panel_id: str | None,
         *,
         clock: Callable[[], datetime] = utc_now,
     ) -> None:
+        if (reader is None) != (panel_id is None):
+            raise ValueError("A panel reader and identity must be configured together")
         self.inputs, self.reader, self.panel_id, self.clock = (
             inputs,
             reader,
-            REFERENCE.validate_python(panel_id),
+            REFERENCE.validate_python(panel_id) if panel_id is not None else None,
             clock,
         )
         self.sessions = FormSessions(
@@ -53,6 +55,8 @@ class GroupBindings:
         )
 
     async def read_group(self, profile_id: str) -> AccessProfile:
+        if self.reader is None or self.panel_id is None:
+            raise GroupUnavailable()
         identifier = REFERENCE.validate_python(profile_id)
         capabilities = await self.reader.capabilities()
         if capabilities.panel_id != self.panel_id:
@@ -88,6 +92,9 @@ class GroupBindings:
                 connection, origin, identifier, expected_revision, self.clock()
             )
         profile = await self.read_group(profile_id)
+        panel_id = self.panel_id
+        if panel_id is None:
+            raise GroupUnavailable()
         now = self.clock()
         form_id, expires = uuid4().hex, min(now + timedelta(hours=1), origin.expires_at)
 
@@ -102,7 +109,7 @@ class GroupBindings:
                     origin.token,
                     identifier,
                     expected_revision,
-                    self.panel_id,
+                    panel_id,
                     profile.model_dump_json(),
                     to_timestamp(expires),
                 ),

@@ -71,6 +71,7 @@ class CatalogViews:
             "title": {},
             "description": {},
             "periods": {},
+            "groups": {},
             "refresh": {},
         }
         rows: list[tuple[ScreenButton, ...]] = [
@@ -80,6 +81,7 @@ class CatalogViews:
             )
         ]
         rows.append((await self.button("catalog.period.menu", "periods"),))
+        rows.append((await self.button("catalog.group.menu", "groups"),))
         await self.text_pages(page, len(parts), actions, rows)
         rows.append((await self.button("catalog.refresh", "refresh"),))
         await self.tail(rows, back=back)

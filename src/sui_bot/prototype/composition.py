@@ -4,6 +4,8 @@ from datetime import UTC, datetime
 
 from aiogram import Bot, Dispatcher
 
+from sui_bot.catalog.binding.interaction import FEATURE as GROUP_INPUT
+from sui_bot.catalog.binding.store import cancel_context as cancel_group
 from sui_bot.catalog.editing.interaction import FEATURE as CATALOG_INPUT
 from sui_bot.catalog.editing.store import cancel_context as cancel_catalog
 from sui_bot.catalog.periods.interaction import FEATURE as PERIOD_INPUT
@@ -12,6 +14,7 @@ from sui_bot.config import TelegramSettings
 from sui_bot.content.repository import ContentRepository
 from sui_bot.faq.editing.interaction import FEATURE, FaqInputs, cancel_context
 from sui_bot.faq.repository import FaqRepository
+from sui_bot.integrations.panel.client import PanelClient
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.navigation.repository import NavigationRepository
@@ -29,6 +32,7 @@ from sui_bot.support.models import Actor
 from sui_bot.support.repository import SupportRepository
 from sui_bot.telegram.admin.home import HOME, AdminHome
 from sui_bot.telegram.admin.home import router as admin_router
+from sui_bot.telegram.catalog.groups.params import GROUP_FORM, GROUPS
 from sui_bot.telegram.catalog.params import DIRECTORY as CATALOG_DIRECTORY
 from sui_bot.telegram.catalog.params import FORM as CATALOG_FORM
 from sui_bot.telegram.catalog.params import OFFER as CATALOG_OFFER
@@ -74,7 +78,9 @@ from sui_bot.telegram.support.search import FEATURE as SUPPORT_SEARCH
 from sui_bot.users.repository import CustomerRepository
 
 
-def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatcher:
+def compose(
+    bot: Bot, database: Database, settings: TelegramSettings, *, panel: PanelClient | None = None
+) -> Dispatcher:
     copy = Copy(ContentRepository(database))
     dispatcher = Dispatcher()
     locks = ActorLocks()
@@ -91,6 +97,7 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
     inputs.register(SUPPORT_SEARCH)
     inputs.register(CATALOG_INPUT, cancel_catalog)
     inputs.register(PERIOD_INPUT, cancel_period)
+    inputs.register(GROUP_INPUT, cancel_group)
     edits = FaqInputs(inputs)
 
     async def cancel_input(actor_id: int, update_id: int) -> None:
@@ -154,7 +161,7 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
         restore_external=profiles.restore,
     )
     support, worker = support_feature.browser, support_feature.worker
-    catalog = compose_catalog(database, publisher, settings, locks, inputs)
+    catalog = compose_catalog(database, publisher, settings, locks, inputs, panel)
     home = AdminHome(
         publisher,
         copy.repository,
@@ -176,6 +183,13 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
             input_actions=frozenset({"new", "title", "description"}),
         )
     navigation.register(CATALOG_FORM, catalog.forms.act, requires_admin=True, preserves_input=True)
+    navigation.register(
+        GROUPS,
+        catalog.groups.act,
+        requires_admin=True,
+        input_actions=frozenset({"group_" + str(index) for index in range(8)}),
+    )
+    navigation.register(GROUP_FORM, catalog.groups.act, requires_admin=True, preserves_input=True)
     for selected in (PERIODS, PERIOD):
         navigation.register(
             selected,
@@ -252,6 +266,7 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
                 SUPPORT_SEARCH: support_feature.search.capture,
                 CATALOG_INPUT: catalog.forms.capture,
                 PERIOD_INPUT: catalog.periods.forms.capture,
+                GROUP_INPUT: catalog.groups.input.capture,
             },
         )
     )

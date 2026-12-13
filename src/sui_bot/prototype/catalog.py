@@ -2,10 +2,13 @@
 
 from dataclasses import dataclass
 
+from sui_bot.catalog.binding.directory import GroupDirectory
+from sui_bot.catalog.binding.interaction import GroupBindings
 from sui_bot.catalog.editing.interaction import CatalogEdits
 from sui_bot.catalog.queries import CatalogQueries
 from sui_bot.config import TelegramSettings
 from sui_bot.content.repository import ContentRepository
+from sui_bot.integrations.panel.client import PanelClient
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import ResolvedAction
 from sui_bot.prototype.catalog_periods import PeriodFeature, compose_periods
@@ -13,6 +16,8 @@ from sui_bot.storage.database import Database
 from sui_bot.telegram.catalog.controller import CatalogController
 from sui_bot.telegram.catalog.form_views import FormViews
 from sui_bot.telegram.catalog.forms import CatalogForms
+from sui_bot.telegram.catalog.groups.controller import GroupController
+from sui_bot.telegram.catalog.groups.views import GroupViews
 from sui_bot.telegram.catalog.views import CatalogViews
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.locks import ActorLocks
@@ -24,6 +29,7 @@ class CatalogFeature:
     browser: CatalogController
     forms: CatalogForms
     periods: PeriodFeature
+    groups: GroupController
 
 
 def compose_catalog(
@@ -32,6 +38,7 @@ def compose_catalog(
     settings: TelegramSettings,
     locks: ActorLocks,
     inputs: InputCoordinator,
+    panel: PanelClient | None = None,
 ) -> CatalogFeature:
     views = CatalogViews(CatalogQueries(database), SqlCopy(ContentRepository(database)))
 
@@ -41,7 +48,16 @@ def compose_catalog(
     async def open_periods(action: ResolvedAction, message_id: int) -> None:
         await periods.browser.from_offer(action, message_id)
 
-    browser = CatalogController(views, publisher, settings.is_administrator, begin, open_periods)
+    async def open_groups(action: ResolvedAction, message_id: int) -> None:
+        await groups.from_offer(action, message_id)
+
+    browser = CatalogController(
+        views, publisher, settings.is_administrator, begin, open_periods, open_groups
+    )
     forms = CatalogForms(CatalogEdits(inputs), FormViews(views), browser, locks)
     periods = compose_periods(database, browser, locks, inputs)
-    return CatalogFeature(browser, forms, periods)
+    panel_id = panel.settings.expected_panel_id if panel is not None else None
+    bindings = GroupBindings(inputs, panel, panel_id)
+    directory = GroupDirectory(panel, panel_id) if panel is not None and panel_id else None
+    groups = GroupController(GroupViews(views, bindings, directory), bindings, browser, locks)
+    return CatalogFeature(browser, forms, periods, groups)
