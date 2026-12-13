@@ -1,9 +1,10 @@
 # Independent period editing
 
-Status: domain implementation on `feat/catalog-period-forms`, under local
-verification. Candidate migration 19 is not deployed. The running dedicated
-bot remains on accepted metadata revision `946f139`, schema 18. Period controls
-are not yet wired into Telegram; publication and customer checkout remain open.
+Status: domain implementation merged in PR #39. Telegram presentation is under
+development on `feat/catalog-period-ui`. Candidate migration 19 is not deployed.
+The dedicated bot remains on accepted metadata revision `946f139`, schema 18.
+Period controls are not yet wired into Telegram; publication and customer
+checkout remain open.
 
 ## Staged values
 
@@ -82,3 +83,28 @@ before the call under test. The focused period/value set passed 42 cases after
 the first correction; the final expiry/foreign-feature case passed afterward.
 Every final PR revision must still pass both required checks and the quality
 gate with zero unresolved findings before merge.
+
+Final PR #39 head `42c9c60` passed all 1,003 CI tests at 94% coverage, both
+required checks, an OK Sonar quality gate and zero unresolved findings. It
+merged at `f99af36`. Schema 19 remains undeployed and editable.
+
+## Telegram presentation in progress
+
+The next branch implements bounded position/key period projections, exact
+period cards and SQL-backed numeric prompts/review. Lists and cards read only
+the selected draft label and periods in one local snapshot; lists omit offer
+descriptions. New-period controls retain the current parent revision. Native
+navigation state contains identifiers, revisions and cursors rather than copy.
+
+Review shows unspecified fields explicitly and exposes Save only when the
+complete staged terms validate. Reset controls appear only for finite quota;
+enabling reset requires an interval. Quota input offers an explicit Unlimited
+choice. Each prompt/review retains the tariff's full literal title. Display
+money uses exact integer arithmetic; finite quota display rounds to nine GiB
+decimal places without changing stored bytes.
+
+The initial query set passed 10 cases. The expanded query/presentation set
+passed 16 cases; strict typing passes across 222 source files. These are local
+renderer/projection checks, not real Telegram interaction acceptance. Route,
+input and composition integration, complete dispatcher scenarios, CI/Sonar and
+dedicated restart/return acceptance are next.

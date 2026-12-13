@@ -43,6 +43,11 @@ class PeriodQueries:
     def __init__(self, database: Database) -> None:
         self.database = database
 
+    async def title(self, key: str) -> str:
+        identifier = draft_store.KEY.validate_python(key)
+        async with self.database.connect() as connection:
+            return str((await _label(connection, identifier))["title"])
+
     async def page(
         self, key: str, *, limit: int = 10, after: CatalogPosition | None = None
     ) -> PeriodPage:

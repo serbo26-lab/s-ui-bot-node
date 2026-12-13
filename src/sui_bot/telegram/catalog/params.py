@@ -9,6 +9,9 @@ SALES = "admin.sales"
 DIRECTORY = "admin.catalog.directory"
 OFFER = "admin.catalog.offer"
 FORM = "admin.catalog.edit"
+PERIODS = "admin.catalog.periods"
+PERIOD = "admin.catalog.period"
+PERIOD_FORM = "admin.catalog.period_edit"
 
 
 class Params(BaseModel):
@@ -34,7 +37,20 @@ class OfferParams(Params):
     text_page: int = Field(default=0, strict=True, ge=0)
 
 
-class FormParams(Params):
+class InputFormParams(Params):
     form_id: str = Field(pattern=r"^[0-9a-f]{32}$", repr=False)
     revision: Positive
+
+
+class FormParams(InputFormParams):
     text_page: int = Field(default=0, strict=True, ge=0)
+
+
+class PeriodListParams(DirectoryParams):
+    key: CatalogKey
+
+
+class PeriodParams(Params):
+    key: CatalogKey
+    period_key: CatalogKey
+    revision: Positive

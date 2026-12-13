@@ -1167,3 +1167,13 @@ exception-test calls. The focused set passed 42 cases after the first correction
 and the final expiry/foreign-feature case passed. The final PR revision still
 requires its own successful required checks, OK quality gate and zero unresolved
 findings. No candidate-19 deployment is planned ahead of the Telegram adapter.
+
+PR #39 merged at `f99af36` after final head `42c9c60` passed all 1,003 CI tests at
+94% coverage, both required checks, an OK Sonar quality gate and zero unresolved
+findings. Candidate schema 19 remains undeployed; runtime stays at schema 18.
+
+Branch `feat/catalog-period-ui` adds bounded period projections and SQL-backed
+list/card/review/prompt renderers. The query set passed 10 cases; the expanded
+projection/presentation set passed 16. Strict typing passes across 222 source
+files. Actual route/input/composition wiring and dispatcher/live acceptance are
+still required; this is not a deployed period interface. Progress remains 60%.
