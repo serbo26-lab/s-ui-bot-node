@@ -80,7 +80,9 @@ async def test_invalid_label_retains_input_without_a_fabricated_destination(edit
     assert result.invalid
     current = await edits.inputs.current(100, now=NOW)
     form = await edits.get(current.reference, 100, now=NOW)
-    assert form.phase == "label" and form.label is None and form.url is None
+    assert form.phase == "label"
+    assert form.label is None
+    assert form.url is None
     assert current.awaiting
     assert not (await repository.get()).links
 
@@ -104,7 +106,9 @@ async def test_invalid_url_retains_real_label_and_url_prompt(editor, value):
     assert (await capture(edits, value, 3)).invalid
     current = await edits.inputs.current(100, now=NOW)
     form = await edits.get(current.reference, 100, now=NOW)
-    assert current.awaiting and form.label == "Real label" and form.url is None
+    assert current.awaiting
+    assert form.label == "Real label"
+    assert form.url is None
     assert not (await repository.get()).links
 
 
