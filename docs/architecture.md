@@ -131,3 +131,9 @@ worker thread returns ownership of the actual SQLite handle. A cancelled opener
 then closes that handle before propagating cancellation. Connection close also
 finishes before task shutdown. This avoids orphaning an in-progress open when
 the support worker is stopped; transaction cancellation still rolls back.
+
+Menu refresh intents reference that same durable Telegram delivery ledger. They
+are keyed to the existing customer registry and rendered keyboard, with explicit
+source-update ordering. The feature adds no second outbox or user registry. Its
+runtime adapter must share actor serialization with update intake and recheck the
+current role and rendered keyboard before transport. See menu-refresh.md.
