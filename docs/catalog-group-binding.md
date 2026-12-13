@@ -1,9 +1,9 @@
 # Confirmed panel group binding
 
-Status: domain implementation on `feat/catalog-group-binding`. Candidate
+Status: domain implementation merged in PR #42. Candidate
 migration 20 is not deployed; applied migrations 1–19 remain immutable. The
-feature is not registered in Telegram and the panel read API is still a
-proposal. No publication or technical-client migration is enabled here.
+panel read API is still a proposal. Its candidate Telegram adapter is described
+separately. No publication or technical-client migration is enabled here.
 
 ## Ownership and read boundary
 
@@ -80,8 +80,8 @@ screens and live acceptance remain required before exposing this feature.
 There is no completion-percentage credit or runtime deployment for this domain
 boundary alone.
 
-PR #42 code/documentation head `e0ee851` passed all 1,075 Linux CI tests at
+PR #42 final head `660fe50` passed all 1,076 Linux CI tests at
 95% coverage, both required checks, an OK Sonar quality gate and zero unresolved
 findings. This is local domain/read-port verification, not acceptance against
-an installed panel endpoint. Final documentation checks and PR merge remain
-pending; candidate schema 20 is not deployed.
+an installed panel endpoint. It merged at `6a4d039`; candidate schema 20 is not
+deployed. The next adapter work is recorded in [catalog-group-interface.md](catalog-group-interface.md).

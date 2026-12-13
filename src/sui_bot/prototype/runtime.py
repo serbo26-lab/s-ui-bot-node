@@ -1,6 +1,7 @@
 """Compose and start only the dedicated test interface."""
 
 import os
+from contextlib import AsyncExitStack
 from pathlib import Path
 
 from aiogram import Bot
@@ -8,6 +9,7 @@ from pydantic import TypeAdapter
 
 from sui_bot.cli import initialize
 from sui_bot.config import load_settings
+from sui_bot.integrations.panel.client import PanelClient
 from sui_bot.prototype.composition import compose
 from sui_bot.storage.database import Database
 from sui_bot.users.models import TelegramId
@@ -28,12 +30,18 @@ async def run_prototype(config_path: Path) -> None:
     if settings.telegram.expected_bot_id != expected_test_bot_id:
         raise ValueError("The interface prototype is restricted to the designated test bot")
     await initialize(config_path)
-    async with Bot(settings.telegram.token().get_secret_value()) as bot:
+    async with AsyncExitStack() as stack:
+        bot = await stack.enter_async_context(Bot(settings.telegram.token().get_secret_value()))
         identity = await bot.get_me()
         if identity.id != expected_test_bot_id:
             raise RuntimeError("Telegram returned an unexpected bot identity")
         webhook = await bot.get_webhook_info()
         if webhook.url:
             raise RuntimeError("Existing webhook must be investigated before starting polling")
-        dispatcher = compose(bot, Database(settings.database), settings.telegram)
+        panel = (
+            await stack.enter_async_context(PanelClient(settings.panel))
+            if settings.panel is not None
+            else None
+        )
+        dispatcher = compose(bot, Database(settings.database), settings.telegram, panel=panel)
         await dispatcher.start_polling(bot, allowed_updates=dispatcher.resolve_used_update_types())

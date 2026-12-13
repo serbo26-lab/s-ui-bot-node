@@ -44,24 +44,24 @@ class TextFormRuntime:
     administrator: Callable[[int], bool]
 
 
-class TextFormInput[F]:
+class ReviewInput:
     def __init__(
         self,
         runtime: TextFormRuntime,
-        accept: Callable[[InputContext, RichText | None, int, datetime], Awaitable[Captured[F]]],
-        show: Callable[[F], Awaitable[None]],
         keys: InputCopy,
         errors: tuple[type[Exception], ...],
     ) -> None:
-        self.runtime, self.accept, self.show = runtime, accept, show
-        self.keys = keys
+        self.runtime, self.keys = runtime, keys
         self.errors: tuple[type[Exception], ...] = (
             InputUnavailable,
             NavigationUnavailable,
             *errors,
         )
 
-    async def capture(self, message: Message, context: InputContext, update: Update) -> None:
+    async def capture(
+        self, message: Message, input_context: InputContext, event_update: Update
+    ) -> None:
+        context = input_context
         actor = private_actor(message)
         if (
             actor is None
@@ -71,7 +71,7 @@ class TextFormInput[F]:
             return
         async with self.runtime.locks.hold(actor.id):
             try:
-                await self._capture(message, context, update)
+                await self._capture(message, context, event_update)
             except self.errors:
                 await self._notice(actor.id, self.keys.unavailable)
 
@@ -80,12 +80,31 @@ class TextFormInput[F]:
             self.runtime.publisher.bot, actor_id, await self.runtime.copy.content.get(key)
         )
 
+    async def _capture(self, _message: Message, context: InputContext, update: Update) -> None:
+        now = datetime.now(UTC)
+        if context.awaiting:
+            raise InputUnavailable()
+        with suppress(InputUnavailable):
+            await self.runtime.inputs.record_update(context.actor_id, update.update_id, now=now)
+        await self._notice(context.actor_id, self.keys.review)
+
+
+class TextFormInput[F](ReviewInput):
+    def __init__(
+        self,
+        runtime: TextFormRuntime,
+        accept: Callable[[InputContext, RichText | None, int, datetime], Awaitable[Captured[F]]],
+        show: Callable[[F], Awaitable[None]],
+        keys: InputCopy,
+        errors: tuple[type[Exception], ...],
+    ) -> None:
+        super().__init__(runtime, keys, errors)
+        self.accept, self.show = accept, show
+
     async def _capture(self, message: Message, context: InputContext, update: Update) -> None:
         now = datetime.now(UTC)
         if not context.awaiting:
-            with suppress(InputUnavailable):
-                await self.runtime.inputs.record_update(context.actor_id, update.update_id, now=now)
-            await self._notice(context.actor_id, self.keys.review)
+            await super()._capture(message, context, update)
             return
         try:
             value = message_text(message)

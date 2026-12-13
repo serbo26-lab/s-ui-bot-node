@@ -1262,3 +1262,17 @@ checks, an OK Sonar quality gate and zero unresolved findings. Final
 documentation checks and merge are pending. The binding remains unwired and
 schema 20 undeployed; no real panel, group-selection UI or publication acceptance
 is claimed. Overall verified progress remains 61%.
+
+PR #42 merged at `6a4d039` after final head `660fe50` passed all 1,076 Linux CI
+tests at 95% coverage, both required checks, an OK Sonar quality gate and zero
+unresolved findings. Runtime remains the accepted schema-19 revision. The next
+candidate adds optional scoped-read configuration and confirmed group selection;
+its verification is recorded in [catalog-group-interface.md](catalog-group-interface.md).
+No installed API or group-selection acceptance is claimed. Progress stays 61%.
+
+The group-interface candidate passed 52 focused group dispatcher/directory/domain
+cases and 26 configuration/runtime cases. Existing metadata and period
+dispatcher checks passed after shared review-input extraction. Ruff and strict
+typing pass across 237 source files. A configured client remains a read-only
+adapter for the proposed API; no installed endpoint or credential fallback is
+assumed. CI, Sonar and live acceptance remain pending. Progress stays at 61%.

@@ -22,6 +22,7 @@ class CatalogController:
         administrator: Callable[[int], bool],
         begin_edit: Callable[[ResolvedAction], Awaitable[None]],
         open_periods: Callable[[ResolvedAction, int], Awaitable[None]],
+        open_groups: Callable[[ResolvedAction, int], Awaitable[None]],
     ) -> None:
         self.views, self.publisher, self.administrator, self.begin_edit = (
             views,
@@ -30,6 +31,7 @@ class CatalogController:
             begin_edit,
         )
         self.open_periods = open_periods
+        self.open_groups = open_groups
 
     def require(self, view: View) -> None:
         if not view.requires_admin or not self.administrator(view.actor_id):
@@ -85,6 +87,8 @@ class CatalogController:
                 await self.begin_edit(action)
             elif action.name == "periods":
                 await self.open_periods(action, message_id)
+            elif action.name == "groups":
+                await self.open_groups(action, message_id)
             else:
                 await self._browse(action, message_id)
         except CatalogConflict:

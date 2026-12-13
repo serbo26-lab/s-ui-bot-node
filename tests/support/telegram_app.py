@@ -66,9 +66,9 @@ class LocalSession(BaseSession):
 
 
 class Harness:
-    def __init__(self, bot, database, settings, session):
+    def __init__(self, bot, database, settings, session, *, panel=None):
         self.bot, self.database, self.settings, self.session = bot, database, settings, session
-        self.dispatcher = compose(bot, database, settings)
+        self.dispatcher = compose(bot, database, settings, panel=panel)
         self.edits, self.faq = FaqEdits(database), FaqRepository(database)
         self.updates = 0
 
@@ -170,7 +170,7 @@ def rich_text(value):
     return rich_text(getattr(value, "text", ""))
 
 
-async def create_harness(tmp_path: Path) -> Harness:
+async def create_harness(tmp_path: Path, *, panel=None) -> Harness:
     database = Database(tmp_path / "admin.sqlite")
     await migrate(database)
     resources = json.loads(
@@ -184,4 +184,4 @@ async def create_harness(tmp_path: Path) -> Harness:
     settings = TelegramSettings(
         token_file=tmp_path / "unused", expected_bot_id=123456789, administrators=(1,)
     )
-    return Harness(bot, database, settings, session)
+    return Harness(bot, database, settings, session, panel=panel)

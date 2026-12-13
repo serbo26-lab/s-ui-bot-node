@@ -25,6 +25,7 @@ async def test_runtime_checks_identity_before_polling(case: str) -> None:
             is_administrator=lambda identifier: identifier == 42,
         ),
         database=Path("unused.sqlite"),
+        panel=None,
     )
     bot = AsyncMock()
     bot.get_me.return_value = SimpleNamespace(id=TEST_BOT_ID if case != "wrong_identity" else 123)
@@ -44,7 +45,7 @@ async def test_runtime_checks_identity_before_polling(case: str) -> None:
             "load_settings": lambda path: settings,
             "initialize": initialized,
             "Bot": lambda token: manager,
-            "compose": lambda *args: dispatcher,
+            "compose": lambda *args, **kwargs: dispatcher,
         }.items():
             stack.enter_context(patch("sui_bot.prototype.runtime." + name, value))
         if case == "ok":

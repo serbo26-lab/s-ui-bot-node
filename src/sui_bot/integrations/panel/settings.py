@@ -5,12 +5,14 @@ from pathlib import Path
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
+from sui_bot.integrations.panel.models import Reference
+
 
 class PanelSettings(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
 
     api_url: str
-    expected_panel_id: str = Field(min_length=1, max_length=128)
+    expected_panel_id: Reference
     token_file: Path
     timeout_seconds: float = Field(default=15, gt=0, le=60)
 
