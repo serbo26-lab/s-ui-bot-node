@@ -8,6 +8,12 @@ from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, Vie
 from sui_bot.telegram.screens import ScreenPublisher
 
 
+def update_id(action: ResolvedAction) -> int:
+    if action.source_update_id is None:
+        raise NavigationUnavailable()
+    return action.source_update_id
+
+
 async def administrative_origin(
     publisher: ScreenPublisher, actor_id: int, token: str, administrator: Callable[[int], bool]
 ) -> tuple[View, int]:

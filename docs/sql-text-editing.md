@@ -1,7 +1,7 @@
 # Confirmed SQL text editing
 
-Status: domain candidate on `feat/sql-text-editing`; not exposed in Telegram.
-Candidate migration 21 is not deployed. Applied migrations 1–19 remain immutable;
+Status: domain merged in PR #44; the Telegram adapter is a separate candidate on
+`feat/welcome-editor-ui`. Candidate migration 21 is not deployed. Applied migrations 1–19 remain immutable;
 the dedicated runtime is still the accepted schema-19 revision.
 
 ## Slot and storage ownership
@@ -68,5 +68,44 @@ projections are read through the caller's transaction; no expiry sentinel or
 separate write connection is used.
 Strict typing passes across 244 source files. Telegram composition, real bot-name
 substitution, `/start` versus `/menu`, UI acceptance, CI and Sonar remain pending.
-No live acceptance or completion-percentage credit is assigned to this domain
-boundary alone.
+PR #44 final head `e8306d7` passed all 1,135 Linux CI tests at 94% coverage, both
+required checks, an OK Sonar quality gate and zero unresolved findings. It merged
+at `bf4eab4`. No live acceptance or completion-percentage credit is assigned to
+this domain boundary alone.
+
+## Telegram welcome adapter
+
+The candidate adds **Texts and appearance → Welcome** under the existing
+administrative home. Current text, edit input, native result review and raw
+template view share one SQL form. Long text uses bounded pages; Cancel and Save
+restore the actual slot source, retaining its page/mode and administrative parent.
+Confirmation uses the content revision displayed in the original slot card.
+
+`{bot_name}` is resolved through the SDK's cached `getMe` identity. Startup checks
+that identity before polling and warms the same cache used by the template
+renderer. It is the bot's display name, not the current user's name. No token or
+customer-specific value enters the template model. Native entity offsets are
+adjusted by the common renderer. The rendered result also has a 32,768 UTF-16-unit
+bound, so repeated variables cannot expand a valid-sized template into an
+unbounded message sequence.
+
+Each `/start` renders the current published SQL welcome and supplies the reply
+keyboard. `/menu` supplies the current keyboard with the short SQL menu prompt
+and does not repeat the welcome or create another inline menu card. Both commands
+end unsaved input through the existing input middleware. An empty welcome uses
+the SQL menu prompt. An unresolved historical template also leaves navigation
+available using that prompt; its stored text is retained and the admin slot
+shows an explicit original-template diagnostic. No raw template enters logs.
+
+The prompt's review control can recover a captured preview after a lost display
+acknowledgement. Viewing a preview records update ordering without editing its
+text. Saved non-Save controls resolve the same receipt and preserve newer input.
+The editor uses the shared text-capture lifecycle, administrative screen guard,
+form parameters, SQL buttons and text paging; catalog controls retain their old
+SQL label keys.
+
+The initial welcome/prototype/runtime set passed 35 cases. The expanded welcome
+and existing metadata/period/group dispatcher set passed 57 cases. Ruff and
+strict typing pass across 255 source files. Full CI, Sonar, schema-19 upgrade
+deployment and actual Telegram/restart acceptance remain required before this
+adapter receives completion credit.

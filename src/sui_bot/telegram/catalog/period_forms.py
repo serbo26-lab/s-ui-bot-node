@@ -12,7 +12,6 @@ from sui_bot.catalog.periods.values import PeriodField, PeriodValues
 from sui_bot.content.models import RichText
 from sui_bot.interaction.models import InputContext, InputUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction
-from sui_bot.telegram.catalog.forms import update_id
 from sui_bot.telegram.catalog.params import (
     PERIOD,
     PERIODS,
@@ -24,7 +23,7 @@ from sui_bot.telegram.catalog.params import (
 from sui_bot.telegram.catalog.period_controller import PeriodController
 from sui_bot.telegram.catalog.period_form_views import PeriodFormViews
 from sui_bot.telegram.form_input import Captured, InputCopy, TextFormInput, TextFormRuntime
-from sui_bot.telegram.form_navigation import administrative_origin, leave_form
+from sui_bot.telegram.form_navigation import administrative_origin, leave_form, update_id
 from sui_bot.telegram.locks import ActorLocks
 
 FIELDS = frozenset(selected.value for selected in PeriodField)

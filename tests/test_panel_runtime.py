@@ -84,7 +84,7 @@ async def test_panel_resource_lifetime_is_owned_by_runtime(tmp_path, monkeypatch
         panel=panel_settings,
     )
     bot, dispatcher = AsyncMock(), MagicMock()
-    bot.get_me.return_value = SimpleNamespace(id=123456789)
+    bot.me.return_value = SimpleNamespace(id=123456789)
     bot.get_webhook_info.return_value = SimpleNamespace(url="")
     manager = MagicMock()
     manager.__aenter__, manager.__aexit__ = (

@@ -1,5 +1,7 @@
 """Send a native rich card or its complete ordinary-message equivalent."""
 
+import logging
+
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import (
@@ -23,6 +25,7 @@ from sui_bot.prototype.cards import Card
 from sui_bot.prototype.copy import Copy
 from sui_bot.telegram.content import send_document, send_text
 from sui_bot.telegram.links import can_copy
+from sui_bot.telegram.templates import bot_template
 
 MENU = ("trial", "catalog", "subscriptions", "profile", "support", "faq", "proxy")
 
@@ -31,23 +34,39 @@ class Presenter:
     def __init__(self, bot: Bot, copy: Copy) -> None:
         self.bot, self.copy = bot, copy
 
-    async def start(self, chat_id: int) -> None:
+    async def keyboard(self) -> ReplyKeyboardMarkup:
         labels = await self.copy.values(*(f"menu.{key}" for key in MENU), "menu.admin")
         rows = [[KeyboardButton(text=labels[0])]]
         rows.extend(
             [KeyboardButton(text=value) for value in labels[i : i + 2]]
             for i in range(1, len(labels), 2)
         )
+        return ReplyKeyboardMarkup(
+            keyboard=rows, resize_keyboard=True, is_persistent=True, one_time_keyboard=False
+        )
+
+    async def menu(self, chat_id: int) -> None:
+        await send_text(
+            self.bot,
+            chat_id,
+            await self.copy.repository.get("menu.prompt"),
+            reply_markup=await self.keyboard(),
+        )
+
+    async def start(self, chat_id: int) -> None:
         welcome = await self.copy.repository.get("welcome")
+        try:
+            welcome = await bot_template(self.bot, welcome)
+        except ValueError:
+            logging.getLogger(__name__).warning("welcome_template_unavailable")
+            welcome = await self.copy.repository.get("menu.prompt")
         if not welcome.text:
             welcome = await self.copy.repository.get("menu.prompt")
         await send_text(
             self.bot,
             chat_id,
             welcome,
-            reply_markup=ReplyKeyboardMarkup(
-                keyboard=rows, resize_keyboard=True, is_persistent=True
-            ),
+            reply_markup=await self.keyboard(),
         )
 
     async def card(self, chat_id: int, kind: str, *, text_only: bool = False) -> None:

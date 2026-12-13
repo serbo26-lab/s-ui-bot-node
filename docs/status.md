@@ -1302,3 +1302,17 @@ silently adopt a newer published text, and failure preserves prior input. Sonar
 feedback was addressed by reading the persisted preview projection through the
 same transaction and separating independent test assertions. Full final-head
 CI/Sonar are still required; no runtime deployment has occurred.
+
+PR #44 merged at `bf4eab4` after final head `e8306d7` passed all 1,135 Linux CI
+tests at 94% coverage, both required checks, an OK Sonar quality gate and zero
+unresolved findings. Runtime remains `b78be80` / schema 19.
+
+The welcome UI candidate wires the registered text slot into the actual
+administrative home, shared input and contextual navigation. It renders
+`{bot_name}` from the verified cached bot identity and distinguishes `/start`
+from keyboard-only `/menu`. The initial 35 welcome/prototype/runtime checks and
+expanded 57 welcome/catalog/period/group dispatcher checks passed. Native text,
+bounded variable expansion, source/page return, configuration-independent
+editing, conflicts and lost-preview recovery are covered. Ruff and strict
+typing pass across 255 source files. CI/Sonar, direct schema-19 deployment and
+live acceptance remain pending; verified progress stays at 61%.

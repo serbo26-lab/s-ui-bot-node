@@ -28,7 +28,7 @@ async def test_runtime_checks_identity_before_polling(case: str) -> None:
         panel=None,
     )
     bot = AsyncMock()
-    bot.get_me.return_value = SimpleNamespace(id=TEST_BOT_ID if case != "wrong_identity" else 123)
+    bot.me.return_value = SimpleNamespace(id=TEST_BOT_ID if case != "wrong_identity" else 123)
     bot.get_webhook_info.return_value = SimpleNamespace(
         url="https://example.test/" if case == "webhook" else ""
     )

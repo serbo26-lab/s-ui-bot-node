@@ -14,14 +14,8 @@ from sui_bot.telegram.catalog.controller import CatalogController
 from sui_bot.telegram.catalog.form_views import FormViews
 from sui_bot.telegram.catalog.params import DIRECTORY, OFFER, FormParams, OfferParams
 from sui_bot.telegram.form_input import Captured, InputCopy, TextFormInput, TextFormRuntime
-from sui_bot.telegram.form_navigation import administrative_origin, leave_form
+from sui_bot.telegram.form_navigation import administrative_origin, leave_form, update_id
 from sui_bot.telegram.locks import ActorLocks
-
-
-def update_id(action: ResolvedAction) -> int:
-    if action.source_update_id is None:
-        raise NavigationUnavailable()
-    return action.source_update_id
 
 
 class CatalogForms:

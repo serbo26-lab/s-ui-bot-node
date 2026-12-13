@@ -6,7 +6,7 @@ from pathlib import Path
 
 from aiogram import Bot
 from aiogram.client.session.base import BaseSession
-from aiogram.types import CallbackQuery, Chat, Message, Update, User
+from aiogram.types import BotFullInfo, CallbackQuery, Chat, Message, Update, User
 
 from sui_bot.config import TelegramSettings
 from sui_bot.content.models import RichText
@@ -46,6 +46,24 @@ class LocalSession(BaseSession):
     async def make_request(self, bot, method, timeout=None):
         self.calls.append(method)
         name = method.__api_method__
+        if name == "getMe":
+            return BotFullInfo(
+                id=123456789,
+                is_bot=True,
+                first_name="Example Bot",
+                can_join_groups=False,
+                can_read_all_group_messages=False,
+                supports_guest_queries=False,
+                supports_inline_queries=False,
+                needs_inline_query_location=False,
+                can_connect_to_business=False,
+                has_main_web_app=False,
+                has_topics_enabled=False,
+                allows_users_to_create_topics=False,
+                has_topic_sidebar=False,
+                can_manage_bots=False,
+                supports_join_request_queries=False,
+            )
         if name == "editMessageReplyMarkup":
             self.markup, self.card_id = method.reply_markup, method.message_id
             self.markups[method.message_id] = method.reply_markup

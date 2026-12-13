@@ -32,7 +32,7 @@ async def run_prototype(config_path: Path) -> None:
     await initialize(config_path)
     async with AsyncExitStack() as stack:
         bot = await stack.enter_async_context(Bot(settings.telegram.token().get_secret_value()))
-        identity = await bot.get_me()
+        identity = await bot.me()
         if identity.id != expected_test_bot_id:
             raise RuntimeError("Telegram returned an unexpected bot identity")
         webhook = await bot.get_webhook_info()

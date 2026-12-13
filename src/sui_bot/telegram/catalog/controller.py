@@ -8,13 +8,14 @@ from sui_bot.catalog.models import CatalogConflict, CatalogUnavailable
 from sui_bot.interaction.models import InputUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.telegram.admin.home import HOME, home_screen
+from sui_bot.telegram.admin.screens import AdminScreens
 from sui_bot.telegram.catalog.params import DIRECTORY, OFFER, SALES, DirectoryParams, OfferParams
 from sui_bot.telegram.catalog.views import CatalogViews
 from sui_bot.telegram.form_navigation import administrative_origin
-from sui_bot.telegram.screens import Screen, ScreenPublisher
+from sui_bot.telegram.screens import ScreenPublisher
 
 
-class CatalogController:
+class CatalogController(AdminScreens):
     def __init__(
         self,
         views: CatalogViews,
@@ -24,33 +25,10 @@ class CatalogController:
         open_periods: Callable[[ResolvedAction, int], Awaitable[None]],
         open_groups: Callable[[ResolvedAction, int], Awaitable[None]],
     ) -> None:
-        self.views, self.publisher, self.administrator, self.begin_edit = (
-            views,
-            publisher,
-            administrator,
-            begin_edit,
-        )
+        super().__init__(publisher, administrator)
+        self.views, self.begin_edit = views, begin_edit
         self.open_periods = open_periods
         self.open_groups = open_groups
-
-    def require(self, view: View) -> None:
-        if not view.requires_admin or not self.administrator(view.actor_id):
-            raise NavigationUnavailable()
-
-    async def show(
-        self, actor_id: int, screen: Screen, *, parent: str | None, message_id: int
-    ) -> View:
-        if not self.administrator(actor_id):
-            raise NavigationUnavailable()
-        return await self.publisher.show(
-            actor_id,
-            screen,
-            now=datetime.now(UTC),
-            parent_token=parent,
-            message_id=message_id,
-            requires_admin=True,
-            administrator=True,
-        )
 
     async def from_admin(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
         self.require(action.view)
