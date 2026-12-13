@@ -4,7 +4,9 @@ Status: proposed v1, not implemented in the panel. Existing API evidence is
 pinned to S-UI Node commit `5aceb1610d0f6bca046bdb979c07fdcb5b5ff604`.
 Refresh that baseline before implementing a panel PR.
 
-The reference was refreshed on 2026-12-12 and remains at that commit. The bot
+The reference was refreshed on 2026-12-13 to `1104c59`. Its intervening change
+updates documentation only; the inspected API code remains source-identical to
+the pinned evidence above. The bot
 read adapter is built against the proposed fixtures in
 `tests/fixtures/panel/v1.json`; it is not connected to the existing test panel.
 It does not use administrator tokens or legacy client endpoints.

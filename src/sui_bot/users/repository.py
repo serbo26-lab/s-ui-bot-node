@@ -3,11 +3,10 @@
 from datetime import datetime
 from uuid import uuid4
 
-import aiosqlite
 from pydantic import TypeAdapter, ValidationError
 
 from sui_bot.storage.database import Database
-from sui_bot.storage.timestamps import from_timestamp, to_timestamp
+from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.users.models import (
     Customer,
     DirectoryPage,
@@ -16,24 +15,10 @@ from sui_bot.users.models import (
     TelegramIdentity,
     Username,
 )
+from sui_bot.users.store import from_row
 
 TGID = TypeAdapter(TelegramId)
 USERNAME = TypeAdapter(Username)
-
-
-def _customer(row: aiosqlite.Row) -> Customer:
-    return Customer(
-        reference=row["customer_ref"],
-        telegram_id=row["telegram_id"],
-        username=row["username"],
-        first_name=row["first_name"],
-        last_name=row["last_name"],
-        language_code=row["language_code"],
-        first_seen_at=(
-            from_timestamp(row["first_seen_at"]) if row["first_seen_at"] is not None else None
-        ),
-        last_seen_at=from_timestamp(row["last_seen_at"]),
-    )
 
 
 def _lookup(query: str | None) -> tuple[str, tuple[int | str, ...]]:
@@ -88,7 +73,7 @@ class CustomerRepository:
                 row = await cursor.fetchone()
             if row is None:
                 raise RuntimeError("Customer disappeared inside an identity transaction")
-            return _customer(row)
+            return from_row(row)
 
     async def get(self, telegram_id: int) -> Customer | None:
         identifier = TGID.validate_python(telegram_id)
@@ -99,7 +84,7 @@ class CustomerRepository:
             ) as cursor,
         ):
             row = await cursor.fetchone()
-        return _customer(row) if row is not None else None
+        return from_row(row) if row is not None else None
 
     async def directory(
         self,
@@ -133,7 +118,7 @@ class CustomerRepository:
                 rows = list(await cursor.fetchall())
         if count is None:
             raise RuntimeError("Customer directory count is unavailable")
-        customers = tuple(_customer(row) for row in rows[:limit])
+        customers = tuple(from_row(row) for row in rows[:limit])
         last = customers[-1] if len(rows) > limit else None
         next_position = (
             DirectoryPosition(last.last_seen_at, last.telegram_id) if last is not None else None

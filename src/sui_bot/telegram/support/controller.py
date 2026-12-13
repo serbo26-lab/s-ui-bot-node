@@ -9,6 +9,7 @@ from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, Vie
 from sui_bot.support.models import Actor, TicketUnavailable
 from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.locks import ActorLocks
+from sui_bot.telegram.navigation import ActionHandler
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.support.directory import DirectoryViews
 from sui_bot.telegram.support.forms.controller import FormController
@@ -38,11 +39,14 @@ class SupportController:
         administrator: Callable[[int], bool],
         restore_external: ExternalRestore,
         forms: FormController,
+        *,
+        open_profile: ActionHandler | None = None,
     ) -> None:
         self.directories, self.histories, self.publisher = directories, histories, publisher
         self.locks, self.allowed, self.administrator = locks, allowed, administrator
         self.restore_external = restore_external
         self.forms = forms
+        self.open_profile = open_profile
 
     def actor(self, view: View) -> Actor:
         if not self.allowed(view.actor_id):
@@ -102,6 +106,10 @@ class SupportController:
     async def act(self, action: ResolvedAction, data: str, message_id: int) -> str | None:
         self.actor(action.view)
         try:
+            if action.name == "profile":
+                if self.open_profile is None or not action.view.requires_admin:
+                    raise NavigationUnavailable()
+                return await self.open_profile(action, data, message_id)
             if action.name in {"create", "reply", "note"}:
                 return await self.forms.begin(action, data, message_id)
             if action.name == "close":
@@ -161,12 +169,12 @@ class SupportController:
         selected = DirectoryParams.model_validate({**params.model_dump(), **action.params})
         parent = action.view.parent_token
         if action.name.startswith("filter_"):
-            selected = DirectoryParams(selected=selected.selected, query=selected.query)
+            selected = selected.model_copy(update={"after": None})
             parent = action.view.token
         elif action.name == "next":
             parent = action.view.token
         elif action.name == "clear_search":
-            selected = DirectoryParams(selected=selected.selected)
+            selected = selected.model_copy(update={"query": None, "after": None})
             parent = action.view.token
         elif action.name != "refresh":
             raise NavigationUnavailable()

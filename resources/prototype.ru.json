@@ -172,5 +172,14 @@
   "support.lifecycle.cancel": {"text": "Отмена"},
   "support.lifecycle.conflict": {"text": "Обращение изменилось после открытия карточки. Показана текущая переписка; проверьте её и повторите действие."},
   "support.lifecycle.cooldown": {"text": "Это обращение можно переоткрыть после {retry}. История и сообщения сохранены."},
-  "support.lifecycle.active_ticket": {"text": "У пользователя уже есть другое открытое обращение. Сначала завершите его; история этого обращения сохранена."}
+  "support.lifecycle.active_ticket": {"text": "У пользователя уже есть другое открытое обращение. Сначала завершите его; история этого обращения сохранена."},
+  "admin.profile.title": {"text": "👤 Профиль пользователя"},
+  "admin.profile.body": {"text": "TG ID: {tgid}\nUsername: {username}\nИмя: {name}\nС нами с: {first}\nПоследнее взаимодействие: {last}\n\nОбращений: {tickets}\nИз них открытых: {open_tickets}\nДанные прочитаны: {observed}\n\n{availability}"},
+  "admin.profile.date_format": {"text": "%d.%m.%Y %H:%M"},
+  "admin.profile.unknown": {"text": "нет данных"},
+  "admin.profile.local_only": {"text": "В этой версии прототипа показаны данные реестра бота и поддержки. Подписки, платежи, рефералы и блокировка бота ещё не подключены."},
+  "admin.profile.tickets": {"text": "💬 Обращения пользователя"},
+  "admin.profile.refresh": {"text": "Обновить профиль"},
+  "support.directory.owner": {"text": "Пользователь: {tgid}\n\n{context}"},
+  "support.search.prompt.owner": {"text": "Поиск только среди обращений этого пользователя. Отправьте #номер или слова из темы. Выбранный статус сохраняется. Чтобы искать среди всех статусов этого пользователя, сначала выберите «Все»."}
 }

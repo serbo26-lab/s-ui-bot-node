@@ -52,9 +52,14 @@ class SearchController:
         context, _ = await self.inputs.begin(
             actor.user_id, FEATURE, action.source_update_id, target, now=datetime.now(UTC)
         )
+        params = DirectoryParams.model_validate(action.view.state.params)
         screen = Screen(
             await self.copy.content.get("support.search.title"),
-            await self.copy.content.get("support.search.prompt"),
+            await self.copy.content.get(
+                "support.search.prompt.owner"
+                if params.owner_id is not None
+                else "support.search.prompt"
+            ),
             ViewState(
                 route=ADMIN_SEARCH if actor.administrator else SEARCH,
                 params=SearchParams(input_id=context.id).model_dump(mode="json"),
@@ -142,7 +147,7 @@ class SearchController:
                 previous = DirectoryParams.model_validate(origin.state.params)
                 await self.browser.directory(
                     actor,
-                    DirectoryParams(selected=previous.selected, query=query),
+                    previous.model_copy(update={"query": query, "after": None}),
                     parent=origin.token,
                     message_id=origin.message_id,
                 )

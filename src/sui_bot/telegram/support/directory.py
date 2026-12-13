@@ -6,6 +6,7 @@ from sui_bot.navigation.models import ViewState
 from sui_bot.support.directory_models import TicketFilter, TicketSummary
 from sui_bot.support.models import Actor
 from sui_bot.support.repository import SupportRepository
+from sui_bot.telegram.links import user_reference
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.telegram.support.copy import SupportCopy
 from sui_bot.telegram.support.params import Cursor, DirectoryParams, route
@@ -21,6 +22,7 @@ class DirectoryViews:
             selected=params.selected,
             query=params.query,
             after=params.after.position() if params.after is not None else None,
+            owner_id=params.owner_id,
         )
         actions: dict[str, dict[str, JsonValue]] = {}
         rows: list[tuple[ScreenButton, ...]] = []
@@ -67,8 +69,12 @@ class DirectoryViews:
             filter=await self.copy.text("support.filter." + params.selected.value),
             query=params.query or await self.copy.text("support.search.none"),
         )
+        if params.owner_id is not None:
+            body = await self.copy.fill(
+                "support.directory.owner", context=body, tgid=user_reference(params.owner_id)
+            )
         if not page.tickets:
-            body = await self.copy.fill("support.directory.empty", context=body.text)
+            body = await self.copy.fill("support.directory.empty", context=body)
         return Screen(
             await self.copy.content.get("support.directory.title"),
             body,
