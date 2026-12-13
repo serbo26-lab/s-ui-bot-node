@@ -6,7 +6,7 @@ from pydantic import JsonValue
 from sui_bot.content.models import Entity, RichText, utf16_length
 from sui_bot.content.splitting import split
 from sui_bot.information.contacts import PublicContacts
-from sui_bot.information.models import InformationUnavailable
+from sui_bot.information.models import Information, InformationUnavailable
 from sui_bot.information.repository import InformationRepository
 from sui_bot.navigation.models import ViewState
 from sui_bot.telegram import controls
@@ -22,6 +22,8 @@ from sui_bot.telegram.information.params import (
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.telegram.templates import bot_template
 
+REFRESH_COPY = "texts.refresh"
+
 
 class InformationViews:
     def __init__(
@@ -35,7 +37,7 @@ class InformationViews:
             await self.copy.content.get("information.unavailable"),
             ViewState(route=PUBLIC, params=BrowseParams().model_dump(), actions={"refresh": {}}),
             (
-                (await controls.button(self.copy, "texts.refresh", "refresh"),),
+                (await controls.button(self.copy, REFRESH_COPY, "refresh"),),
                 (await controls.button(self.copy, "button.close", "close"),),
             ),
         )
@@ -73,19 +75,9 @@ class InformationViews:
                 link_page=str(link_page + 1),
                 link_pages=str(link_pages),
             )
-            rows.extend(
-                (ScreenButton(item.value.label, url=item.value.url),)
-                for item in current.links[link_page * 8 : (link_page + 1) * 8]
-            )
-            for name, target in (("links_previous", link_page - 1), ("links_next", link_page + 1)):
-                if 0 <= target < link_pages:
-                    actions[name] = {"links_page": target}
-                    rows.append((await controls.button(self.copy, "information." + name, name),))
-            if current.visibility.feedback_enabled:
-                actions["feedback"] = {}
-                rows.append((await controls.button(self.copy, "information.feedback", "feedback"),))
+            await self.link_controls(current, link_page, link_pages, actions, rows)
         await controls.text_pages(self.copy, page, len(parts), actions, rows, prefix="texts")
-        rows.append((await controls.button(self.copy, "texts.refresh", "refresh"),))
+        rows.append((await controls.button(self.copy, REFRESH_COPY, "refresh"),))
         await controls.tail(self.copy, rows, back=feedback)
         return Screen(
             await self.copy.content.get(
@@ -97,6 +89,26 @@ class InformationViews:
             ),
             tuple(rows),
         )
+
+    async def link_controls(
+        self,
+        current: Information,
+        page: int,
+        pages: int,
+        actions: dict[str, dict[str, JsonValue]],
+        rows: list[tuple[ScreenButton, ...]],
+    ) -> None:
+        rows.extend(
+            (ScreenButton(item.value.label, url=item.value.url),)
+            for item in current.links[page * 8 : (page + 1) * 8]
+        )
+        for name, target in (("links_previous", page - 1), ("links_next", page + 1)):
+            if 0 <= target < pages:
+                actions[name] = {"links_page": target}
+                rows.append((await controls.button(self.copy, "information." + name, name),))
+        if current.visibility.feedback_enabled:
+            actions["feedback"] = {}
+            rows.append((await controls.button(self.copy, "information.feedback", "feedback"),))
 
     async def feedback_contacts(self) -> RichText:
         parts: list[RichText] = []
@@ -144,7 +156,7 @@ class InformationViews:
                     self.copy, "texts.slot.information.feedback.body", "feedback_body"
                 ),
             ),
-            (await controls.button(self.copy, "texts.refresh", "refresh"),),
+            (await controls.button(self.copy, REFRESH_COPY, "refresh"),),
         ]
         await controls.tail(self.copy, rows, back=back)
         return Screen(

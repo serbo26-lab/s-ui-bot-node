@@ -14,7 +14,7 @@ class PublicContacts(BaseModel):
     @field_validator("telegram_username")
     @classmethod
     def username(cls, value: str | None) -> str | None:
-        if value is not None and not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{4,31}", value):
+        if value is not None and not re.fullmatch(r"[A-Za-z]\w{4,31}", value, flags=re.ASCII):
             raise ValueError("A public Telegram username must omit the @ prefix")
         return value
 

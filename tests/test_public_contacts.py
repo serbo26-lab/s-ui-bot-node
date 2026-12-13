@@ -7,7 +7,9 @@ from sui_bot.config import Settings
 from sui_bot.information.contacts import PublicContacts
 
 
-@pytest.mark.parametrize("value", ["@example", "abc", "12345", "example user", "x" * 33])
+@pytest.mark.parametrize(
+    "value", ["@example", "abc", "12345", "example user", "x" * 33, "exampleé", "exampleя"]
+)
 def test_invalid_telegram_public_contact(value):
     with pytest.raises(ValidationError):
         PublicContacts(telegram_username=value)

@@ -49,6 +49,12 @@ The information domain passed 89 focused information, direct-upgrade, FAQ and
 text-editor upgrade cases locally. Ruff and strict mypy pass. This does not credit
 its unfinished Telegram and live scenarios; full CI/Sonar remain required.
 
+The domain PR #48 final head `a610e3f` passed all 1,204 CI tests at 95% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved issues.
+It merged at `d58cd1d`. The separate browser, feedback and visibility adapter
+passed its initial 48 local cases and expanded 40-case set; its own final CI/Sonar
+and complete information-section acceptance remain pending.
+
 Overall verified progress: 62%; prototype, SQL FAQ management, core support with
 notices and cleanup, customer identity, draft metadata and independent period
 editing and confirmed welcome editing are recorded.
