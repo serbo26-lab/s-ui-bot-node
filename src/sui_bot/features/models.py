@@ -1,0 +1,62 @@
+"""Known features have explicit scope; configuration grants no ownership or role."""
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from enum import StrEnum
+
+from pydantic import BaseModel, ConfigDict
+
+from sui_bot.identifiers import Positive
+
+
+class Feature(StrEnum):
+    TRIAL = "trial"
+    CATALOG = "catalog"
+    SUBSCRIPTIONS = "subscriptions"
+    PROFILE = "profile"
+    SUPPORT = "support"
+    FAQ = "faq"
+    PROXY = "proxy"
+    INFORMATION = "information"
+    RENEW = "renew"
+    CHANGE = "change"
+
+
+MENU_FEATURES = tuple(Feature)[:8]
+ENTRY_ONLY = frozenset({Feature.SUBSCRIPTIONS, Feature.PROFILE, Feature.SUPPORT, Feature.FAQ})
+STORED_FEATURES = tuple(item for item in Feature if item != Feature.INFORMATION)
+
+
+class FeatureConflict(RuntimeError):
+    def __init__(self) -> None:
+        super().__init__("Feature settings changed; review the current configuration")
+
+
+class FeatureUnavailable(RuntimeError):
+    def __init__(self) -> None:
+        super().__init__("Feature configuration is incomplete or unavailable")
+
+
+class PolicyRevision(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
+
+    local: Positive
+    information: Positive
+
+
+@dataclass(frozen=True)
+class FeatureSnapshot:
+    revision: PolicyRevision
+    flags: Mapping[Feature, bool]
+
+    def enabled(self, feature: Feature) -> bool:
+        return self.flags[Feature(feature)]
+
+    def root_enabled(self, feature: Feature) -> bool:
+        if Feature(feature) not in MENU_FEATURES:
+            raise ValueError("An action-only control has no root menu entry")
+        return self.enabled(feature)
+
+    def contextual_enabled(self, feature: Feature) -> bool:
+        selected = Feature(feature)
+        return selected in ENTRY_ONLY or self.enabled(selected)

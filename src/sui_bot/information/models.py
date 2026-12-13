@@ -71,6 +71,12 @@ class Link:
 
 
 @dataclass(frozen=True)
+class InformationSettings:
+    revision: int
+    visibility: Visibility
+
+
+@dataclass(frozen=True)
 class Information:
     revision: int
     visibility: Visibility

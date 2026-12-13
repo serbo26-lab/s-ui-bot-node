@@ -35,6 +35,7 @@ use case and present its result. Business rules do not import aiogram.
 | `storage` | Connections, ordered migrations and transactions |
 | `content` | SQL-backed messages, entities, revisions and template rendering |
 | `information` | Explicit public-section visibility, ordered links and configured feedback contacts |
+| `features` | Shared root-entry visibility and independent new-action policy |
 | `faq` | SQL article tree, stable routes and owner-bound editing drafts |
 | `integrations.panel` | Versioned API client, capabilities, typed errors |
 | `integrations.platega` | Authenticated payment verification and provider events |

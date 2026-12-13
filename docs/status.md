@@ -30,9 +30,19 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 Information/link management has passed its domain, composed adapter, CI/Sonar and
 dedicated Telegram Desktop acceptance. It adds one support/content/admin point,
-bringing overall verified progress to 63%. The deployed code is `b092c2a`; later
-documentation still requires its own CI/Sonar checks before merge. Automatic menu
-refresh, other administration, commercial scenarios and migration remain pending.
+bringing overall verified progress to 63%. The deployed code is `b092c2a`.
+PR #51 final documentation head `2db0cbf` passed both required checks and an OK
+Sonar quality gate with zero unresolved issues; it merged at `ce81c24`.
+Automatic menu refresh, other administration, commercial scenarios and migration
+remain pending.
+
+The next menu-policy domain passed 113 focused policy/direct-upgrade/information/
+customer/concurrent-startup cases locally. It keeps eight root entries and two
+new-action controls independent, preserves contextual access for entry-only
+features and reuses the existing information switch. Its direct schema-23 upgrade
+retains a pending link confirmation. Runtime guards, the unified administrative
+card and deduplicated keyboard refresh remain required adapter work; no additional
+acceptance point is assigned to this domain alone.
 
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar
