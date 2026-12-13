@@ -31,6 +31,9 @@ or mismatched test identity prevents intake.
 All repository examples, fixtures and tests use invented identities and
 reserved example addresses. Live evidence records the checked revision, method
 and outcome without naming the deployed host, bot, administrator or workstation.
+Current-tree checks and historical cleanup are tracked separately in
+[repository-data.md](repository-data.md); passing CI does not establish that
+old Git objects or pull-request caches have been purged.
 
 Configuration files are confined to `/etc/s-ui-node-bot` by default. Local
 development can set `SUI_BOT_CONFIG_DIRECTORY` to a trusted directory before
