@@ -33,6 +33,11 @@ with an initially hidden menu. It does not depend on the unmerged panel API.
 Its domain, Telegram adapter and live acceptance are separate checkpoints; the
 overall verified percentage remains 62 until a complete scenario is accepted.
 
+The information adapter now wires public browsing, confirmed visibility changes,
+explicit feedback contacts and the two descriptions through the existing SQL text
+editor. Administrative link forms and live acceptance remain pending, so this
+component does not advance the percentage yet.
+
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar
 reported an OK quality gate and zero unresolved findings. One unrelated existing
@@ -43,6 +48,12 @@ PR #41 nor #42 has been merged or deployed. Bot documentation PR #47 merged at
 The information domain passed 89 focused information, direct-upgrade, FAQ and
 text-editor upgrade cases locally. Ruff and strict mypy pass. This does not credit
 its unfinished Telegram and live scenarios; full CI/Sonar remain required.
+
+The domain PR #48 final head `a610e3f` passed all 1,204 CI tests at 95% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved issues.
+It merged at `d58cd1d`. The separate browser, feedback and visibility adapter
+passed its initial 48 local cases and expanded 40-case set; its own final CI/Sonar
+and complete information-section acceptance remain pending.
 
 Overall verified progress: 62%; prototype, SQL FAQ management, core support with
 notices and cleanup, customer identity, draft metadata and independent period

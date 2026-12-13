@@ -10,6 +10,7 @@ from pydantic import SecretStr, ValidationError
 
 from sui_bot.cli import initialize
 from sui_bot.config import load_settings
+from sui_bot.information.contacts import PublicContacts
 from sui_bot.integrations.panel.client import PanelClient
 from sui_bot.integrations.panel.settings import PanelSettings
 from sui_bot.prototype.runtime import run_prototype
@@ -82,6 +83,7 @@ async def test_panel_resource_lifetime_is_owned_by_runtime(tmp_path, monkeypatch
         ),
         database=Path("unused.sqlite"),
         panel=panel_settings,
+        public_contacts=PublicContacts(),
     )
     bot, dispatcher = AsyncMock(), MagicMock()
     bot.me.return_value = SimpleNamespace(id=123456789)

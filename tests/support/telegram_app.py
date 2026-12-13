@@ -84,9 +84,11 @@ class LocalSession(BaseSession):
 
 
 class Harness:
-    def __init__(self, bot, database, settings, session, *, panel=None):
+    def __init__(self, bot, database, settings, session, *, panel=None, public_contacts=None):
         self.bot, self.database, self.settings, self.session = bot, database, settings, session
-        self.dispatcher = compose(bot, database, settings, panel=panel)
+        self.dispatcher = compose(
+            bot, database, settings, panel=panel, public_contacts=public_contacts
+        )
         self.edits, self.faq = FaqEdits(database), FaqRepository(database)
         self.updates = 0
 

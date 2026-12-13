@@ -43,5 +43,11 @@ async def run_prototype(config_path: Path) -> None:
             if settings.panel is not None
             else None
         )
-        dispatcher = compose(bot, Database(settings.database), settings.telegram, panel=panel)
+        dispatcher = compose(
+            bot,
+            Database(settings.database),
+            settings.telegram,
+            panel=panel,
+            public_contacts=settings.public_contacts,
+        )
         await dispatcher.start_polling(bot, allowed_updates=dispatcher.resolve_used_update_types())

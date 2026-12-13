@@ -16,6 +16,8 @@ from sui_bot.content.editing.store import cancel_context as cancel_text
 from sui_bot.content.repository import ContentRepository
 from sui_bot.faq.editing.interaction import FEATURE, FaqInputs, cancel_context
 from sui_bot.faq.repository import FaqRepository
+from sui_bot.information.contacts import PublicContacts
+from sui_bot.information.repository import InformationRepository
 from sui_bot.integrations.panel.client import PanelClient
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
@@ -53,6 +55,14 @@ from sui_bot.telegram.faq.editing.tree_views import TreeViews
 from sui_bot.telegram.faq.editing.views import ManagementViews
 from sui_bot.telegram.faq.router import router as faq_router
 from sui_bot.telegram.faq.views import FAQ_VIEW, FaqViews
+from sui_bot.telegram.information.admin import InformationAdmin
+from sui_bot.telegram.information.controller import InformationController
+from sui_bot.telegram.information.controller import router as information_router
+from sui_bot.telegram.information.params import ADMIN as INFORMATION_ADMIN
+from sui_bot.telegram.information.params import CONFIRM as INFORMATION_CONFIRM
+from sui_bot.telegram.information.params import FEEDBACK as INFORMATION_FEEDBACK
+from sui_bot.telegram.information.params import PUBLIC as INFORMATION_PUBLIC
+from sui_bot.telegram.information.views import InformationViews
 from sui_bot.telegram.input_lifecycle import InputExitMiddleware
 from sui_bot.telegram.inputs import router as input_router
 from sui_bot.telegram.locks import ActorLocks
@@ -85,7 +95,12 @@ from sui_bot.users.repository import CustomerRepository
 
 
 def compose(
-    bot: Bot, database: Database, settings: TelegramSettings, *, panel: PanelClient | None = None
+    bot: Bot,
+    database: Database,
+    settings: TelegramSettings,
+    *,
+    panel: PanelClient | None = None,
+    public_contacts: PublicContacts | None = None,
 ) -> Dispatcher:
     copy = Copy(ContentRepository(database))
     dispatcher = Dispatcher()
@@ -169,7 +184,23 @@ def compose(
     )
     support, worker = support_feature.browser, support_feature.worker
     catalog = compose_catalog(database, publisher, settings, locks, inputs, panel)
-    texts = compose_texts(database, publisher, settings, locks, inputs)
+
+    async def restore_information(origin: View, message_id: int) -> None:
+        await information_admin.restore(origin, message_id)
+
+    texts = compose_texts(
+        database, publisher, settings, locks, inputs, restore_origin=restore_information
+    )
+    information_repository = InformationRepository(database)
+    information_views = InformationViews(
+        bot, information_repository, SqlCopy(copy.repository), public_contacts or PublicContacts()
+    )
+    information = InformationController(
+        information_views, publisher, locks, settings.is_administrator
+    )
+    information_admin = InformationAdmin(
+        information_views, publisher, settings.is_administrator, texts.browser.open_slot
+    )
     home = AdminHome(
         publisher,
         copy.repository,
@@ -179,6 +210,7 @@ def compose(
             "support": support.from_admin,
             "sales": catalog.browser.from_admin,
             "texts": texts.browser.from_admin,
+            "information": information_admin.from_admin,
         },
         locks,
     )
@@ -187,6 +219,10 @@ def compose(
     tree = TreeActions(screens)
     navigation.register(FAQ_VIEW, faq.act)
     navigation.register(HOME, home.act, requires_admin=True)
+    for selected in (INFORMATION_PUBLIC, INFORMATION_FEEDBACK):
+        navigation.register(selected, information.act)
+    for selected in (INFORMATION_ADMIN, INFORMATION_CONFIRM):
+        navigation.register(selected, information_admin.act, requires_admin=True)
     navigation.register(PROFILE, profiles.act, requires_admin=True)
     for selected in (CATALOG_SALES, CATALOG_DIRECTORY, CATALOG_OFFER):
         navigation.register(
@@ -267,6 +303,7 @@ def compose(
     )
     dispatcher.include_router(navigation_router(navigation))
     dispatcher.include_router(admin_router(home))
+    dispatcher.include_router(information_router(information))
     dispatcher.include_router(support_router(support))
     dispatcher.include_router(faq_router(faq))
     dispatcher.include_router(
@@ -289,5 +326,5 @@ def compose(
             },
         )
     )
-    dispatcher.include_router(router(Presenter(bot, copy), settings))
+    dispatcher.include_router(router(Presenter(bot, copy, information_repository), settings))
     return dispatcher

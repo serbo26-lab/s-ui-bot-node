@@ -40,7 +40,7 @@ class TextForms:
             TextFormRuntime(self.publisher, self.copy, edits.inputs, locks, browser.administrator),
             accept,
             self.show,
-            InputCopy("texts.invalid", "texts.use_preview", "texts.unavailable"),
+            InputCopy("texts.invalid.input", "texts.use_preview.input", "texts.unavailable"),
             (TextEditUnavailable,),
         )
 

@@ -18,7 +18,10 @@ values.
 
 SQL storage for every message does not grant editing rights to every key. An
 explicit template registry defines the supported information slots. Initially
-only `welcome` is registered. Button labels, financial messages and error text
+`welcome` was registered. The information adapter also declares `information.body`
+and `information.feedback.body`, using the same bot-name provider and native
+entity handling. The registry explicitly selects each slot's editor-copy namespace.
+Button labels, financial messages and error text
 are not exposed through arbitrary-key editing. Future information slots reuse
 the same engine with their own declared variables and publication rules.
 

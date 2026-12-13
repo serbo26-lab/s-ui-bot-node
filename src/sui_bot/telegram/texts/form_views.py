@@ -18,21 +18,39 @@ class TextFormViews:
         actions: dict[str, dict[str, JsonValue]] = {"empty": {}}
         rows: list[tuple[ScreenButton, ...]] = []
         if form.phase == "input":
-            title = await self.copy.content.get("texts.input.title")
+            title = await self.copy.content.get(
+                self.views.slot_key("texts.input.title", form.content_key)
+            )
             body = await self.copy.content.get("texts.prompt." + form.content_key)
             actions["review"] = {}
             rows.append((await controls.button(self.copy, "texts.review", "review"),))
         else:
             title = await self.copy.content.get("texts.preview.title")
             body, page, count, raw = await self.views.body(
-                "texts.preview.body", form.value, params.text_page, params.raw
+                self.views.slot_key("texts.preview.body", form.content_key),
+                form.value,
+                params.text_page,
+                params.raw,
+                slot=form.content_key,
             )
             params = params.model_copy(update={"text_page": page, "raw": raw})
             actions.update({"save": {}, "edit_again": {}})
-            rows.append((await controls.button(self.copy, "texts.save", "save"),))
+            rows.append(
+                (
+                    await controls.button(
+                        self.copy, self.views.slot_key("texts.save", form.content_key), "save"
+                    ),
+                )
+            )
             rows.append((await controls.button(self.copy, "texts.edit_again", "edit_again"),))
             await self.views.view_controls(page, count, raw, actions, rows)
-        rows.append((await controls.button(self.copy, "texts.empty_action", "empty"),))
+        rows.append(
+            (
+                await controls.button(
+                    self.copy, self.views.slot_key("texts.empty_action", form.content_key), "empty"
+                ),
+            )
+        )
         await controls.tail(self.copy, rows, back=True, back_key="texts.cancel")
         return Screen(
             title,
