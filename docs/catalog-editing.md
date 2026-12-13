@@ -1,8 +1,8 @@
 # Administrative catalog metadata editing
 
-Status: implementation on `feat/catalog-admin-drafts`, under local verification.
-Candidate migration 18 is undeployed. It adds metadata forms; applied runtime
-migrations 1–16 and merged catalog migration 17 are unchanged.
+Status: implemented in PR #38 and accepted on the dedicated test bot.
+Runtime revision `946f139` includes migrations 17–18, upgraded from schema 16
+after a verified online backup. Applied migrations 1–18 are now immutable.
 
 ## Scope and input transaction
 
@@ -78,5 +78,32 @@ entities, restart, exact list-page return, explicit empty values, menu exit,
 concurrent revision conflict, role loss and a presentation failure after commit.
 The latter keeps one saved draft and recovers through the catalog; stale Save
 controls do not duplicate it. Ruff and strict typing pass across 211 source
-files. Full CI/Sonar and dedicated API/Desktop acceptance remain required before
-merge or deployment.
+files. Runtime revision `946f139` passed all 960 CI tests at 94% coverage and
+SonarCloud with an OK quality gate and zero unresolved findings before deployment.
+
+## Dedicated Telegram acceptance
+
+The real administrator interface exercised Sales → catalog → new tariff →
+preview → Create draft. The prompt and shared input context survived a real
+service restart before text capture. No offer existed before confirmation;
+confirmation produced one hidden draft with a stable key and completed input.
+
+A title preview expired during an interruption longer than its one-hour limit.
+Its Save action was rejected and the stored draft was unchanged. Reopening the
+same saved draft through a fresh administrator menu allowed a new title edit.
+Its confirmed save retained the stable key and incremented the offer revision.
+
+Description input through Telegram Desktop preserved a native bold entity in
+preview while the stored description remained empty. Confirming saved the text
+and entity once. A second controlled restart retained the edited draft. Back
+then restored the original catalog page and cursor, with a completed screen
+presentation receipt. Existing catalog rows, periods, support messages, FAQ and
+customer identity were unchanged. The sole synthetic hidden draft remains on
+the dedicated test bot for subsequent period-editor checks.
+
+Both controlled restarts completed with zero automatic restarts. Deployment
+left the test panel process and binary unchanged. No production operation was
+performed. Mobile, independent-account and larger-text acceptance remain open;
+this short live description does not substitute for those checks. Long text,
+concurrency, post-commit failure and role-loss evidence comes from local tests.
+Final documentation checks must pass separately before PR merge.

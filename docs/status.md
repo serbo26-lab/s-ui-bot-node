@@ -13,7 +13,7 @@ ready for production.
 | Modular foundation, SQL content and validated configuration | 10% | Merged and verified |
 | CI, coverage and successful Sonar quality gate | 10% | CI and Sonar successful; required on main |
 | Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
-| Customer/catalog/subscription scenarios | 10% | Customer registry merged; runtime flows pending |
+| Customer/catalog/subscription scenarios | 10% | 2 points: customer identity and administrative draft metadata verified; periods, publication, subscription and customer sales flows pending |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
 | Support, content and administrative scenarios | 10% | 6 points: SQL FAQ management, core support, counterpart notifications and original-input cleanup verified; remaining administration and broader acceptance pending |
 | Migration rehearsal and complete test-host acceptance | 10% | Not started |
@@ -28,7 +28,8 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
-Overall verified progress: 59%; prototype, SQL FAQ management and core support with notices and cleanup are recorded.
+Overall verified progress: 60%; prototype, SQL FAQ management, core support with
+notices and cleanup, customer identity and administrative catalog metadata are recorded.
 Thirteen of the prototype's fifteen percentage points have evidence. Mobile
 and larger-text checks retain the remaining two points.
 Six of the ten support/content/admin points are verified: three for user FAQ
@@ -37,6 +38,9 @@ for core support navigation/input/history; one for counterpart delivery and
 runtime closure; and one for original-input ownership, proof and cleanup.
 Remaining administration, independent account/client acceptance and the other
 product scenarios remain pending.
+Two customer/catalog points are verified: one for stable customer identity and
+one for the complete hidden-draft metadata scenario. This does not credit period
+editing, publication, purchases or technical subscription operations.
 
 PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
 with zero unresolved findings. Main requires `Python quality` and
@@ -1111,3 +1115,26 @@ post-save presentation: one draft remains saved and is recoverable from the
 catalog without duplicate creation. Exact list-page return, literal names,
 native description entities, cancellation, menu exit and role loss are covered.
 Full CI/Sonar and real dedicated acceptance are still required.
+
+## Administrative catalog metadata acceptance
+
+PR #38 runtime `946f139` passed all 960 CI tests at 94% coverage, SonarCloud,
+an OK quality gate and zero unresolved findings before dedicated deployment.
+An online schema-16 backup passed integrity verification before migrations
+17–18 were applied. Applied migrations 1–18 are now immutable.
+
+Real Telegram API/Desktop actions verified creation only after confirmation,
+title editing with stable identity, native formatted-description staging/save
+and exact catalog return after a controlled restart. A first real restart had
+also preserved the creation prompt/input before capture. An expired title
+preview correctly refused Save without changing the stored draft; the draft
+could be reopened through a fresh administrator menu. Existing catalog, periods,
+FAQ, support history and customer identity were preserved. One synthetic hidden
+draft is retained privately on the dedicated bot for period-editor acceptance.
+
+Deployment and both controlled restarts had zero automatic restarts. The test
+panel was unchanged; production was not accessed. The detailed evidence and its
+client limits are recorded in [catalog-editing.md](catalog-editing.md). Final
+documentation checks and PR merge remain pending. Overall verified progress is
+60%; full catalog periods, group selection/publication and commercial/runtime
+scenarios remain part of the active goal.
