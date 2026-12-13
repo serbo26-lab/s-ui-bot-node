@@ -1177,3 +1177,14 @@ list/card/review/prompt renderers. The query set passed 10 cases; the expanded
 projection/presentation set passed 16. Strict typing passes across 222 source
 files. Actual route/input/composition wiring and dispatcher/live acceptance are
 still required; this is not a deployed period interface. Progress remains 60%.
+
+The period candidate now wires its directory/card/form routes, shared input and
+composition. Eleven period dispatcher cases and a metadata saved-receipt case
+passed. Existing metadata dispatcher cases also passed after input extraction;
+finite-period and formatted-description cases passed again after grouping shared
+runtime dependencies. These tests exercise the actual composed application,
+including disabled/reset terms, invalid/non-text replies, reconstruction,
+conflict, preserved siblings, exact page return and post-commit display failure.
+Ruff and strict typing pass across 227 source files. A private online schema-18
+snapshot passed integrity verification; schema 19 remains undeployed. CI/Sonar
+and real Telegram period acceptance remain required. Progress stays at 60%.

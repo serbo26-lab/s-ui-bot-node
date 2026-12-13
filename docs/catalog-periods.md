@@ -3,7 +3,8 @@
 Status: domain implementation merged in PR #39. Telegram presentation is under
 development on `feat/catalog-period-ui`. Candidate migration 19 is not deployed.
 The dedicated bot remains on accepted metadata revision `946f139`, schema 18.
-Period controls are not yet wired into Telegram; publication and customer
+Period routes and input are wired in the candidate and passed local dispatcher
+checks. CI/Sonar and live acceptance remain required; publication and customer
 checkout remain open.
 
 ## Staged values
@@ -106,5 +107,37 @@ decimal places without changing stored bytes.
 The initial query set passed 10 cases. The expanded query/presentation set
 passed 16 cases; strict typing passes across 222 source files. These are local
 renderer/projection checks, not real Telegram interaction acceptance. Route,
-input and composition integration, complete dispatcher scenarios, CI/Sonar and
-dedicated restart/return acceptance are next.
+input and composition integration were subsequently implemented as described
+below. CI/Sonar and dedicated restart/return acceptance are next.
+
+## Candidate route and input integration
+
+The offer opens a bounded period directory. New periods start a staged review;
+existing periods have a read-only card followed by an explicit Edit action.
+Creation Save opens the actual new period card with the original list as its
+parent. Edit Save restores its source card and list parent. Cancel, Back,
+pagination and refresh rebuild current facts while retaining the stored origin.
+Every route rechecks current administrative permission and the stored view role.
+
+Metadata and numeric input share `TextFormInput`, bound administrative-origin
+validation and contextual form exits. Registered handlers keep the named
+`input_context` and `event_update` parameters required by aiogram injection.
+Non-text and invalid numeric replies keep their prompt. Text sent to a review
+advances update ordering and explains the field buttons without changing terms.
+Any surviving action on a saved form resolves its validated saved receipt,
+advances update ordering and leaves a newer input untouched.
+
+All eleven period dispatcher cases and a metadata receipt-replay case passed.
+They cover full finite/reset/disabled creation, explicit unlimited quota,
+invalid/non-text input, reconstruction during input, stable-key editing with
+sibling preservation, conflict, cancellation/menu exit, role loss, exact list
+page return, Close and lost post-commit presentation. Eleven existing metadata
+dispatcher cases passed during shared-input extraction. After grouping runtime
+dependencies, finite period creation and formatted metadata editing passed again.
+Strict typing passes across 227 source files; Ruff passes.
+
+SQL seeding still preserves existing, empty and deleted content. The corrected
+offer-card default applies to new SQL entries; existing prototype copy is not
+silently rewritten when installing the candidate. A verified online schema-18
+snapshot exists privately on the designated test host before first schema-19
+deployment. No candidate runtime deployment or live period acceptance is claimed.
