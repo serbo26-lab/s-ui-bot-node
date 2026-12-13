@@ -28,6 +28,22 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
+The next independent slice adds SQL information settings and ordered public links
+with an initially hidden menu. It does not depend on the unmerged panel API.
+Its domain, Telegram adapter and live acceptance are separate checkpoints; the
+overall verified percentage remains 62 until a complete scenario is accepted.
+
+Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
+All nine checks passed, including native SQLite/backup and race checks; Sonar
+reported an OK quality gate and zero unresolved findings. One unrelated existing
+node-agent random-port collision passed on its specific job retry. Neither panel
+PR #41 nor #42 has been merged or deployed. Bot documentation PR #47 merged at
+`e86e5ce` after its own 1,163-test CI and successful Sonar checks.
+
+The information domain passed 89 focused information, direct-upgrade, FAQ and
+text-editor upgrade cases locally. Ruff and strict mypy pass. This does not credit
+its unfinished Telegram and live scenarios; full CI/Sonar remain required.
+
 Overall verified progress: 62%; prototype, SQL FAQ management, core support with
 notices and cleanup, customer identity, draft metadata and independent period
 editing and confirmed welcome editing are recorded.
