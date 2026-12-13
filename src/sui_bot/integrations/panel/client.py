@@ -65,13 +65,13 @@ class PanelClient:
     async def access_profiles(
         self, *, limit: int = 20, cursor: str | None = None
     ) -> Page[AccessProfile]:
-        params = await self._page_params(limit, cursor)
+        params = await self._page_params(limit, cursor, "access_profiles.list")
         return await self._get("access-profiles", params, Page[AccessProfile])
 
     async def access_profile(self, profile_id: str) -> AccessProfile:
         identifier = REFERENCE.validate_python(profile_id)
-        if self._capabilities is None:
-            await self.capabilities()
+        capabilities = self._capabilities or await self.capabilities()
+        capabilities.require_read("access_profiles.get")
         value = await self._get(f"access-profiles/{identifier}", {}, AccessProfile)
         if value.id != identifier:
             raise PanelError("profile_mismatch")
@@ -81,7 +81,7 @@ class PanelClient:
         self, customer_ref: str, *, limit: int = 20, cursor: str | None = None
     ) -> Page[SubscriptionSummary]:
         customer = REFERENCE.validate_python(customer_ref)
-        params = await self._page_params(limit, cursor)
+        params = await self._page_params(limit, cursor, "subscriptions.list")
         value = await self._get(
             f"customers/{customer}/subscriptions", params, Page[SubscriptionSummary]
         )
@@ -92,8 +92,8 @@ class PanelClient:
     async def subscription(self, customer_ref: str, subscription_id: str) -> Subscription:
         customer = REFERENCE.validate_python(customer_ref)
         identifier = REFERENCE.validate_python(subscription_id)
-        if self._capabilities is None:
-            await self.capabilities()
+        capabilities = self._capabilities or await self.capabilities()
+        capabilities.require_read("subscriptions.get")
         value = await self._get(
             f"subscriptions/{identifier}", {"customer_ref": customer}, Subscription
         )
@@ -101,12 +101,15 @@ class PanelClient:
             raise PanelError("owner_mismatch")
         return value
 
-    async def _page_params(self, limit: int, cursor: str | None) -> dict[str, str | int]:
+    async def _page_params(
+        self, limit: int, cursor: str | None, operation: str
+    ) -> dict[str, str | int]:
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("Page size must be an integer between 1 and 100")
         if cursor is not None and not 1 <= len(cursor) <= 2048:
             raise ValueError("Invalid page cursor")
         capabilities = self._capabilities or await self.capabilities()
+        capabilities.require_read(operation)
         if limit > capabilities.max_page_size:
             raise ValueError("Page size exceeds the panel capability")
         result: dict[str, str | int] = {"limit": limit}

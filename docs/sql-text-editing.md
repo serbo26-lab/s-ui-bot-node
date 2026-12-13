@@ -3,7 +3,9 @@
 Status: domain merged in PR #44; Telegram adapter PR #45 has live acceptance on
 runtime `77f693d`. Migrations 20 and 21 were deployed after a verified online
 schema-19 snapshot; applied migrations 1–21 are immutable. Final documentation
-checks and PR #45 merge remain pending.
+head `3473268` passed the same 1,149 CI tests at 94% coverage, both required
+checks, an OK Sonar quality gate and zero unresolved findings. PR #45 merged at
+`216e5d5`.
 
 ## Slot and storage ownership
 

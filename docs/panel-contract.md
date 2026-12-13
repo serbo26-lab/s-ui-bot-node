@@ -116,9 +116,23 @@ URLs or client records into error messages. Integration authentication uses
 the `Token` header with the dedicated, scoped integration credential.
 
 Capabilities include `contract_version: "1"`, a stable `panel_id`, supported
-`commands`, `link_formats` and `max_page_size` in the range 1..100. The bot checks
+`commands`, `link_formats`, required `supported_reads` and `max_page_size` in the
+range 1..100. Read names are bounded, unique identifiers. Current operations are
+`access_profiles.list`, `access_profiles.get`, `subscriptions.list` and
+`subscriptions.get`. A group-only release advertises only the first two; an
+unknown future name does not authorize an existing operation. Missing
+advertisement is a protocol failure, not implicit compatibility. The bot checks
 the configured panel identity before further reads. An unsupported contract
 fails before any customer request.
+
+Each adapter operation checks its advertised permission before issuing its
+resource request. Explicit capabilities refresh replaces prior cached
+advertisement; server authorization must still validate every request so cached
+discovery never grants revoked access. Group directory and confirmation use
+cases also check their read ports after a fresh identity/capability read. No
+unsupported resource request, owner scan or legacy fallback is used to infer
+availability. The proposed wire contract remains version 1 while undeployed;
+this required field must be coordinated with the panel proposal before use.
 
 Paginated reads accept `limit` and an opaque `cursor`, returning `items` and
 nullable `next_cursor`. Lists contain safe summaries only. A detail request to

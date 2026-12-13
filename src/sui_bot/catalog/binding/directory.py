@@ -16,14 +16,15 @@ class GroupDirectory:
     def __init__(self, reader: DirectoryReader, panel_id: str) -> None:
         self.reader, self.panel_id = reader, panel_id
 
-    async def _verify(self) -> int:
+    async def _verify(self, operation: str) -> int:
         capabilities = await self.reader.capabilities()
         if capabilities.panel_id != self.panel_id:
             raise GroupUnavailable()
+        capabilities.require_read(operation)
         return min(8, capabilities.max_page_size)
 
     async def page(self, cursor: str | None = None) -> Page[AccessProfile]:
-        limit = await self._verify()
+        limit = await self._verify("access_profiles.list")
         try:
             value = await self.reader.access_profiles(limit=limit, cursor=cursor)
         except ValueError:
@@ -38,7 +39,7 @@ class GroupDirectory:
         return value
 
     async def selected(self, profile_id: str) -> AccessProfile:
-        await self._verify()
+        await self._verify("access_profiles.get")
         value = await self.reader.access_profile(profile_id)
         if value.id != profile_id:
             raise GroupUnavailable()

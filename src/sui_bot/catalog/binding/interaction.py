@@ -61,6 +61,7 @@ class GroupBindings:
         capabilities = await self.reader.capabilities()
         if capabilities.panel_id != self.panel_id:
             raise GroupUnavailable()
+        capabilities.require_read("access_profiles.get")
         value = await self.reader.access_profile(identifier)
         if (
             value.id != identifier

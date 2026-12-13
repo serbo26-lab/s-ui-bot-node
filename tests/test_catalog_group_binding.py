@@ -39,6 +39,7 @@ class Reader:
             ip_limit={"mode": "unlimited", "limit": None},
         )
         self.panel_id, self.calls, self.hook, self.failure = "panel-one", 0, None, None
+        self.reads = ("access_profiles.list", "access_profiles.get")
 
     async def capabilities(self):
         return Capabilities(
@@ -47,6 +48,7 @@ class Reader:
             commands=(),
             link_formats=(),
             max_page_size=100,
+            supported_reads=self.reads,
         )
 
     async def access_profile(self, identifier):
@@ -79,6 +81,23 @@ async def feature(tmp_path):
 async def preview(feature):
     edits, _, _, origin = feature
     return await edits.begin(origin, "example", 1, "group-one", 1)
+
+
+async def test_nonadvertised_detail_cannot_create_or_confirm_a_group_mapping(feature):
+    edits, reader, drafts, origin = feature
+    reader.reads = ()
+    with pytest.raises(PanelError, match="read_not_supported"):
+        await edits.begin(origin, "example", 1, "group-one", 1)
+    assert reader.calls == 0
+    assert await edits.inputs.current(100, now=NOW) is None
+    reader.reads = ("access_profiles.get",)
+    form = await preview(feature)
+    reader.reads = ()
+    with pytest.raises(PanelError, match="read_not_supported"):
+        await edits.save(form.id, 100, form.revision, 2)
+    assert await edits.binding("example") is None
+    assert (await drafts.get("example")).revision == 1
+    assert await edits.inputs.current(100, now=NOW) is not None
 
 
 async def test_group_binding_is_local_confirmed_stable_and_replay_does_not_read_panel_again(
