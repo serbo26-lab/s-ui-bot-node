@@ -22,12 +22,12 @@ from sui_bot.storage.migrations import migrate
 from tests.test_catalog_drafts import NOW
 
 
-async def source(database, actor=100):
+async def source(database, actor=100, *, route="admin.catalog.directory"):
     navigation = NavigationRepository(database)
     prepared = await navigation.create(
         actor,
         actor,
-        ViewState(route="admin.catalog.directory", actions={"new": {}}),
+        ViewState(route=route, actions={"new": {}}),
         now=NOW,
         requires_admin=True,
         administrator=True,
