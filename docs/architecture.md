@@ -38,6 +38,7 @@ use case and present its result. Business rules do not import aiogram.
 | `integrations.panel` | Versioned API client, capabilities, typed errors |
 | `integrations.platega` | Authenticated payment verification and provider events |
 | `users` | Telegram identity and customer directory |
+| `profiles` | Read-only assembly of actual customer and support facts |
 | `support` | Private tickets, immutable messages, lifecycle rules and delivery intent |
 | `catalog` | Offers, equal period choices and technical profile references |
 | `orders` | Immutable order terms and entitlement operation ledger |

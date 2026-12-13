@@ -36,6 +36,11 @@ owner-filtered access projection, not from `last_seen_at`, a local traffic
 comparison or a guessed client description. Payment verification must not be
 gated by a later administrative bot-user restriction.
 
+The [shared administrative profile](customer-profile.md) now reads this same
+registry from support entry points. Viewing a historical ticket owner never
+creates an identity or panel binding. Commercial/access projections and the
+full customer-directory interface remain separate required implementation work.
+
 ## Migration and verification
 
 Migration 1 and its checksum are unchanged. Migration 2 adds the registry and

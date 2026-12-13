@@ -1,0 +1,64 @@
+# Administrative customer profile
+
+Status: local profile and support entry verified on the dedicated test bot. This is the shared
+profile boundary, not acceptance of the complete commercial customer profile.
+Payment, access, referral and bot-restriction sections remain required.
+
+`ProfileRepository.read(telegram_id)` reads the existing customer registry and
+support counts in one local read transaction. It creates neither a customer nor
+a panel binding. Historical ticket owners without a registry row remain valid
+targets; their identity attributes and first-registration date are unknown.
+Current registry identity takes precedence over ticket-time usernames. Missing
+sources raise a failure rather than becoming an empty profile or zero counts.
+
+The Telegram renderer obtains all copy, labels and date formats from SQL. It
+uses the common rich template renderer, timezone formatter and clickable TGID
+helper. Product values are literal text; no HTML/Markdown interpretation of
+names or usernames is introduced. Native entity offsets remain UTF-16.
+
+The support entry rereads the actual ticket by its stored identifier and uses
+its owner TGID. A callback argument cannot choose another customer. Both the
+stored administrative view role and current administrator permission are
+required. An administrator viewing their own customer-scoped ticket receives no
+administrative profile entry. Refresh and restoration recheck current rights.
+
+The parent is the precise persisted history context, including its presentation,
+page, directory filter, search and cursor. Profile Refresh preserves that parent.
+Back reuses the existing support restoration path. Shared screen receipts hold
+ordinary companions until the compact profile is positively acknowledged; there
+is no second history renderer or profile-specific cleanup implementation.
+
+The profile's ticket action opens the existing support directory with a typed
+`owner_id` constraint. It does not issue numeric search, which deliberately
+matches either a ticket number or TGID in the general search interface. This
+constraint intersects every filter, query and page. Non-administrators cannot
+choose another owner. Search, clearing search and filter changes retain it.
+Back from that directory restores the same shared profile, whose own parent
+still leads to the originating ticket.
+
+The current profile explicitly states that subscription, payment, referral and
+bot-restriction projections are not connected. It does not invent active access,
+financial zeroes, discounts or ban state. Completion still requires those
+domain modules, the panel's verified owner-filtered access API, profile entries
+from the real customer/payment registries, and the agreed actions. Last Telegram
+interaction is never used to infer active VPN access. No legacy panel endpoints,
+panel database, SSH or credentials are used by this feature.
+
+## Verification
+
+Runtime `cce2e2b` passed all 888 CI tests at 95% coverage, SonarCloud, an OK gate
+and zero unresolved findings before deployment. Focused compatibility passed
+83 cases, final profile/owner cases passed 25, and seven selected transition
+cases passed after the control-builder refactor. Tests cover current identity
+changes/removal, unknown historical dates, literal names, typed owner scope,
+cross-owner denial, paging/search, closed tickets, ordinary history, role loss,
+reconstructed dispatch and exact Back behavior.
+
+A dedicated API/Desktop rehearsal opened the actual synthetic ticket owner in
+the shared profile. The profile survived a real restart; Refresh and the ticket
+action retained the target and exact history parent. The typed owner directory
+returned to the profile, then to the original completed history with its source
+filter/query. Existing message rows and FAQ were preserved; viewing the unknown
+historical owner did not register a customer. Deployment and controlled restart
+had zero automatic restarts; the test panel was unchanged. This validates the
+local profile entry, not unimplemented commercial projections or mobile use.

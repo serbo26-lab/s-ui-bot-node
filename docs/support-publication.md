@@ -3,9 +3,9 @@
 Status: persistence, runtime publication/recovery, owner/admin controllers,
 reply forms, search and confirmed ticket-state controls are merged with their
 required checks. Dedicated API/Desktop and restart acceptance covers those
-flows. Explicit display choice is the current addition. Counterpart notices,
-automatic closure polling, verified original-input cleanup, shared profile
-navigation and migration remain incomplete.
+flows, display choice, counterpart notices, automatic closure and original-input
+cleanup. The shared local administrative profile entry and exact return are
+verified in PR #36. Full commercial profile data and migration remain incomplete.
 
 Migration 12 binds a prepared navigation context to its frozen primary and
 ordinary-fallback delivery plans. The primary edits a known card and then its

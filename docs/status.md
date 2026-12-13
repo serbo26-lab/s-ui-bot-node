@@ -1005,3 +1005,48 @@ injected uncertainty, not evidence of a naturally occurring network outage.
 Final documentation checks and PR merge remain pending. The shared customer
 profile is next and remains unimplemented; overall verified progress stays at
 59%. No production or production-token changes were made.
+
+PR #35 merged at `0ca813c` after final head `333676f` passed Python quality CI,
+SonarCloud, an OK gate and zero unresolved findings. Runtime stays on `faa4b7c`
+with immutable schema 16.
+
+## Shared administrative profile implementation
+
+Branch `feat/admin-customer-profile` adds the shared local profile reader and
+renderer, an actual ticket-owner entry, administrative scope checks and exact
+Back restoration. It reads the existing registry and actual support counts;
+historical owners remain unregistered and unknown dates remain unknown.
+Ticket navigation uses a typed owner constraint rather than ambiguous numeric
+search. Common SQL copy/time formatting and customer mapping are reused.
+
+Typing and lint pass; composed profile, identity, directory and search tests are
+running. No schema change or deployment has been made for this feature. The
+agreed subscription, payment, referral, restriction and other profile entries
+remain required. Overall verified progress stays at 59%.
+
+The focused profile/identity/search run passed 51 cases and exposed one overly
+broad new test assertion: it prohibited the shared renderer's intentional bold
+title. The corrected test checks the literal name's UTF-16 range instead. The
+expanded profile, typed-owner pagination, support directory/search and shared
+replacement compatibility run passed all 83 cases. Empty owner-scoped lists
+also retain clickable TGID entities, and their search prompt states its scope.
+Final CI/Sonar and dedicated acceptance remain required before merge.
+
+## Local profile and support return acceptance
+
+PR #36 runtime `cce2e2b` passed all 888 CI tests at 95% coverage, SonarCloud, an
+OK gate and zero unresolved findings before dedicated deployment. Sonar's two
+initial findings were resolved by reusing a date-key constant and the existing
+ticket control builder; seven selected transition cases passed afterward.
+
+Actual Telegram API/Desktop actions exercised ticket → shared profile → Refresh
+after a real restart → owner-filtered tickets → profile → original history. The
+final history publication was confirmed complete, with its exact page and source
+filter/query retained. Existing support messages and FAQ were unchanged. The
+historical owner remained absent from the customer registry. Deployment and
+controlled restart had zero automatic restarts; the test panel was unchanged.
+
+No migration was introduced; applied schemas 1–16 remain immutable. Final
+documentation checks and PR merge are pending. Full commercial profile data,
+bot restrictions, customer/payment registry entries and remaining product
+scenarios still require implementation. Overall verified progress stays at 59%.

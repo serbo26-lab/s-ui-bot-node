@@ -9,8 +9,9 @@ from sui_bot.content.repository import ContentRepository
 from sui_bot.faq.editing.interaction import FEATURE, FaqInputs, cancel_context
 from sui_bot.faq.repository import FaqRepository
 from sui_bot.interaction.repository import InputCoordinator
-from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction
+from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.navigation.repository import NavigationRepository
+from sui_bot.profiles.repository import ProfileRepository
 from sui_bot.prototype.copy import Copy
 from sui_bot.prototype.handlers import router
 from sui_bot.prototype.presenter import MENU, Presenter
@@ -19,8 +20,11 @@ from sui_bot.storage.database import Database
 from sui_bot.support.albums import SupportAlbums
 from sui_bot.support.forms.store import FEATURE as SUPPORT_INPUT
 from sui_bot.support.forms.store import cancel_context as cancel_support
+from sui_bot.support.models import Actor
+from sui_bot.support.repository import SupportRepository
 from sui_bot.telegram.admin.home import HOME, AdminHome
 from sui_bot.telegram.admin.home import router as admin_router
+from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.customers import CustomerMiddleware
 from sui_bot.telegram.faq.controller import FaqController
 from sui_bot.telegram.faq.editing.controller import AdminFaqController
@@ -37,6 +41,8 @@ from sui_bot.telegram.inputs import router as input_router
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.navigation import NavigationController
 from sui_bot.telegram.navigation import router as navigation_router
+from sui_bot.telegram.profiles.controller import ProfileController
+from sui_bot.telegram.profiles.views import PROFILE, ProfileViews
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.serialization import ActorIntake
 from sui_bot.telegram.support.forms.albums import router as album_router
@@ -44,7 +50,14 @@ from sui_bot.telegram.support.forms.views import ADMIN_FORM, FORM
 from sui_bot.telegram.support.lifecycle import ADMIN_CONFIRM
 from sui_bot.telegram.support.lifecycle import CONFIRM as SUPPORT_CONFIRM
 from sui_bot.telegram.support.notices.models import ADMIN_NOTICE, NOTICE
-from sui_bot.telegram.support.params import ADMIN_DIRECTORY, ADMIN_HISTORY, DIRECTORY, HISTORY
+from sui_bot.telegram.support.params import (
+    ADMIN_DIRECTORY,
+    ADMIN_HISTORY,
+    DIRECTORY,
+    HISTORY,
+    DirectoryParams,
+)
+from sui_bot.telegram.support.profile import SupportProfileEntry
 from sui_bot.telegram.support.router import router as support_router
 from sui_bot.telegram.support.search import ADMIN_SEARCH, SEARCH
 from sui_bot.telegram.support.search import FEATURE as SUPPORT_SEARCH
@@ -97,7 +110,37 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
         settings.is_administrator,
     )
     admin = AdminFaqController(screens, DraftViews(copy.repository), edits, locks)
-    support_feature = compose_support(bot, database, settings, publisher, locks, inputs)
+
+    async def restore_profile(origin: View, message_id: int, replacing: str) -> None:
+        await support.restore(origin, message_id, replacing=replacing)
+
+    async def open_profile_tickets(
+        actor_id: int, telegram_id: int, parent: str, message_id: int
+    ) -> None:
+        await support.directory(
+            Actor(actor_id, True),
+            DirectoryParams(owner_id=telegram_id),
+            parent=parent,
+            message_id=message_id,
+        )
+
+    profiles = ProfileController(
+        ProfileViews(ProfileRepository(database), SqlCopy(copy.repository)),
+        publisher,
+        settings.is_administrator,
+        restore_profile,
+        open_profile_tickets,
+    )
+    support_feature = compose_support(
+        bot,
+        database,
+        settings,
+        publisher,
+        locks,
+        inputs,
+        open_profile=SupportProfileEntry(SupportRepository(database), profiles).open,
+        restore_external=profiles.restore,
+    )
     support, worker = support_feature.browser, support_feature.worker
     home = AdminHome(
         publisher,
@@ -111,6 +154,7 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
     tree = TreeActions(screens)
     navigation.register(FAQ_VIEW, faq.act)
     navigation.register(HOME, home.act, requires_admin=True)
+    navigation.register(PROFILE, profiles.act, requires_admin=True)
     for route in (DIRECTORY, HISTORY, ADMIN_DIRECTORY, ADMIN_HISTORY):
         navigation.register(
             route,

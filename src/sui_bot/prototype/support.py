@@ -13,9 +13,10 @@ from sui_bot.support.forms.interaction import SupportInputs
 from sui_bot.support.repository import SupportRepository
 from sui_bot.telegram.admin.home import HOME, home_screen
 from sui_bot.telegram.locks import ActorLocks
+from sui_bot.telegram.navigation import ActionHandler
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.support.closure import SupportClosure
-from sui_bot.telegram.support.controller import SupportController
+from sui_bot.telegram.support.controller import ExternalRestore, SupportController
 from sui_bot.telegram.support.copy import SupportCopy
 from sui_bot.telegram.support.directory import DirectoryViews
 from sui_bot.telegram.support.feature import SupportFeature
@@ -38,6 +39,9 @@ def compose_support(
     publisher: ScreenPublisher,
     locks: ActorLocks,
     inputs: InputCoordinator,
+    *,
+    open_profile: ActionHandler | None = None,
+    restore_external: ExternalRestore | None = None,
 ) -> SupportFeature:
     content = ContentRepository(database)
     support = SupportRepository(database)
@@ -45,7 +49,7 @@ def compose_support(
     histories = HistoryPublisher(
         bot,
         publisher,
-        HistoryViews(support, copy),
+        HistoryViews(support, copy, profile_available=open_profile is not None),
         support,
         locks,
         settings.is_administrator,
@@ -65,6 +69,9 @@ def compose_support(
     )
 
     async def restore(origin: View, message_id: int) -> None:
+        if origin.state.route != HOME and restore_external is not None:
+            await restore_external(origin, message_id)
+            return
         if origin.state.route != HOME or not settings.is_administrator(origin.actor_id):
             raise NavigationUnavailable()
         await publisher.show(
@@ -86,6 +93,7 @@ def compose_support(
         settings.is_administrator,
         restore,
         forms,
+        open_profile=open_profile,
     )
     notices = NoticePublisher(histories, lambda: settings.administrators)
     return SupportFeature(

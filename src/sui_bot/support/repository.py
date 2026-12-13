@@ -33,11 +33,18 @@ class SupportRepository:
         query: str | None = None,
         after: TicketPosition | None = None,
         limit: int = 10,
+        owner_id: int | None = None,
     ) -> TicketPage:
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
             return await directory.page(
-                connection, actor, selected=selected, query=query, after=after, limit=limit
+                connection,
+                actor,
+                selected=selected,
+                query=query,
+                after=after,
+                limit=limit,
+                owner_id=owner_id,
             )
 
     async def unseen(self, actor: Actor, ticket_id: int) -> int:

@@ -96,8 +96,11 @@ class HistoryScreen:
 
 
 class HistoryViews:
-    def __init__(self, support: SupportRepository, copy: SupportCopy) -> None:
+    def __init__(
+        self, support: SupportRepository, copy: SupportCopy, *, profile_available: bool = False
+    ) -> None:
         self.support, self.copy = support, copy
+        self.profile_available = profile_available
 
     async def build(self, actor: Actor, params: HistoryParams, *, back: bool) -> HistoryScreen:
         snapshot = await self.support.snapshot(actor, params.ticket_id, before=params.before)
@@ -197,6 +200,9 @@ class HistoryViews:
                 ),
             )
         )
+        if administrator and self.profile_available:
+            actions["profile"] = {}
+            rows.append((ScreenButton(await self.copy.text("admin.profile.title"), "profile"),))
         return actions, rows
 
     async def _entry(self, item: TicketMessage) -> Entry:

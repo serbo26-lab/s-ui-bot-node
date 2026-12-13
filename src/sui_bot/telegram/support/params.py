@@ -5,6 +5,7 @@ from typing import Literal
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from sui_bot.support.directory_models import TicketFilter, TicketPosition
+from sui_bot.users.models import TelegramId
 
 DIRECTORY = "support.directory"
 HISTORY = "support.history"
@@ -35,6 +36,7 @@ class DirectoryParams(BaseModel):
     selected: TicketFilter = TicketFilter.ALL
     query: str | None = Field(default=None, repr=False, max_length=128)
     after: Cursor | None = None
+    owner_id: TelegramId | None = None
 
 
 class HistoryParams(BaseModel):

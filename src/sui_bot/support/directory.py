@@ -2,10 +2,11 @@
 
 import aiosqlite
 
+from sui_bot.identifiers import positive
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.support.directory_models import TicketFilter, TicketPage, TicketPosition, TicketSummary
 from sui_bot.support.display import UNSEEN_SQL, unseen_parameters
-from sui_bot.support.models import Actor
+from sui_bot.support.models import Actor, TicketUnavailable
 from sui_bot.support.queries import ticket_from_row
 from sui_bot.support.search import Parameter, fold, predicate
 
@@ -30,6 +31,7 @@ async def page(
     query: str | None,
     after: TicketPosition | None,
     limit: int,
+    owner_id: int | None = None,
 ) -> TicketPage:
     if not isinstance(selected, TicketFilter):
         raise ValueError("An explicit support filter is required")
@@ -37,6 +39,12 @@ async def page(
         raise ValueError("A support directory page must contain between 1 and 10 tickets")
     clauses = []
     parameters: list[Parameter] = list(unseen_parameters(actor))
+    if owner_id is not None:
+        positive(owner_id)
+        if not actor.administrator and owner_id != actor.user_id:
+            raise TicketUnavailable()
+        clauses.append("user_id=?")
+        parameters.append(owner_id)
     if not actor.administrator:
         clauses.append("user_id=?")
         parameters.append(actor.user_id)
