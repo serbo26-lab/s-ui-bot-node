@@ -167,6 +167,8 @@ async def test_shared_text_editor_retains_native_text_and_returns_to_real_source
     await open_settings(app)
     await app.click(action)
     assert (await app.view()).state.route == SLOT
+    assert "Приветствие появляется" not in app.card_text()
+    assert "соответствующей странице раздела" in app.card_text()
     source = await app.view()
     await app.click("edit")
     assert "новое приветствие" not in app.card_text().lower()

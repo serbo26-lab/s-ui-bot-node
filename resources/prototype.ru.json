@@ -327,6 +327,7 @@
   "texts.slot.information.feedback.body": {"text": "Описание обратной связи"},
   "texts.input.title.information": {"text": "✍️ Новый текст раздела"},
   "texts.empty.information": {"text": "Описание пустое. В разделе останутся доступные кнопки и контакты, если они настроены."},
+  "texts.slot.body.information": {"text": "{mode}\n\n{value}\n\nСтраница {page}/{pages}\n\nЭтот текст показывается в соответствующей странице раздела «Информация». Доступность раздела и обратной связи, ссылки и контакты задаются отдельно."},
   "texts.preview.body.information": {"text": "{mode}\n\n{value}\n\nСтраница {page}/{pages}\n\nПроверьте текст и подтвердите сохранение. До этого действует прежний текст."},
   "texts.save.information": {"text": "Сохранить текст"},
   "texts.empty_action.information": {"text": "Убрать описание"},
