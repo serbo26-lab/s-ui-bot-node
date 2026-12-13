@@ -1,8 +1,8 @@
 # Confirmed panel group binding
 
-Status: domain implementation merged in PR #42. Candidate
-migration 20 is not deployed; applied migrations 1–19 remain immutable. The
-panel read API is still a proposal. Its candidate Telegram adapter is described
+Status: domain implementation merged in PR #42. Migration 20 was deployed with
+welcome runtime `77f693d`; applied migrations 1–21 are immutable. The
+panel read API is still a proposal. Its Telegram adapter is described
 separately. No publication or technical-client migration is enabled here.
 
 ## Ownership and read boundary

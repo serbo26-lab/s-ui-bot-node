@@ -9,13 +9,13 @@ ready for production.
 | Deliverable | Weight | State |
 | --- | ---: | --- |
 | Architecture and scope with migration constraints | 10% | Merged in PR #1 |
-| Versioned panel contract and gap register | 10% | Proposed v1 documented in PR #1; panel implementation pending |
+| Versioned panel contract and gap register | 10% | 9 points: reviewed proposal, read adapter, gap register and coordinated schemas; final live conformance point pending panel implementation |
 | Modular foundation, SQL content and validated configuration | 10% | Merged and verified |
 | CI, coverage and successful Sonar quality gate | 10% | CI and Sonar successful; required on main |
 | Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
 | Customer/catalog/subscription scenarios | 10% | 3 points: customer identity, draft metadata and independent period editing verified; publication, subscription and customer sales flows pending |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
-| Support, content and administrative scenarios | 10% | 6 points: SQL FAQ management, core support, counterpart notifications and original-input cleanup verified; remaining administration and broader acceptance pending |
+| Support, content and administrative scenarios | 10% | 7 points: SQL FAQ management, core support, counterpart notifications, original-input cleanup and welcome editing/commands verified; remaining administration and broader acceptance pending |
 | Migration rehearsal and complete test-host acceptance | 10% | Not started |
 
 Verified discovery: the bot repository starts at `fc1bed6`, the panel reference
@@ -28,20 +28,25 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 ## Current checkpoint
 
-Overall verified progress: 61%; prototype, SQL FAQ management, core support with
+Overall verified progress: 62%; prototype, SQL FAQ management, core support with
 notices and cleanup, customer identity, draft metadata and independent period
-editing are recorded.
+editing and confirmed welcome editing are recorded.
 Thirteen of the prototype's fifteen percentage points have evidence. Mobile
 and larger-text checks retain the remaining two points.
-Six of the ten support/content/admin points are verified: three for user FAQ
+Seven of the ten support/content/admin points are verified: three for user FAQ
 browsing, administrative creation/edit/publication and section management; one
 for core support navigation/input/history; one for counterpart delivery and
-runtime closure; and one for original-input ownership, proof and cleanup.
+runtime closure; one for original-input ownership, proof and cleanup; and one
+for confirmed SQL welcome editing with bot-name substitution and distinct
+`/start`/`/menu` behavior through real restarts.
 Remaining administration, independent account/client acceptance and the other
 product scenarios remain pending.
 Three customer/catalog points are verified: one for stable customer identity,
 one for hidden-draft metadata and one for independent draft-period editing.
 This does not credit publication, purchases or technical subscription operations.
+The contract currently contributes nine points; its final point is reserved for
+live conformance against the implemented scoped panel API. Architecture,
+foundation and CI contribute ten each. These credits total 62 of 100.
 
 PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
 with zero unresolved findings. Main requires `Python quality` and
@@ -1316,3 +1321,28 @@ bounded variable expansion, source/page return, configuration-independent
 editing, conflicts and lost-preview recovery are covered. Ruff and strict
 typing pass across 255 source files. CI/Sonar, direct schema-19 deployment and
 live acceptance remain pending; verified progress stays at 61%.
+
+## Welcome acceptance
+
+PR #45 runtime `77f693d` passed all 1,149 Linux CI tests at 94% coverage, both
+required checks, an OK Sonar quality gate and zero unresolved findings before
+deployment. A verified online schema-19 snapshot preceded the direct upgrade to
+21. Applied migrations 1–21 are now immutable. Existing SQL copy and all old
+catalog/period/FAQ/support data were preserved; no earlier fixture was reseeded.
+The test panel process and binary were unchanged.
+
+Actual Telegram Desktop actions verified native bold template input, bot-name
+substitution, template/result review, confirmation-only publication, original
+slot return and the saved receipt. The prompt survived a real restart; the saved
+result survived another. Two `/start` commands showed the formatted welcome;
+the intervening `/menu` delivered only its short SQL prompt and reply keyboard.
+The original welcome/entities were restored with an expected-revision update,
+and Back returned to the original text directory. Final checks found no active
+input and retained all old data and customer identity. Both restarts had zero
+automatic restarts. Production was not accessed.
+
+Full evidence and remaining client limits are in
+[sql-text-editing.md](sql-text-editing.md). This adds one support/content/admin
+point: verified progress is 62%. Final documentation checks and PR #45 merge are
+pending. The full remaining goal, actual panel contract acceptance, publication,
+commercial flows, migration and broader client checks remain open.

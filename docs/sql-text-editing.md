@@ -1,8 +1,9 @@
 # Confirmed SQL text editing
 
-Status: domain merged in PR #44; the Telegram adapter is a separate candidate on
-`feat/welcome-editor-ui`. Candidate migration 21 is not deployed. Applied migrations 1–19 remain immutable;
-the dedicated runtime is still the accepted schema-19 revision.
+Status: domain merged in PR #44; Telegram adapter PR #45 has live acceptance on
+runtime `77f693d`. Migrations 20 and 21 were deployed after a verified online
+schema-19 snapshot; applied migrations 1–21 are immutable. Final documentation
+checks and PR #45 merge remain pending.
 
 ## Slot and storage ownership
 
@@ -109,3 +110,35 @@ and existing metadata/period/group dispatcher set passed 57 cases. Ruff and
 strict typing pass across 255 source files. Full CI, Sonar, schema-19 upgrade
 deployment and actual Telegram/restart acceptance remain required before this
 adapter receives completion credit.
+
+## Live acceptance
+
+Runtime `77f693d` passed all 1,149 Linux CI tests at 94% coverage, both required
+checks, an OK Sonar quality gate and zero unresolved findings before dedicated
+deployment. The online snapshot passed integrity verification and used DELETE
+journaling after both backup connections were closed. Direct schema 19 → 21
+upgrade retained every old SQL copy value, catalog offer/period, FAQ/support row
+and stable customer identity. No earlier rehearsal was reseeded. The test panel
+process and binary remained unchanged.
+
+Actual Telegram Desktop actions opened the registered welcome slot and its
+input. A real service restart retained the exact prompt, form and input context.
+A synthetic template sent with Telegram bold formatting produced the expected
+rendered bot name. Result/template switching retained the native formatting;
+published SQL stayed unchanged until the actual Save action. Save published one
+new content revision, completed input and retained the durable receipt and
+original slot parent. A second real restart retained the same saved result.
+
+Two actual `/start` commands displayed the formatted welcome. The intervening
+`/menu` showed only the short SQL prompt and reply keyboard, without a repeated
+greeting or an inline main-menu card. The prior welcome and its entities were
+restored using an expected-revision update. Back returned to the original text
+directory with a completed screen receipt. Final checks found no active input
+and preserved the old copy, catalog, FAQ, support and identity records. Both real
+restarts had zero automatic restarts. Production was not accessed.
+
+This verifies the welcome/edit/command scenario and adds one support/content/
+administration point, bringing overall verified progress to 62%. Mobile,
+independent-account and enlarged-text acceptance remain separate work. The
+group API, publication, commercial operations and the full remaining goal remain
+open; this acceptance does not make the complete new bot ready for production.
