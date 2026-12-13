@@ -60,6 +60,16 @@ information, customer and concurrent-startup cases locally. Migration 23 adds
 staged commands and atomic saved receipts; its Telegram management adapter,
 independent CI/Sonar and live acceptance are still pending.
 
+Browser PR #49 final head `b4e1e55` passed all 1,238 Linux CI tests at 94% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved issues.
+It merged at `9d2416f`. No runtime or panel deployment occurred.
+
+The link-form domain baseline `4670749` passed all 1,273 local tests at 94.43%
+statement/branch coverage. A subsequent native URL-size regression was first
+reproduced and then corrected with 17 focused validation/staging cases. The final
+domain head still requires its own CI/Sonar result before merge; its interface
+and actual Telegram acceptance remain separate work.
+
 Overall verified progress: 62%; prototype, SQL FAQ management, core support with
 notices and cleanup, customer identity, draft metadata and independent period
 editing and confirmed welcome editing are recorded.
