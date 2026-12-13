@@ -80,7 +80,7 @@ class ReviewInput:
             self.runtime.publisher.bot, actor_id, await self.runtime.copy.content.get(key)
         )
 
-    async def _capture(self, message: Message, context: InputContext, update: Update) -> None:
+    async def _capture(self, _message: Message, context: InputContext, update: Update) -> None:
         now = datetime.now(UTC)
         if context.awaiting:
             raise InputUnavailable()
