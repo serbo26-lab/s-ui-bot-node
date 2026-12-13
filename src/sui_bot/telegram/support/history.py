@@ -130,9 +130,6 @@ class HistoryViews:
             updated=await self.copy.stamp(current.updated_at),
         )
         actions, rows = await self._ticket_controls(current.status, actor.administrator)
-        if actor.administrator and self.profile_available:
-            actions["profile"] = {}
-            rows.append((ScreenButton(await self.copy.text("admin.profile.title"), "profile"),))
         actions.update({"refresh": {}, "latest": {}})
         if selected and (snapshot.has_older or len(selected) < len(snapshot.messages)):
             actions["older"] = {"before": selected[0].id}
@@ -203,6 +200,9 @@ class HistoryViews:
                 ),
             )
         )
+        if administrator and self.profile_available:
+            actions["profile"] = {}
+            rows.append((ScreenButton(await self.copy.text("admin.profile.title"), "profile"),))
         return actions, rows
 
     async def _entry(self, item: TicketMessage) -> Entry:

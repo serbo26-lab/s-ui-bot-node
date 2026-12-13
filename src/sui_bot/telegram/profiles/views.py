@@ -10,6 +10,7 @@ from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.users.models import TelegramId
 
 PROFILE = "admin.customer.profile"
+DATE_FORMAT = "admin.profile.date_format"
 
 
 class ProfileParams(BaseModel):
@@ -32,15 +33,15 @@ class ProfileViews:
             name=" ".join(filter(None, (customer.first_name, customer.last_name)))
             if customer
             else unknown,
-            first=await self.copy.format_time(customer.first_seen_at, "admin.profile.date_format")
+            first=await self.copy.format_time(customer.first_seen_at, DATE_FORMAT)
             if customer and customer.first_seen_at
             else unknown,
-            last=await self.copy.format_time(customer.last_seen_at, "admin.profile.date_format")
+            last=await self.copy.format_time(customer.last_seen_at, DATE_FORMAT)
             if customer
             else unknown,
             tickets=str(profile.tickets),
             open_tickets=str(profile.open_tickets),
-            observed=await self.copy.format_time(profile.observed_at, "admin.profile.date_format"),
+            observed=await self.copy.format_time(profile.observed_at, DATE_FORMAT),
             availability=await self.copy.text("admin.profile.local_only"),
         )
         rows = [
