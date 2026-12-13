@@ -208,7 +208,8 @@ async def test_menu_command_cancels_staged_creation_and_preserves_information_se
     await app.text("/menu")
     await app.click("save", data=old, message_id=old_message)
     current = await repository(app).get()
-    assert not current.links and not current.visibility.enabled
+    assert not current.links
+    assert not current.visibility.enabled
 
 
 @pytest.mark.parametrize("unicode_path", [False, True])
@@ -254,10 +255,12 @@ async def test_saved_replay_on_old_card_preserves_newer_faq_input(app, monkeypat
     inputs.register(FAQ_INPUT)
     before = await inputs.current(1, now=datetime.now(UTC))
     assert before is not None
-    assert before.feature == FAQ_INPUT and before.awaiting
+    assert before.feature == FAQ_INPUT
+    assert before.awaiting
     await app.click("save", data=old_callback, message_id=old_message)
     after = await inputs.current(1, now=datetime.now(UTC))
-    assert after.feature == before.feature and after.reference == before.reference
+    assert after.feature == before.feature
+    assert after.reference == before.reference
     assert after.awaiting
     await app.text("New FAQ entry")
     assert not (await inputs.current(1, now=datetime.now(UTC))).awaiting
