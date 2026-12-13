@@ -107,3 +107,10 @@ performed. Mobile, independent-account and larger-text acceptance remain open;
 this short live description does not substitute for those checks. Long text,
 concurrency, post-commit failure and role-loss evidence comes from local tests.
 Final documentation checks must pass separately before PR merge.
+
+Period integration subsequently reuses the same `TextFormInput`, bound source
+validation and contextual exit helpers as metadata editing. Surviving non-Save
+buttons on an already-saved metadata form now resolve through the saved receipt
+and update barrier as well. A dispatcher regression confirms that this recovery
+preserves a newer input and rejects an earlier answer. Installation continues
+to preserve all stored SQL copy rather than overwrite prototype defaults.

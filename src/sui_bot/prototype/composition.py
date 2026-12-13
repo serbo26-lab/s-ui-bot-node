@@ -6,6 +6,8 @@ from aiogram import Bot, Dispatcher
 
 from sui_bot.catalog.editing.interaction import FEATURE as CATALOG_INPUT
 from sui_bot.catalog.editing.store import cancel_context as cancel_catalog
+from sui_bot.catalog.periods.interaction import FEATURE as PERIOD_INPUT
+from sui_bot.catalog.periods.store import cancel_context as cancel_period
 from sui_bot.config import TelegramSettings
 from sui_bot.content.repository import ContentRepository
 from sui_bot.faq.editing.interaction import FEATURE, FaqInputs, cancel_context
@@ -30,6 +32,7 @@ from sui_bot.telegram.admin.home import router as admin_router
 from sui_bot.telegram.catalog.params import DIRECTORY as CATALOG_DIRECTORY
 from sui_bot.telegram.catalog.params import FORM as CATALOG_FORM
 from sui_bot.telegram.catalog.params import OFFER as CATALOG_OFFER
+from sui_bot.telegram.catalog.params import PERIOD, PERIOD_FORM, PERIODS
 from sui_bot.telegram.catalog.params import SALES as CATALOG_SALES
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.customers import CustomerMiddleware
@@ -87,6 +90,7 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
     inputs.register(SUPPORT_INPUT, cancel_support)
     inputs.register(SUPPORT_SEARCH)
     inputs.register(CATALOG_INPUT, cancel_catalog)
+    inputs.register(PERIOD_INPUT, cancel_period)
     edits = FaqInputs(inputs)
 
     async def cancel_input(actor_id: int, update_id: int) -> None:
@@ -172,6 +176,16 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
             input_actions=frozenset({"new", "title", "description"}),
         )
     navigation.register(CATALOG_FORM, catalog.forms.act, requires_admin=True, preserves_input=True)
+    for selected in (PERIODS, PERIOD):
+        navigation.register(
+            selected,
+            catalog.periods.browser.act,
+            requires_admin=True,
+            input_actions=frozenset({"new", "edit"}),
+        )
+    navigation.register(
+        PERIOD_FORM, catalog.periods.forms.act, requires_admin=True, preserves_input=True
+    )
     for route in (DIRECTORY, HISTORY, ADMIN_DIRECTORY, ADMIN_HISTORY):
         navigation.register(
             route,
@@ -237,6 +251,7 @@ def compose(bot: Bot, database: Database, settings: TelegramSettings) -> Dispatc
                 SUPPORT_INPUT: support.forms.capture,
                 SUPPORT_SEARCH: support_feature.search.capture,
                 CATALOG_INPUT: catalog.forms.capture,
+                PERIOD_INPUT: catalog.periods.forms.capture,
             },
         )
     )

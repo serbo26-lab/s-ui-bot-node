@@ -8,6 +8,7 @@ from sui_bot.config import TelegramSettings
 from sui_bot.content.repository import ContentRepository
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import ResolvedAction
+from sui_bot.prototype.catalog_periods import PeriodFeature, compose_periods
 from sui_bot.storage.database import Database
 from sui_bot.telegram.catalog.controller import CatalogController
 from sui_bot.telegram.catalog.form_views import FormViews
@@ -22,6 +23,7 @@ from sui_bot.telegram.screens import ScreenPublisher
 class CatalogFeature:
     browser: CatalogController
     forms: CatalogForms
+    periods: PeriodFeature
 
 
 def compose_catalog(
@@ -36,6 +38,10 @@ def compose_catalog(
     async def begin(action: ResolvedAction) -> None:
         await forms.begin(action)
 
-    browser = CatalogController(views, publisher, settings.is_administrator, begin)
+    async def open_periods(action: ResolvedAction, message_id: int) -> None:
+        await periods.browser.from_offer(action, message_id)
+
+    browser = CatalogController(views, publisher, settings.is_administrator, begin, open_periods)
     forms = CatalogForms(CatalogEdits(inputs), FormViews(views), browser, locks)
-    return CatalogFeature(browser, forms)
+    periods = compose_periods(database, browser, locks, inputs)
+    return CatalogFeature(browser, forms, periods)

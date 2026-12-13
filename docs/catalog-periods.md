@@ -1,9 +1,10 @@
 # Independent period editing
 
-Status: domain implementation on `feat/catalog-period-forms`, under local
-verification. Candidate migration 19 is not deployed. The running dedicated
-bot remains on accepted metadata revision `946f139`, schema 18. Period controls
-are not yet wired into Telegram; publication and customer checkout remain open.
+Status: domain implementation merged in PR #39; the PR #40 period interface
+passed dedicated Telegram acceptance at runtime revision `b78be80`. Schema 19
+is deployed after a verified online schema-18 backup. Applied migrations 1–19
+are now immutable. Final documentation checks and PR merge are pending;
+publication, group selection and customer checkout remain open.
 
 ## Staged values
 
@@ -82,3 +83,94 @@ before the call under test. The focused period/value set passed 42 cases after
 the first correction; the final expiry/foreign-feature case passed afterward.
 Every final PR revision must still pass both required checks and the quality
 gate with zero unresolved findings before merge.
+
+Final PR #39 head `42c9c60` passed all 1,003 CI tests at 94% coverage, both
+required checks, an OK Sonar quality gate and zero unresolved findings. It
+merged at `f99af36`. Schema 19 remains undeployed and editable.
+
+## Telegram presentation in progress
+
+The next branch implements bounded position/key period projections, exact
+period cards and SQL-backed numeric prompts/review. Lists and cards read only
+the selected draft label and periods in one local snapshot; lists omit offer
+descriptions. New-period controls retain the current parent revision. Native
+navigation state contains identifiers, revisions and cursors rather than copy.
+
+Review shows unspecified fields explicitly and exposes Save only when the
+complete staged terms validate. Reset controls appear only for finite quota;
+enabling reset requires an interval. Quota input offers an explicit Unlimited
+choice. Each prompt/review retains the tariff's full literal title. Display
+money uses exact integer arithmetic; finite quota display rounds to nine GiB
+decimal places without changing stored bytes.
+
+The initial query set passed 10 cases. The expanded query/presentation set
+passed 16 cases; strict typing passes across 222 source files. These are local
+renderer/projection checks, not real Telegram interaction acceptance. Route,
+input and composition integration were subsequently implemented as described
+below. CI/Sonar and dedicated restart/return acceptance are next.
+
+## Candidate route and input integration
+
+The offer opens a bounded period directory. New periods start a staged review;
+existing periods have a read-only card followed by an explicit Edit action.
+Creation Save opens the actual new period card with the original list as its
+parent. Edit Save restores its source card and list parent. Cancel, Back,
+pagination and refresh rebuild current facts while retaining the stored origin.
+Every route rechecks current administrative permission and the stored view role.
+
+Metadata and numeric input share `TextFormInput`, bound administrative-origin
+validation and contextual form exits. Registered handlers keep the named
+`input_context` and `event_update` parameters required by aiogram injection.
+Non-text and invalid numeric replies keep their prompt. Text sent to a review
+advances update ordering and explains the field buttons without changing terms.
+Any surviving action on a saved form resolves its validated saved receipt,
+advances update ordering and leaves a newer input untouched.
+
+All eleven period dispatcher cases and a metadata receipt-replay case passed.
+They cover full finite/reset/disabled creation, explicit unlimited quota,
+invalid/non-text input, reconstruction during input, stable-key editing with
+sibling preservation, conflict, cancellation/menu exit, role loss, exact list
+page return, Close and lost post-commit presentation. Eleven existing metadata
+dispatcher cases passed during shared-input extraction. After grouping runtime
+dependencies, finite period creation and formatted metadata editing passed again.
+Strict typing passes across 227 source files; Ruff passes.
+
+SQL seeding still preserves existing, empty and deleted content. The corrected
+offer-card default applies to new SQL entries; existing prototype copy is not
+silently rewritten when installing the candidate. A verified online schema-18
+snapshot exists privately on the designated test host before first schema-19
+deployment. No candidate runtime deployment or live period acceptance is claimed.
+
+## Dedicated Telegram acceptance
+
+Runtime `b78be80` passed all 1,026 CI tests at 95% coverage, both required checks,
+an OK Sonar quality gate and zero unresolved findings before dedicated deployment.
+Deployment left the test panel process and binary unchanged and had zero
+automatic restarts. The actual schema-18 → 19 upgrade preserved all previously
+stored copy, catalog, periods, FAQ and support records from the online snapshot.
+Only the recognized old prototype offer-card default was subsequently revised
+explicitly through a conditional content update for the test rehearsal; normal
+installation did not overwrite stored content.
+
+Actual Telegram Desktop actions opened the existing hidden draft and its period
+directory. A new period's duration prompt and input identity survived a real
+service restart before text capture. Duration, fractional RUB price, finite
+quota, reset interval and disabled availability were then staged. Verification
+confirmed that no period existed before Save. Explicit confirmation created
+one stable period and completed input, with the original list as its parent.
+
+Editing that same period changed its duration, selected unlimited quota and
+enabled availability. The stored row remained unchanged before confirmation.
+Save retained the period key, incremented its revision, cleared automatic reset
+and its interval, and preserved the price. A second real restart retained the
+saved conditions; Back restored the exact period directory page and cursor with
+a completed screen-presentation receipt. Both restarts had zero automatic
+restarts. Existing catalog metadata, periods, copy, FAQ, support and customer
+identity remained preserved. One synthetic hidden period is retained for later
+catalog checks.
+
+This verifies the administrative draft-period flow. Multi-page return,
+concurrent/repeated confirmations, conflict, role loss and unknown presentation
+outcomes have local dispatcher/domain evidence. Mobile, independent-account
+and larger-text acceptance remain open. No production or panel operation was
+performed. Every final PR revision still requires its own CI/Sonar results.

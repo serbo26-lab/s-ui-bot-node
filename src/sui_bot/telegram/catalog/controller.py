@@ -10,6 +10,7 @@ from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, Vie
 from sui_bot.telegram.admin.home import HOME, home_screen
 from sui_bot.telegram.catalog.params import DIRECTORY, OFFER, SALES, DirectoryParams, OfferParams
 from sui_bot.telegram.catalog.views import CatalogViews
+from sui_bot.telegram.form_navigation import administrative_origin
 from sui_bot.telegram.screens import Screen, ScreenPublisher
 
 
@@ -20,6 +21,7 @@ class CatalogController:
         publisher: ScreenPublisher,
         administrator: Callable[[int], bool],
         begin_edit: Callable[[ResolvedAction], Awaitable[None]],
+        open_periods: Callable[[ResolvedAction, int], Awaitable[None]],
     ) -> None:
         self.views, self.publisher, self.administrator, self.begin_edit = (
             views,
@@ -27,6 +29,7 @@ class CatalogController:
             administrator,
             begin_edit,
         )
+        self.open_periods = open_periods
 
     def require(self, view: View) -> None:
         if not view.requires_admin or not self.administrator(view.actor_id):
@@ -80,6 +83,8 @@ class CatalogController:
                 await self.restore(origin, message_id)
             elif action.name in {"new", "title", "description"}:
                 await self.begin_edit(action)
+            elif action.name == "periods":
+                await self.open_periods(action, message_id)
             else:
                 await self._browse(action, message_id)
         except CatalogConflict:
@@ -132,14 +137,9 @@ class CatalogController:
         await self.show(origin.actor_id, frame, parent=origin.parent_token, message_id=message_id)
 
     async def saved(self, form: EditForm, key: str, message_id: int) -> None:
-        origin = await self.publisher.navigation.origin(
-            form.origin_token,
-            form.actor_id,
-            form.actor_id,
-            now=datetime.now(UTC),
-            administrator=self.administrator(form.actor_id),
+        origin, _ = await administrative_origin(
+            self.publisher, form.actor_id, form.origin_token, self.administrator
         )
-        self.require(origin)
         if form.selected == EditField.NEW:
             header = await self.views.queries.header(key)
             frame = await self.views.offer(

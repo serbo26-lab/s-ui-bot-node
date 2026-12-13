@@ -2,8 +2,10 @@
 
 Status: hidden-draft storage and administrative metadata editing are merged
 and accepted on the dedicated Telegram bot. Runtime migrations 1–18 are
-immutable. Durable period editing is under local verification; its Telegram
-interface, publication and commercial subscription operations remain unfinished.
+immutable in their historical checkpoints. Period editing and its Telegram
+interface have now passed dedicated acceptance; applied schemas 1–19 are
+immutable. Publication, real group selection and commercial subscription
+operations remain unfinished.
 
 ## Ownership and identities
 

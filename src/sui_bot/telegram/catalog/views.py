@@ -67,13 +67,19 @@ class CatalogViews:
             await self.copy.content.get("catalog.description.empty"),
         )
         page = min(params.text_page, len(parts) - 1)
-        actions: dict[str, dict[str, JsonValue]] = {"title": {}, "description": {}, "refresh": {}}
+        actions: dict[str, dict[str, JsonValue]] = {
+            "title": {},
+            "description": {},
+            "periods": {},
+            "refresh": {},
+        }
         rows: list[tuple[ScreenButton, ...]] = [
             (
                 await self.button("catalog.edit.title", "title"),
                 await self.button("catalog.edit.description", "description"),
             )
         ]
+        rows.append((await self.button("catalog.period.menu", "periods"),))
         await self.text_pages(page, len(parts), actions, rows)
         rows.append((await self.button("catalog.refresh", "refresh"),))
         await self.tail(rows, back=back)
