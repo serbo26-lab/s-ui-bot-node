@@ -84,4 +84,4 @@ async def test_many_initializers_converge_without_duplicate_versions(tmp_path):
         connection.execute("SELECT version FROM schema_migrations ORDER BY version") as cursor,
     ):
         versions = [row[0] for row in await cursor.fetchall()]
-    assert versions == list(range(1, 21))
+    assert versions == list(range(1, 22))

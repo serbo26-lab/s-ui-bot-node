@@ -7,6 +7,7 @@ from sui_bot.catalog.binding.schema import SCHEMA as CATALOG_BINDING_SCHEMA
 from sui_bot.catalog.editing.schema import SCHEMA as CATALOG_EDIT_SCHEMA
 from sui_bot.catalog.periods.schema import SCHEMA as CATALOG_PERIOD_SCHEMA
 from sui_bot.catalog.schema import SCHEMA as CATALOG_SCHEMA
+from sui_bot.content.editing.schema import SCHEMA as CONTENT_EDIT_SCHEMA
 from sui_bot.faq.editing.schema import SCHEMA as FAQ_EDIT_SCHEMA
 from sui_bot.faq.schema import SCHEMA as FAQ_SCHEMA
 from sui_bot.interaction.schema import SCHEMA as INPUT_SCHEMA
@@ -120,6 +121,7 @@ MIGRATIONS = (
     Migration(18, CATALOG_EDIT_SCHEMA),
     Migration(19, CATALOG_PERIOD_SCHEMA),
     Migration(20, CATALOG_BINDING_SCHEMA),
+    Migration(21, CONTENT_EDIT_SCHEMA),
 )
 
 

@@ -1,6 +1,6 @@
 # Administrative group selection
 
-Status: candidate implementation on `feat/catalog-group-ui`. It is not deployed
+Status: merged in PR #43. It is not deployed
 or accepted against an installed panel endpoint. Candidate schema 20 remains
 undeployed; applied migrations 1–19 are immutable.
 
@@ -60,8 +60,10 @@ and period dispatcher cases passed after extracting the common review-input
 lifecycle. Ruff and strict typing pass across 237 source files.
 
 The focused checks use synthetic responses through the typed HTTP adapter and real SQLite.
-They are not proof that the panel API has been implemented. CI, Sonar and live
-acceptance remain required. This work does not advance the verified percentage.
+They are not proof that the panel API has been implemented. Final head `6877154`
+passed all 1,110 Linux CI tests at 94% coverage, both required checks, an OK
+Sonar quality gate and zero unresolved findings. It merged at `2feefb8`.
+Live API acceptance remains required. This work does not advance the verified percentage.
 
 The dispatcher cases cover original-offer and page return, reconstructed previews,
 confirmation-only writes, zero/local-only assignments, unknown facts, failed

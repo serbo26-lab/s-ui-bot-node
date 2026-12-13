@@ -2,13 +2,12 @@
 
 from collections.abc import Mapping
 
-from sui_bot.content.codec import decode_text, encode_entities
+from sui_bot.content import store
+from sui_bot.content.codec import encode_entities
 from sui_bot.content.models import RichText
+from sui_bot.content.store import ContentConflict as ContentConflict
+from sui_bot.content.store import ContentSnapshot
 from sui_bot.storage.database import Database
-
-
-class ContentConflict(RuntimeError):
-    """An editor attempted to overwrite a newer content revision."""
 
 
 class ContentRepository:
@@ -31,32 +30,15 @@ class ContentRepository:
             )
 
     async def get(self, key: str) -> RichText:
-        async with (
-            self.database.connect() as connection,
-            connection.execute(
-                "SELECT text,entities_json FROM content WHERE key=? AND deleted=0", (key,)
-            ) as cursor,
-        ):
-            row = await cursor.fetchone()
-        if row is None:
-            raise KeyError(key)
-        return decode_text(row["text"], row["entities_json"])
+        return (await self.snapshot(key)).value
+
+    async def snapshot(self, key: str) -> ContentSnapshot:
+        async with self.database.connect() as connection:
+            return await store.snapshot(connection, key)
 
     async def update(self, key: str, value: RichText, expected_revision: int) -> int:
         async with self.database.transaction() as connection:
-            cursor = await connection.execute(
-                "UPDATE content SET text=?,entities_json=?,revision=revision+1 "
-                "WHERE key=? AND revision=? AND deleted=0",
-                (
-                    value.text,
-                    encode_entities(value),
-                    key,
-                    expected_revision,
-                ),
-            )
-            if cursor.rowcount != 1:
-                raise ContentConflict(key)
-        return expected_revision + 1
+            return await store.update(connection, key, value, expected_revision)
 
     async def delete(self, key: str, expected_revision: int) -> None:
         async with self.database.transaction() as connection:

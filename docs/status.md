@@ -1276,3 +1276,29 @@ dispatcher checks passed after shared review-input extraction. Ruff and strict
 typing pass across 237 source files. A configured client remains a read-only
 adapter for the proposed API; no installed endpoint or credential fallback is
 assumed. CI, Sonar and live acceptance remain pending. Progress stays at 61%.
+
+PR #43 merged at `2feefb8` after final head `6877154` passed all 1,110 Linux CI
+tests at 94% coverage, both required checks, an OK Sonar quality gate and zero
+unresolved findings. Runtime remains `b78be80` / schema 19. Group API acceptance
+is blocked by the panel implementation, not replaced with a legacy credential.
+
+The next standalone candidate adds confirmed SQL text editing with explicit
+slots, native entities, optimistic content revisions and the shared input/receipt
+lifecycle. Candidate schema 21 is not deployed. Focused checks are in progress;
+Telegram welcome/menu integration and live acceptance remain pending. See
+[sql-text-editing.md](sql-text-editing.md). Overall progress stays at 61%.
+
+SQL text editing passed the initial 59 domain/upgrade/content/customer/WAL cases
+and an expanded 27-case edit/catalog-upgrade set. This covers native metadata,
+strict template variables, unchanged publication before Save, duplicate and
+parallel confirmation, post-write rollback, stale/deleted content, actual source
+binding and preservation of newer input. Strict typing passes across 244 source
+files. Candidate schema 21, CI/Sonar and Telegram integration remain pending;
+runtime and verified progress are unchanged.
+
+The final SQL-text focused set passed all 67 cases after an explicit expected
+card-revision guard was added to Begin as well as Save. A stale card cannot
+silently adopt a newer published text, and failure preserves prior input. Sonar
+feedback was addressed by reading the persisted preview projection through the
+same transaction and separating independent test assertions. Full final-head
+CI/Sonar are still required; no runtime deployment has occurred.
