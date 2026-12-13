@@ -157,7 +157,8 @@ async def test_scan_or_event_does_not_replace_an_inflight_send(menu, mode):
     assert claim is not None
     menu.state.markup = keyboard("Changed")
     result = await prepare(menu, reason=mode, update=1 if mode == Reason.EVENT else None)
-    assert result.id == job.id and result.phase == "inflight"
+    assert result.id == job.id
+    assert result.phase == "inflight"
     assert await count(menu) == 1
 
 
@@ -174,7 +175,8 @@ async def test_interrupted_send_becomes_ambiguous_and_periodic_scan_never_blindl
     await menu.delivery.claim(job.id, now=NOW)
     menu.state.now += LEASE_TIME + timedelta(seconds=1)
     pending = await prepare(menu)
-    assert pending.id == job.id and pending.phase == "ambiguous"
+    assert pending.id == job.id
+    assert pending.phase == "ambiguous"
     assert await count(menu) == 1
     fresh = await prepare(menu, reason=Reason.EVENT, update=3)
     assert fresh.id != job.id
@@ -324,7 +326,8 @@ async def test_multiple_chunks_keep_entities_and_put_keyboard_only_on_final_mess
     await menu.runner.next(job.id)
     await menu.runner.next(job.id)
     first, last = [call.args[0] for call in menu.bot.await_args_list]
-    assert first.reply_markup is None and first.entities[0].type == "bold"
+    assert first.reply_markup is None
+    assert first.entities[0].type == "bold"
     assert last.reply_markup == menu.state.markup
 
 
