@@ -10,6 +10,7 @@ from sui_bot.information.models import (
     MAX_LINKS,
     Information,
     InformationConflict,
+    InformationSettings,
     InformationUnavailable,
     Link,
     LinkId,
@@ -20,11 +21,21 @@ from sui_bot.information.models import (
 IDENTIFIER = TypeAdapter(LinkId)
 
 
-async def snapshot(connection: aiosqlite.Connection) -> Information:
+async def settings(connection: aiosqlite.Connection) -> InformationSettings:
     async with connection.execute("SELECT * FROM information_settings WHERE singleton=1") as cur:
         settings = await cur.fetchone()
     if settings is None:
         raise InformationUnavailable()
+    return InformationSettings(
+        settings["revision"],
+        Visibility(
+            enabled=bool(settings["enabled"]), feedback_enabled=bool(settings["feedback_enabled"])
+        ),
+    )
+
+
+async def snapshot(connection: aiosqlite.Connection) -> Information:
+    configuration = await settings(connection)
     async with connection.execute(
         "SELECT * FROM information_links ORDER BY position,id LIMIT ?", (MAX_LINKS + 1,)
     ) as cur:
@@ -32,10 +43,8 @@ async def snapshot(connection: aiosqlite.Connection) -> Information:
     if len(rows) > MAX_LINKS:
         raise InformationUnavailable()
     return Information(
-        settings["revision"],
-        Visibility(
-            enabled=bool(settings["enabled"]), feedback_enabled=bool(settings["feedback_enabled"])
-        ),
+        configuration.revision,
+        configuration.visibility,
         tuple(
             Link(
                 row["id"],

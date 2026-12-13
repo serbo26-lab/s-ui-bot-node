@@ -10,6 +10,7 @@ from sui_bot.catalog.schema import SCHEMA as CATALOG_SCHEMA
 from sui_bot.content.editing.schema import SCHEMA as CONTENT_EDIT_SCHEMA
 from sui_bot.faq.editing.schema import SCHEMA as FAQ_EDIT_SCHEMA
 from sui_bot.faq.schema import SCHEMA as FAQ_SCHEMA
+from sui_bot.features.schema import SCHEMA as FEATURE_SCHEMA
 from sui_bot.information.editing.schema import SCHEMA as INFORMATION_EDIT_SCHEMA
 from sui_bot.information.schema import SCHEMA as INFORMATION_SCHEMA
 from sui_bot.interaction.schema import SCHEMA as INPUT_SCHEMA
@@ -126,6 +127,7 @@ MIGRATIONS = (
     Migration(21, CONTENT_EDIT_SCHEMA),
     Migration(22, INFORMATION_SCHEMA),
     Migration(23, INFORMATION_EDIT_SCHEMA),
+    Migration(24, FEATURE_SCHEMA),
 )
 
 
