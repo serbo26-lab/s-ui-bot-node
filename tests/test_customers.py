@@ -158,7 +158,7 @@ async def test_upgrade_v1_preserves_formatted_empty_and_deleted_content(tmp_path
         connection.execute("SELECT version FROM schema_migrations ORDER BY version") as c,
     ):
         versions = [row[0] for row in await c.fetchall()]
-    assert versions == list(range(1, 17))
+    assert versions == list(range(1, 18))
 
 
 @pytest.mark.parametrize("invalid_history", ["gap", "future"])

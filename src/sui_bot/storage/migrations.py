@@ -3,6 +3,7 @@
 import hashlib
 from dataclasses import dataclass
 
+from sui_bot.catalog.schema import SCHEMA as CATALOG_SCHEMA
 from sui_bot.faq.editing.schema import SCHEMA as FAQ_EDIT_SCHEMA
 from sui_bot.faq.schema import SCHEMA as FAQ_SCHEMA
 from sui_bot.interaction.schema import SCHEMA as INPUT_SCHEMA
@@ -112,6 +113,7 @@ MIGRATIONS = (
     Migration(14, SUPPORT_NOTICE_SCHEMA),
     Migration(15, SUPPORT_SOURCE_SCHEMA + SUPPORT_CLEANUP_SCHEMA),
     Migration(16, SCREEN_SCHEMA),
+    Migration(17, CATALOG_SCHEMA),
 )
 
 

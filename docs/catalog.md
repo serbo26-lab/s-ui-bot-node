@@ -1,0 +1,105 @@
+# Commercial catalog
+
+Status: candidate migration 17 and a draft-only repository passed focused local
+verification. Commercial handlers, publication and entitlement writes remain
+unimplemented. Deployed migrations 1–16 are unchanged.
+
+## Ownership and identities
+
+The bot owns offers, public names, formatted descriptions, prices, period terms,
+sale visibility and ordering. The panel owns the referenced access group, its
+locations/IP limits, credentials and enforcement. A public offer name is not a
+panel group name. The bot selects an existing panel group; it does not create
+or edit groups or node configuration.
+
+Offers and periods have independent stable commercial keys. There is no base
+period or derived additional period. Changing a title or display order does not
+change either key. Start new offers as hidden drafts. Draft persistence must not
+publish a tariff or trigger a technical operation implicitly.
+
+Store money as positive integer RUB minor units with an explicit scale of two;
+do not use binary floating-point prices. Period terms contain positive duration,
+explicit finite/unlimited quota and explicit reset policy. Days, price and quota
+are independently configured. Unlimited quota does not expose automatic reset
+settings. Descriptions retain native entities in SQL using the shared codec.
+First-install resources do not overwrite existing catalog content.
+
+## Transactions and publication
+
+Read an offer and its ordered periods in one local snapshot. Administrative
+edits require an expected revision, and concurrent changes conflict rather than
+overwrite each other. Period insertion and the parent revision change belong
+to the same transaction. Failed insertion must leave neither a partial period
+nor an advanced revision. Stable keys are unique and never silently replaced.
+
+Publication requires a currently verified, enabled panel group and at least one
+enabled positive-price period. Make the network read outside the local write
+transaction; verify the offer revision and unchanged group reference again when
+committing. Checkout must independently recheck current eligibility. A missing
+or failed panel read is an unavailable source, never a zero limit or a valid
+publication proof. The current proposed panel projection still lacks assigned
+location count/IP-limit presentation needed for complete cards.
+
+Hidden offers remain serviceable for their existing subscriptions. They are
+unavailable as new purchases or plan-change targets. Disabled periods cannot
+start new acquisitions. Removing a used offer/period or its last renewable
+period requires the complete usage guards; draft-only operations must not expose
+an unsafe generic deletion or group-reassignment path ahead of those guards.
+
+## Purchased terms and group changes
+
+Orders snapshot price, duration, quota and reset terms before provider creation.
+Later catalog edits cannot rewrite an invoice or an already-paid entitlement.
+Current public title/description may change independently. Preview does not
+create an order or contact a payment provider.
+
+Changing an existing offer's panel group is a separate confirmed reconciliation
+operation. It targets every proven subscription of that commercial offer,
+including disabled/expired access, and preserves identity, URLs, expiry, enable,
+paid quota/reset and counters. It must not move unrelated clients that happen
+to share the old group. Report partial propagation honestly and resume toward
+the offer's one current group mapping. An older paid invoice must not restore
+the superseded group. This requires a narrow panel operation, not a local client
+full-save workaround.
+
+Trial basis selection uses the lowest absolute public price among enabled
+periods of saleable offers, before personal discounts. Catalog order resolves
+price ties. Applying a changed basis to existing unconverted trials preserves
+their expiry, identity, URLs and consumed traffic, and never enables expired
+trials or changes paid clients. It requires its own confirmed panel operation.
+
+## Delivery order
+
+Implement transactional hidden drafts and independent period values first.
+Then add verified panel-group selection, publication, safe usage guards and
+the administrative catalog/preview UI through the existing input/navigation
+components. Complete customer purchase/renewal/change scenarios with immutable
+orders and the verified panel operation contract. Do not treat a draft-only
+repository or fixture-backed panel client as a finished sales feature.
+
+## Draft repository
+
+`CatalogDrafts` creates and reads hidden drafts, edits their metadata, and adds
+or edits independent periods. Every edit requires the parent revision. Periods
+also retain their own revision; changing one does not recompute the others.
+Draft-only methods reject live hidden/published offers rather than bypassing
+their future usage and reconciliation guards. There is no publication, removal,
+group reassignment or remote side effect in this boundary.
+
+Candidate schema 17 uses strict SQLite types, explicit RUB/scale-two price
+columns and quota/reset consistency constraints. It creates no offers on
+installation. Keys accept only bounded lowercase identifiers; numeric values
+are bounded by SQLite integer storage, with application/target limits still
+required before publication or order creation. Unlimited quota is explicit
+null, not a guessed zero. Automatic reset requires a positive interval and
+finite quota. Updated timestamps do not move backwards after a clock correction.
+
+The focused catalog, schema-16 upgrade, identity, WAL and pending-screen set
+passed 74 cases. Tests cover duplicate creation, concurrent revision conflicts,
+rollback after insertion failure, missing edits, independent period values,
+formatted/empty content, invalid prices/policies, rejection of live-offer edits
+and idempotent migration. Existing identity, content tombstones, support history
+and pending screen ownership survive upgrade. Code revision `d29bfeb` passed all
+931 CI tests at 95% coverage, SonarCloud, an OK gate and zero unresolved findings.
+Schema 17 is undeployed; migrations 1–16 remain immutable. This verifies the
+draft-storage boundary, not the future catalog interface or sales acceptance.
