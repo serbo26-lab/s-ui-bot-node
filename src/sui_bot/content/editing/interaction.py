@@ -10,6 +10,7 @@ from sui_bot.content.codec import encode_entities
 from sui_bot.content.editing import store
 from sui_bot.content.editing.models import TextCapture, TextEditUnavailable, TextForm
 from sui_bot.content.models import RichText
+from sui_bot.identifiers import positive
 from sui_bot.interaction.forms import FormSessions
 from sui_bot.interaction.models import Change, InputContext, Target
 from sui_bot.interaction.repository import InputCoordinator
@@ -30,8 +31,11 @@ class TextEdits:
     async def get(self, form_id: str, actor_id: int, *, now: datetime) -> TextForm:
         return await self.sessions.get(form_id, actor_id, now=now)
 
-    async def begin(self, origin: View, key: str, update_id: int, *, now: datetime) -> TextForm:
+    async def begin(
+        self, origin: View, key: str, update_id: int, *, expected_revision: int, now: datetime
+    ) -> TextForm:
         store.template(key)
+        positive(expected_revision)
         if not origin.requires_admin:
             raise NavigationUnavailable()
         form_id, expires = uuid4().hex, min(now + timedelta(hours=1), origin.expires_at)
@@ -42,6 +46,8 @@ class TextEdits:
                 original = await content_store.snapshot(connection, key)
             except KeyError:
                 raise TextEditUnavailable() from None
+            if original.revision != expected_revision:
+                raise content_store.ContentConflict(key)
             await connection.execute(
                 "INSERT INTO content_edit_forms(id,actor_id,origin_token,content_key,"
                 "base_revision,value_text,entities_json,expires_at) VALUES(?,?,?,?,?,?,?,?)",
@@ -79,7 +85,7 @@ class TextEdits:
             try:
                 if value is None:
                     raise ValueError("A text edit requires native text")
-                staged = await store.preview(connection, form, value)
+                staged = await store.preview(connection, form, value, now=now)
             except ValueError:
                 return Change(TextCapture(None, True), True)
             return Change(TextCapture(staged), False)
@@ -104,7 +110,7 @@ class TextEdits:
         self, form_id: str, actor_id: int, revision: int, update_id: int, *, now: datetime
     ) -> TextForm:
         async def change(connection: aiosqlite.Connection, form: TextForm) -> Change[TextForm]:
-            return Change(await store.preview(connection, form, RichText("")), False)
+            return Change(await store.preview(connection, form, RichText(""), now=now), False)
 
         return await self.sessions.change(form_id, actor_id, revision, update_id, change, now)
 

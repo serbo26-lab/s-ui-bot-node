@@ -1295,3 +1295,10 @@ parallel confirmation, post-write rollback, stale/deleted content, actual source
 binding and preservation of newer input. Strict typing passes across 244 source
 files. Candidate schema 21, CI/Sonar and Telegram integration remain pending;
 runtime and verified progress are unchanged.
+
+The final SQL-text focused set passed all 67 cases after an explicit expected
+card-revision guard was added to Begin as well as Save. A stale card cannot
+silently adopt a newer published text, and failure preserves prior input. Sonar
+feedback was addressed by reading the persisted preview projection through the
+same transaction and separating independent test assertions. Full final-head
+CI/Sonar are still required; no runtime deployment has occurred.

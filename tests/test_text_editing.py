@@ -34,8 +34,9 @@ async def editor(tmp_path):
 
 
 async def preview(editor, value=None):
-    edits, _, origin = editor
-    await edits.begin(origin, "welcome", 1, now=NOW)
+    edits, content, origin = editor
+    original = await content.snapshot("welcome")
+    await edits.begin(origin, "welcome", 1, expected_revision=original.revision, now=NOW)
     context = await edits.inputs.current(100, now=NOW)
     value = value if value is not None else RichText("Hello {bot_name}", (Entity("bold", 6, 10),))
     captured = await edits.capture(context, value, 2, now=NOW)
@@ -74,10 +75,11 @@ async def test_native_preview_is_not_published_until_confirmed_and_saved_replay_
 )
 async def test_invalid_input_retains_the_original_prompt_and_content(editor, value):
     edits, content, origin = editor
-    await edits.begin(origin, "welcome", 1, now=NOW)
+    await edits.begin(origin, "welcome", 1, expected_revision=1, now=NOW)
     before = await edits.inputs.current(100, now=NOW)
     captured = await edits.capture(before, value, 2, now=NOW)
-    assert captured.invalid and captured.form is None
+    assert captured.invalid
+    assert captured.form is None
     assert (await edits.inputs.current(100, now=NOW)).id == before.id
     assert (await edits.inputs.current(100, now=NOW)).awaiting
     assert await content.get("welcome") == RichText("Existing welcome")
@@ -91,7 +93,7 @@ async def test_invalid_input_retains_the_original_prompt_and_content(editor, val
 async def test_only_declared_information_slots_are_editable(editor, key):
     edits, content, origin = editor
     with pytest.raises(TextEditUnavailable):
-        await edits.begin(origin, key, 1, now=NOW)
+        await edits.begin(origin, key, 1, expected_revision=1, now=NOW)
     assert await edits.inputs.current(100, now=NOW) is None
     assert await content.get("menu.admin") == RichText("Admin")
 
@@ -100,7 +102,7 @@ async def test_old_undeclared_template_is_preserved_and_can_be_repaired(editor):
     edits, content, origin = editor
     legacy = RichText("Preserved {support}", (Entity("bold", 0, 9),))
     await content.update("welcome", legacy, 1)
-    form = await edits.begin(origin, "welcome", 1, now=NOW)
+    form = await edits.begin(origin, "welcome", 1, expected_revision=2, now=NOW)
     assert form.value == legacy
     assert await content.get("welcome") == legacy
     context = await edits.inputs.current(100, now=NOW)
@@ -180,7 +182,7 @@ async def test_saved_replay_and_cancel_preserve_a_newer_input_and_advance_its_ba
     edits, content, origin = editor
     saved = await preview(editor)
     await edits.save(saved.id, 100, saved.revision, 3, now=NOW)
-    newer = await edits.begin(origin, "welcome", 4, now=NOW)
+    newer = await edits.begin(origin, "welcome", 4, expected_revision=2, now=NOW)
     context = await edits.inputs.current(100, now=NOW)
     await edits.save(saved.id, 100, saved.revision, 7, now=NOW)
     await edits.cancel(saved.id, 100, saved.revision, 8, now=NOW)
@@ -201,7 +203,7 @@ async def test_wrong_owner_revision_or_non_admin_origin_cannot_change_text(edito
         await edits.save(form.id, 100, form.revision + 1, 3, now=NOW)
     forged = replace(origin, requires_admin=False)
     with pytest.raises(NavigationUnavailable):
-        await edits.begin(forged, "welcome", 3, now=NOW)
+        await edits.begin(forged, "welcome", 3, expected_revision=1, now=NOW)
     assert await content.get("welcome") == RichText("Existing welcome")
 
 
@@ -219,11 +221,11 @@ async def test_unsaved_expiry_and_cancel_never_publish_the_staged_template(edito
 
 async def test_absent_or_deleted_slot_cannot_begin_and_does_not_cancel_other_input(editor):
     edits, content, origin = editor
-    current = await edits.begin(origin, "welcome", 1, now=NOW)
+    current = await edits.begin(origin, "welcome", 1, expected_revision=1, now=NOW)
     before = await edits.inputs.current(100, now=NOW)
     await content.delete("welcome", 1)
     with pytest.raises(TextEditUnavailable):
-        await edits.begin(origin, "welcome", 2, now=NOW)
+        await edits.begin(origin, "welcome", 2, expected_revision=1, now=NOW)
     assert await edits.inputs.current(100, now=NOW) == before
     assert (await edits.get(current.id, 100, now=NOW)).phase == "input"
 
@@ -241,7 +243,7 @@ async def test_saved_receipt_is_available_after_form_expiry(editor):
 @pytest.mark.parametrize("case", ["unknown", "wrong_message", "expired"])
 async def test_actual_source_binding_is_checked_before_replacing_existing_input(editor, case):
     edits, content, origin = editor
-    await edits.begin(origin, "welcome", 1, now=NOW)
+    await edits.begin(origin, "welcome", 1, expected_revision=1, now=NOW)
     before = await edits.inputs.current(100, now=NOW)
     selected = {
         "unknown": replace(origin, token="x" * 24),
@@ -250,7 +252,7 @@ async def test_actual_source_binding_is_checked_before_replacing_existing_input(
     }[case]
     now = NOW + timedelta(days=8) if case == "expired" else NOW
     with pytest.raises(NavigationUnavailable):
-        await edits.begin(selected, "welcome", 2, now=now)
+        await edits.begin(selected, "welcome", 2, expected_revision=1, now=now)
     assert await edits.inputs.current(100, now=NOW) == before
     assert await content.get("welcome") == RichText("Existing welcome")
 
@@ -265,4 +267,15 @@ async def test_forged_administrative_flag_cannot_upgrade_a_stored_public_source(
     ordinary = await navigation.origin(ordinary.token, 100, 100, now=NOW)
     forged = replace(ordinary, requires_admin=True)
     with pytest.raises(NavigationUnavailable):
-        await edits.begin(forged, "welcome", 1, now=NOW)
+        await edits.begin(forged, "welcome", 1, expected_revision=1, now=NOW)
+
+
+async def test_stale_card_cannot_begin_by_silently_adopting_a_new_content_revision(editor):
+    edits, content, origin = editor
+    await edits.begin(origin, "welcome", 1, expected_revision=1, now=NOW)
+    previous = await edits.inputs.current(100, now=NOW)
+    await content.update("welcome", RichText("Another administrator's text"), 1)
+    with pytest.raises(ContentConflict):
+        await edits.begin(origin, "welcome", 2, expected_revision=1, now=NOW)
+    assert await edits.inputs.current(100, now=NOW) == previous
+    assert await content.get("welcome") == RichText("Another administrator's text")

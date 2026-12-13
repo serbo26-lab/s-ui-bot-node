@@ -1,7 +1,7 @@
 """Text staging and saved receipts participate in the caller's input transaction."""
 
 import re
-from dataclasses import replace
+from datetime import datetime
 
 import aiosqlite
 
@@ -11,7 +11,7 @@ from sui_bot.content.models import RichText
 from sui_bot.content.templates import TEMPLATES, TextTemplate
 from sui_bot.identifiers import positive
 from sui_bot.interaction.models import InputContext
-from sui_bot.storage.timestamps import from_timestamp
+from sui_bot.storage.timestamps import from_timestamp, to_timestamp
 
 
 def template(key: str) -> TextTemplate:
@@ -49,14 +49,16 @@ async def find(
     )
 
 
-async def preview(connection: aiosqlite.Connection, form: TextForm, value: RichText) -> TextForm:
+async def preview(
+    connection: aiosqlite.Connection, form: TextForm, value: RichText, *, now: datetime
+) -> TextForm:
     validated = template(form.content_key).validate(value)
     await connection.execute(
         "UPDATE content_edit_forms SET phase='preview',value_text=?,entities_json=?,"
         "revision=revision+1 WHERE id=?",
         (validated.text, encode_entities(validated), form.id),
     )
-    return replace(form, phase="preview", value=validated, revision=form.revision + 1)
+    return await find(connection, form.id, form.actor_id, to_timestamp(now))
 
 
 async def cancel_context(connection: aiosqlite.Connection, context: InputContext) -> None:

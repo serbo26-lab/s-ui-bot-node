@@ -37,8 +37,10 @@ stored original or guessing values.
 ## Input and confirmation
 
 Beginning an edit checks the actual current administrative source and reads its
-content snapshot inside the transaction that creates the owner-bound form.
-An invalid or missing slot rolls back replacement of any earlier input. Forms
+content snapshot inside the transaction that creates the owner-bound form. The
+caller's expected content revision must match that snapshot: opening a stale
+card cannot silently adopt a later administrator's text as the editing base.
+An invalid, stale or missing slot rolls back replacement of any earlier input. Forms
 expire within one hour and cannot outlive their navigation source.
 
 The original content stays published during input and preview. Invalid input
@@ -60,6 +62,10 @@ The expanded edit and upgrade set passed 27 cases, including real stored source
 binding, forged administrative flags and the existing catalog upgrades. They use
 synthetic text, identities and native SQLite. The schema-20 upgrade case retains
 a pending group confirmation and existing formatted welcome.
+The final combined edit/upgrade/content/customer/WAL set passed 67 cases after
+adding the expected-card-revision guard. Source, staged content and receipt
+projections are read through the caller's transaction; no expiry sentinel or
+separate write connection is used.
 Strict typing passes across 244 source files. Telegram composition, real bot-name
 substitution, `/start` versus `/menu`, UI acceptance, CI and Sonar remain pending.
 No live acceptance or completion-percentage credit is assigned to this domain
