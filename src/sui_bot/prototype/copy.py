@@ -11,4 +11,4 @@ class Copy:
         return (await self.repository.get(key)).text
 
     async def values(self, *keys: str) -> list[str]:
-        return [await self.text(key) for key in keys]
+        return [value.text for value in await self.repository.get_many(tuple(keys))]

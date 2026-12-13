@@ -13,6 +13,7 @@ from aiogram.types import (
     Message,
     MessageEntity,
     ReplyKeyboardMarkup,
+    ReplyKeyboardRemove,
     RichMessageButton,
 )
 
@@ -20,7 +21,7 @@ from sui_bot.content.models import Entity, RichText, utf16_length
 from sui_bot.content.splitting import split
 from sui_bot.telegram.confirmations import require_message
 
-Markup = InlineKeyboardMarkup | ReplyKeyboardMarkup
+Markup = InlineKeyboardMarkup | ReplyKeyboardMarkup | ReplyKeyboardRemove
 
 
 async def send_text(

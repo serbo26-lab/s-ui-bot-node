@@ -1,0 +1,91 @@
+"""Block only withdrawn root entries; explicit contextual and financial routes stay separate."""
+
+from collections.abc import Awaitable, Callable
+from typing import Any
+
+from aiogram import BaseMiddleware
+from aiogram.types import CallbackQuery, Message, TelegramObject
+
+from sui_bot.content.repository import ContentRepository
+from sui_bot.features.models import MENU_FEATURES, Feature, FeatureUnavailable
+from sui_bot.features.repository import FeatureRepository
+from sui_bot.telegram.actors import private_actor
+from sui_bot.telegram.content import send_text
+from sui_bot.telegram.menu.keyboard import MenuKeyboard
+
+ROOT_COMMANDS = {
+    "/faq": Feature.FAQ,
+    "/support": Feature.SUPPORT,
+}
+ROOT_CALLBACKS = {
+    "demo:trial": Feature.TRIAL,
+    "demo:catalog": Feature.CATALOG,
+    "demo:proxy": Feature.PROXY,
+    "demo:faq": Feature.FAQ,
+    "demo:support": Feature.SUPPORT,
+    "demo:text:catalog": Feature.CATALOG,
+    "demo:invoice:month": Feature.CATALOG,
+    "demo:invoice:year": Feature.CATALOG,
+    "demo:text:month": Feature.CATALOG,
+    "demo:text:year": Feature.CATALOG,
+}
+
+
+class MenuEntryGuard(BaseMiddleware):
+    def __init__(
+        self,
+        content: ContentRepository,
+        policy: FeatureRepository,
+        keyboard: MenuKeyboard,
+        allowed: Callable[[int], bool],
+    ) -> None:
+        self.content, self.policy, self.keyboard, self.allowed = content, policy, keyboard, allowed
+
+    async def feature(self, event: TelegramObject) -> Feature | None:
+        if isinstance(event, CallbackQuery):
+            return ROOT_CALLBACKS.get(event.data or "")
+        if not isinstance(event, Message) or not event.text:
+            return None
+        words = event.text.split(maxsplit=1)
+        command = words[0].split("@", 1)[0] if words else ""
+        if command in ROOT_COMMANDS:
+            return ROOT_COMMANDS[command]
+        labels = await self.content.get_many(tuple("menu." + item.value for item in MENU_FEATURES))
+        selected = next(
+            (
+                item
+                for item, label in zip(MENU_FEATURES, labels, strict=True)
+                if event.text == label.text
+            ),
+            None,
+        )
+        # Information already owns section-wide withdrawal and its unavailable card.
+        return None if selected == Feature.INFORMATION else selected
+
+    async def __call__(
+        self,
+        handler: Callable[[TelegramObject, dict[str, Any]], Awaitable[Any]],
+        event: TelegramObject,
+        data: dict[str, Any],
+    ) -> Any:
+        actor = private_actor(event)
+        if actor is None or not self.allowed(actor.id):
+            return await handler(event, data)
+        feature = await self.feature(event)
+        if feature is None:
+            return await handler(event, data)
+        try:
+            enabled = (await self.policy.get()).root_enabled(feature)
+        except FeatureUnavailable:
+            enabled = False
+        if enabled:
+            return await handler(event, data)
+        if isinstance(event, CallbackQuery):
+            notice = await self.content.get("menu.callback_unavailable")
+            await event.answer(notice.text, show_alert=True)
+        elif isinstance(event, Message) and event.bot is not None:
+            notice = await self.content.get("menu.entry_unavailable")
+            await send_text(
+                event.bot, actor.id, notice, reply_markup=await self.keyboard.build(actor.id)
+            )
+        return None

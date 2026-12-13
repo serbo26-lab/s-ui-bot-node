@@ -16,6 +16,7 @@ from sui_bot.content.editing.store import cancel_context as cancel_text
 from sui_bot.content.repository import ContentRepository
 from sui_bot.faq.editing.interaction import FEATURE, FaqInputs, cancel_context
 from sui_bot.faq.repository import FaqRepository
+from sui_bot.features.repository import FeatureRepository
 from sui_bot.information.contacts import PublicContacts
 from sui_bot.information.editing.interaction import FEATURE as INFORMATION_INPUT
 from sui_bot.information.editing.store import cancel_context as cancel_information
@@ -68,6 +69,9 @@ from sui_bot.telegram.information.params import PUBLIC as INFORMATION_PUBLIC
 from sui_bot.telegram.input_lifecycle import InputExitMiddleware
 from sui_bot.telegram.inputs import router as input_router
 from sui_bot.telegram.locks import ActorLocks
+from sui_bot.telegram.menu.admin import MENU_CONFIRM, MENU_SETTINGS, MenuAdmin
+from sui_bot.telegram.menu.guard import MenuEntryGuard
+from sui_bot.telegram.menu.keyboard import MenuKeyboard
 from sui_bot.telegram.navigation import NavigationController
 from sui_bot.telegram.navigation import router as navigation_router
 from sui_bot.telegram.profiles.controller import ProfileController
@@ -203,6 +207,11 @@ def compose(
         public_contacts or PublicContacts(),
         texts.browser.open_slot,
     )
+    policy = FeatureRepository(database)
+    keyboard = MenuKeyboard(copy.repository, policy, settings.is_administrator)
+    menu_admin = MenuAdmin(
+        SqlCopy(copy.repository), policy, keyboard, publisher, settings.is_administrator
+    )
     home = AdminHome(
         publisher,
         copy.repository,
@@ -213,6 +222,7 @@ def compose(
             "sales": catalog.browser.from_admin,
             "texts": texts.browser.from_admin,
             "information": information.admin.from_admin,
+            "menu": menu_admin.from_admin,
         },
         locks,
     )
@@ -221,6 +231,8 @@ def compose(
     tree = TreeActions(screens)
     navigation.register(FAQ_VIEW, faq.act)
     navigation.register(HOME, home.act, requires_admin=True)
+    for selected in (MENU_SETTINGS, MENU_CONFIRM):
+        navigation.register(selected, menu_admin.act, requires_admin=True)
     for selected in (INFORMATION_PUBLIC, INFORMATION_FEEDBACK):
         navigation.register(selected, information.browser.act)
     for selected in (INFORMATION_ADMIN, INFORMATION_CONFIRM):
@@ -313,6 +325,9 @@ def compose(
             settings.is_administrator,
         )
     )
+    entry_guard = MenuEntryGuard(copy.repository, policy, keyboard, settings.is_administrator)
+    dispatcher.message.outer_middleware(entry_guard)
+    dispatcher.callback_query.outer_middleware(entry_guard)
     dispatcher.include_router(navigation_router(navigation))
     dispatcher.include_router(admin_router(home))
     dispatcher.include_router(information_router(information.browser))
@@ -339,5 +354,5 @@ def compose(
             },
         )
     )
-    dispatcher.include_router(router(Presenter(bot, copy, information.repository), settings))
+    dispatcher.include_router(router(Presenter(bot, copy, keyboard), settings))
     return dispatcher
