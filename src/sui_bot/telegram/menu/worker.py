@@ -19,7 +19,9 @@ class MenuRefreshWorker:
     async def start(self) -> None:
         if self.task is not None:
             raise RuntimeError("The menu refresh worker is already running")
-        self.task = asyncio.create_task(self._run(), name="menu-refresh")
+        started = asyncio.Event()
+        self.task = asyncio.create_task(self._run(started), name="menu-refresh")
+        await started.wait()
 
     async def stop(self) -> None:
         if self.task is not None:
@@ -28,7 +30,8 @@ class MenuRefreshWorker:
                 await self.task
             self.task = None
 
-    async def _run(self) -> None:
+    async def _run(self, started: asyncio.Event) -> None:
+        started.set()
         while True:
             try:
                 await self.cycle()
