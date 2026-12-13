@@ -68,6 +68,15 @@ class PanelClient:
         params = await self._page_params(limit, cursor)
         return await self._get("access-profiles", params, Page[AccessProfile])
 
+    async def access_profile(self, profile_id: str) -> AccessProfile:
+        identifier = REFERENCE.validate_python(profile_id)
+        if self._capabilities is None:
+            await self.capabilities()
+        value = await self._get(f"access-profiles/{identifier}", {}, AccessProfile)
+        if value.id != identifier:
+            raise PanelError("profile_mismatch")
+        return value
+
     async def subscriptions(
         self, customer_ref: str, *, limit: int = 20, cursor: str | None = None
     ) -> Page[SubscriptionSummary]:

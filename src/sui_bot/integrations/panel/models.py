@@ -28,11 +28,37 @@ class Capabilities(Projection):
     max_page_size: int = Field(strict=True, ge=1, le=100)
 
 
+class AssignedLocations(Projection):
+    count: Counter | None
+    availability: Literal["available", "unavailable"]
+
+    @model_validator(mode="after")
+    def explicit_availability(self) -> AssignedLocations:
+        if (self.count is not None) != (self.availability == "available"):
+            raise ValueError("An assigned-location count requires explicit availability")
+        return self
+
+
+class IPLimit(Projection):
+    mode: Literal["limited", "unlimited", "unavailable"]
+    limit: Annotated[int, Field(strict=True, gt=0, le=4_294_967_295)] | None
+
+    @model_validator(mode="after")
+    def explicit_limit(self) -> IPLimit:
+        if (self.limit is not None) != (self.mode == "limited"):
+            raise ValueError("Only a finite IP limit has a positive value")
+        return self
+
+
 class AccessProfile(Projection):
+    """An authoritative panel-group projection; name preserves exact group spelling."""
+
     id: Reference
     name: str = Field(min_length=1, max_length=256)
     revision: int = Field(strict=True, gt=0)
     enabled: bool = Field(strict=True)
+    locations: AssignedLocations
+    ip_limit: IPLimit
 
 
 class Page[T](Projection):
