@@ -12,11 +12,17 @@ def test_reserved_examples_and_public_api_references_are_allowed():
     value = "\n".join(
         (
             "https://panel.example.test https://core.telegram.org/bots/api",
+            "https://docs.aiohttp.org/en/stable/web_advanced.html",
             "192.0.2.1 198.51.100.2 203.0.113.3 2001:db8::1 ::1 127.0.0.1 0.0.0.0",
             "owner@example.test 123456789 987654321 000000000000",
         )
     )
     assert CHECKER["inspect_text"](value) == []
+
+
+def test_http_documentation_allowance_does_not_allow_arbitrary_subdomains():
+    assert CHECKER["example_host"]("docs.aiohttp.org")
+    assert not CHECKER["example_host"]("private.aiohttp" + ".org")
 
 
 def test_non_example_operational_fields_are_reported_without_echoing_the_value(capsys):
