@@ -6,6 +6,7 @@ from enum import StrEnum
 from sui_bot.orders.models import Order
 from sui_bot.payments.issuance.models import CreationIntent, CreationPhase
 from sui_bot.payments.models import PaymentReceipt, PaymentReference
+from sui_bot.payments.reconciliation.models import ReadAttempt
 from sui_bot.payments.recovery.models import RecoveryObservation
 
 
@@ -25,6 +26,7 @@ class FinancialOrder:
     last_recovery: RecoveryObservation | None = field(repr=False)
     receipt: PaymentReceipt | None = field(repr=False)
     held: bool
+    last_reconciliation: ReadAttempt | None = field(default=None, repr=False)
 
     @property
     def knowledge(self) -> PaymentKnowledge:

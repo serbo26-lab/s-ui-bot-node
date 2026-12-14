@@ -5,7 +5,12 @@ from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
-from sui_bot.integrations.platega.models import ExpectedPayment, Transaction, VerifiedPayment
+from sui_bot.integrations.platega.models import (
+    ExpectedPayment,
+    MatchedCharge,
+    Transaction,
+    VerifiedPayment,
+)
 
 
 def reference_payload(order_id: str) -> str:
@@ -39,3 +44,13 @@ class PaymentReceipt:
     reference: PaymentReference = field(repr=False)
     evidence: VerifiedPayment = field(repr=False)
     verified_at: datetime
+
+
+def matches_reference(reference: PaymentReference, evidence: MatchedCharge) -> bool:
+    expected = reference.expected
+    return (
+        evidence.transaction_id,
+        evidence.merchant_id,
+        evidence.payload,
+        evidence.order_amount_minor,
+    ) == (expected.transaction_id, expected.merchant_id, expected.payload, expected.amount_minor)

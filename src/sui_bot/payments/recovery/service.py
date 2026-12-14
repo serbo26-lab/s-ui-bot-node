@@ -7,6 +7,7 @@ from uuid import UUID
 from sui_bot.identifiers import positive
 from sui_bot.integrations.platega.models import identifier
 from sui_bot.integrations.platega.verification import correlate_transaction, verify_payment
+from sui_bot.payments import attempts
 from sui_bot.payments import store as payments
 from sui_bot.payments.models import PaymentReader, PaymentReferenceConflict
 from sui_bot.payments.recovery import store
@@ -36,13 +37,17 @@ class PaymentRecovery:
         self.require(actor_id)
         transaction = identifier(transaction_id)
         async with self.database.connect() as connection:
-            selected = await store.expected(connection, order_id, customer_ref, transaction)
+            selected = await attempts.expected(connection, order_id, customer_ref, transaction)
+        if selected is None:
+            raise RecoveryUnavailable()
         observed = await reader.transaction(transaction)
         match = correlate_transaction(selected, observed)
         money = verify_payment(selected, observed) if match.provider_status == "CONFIRMED" else None
         async with self.database.transaction() as connection:
             self.require(actor_id)
-            current = await store.expected(connection, order_id, customer_ref, transaction)
+            current = await attempts.expected(connection, order_id, customer_ref, transaction)
+            if current is None:
+                raise RecoveryUnavailable()
             if current != selected:
                 raise PaymentReferenceConflict()
             reference = await payments.register(
