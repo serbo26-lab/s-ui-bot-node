@@ -170,3 +170,9 @@ reconciliation signal before acceptance. Its independent worker must read the
 provider and resolve the frozen order before recording money; callback body
 values never supply expected purchased terms. Duplicate delivery can request a
 new read without duplicating money. See [platega-callback-inbox.md](platega-callback-inbox.md).
+
+Independent provider reconciliation generalizes that same queue for issued
+references without callbacks. It commits a fenced claim before GET, uses the
+frozen expected order, and atomically records money, provider provenance and
+work progress. Human recovery authorization remains a separate boundary.
+See [provider-reconciliation.md](provider-reconciliation.md).

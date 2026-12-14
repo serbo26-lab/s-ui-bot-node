@@ -32,4 +32,4 @@ class ReconciliationSignal:
     requested_generation: int
     completed_generation: int
     requested_at: datetime
-    latest_event_id: int
+    latest_event_id: int | None

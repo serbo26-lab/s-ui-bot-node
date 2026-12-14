@@ -1650,3 +1650,19 @@ existing migrations 1–30 remain unchanged. The initial 160-case set and expand
 225-case native SQL/protocol/failure/upgrade/recovery/read/startup set passed,
 with 98% component coverage and 100% decoder/codec coverage. Own CI/Sonar and
 complete commercial acceptance remain required. See platega-callback-inbox.md.
+
+## 2026-12-14: independent provider reconciliation
+
+Callback PR #68 final head `cd770a2` passed 2,022 Linux CI cases at 95% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved findings;
+it merged at `fae277b`. No runtime deployment occurred.
+
+The independent reconciler generalizes that same queue for issued references
+without callbacks, commits fenced claims before GET and atomically saves money,
+provider provenance and progress. Human recovery keeps its own authorization
+while sharing frozen-attempt lookup. The initial 82 predecessor, 30 core and
+99 composed cases passed, followed by 212 expanded native SQL/HTTP/upgrade/
+financial/callback/startup cases at 97% component coverage. Queue, common
+financial reads and frozen-attempt lookup reached 100%. Migration 32 is
+undeployed; migrations 1–31 remain unchanged. Exact-head full CI/Sonar,
+runtime composition and complete commercial acceptance remain required.

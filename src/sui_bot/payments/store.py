@@ -13,8 +13,10 @@ from sui_bot.payments.models import (
     PaymentReference,
     PaymentReferenceConflict,
     PaymentUnavailable,
+    matches_reference,
     reference_payload,
 )
+from sui_bot.storage.errors import StoredDataError
 from sui_bot.storage.timestamps import from_timestamp, to_timestamp
 
 REFERENCE_SELECT = (
@@ -49,6 +51,18 @@ async def reference(
     async with connection.execute(REFERENCE_SELECT, (order, customer)) as cursor:
         row = await cursor.fetchone()
     return reference_row(row) if row is not None else None
+
+
+async def by_transaction(
+    connection: aiosqlite.Connection, merchant_id: UUID, transaction_id: UUID
+) -> PaymentReference | None:
+    async with connection.execute(
+        "SELECT r.order_id,o.customer_ref FROM payment_references r "
+        "JOIN commercial_orders o ON o.id=r.order_id WHERE r.merchant_id=? AND r.transaction_id=?",
+        (str(identifier(merchant_id)), str(identifier(transaction_id))),
+    ) as cursor:
+        row = await cursor.fetchone()
+    return await reference(connection, row["order_id"], row["customer_ref"]) if row else None
 
 
 async def register(
@@ -108,7 +122,7 @@ async def receipt(
         rounding_minor=row["rounding_minor"],
     )
     if evidence.order_amount_minor != selected.expected.amount_minor:
-        raise RuntimeError("Stored payment amount differs from its immutable order")
+        raise StoredDataError("Stored payment amount differs from its immutable order")
     return PaymentReceipt(selected, evidence, from_timestamp(row["verified_at"]))
 
 
@@ -118,6 +132,9 @@ async def record(
     evidence: VerifiedPayment,
     now: datetime,
 ) -> PaymentReceipt:
+    evidence = VerifiedPayment.model_validate(evidence)
+    if not matches_reference(selected, evidence):
+        raise PaymentReferenceConflict()
     previous = await receipt(connection, selected)
     if previous is not None:
         if previous.evidence != evidence:

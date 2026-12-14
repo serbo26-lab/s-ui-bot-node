@@ -6,6 +6,7 @@ import json
 import aiosqlite
 
 from sui_bot.orders.models import Order, OrderSnapshot
+from sui_bot.storage.errors import StoredDataError
 from sui_bot.storage.timestamps import from_timestamp
 
 
@@ -25,7 +26,7 @@ def encode(snapshot: OrderSnapshot) -> tuple[str, str]:
 def decode_snapshot(row: aiosqlite.Row) -> OrderSnapshot:
     encoded = row["snapshot_json"]
     if hashlib.sha256(encoded.encode()).hexdigest() != row["snapshot_hash"]:
-        raise RuntimeError("Stored order snapshot integrity differs")
+        raise StoredDataError("Stored order snapshot integrity differs")
     snapshot = OrderSnapshot.model_validate_json(encoded)
     if (
         snapshot.kind != row["kind"]
@@ -35,7 +36,7 @@ def decode_snapshot(row: aiosqlite.Row) -> OrderSnapshot:
         or snapshot.terms.currency != row["currency"]
         or snapshot.terms.scale != row["scale"]
     ):
-        raise RuntimeError("Stored order snapshot columns differ")
+        raise StoredDataError("Stored order snapshot columns differ")
     return snapshot
 
 

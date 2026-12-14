@@ -6,10 +6,13 @@ from sui_bot.integrations.platega.models import ExpectedPayment
 from sui_bot.orders.models import Order
 from sui_bot.payments import store as payments
 from sui_bot.payments.issuance import store as issuance
-from sui_bot.payments.models import PaymentReference
+from sui_bot.payments.models import PaymentReference, matches_reference
 from sui_bot.payments.reading.models import FinancialOrder
+from sui_bot.payments.reconciliation import observations
+from sui_bot.payments.reconciliation.models import ReadAttempt
 from sui_bot.payments.recovery.models import RecoveryObservation
 from sui_bot.payments.recovery.store import decode
+from sui_bot.storage.errors import StoredDataError
 
 
 async def last_recovery(
@@ -23,21 +26,32 @@ async def last_recovery(
     if row is None:
         return None
     result = decode(row)
-    expected = ExpectedPayment(
-        transaction_id=result.evidence.transaction_id,
-        merchant_id=result.evidence.merchant_id,
-        payload=result.evidence.payload,
-        amount_minor=result.evidence.order_amount_minor,
-    )
-    if expected != reference.expected:
+    if not matches_reference(reference, result.evidence):
         raise RuntimeError("Stored recovery observation differs from its payment reference")
     return result
+
+
+async def last_reconciliation(
+    connection: aiosqlite.Connection, reference: PaymentReference
+) -> ReadAttempt | None:
+    value = await observations.latest(
+        connection, reference.expected.merchant_id, reference.expected.transaction_id
+    )
+    if (
+        value is not None
+        and value.evidence is not None
+        and (
+            value.order_id != reference.order_id or not matches_reference(reference, value.evidence)
+        )
+    ):
+        raise StoredDataError("Stored provider observation differs from its payment reference")
+    return value
 
 
 async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder:
     creation = await issuance.load(connection, order.id, order.customer_ref)
     reference = await payments.reference(connection, order.id, order.customer_ref)
-    latest, receipt = None, None
+    latest, receipt, provider = None, None, None
     if reference is not None:
         if creation is not None:
             expected = ExpectedPayment(
@@ -54,9 +68,10 @@ async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder
                 raise RuntimeError("Stored invoice request differs from its payment reference")
         latest = await last_recovery(connection, reference)
         receipt = await payments.receipt(connection, reference)
+        provider = await last_reconciliation(connection, reference)
     async with connection.execute(
         "SELECT 1 FROM commercial_order_holds WHERE customer_ref=? AND order_id=?",
         (order.customer_ref, order.id),
     ) as cursor:
         held = await cursor.fetchone() is not None
-    return FinancialOrder(order, creation, reference, latest, receipt, held)
+    return FinancialOrder(order, creation, reference, latest, receipt, held, provider)

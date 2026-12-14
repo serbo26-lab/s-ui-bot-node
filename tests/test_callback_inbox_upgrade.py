@@ -60,7 +60,7 @@ async def test_schema30_upgrade_preserves_prior_checksums_attempts_money_and_rec
     await migrations.migrate(store.database)
     after = await versions(store.database)
     assert after[:30] == before
-    assert after[-1][0] == 31
+    assert after[30][0] == 31
     await assert_old_history(store, selected, paid, recovery)
     inbox = CallbackInbox(store.database, settings.credentials())
     await receive(inbox)

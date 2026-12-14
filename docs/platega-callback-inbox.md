@@ -66,6 +66,12 @@ after the durable result. Worker pacing, retries, independent polling, financial
 reconciliation, terminal closure, late payment and access application remain
 separate work before payment collection can be enabled.
 
+The [independent reconciler](provider-reconciliation.md) adds due times and
+fenced claims to this same queue through migration 32. The callback inbox pending
+view contains only callback-backed incomplete generations; the reconciler also
+claims scheduled invoice reads without callback provenance. HTTP/worker runtime
+composition is still separate from these storage and processing boundaries.
+
 Tests use invented accounts and native SQLite. The initial 160-case set passed;
 the expanded callback, failure, upgrade, existing recovery/read and startup set
 passed 225 cases at 98% component statement/branch coverage. Decoder and codec
