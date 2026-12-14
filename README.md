@@ -13,6 +13,7 @@ tested separately before an explicitly approved migration.
 - [Delivery and verification](docs/development.md)
 - [Migration requirements](docs/migration.md)
 - [Implementation status](docs/status.md)
+- [Historical implementation ledger](docs/implementation-ledger.md)
 
 See [repository rules](AGENTS.md) before making changes.
 
