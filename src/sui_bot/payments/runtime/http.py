@@ -70,13 +70,14 @@ class CallbackHandler:
             return web.Response(status=200)
         except PlategaError as error:
             return web.Response(status=401 if error.code == "callback_unauthorized" else 400)
-        except aiosqlite.Error, TimeoutError, OSError:
+        except aiosqlite.Error, OSError:
             return web.Response(status=503)
         except Exception as error:
-            LOGGER.error("Callback intake failed (%s)", type(error).__name__)
-            return web.Response(status=500)
+            failure_class = type(error).__name__
         finally:
             self.inflight -= 1
+        LOGGER.error("Callback intake failed (%s)", failure_class)
+        return web.Response(status=500)
 
 
 class CallbackServer:
