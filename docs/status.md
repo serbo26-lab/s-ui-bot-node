@@ -99,8 +99,8 @@ Repeated delivery preserves the event but advances the requested generation;
 completion of an old read leaves a newer request pending. Subscription-status
 subjects are not payment transactions. All 225 expanded local callback/failure/
 upgrade/recovery/read/startup cases passed at 98% component coverage; decoder and
-codec reached 100%. Migration 31 is not deployed. No endpoint,
-worker, provider request or financial application is enabled by this component.
+codec reached 100%. Its storage is now applied on the dedicated test host.
+The inbox component itself starts no endpoint or worker and applies no access.
 Exact-head CI/Sonar are required for every PR; complete commercial acceptance remains pending;
 verified progress stays at 64%.
 
