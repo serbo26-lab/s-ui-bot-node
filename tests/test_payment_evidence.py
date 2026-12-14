@@ -18,8 +18,8 @@ from sui_bot.payments.repository import PaymentEvidenceLedger
 from sui_bot.storage import migrations
 from sui_bot.storage.database import Database
 from tests.test_catalog_drafts import NOW
+from tests.test_orders import order_setup, reserve, snapshot
 from tests.test_orders import orders as orders
-from tests.test_orders import reserve, snapshot
 
 TRANSACTION = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee1"
 MERCHANT = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee2"
@@ -331,12 +331,11 @@ async def test_corrupted_receipt_columns_are_not_returned_as_verified_evidence(j
         await journal.ledger.receipt(journal.order.id, journal.orders.customer)
 
 
-async def test_schema_26_upgrade_preserves_orders_and_global_holds(orders):
-    # Remove only the new empty extension to rehearse the real predecessor schema.
-    async with orders.database.transaction() as connection:
-        await connection.execute("DROP TABLE payment_receipts")
-        await connection.execute("DROP TABLE payment_references")
-        await connection.execute("DELETE FROM schema_migrations WHERE version=27")
+async def test_schema_26_upgrade_preserves_orders_and_global_holds(tmp_path, monkeypatch):
+    # Build the actual predecessor, including its original immutable order and hold.
+    with monkeypatch.context() as predecessor:
+        predecessor.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:26])
+        orders = await order_setup(tmp_path / "predecessor.sqlite")
     order = await reserve(orders)
     await migrations.migrate(orders.database)
     ledger = PaymentEvidenceLedger(orders.database)

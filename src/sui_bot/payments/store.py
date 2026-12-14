@@ -13,6 +13,7 @@ from sui_bot.payments.models import (
     PaymentReference,
     PaymentReferenceConflict,
     PaymentUnavailable,
+    reference_payload,
 )
 from sui_bot.storage.timestamps import from_timestamp, to_timestamp
 
@@ -78,7 +79,7 @@ async def register(
         await connection.execute(
             "INSERT INTO payment_references(order_id,provider,transaction_id,merchant_id,payload,"
             "created_at) VALUES(?,'platega',?,?,?,?)",
-            (order, str(transaction), str(merchant), "order:" + order, to_timestamp(now)),
+            (order, str(transaction), str(merchant), reference_payload(order), to_timestamp(now)),
         )
     except aiosqlite.IntegrityError:
         raise PaymentReferenceConflict() from None

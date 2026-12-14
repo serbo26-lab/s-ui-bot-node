@@ -8,6 +8,10 @@ from uuid import UUID
 from sui_bot.integrations.platega.models import ExpectedPayment, Transaction, VerifiedPayment
 
 
+def reference_payload(order_id: str) -> str:
+    return "order:" + order_id
+
+
 class PaymentUnavailable(RuntimeError):
     def __init__(self) -> None:
         super().__init__("The order payment is unavailable")
