@@ -1712,3 +1712,27 @@ known-private-value scan and object verification passed. An original bundle and
 unpublished publication plan were verified. Remote history, pull refs and caches
 have not been purged. Complete financial, panel, UI and migration acceptance
 remain open; progress stays at 64%.
+
+## 2026-12-14: local unsent-order closure candidate
+
+PR #71 final head `d28f53c` passed 2,160 Linux CI cases at 95% coverage, both
+required checks and an OK Sonar gate with zero unresolved findings before merge
+at `51e4706`. It records the existing schema-32 runtime acceptance; no deployment
+of the documentation revision was necessary.
+
+The next component adds actor-owned local closure only before a positive order's
+provider creation has been claimed. Closure proof and release of its own hold
+commit atomically. Requested, unknown, issued, referenced and paid invoices
+cannot use it; neither time nor missing hold becomes invented cancellation
+evidence. Replay preserves newer holds and immutable history. The shared
+financial read includes a separately checked closure fact. Schema 33 is additive
+and undeployed; applied migrations 1–32 remain unchanged. No handler or timer
+invokes closure yet.
+
+The composed closure/read/checkout/order/upgrade/customer/WAL set passed 150
+cases. The final focused set passed 38 after upgrading the predecessor fixture
+to include verified money. New closure modules and the shared actor-reference
+store reached 100% statement and branch coverage. Native SQL tests exercise
+claim races, duplicate/replay, ownership, proof/immutability guards, rollback,
+cancellation, stored corruption and interrupted schema-32 upgrade. Exact-head
+CI/Sonar and complete commercial acceptance remain pending; progress stays 64%.

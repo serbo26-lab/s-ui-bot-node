@@ -10,6 +10,11 @@ the last human operator recovery. A provider failure retains any existing paid
 receipt. Matched provider observations must agree with the reference's owner-bound
 order and expected identity/charge before they become displayed facts.
 
+An optional local `closure` is read in the same snapshot. It proves an owned
+order was closed before a create claim; it is separate from financial knowledge.
+`NOT_REQUESTED` and hold absence alone grant no invoice action. See
+[local-order-closure.md](local-order-closure.md).
+
 One explicit read transaction combines the immutable order, optional original
 creation intent, payment reference, latest committed recovery observation,
 verified receipt and current hold. It reuses the established integrity-checking

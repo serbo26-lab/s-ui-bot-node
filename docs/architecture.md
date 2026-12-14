@@ -171,6 +171,12 @@ model distinguishes unknown outcomes, known transactions and verified money;
 neither a creation phase nor hold absence implies application or permission to
 create another invoice. See [financial-order-reads.md](financial-order-reads.md).
 
+Explicit [local order closure](local-order-closure.md) is limited to positive
+orders whose provider-create request was never claimed. Actor ownership, proof,
+immutable closure and release of only that order's hold commit together. Financial
+reads retain that closure separately from money. Uncertain or referenced invoices
+cannot enter this path; imports and timers close nothing implicitly.
+
 Provider callback intake commits immutable transport events and a versioned
 reconciliation signal before acceptance. Its independent worker must read the
 provider and resolve the frozen order before recording money; callback body

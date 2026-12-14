@@ -1,0 +1,76 @@
+# Closing an order before invoice creation
+
+## Scope
+
+`LocalOrderClosure.abandon` closes a positive-charge order only when the bot can
+prove that its provider-create request has never been claimed. It does not
+cancel a provider invoice, declare non-payment, refund money or revoke access.
+It performs no HTTP request or panel command.
+
+The caller supplies the authenticated actor's Telegram ID and order ID. The
+shared registry lookup resolves the customer; the order must belong to that
+customer. A username or caller-nominated customer reference cannot establish
+ownership. Unknown actors and another owner's orders are equally unavailable.
+
+There is no Telegram handler, confirmation flow, timer or automatic caller yet.
+The future interface must use shared navigation/input, SQL copy and explicit
+confirmation. This component does not expose customer cancellation in Telegram.
+
+## One transaction
+
+Owner resolution, replay, state checks, immutable closure insertion and release
+of exactly that order's hold share `BEGIN IMMEDIATE`.
+
+- An order without a creation intent, or with an unclaimed `prepared` intent,
+  can close when it still owns its hold and has no provider reference.
+- Requested, unknown or issued creation cannot use this path. Elapsed time and
+  advisory checkout expiry do not change this rule.
+- Every provider reference blocks local closure, including pending and verified
+  payments. Free orders require a separate application policy.
+- A missing hold is not evidence of an earlier successful cancellation.
+- Replay returns the original closure, preserving a newer order's hold. Current
+  new-sales policy cannot discard that saved result.
+
+The order, purchased terms and frozen request remain intact. Failure or
+cancellation before commit rolls back closure and hold deletion together.
+Concurrent closure and create claim serialize: closure wins before a send is
+authorized, or the claim wins and local closure is rejected. Another customer
+remains independent.
+
+The issuer checks its active hold before claiming a prepared intent. Schema 33
+also forbids a later native create-claim transition for a closed order. Closures
+are immutable; their insert guard checks owner, positive charge, creation time,
+hold, reference absence and unclaimed creation. Migration closes nothing and
+releases no holds automatically.
+
+## Reading and migration
+
+The shared owner-scoped financial read adds `closure` separately from money,
+creation and hold facts. `NOT_REQUESTED` remains financial knowledge, not invoice
+permission. Interfaces must read closure rather than infer it from hold absence.
+Verified money is never fabricated, discarded or rewritten. The payment-reference
+writer is not weakened to adopt an unrelated transaction for an unclaimed order.
+
+Migration 33 appends storage; applied definitions 1–32 are unchanged. Direct
+schema-32 upgrade preserves orders, holds, references, receipts and reconciliation
+signals. Interrupted migration rolls back DDL and its version before retry.
+Schema 33 is not deployed; the accepted service remains schema 32, payments off.
+
+Legacy import must not label a possibly sent invoice `prepared`. Proof relies
+on the durable single-send creation contract. Provider-terminal closure, late
+money, paid obligations, recovery admission and successful-application hold
+release remain separate lifecycle work.
+
+## Verification
+
+The composed native SQL set passed 150 cases across closure, financial reads,
+checkout, orders, predecessor upgrade, customer migration and WAL recovery.
+The final 38 focused cases also passed after strengthening the schema-32 fixture
+with verified money. Closure modules and the shared actor-reference store reached
+100% statement and branch coverage in both runs.
+
+Cases cover strict ownership, action policy, frozen requests, newer-hold-safe
+replay, parallel closure, create-claim races, SQL guards, immutable history,
+uncertain/payment states, commit failure, cancellation, corrupted stored facts
+and interrupted upgrade. Fixtures and provider evidence are invented. Full
+final-head CI/Sonar and future interface acceptance remain required.
