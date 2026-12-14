@@ -11,6 +11,7 @@ from sui_bot.features import store as policy
 from sui_bot.features.models import Feature
 from sui_bot.navigation.models import NavigationUnavailable, View
 from sui_bot.navigation.sources import require_current
+from sui_bot.orders import admission
 from sui_bot.orders import store as orders
 from sui_bot.orders.checkout.models import PurchaseSelection, PurchaseUnavailable
 from sui_bot.orders.models import ActiveOrderConflict, OrderDisabled
@@ -40,6 +41,7 @@ async def select(
     pending = await orders.active(connection, owner)
     if pending is not None:
         raise ActiveOrderConflict(pending.id)
+    await admission.require_clear(connection, owner)
     offer = await entries.load(connection, offer_key, state=SaleState.PUBLISHED)
     identifier = draft_store.KEY.validate_python(period_key)
     period = next((p for p in offer.periods if p.key == identifier and p.enabled), None)

@@ -7,6 +7,7 @@ import aiosqlite
 from sui_bot.features import store as features
 from sui_bot.integrations.platega.creation import CreatedInvoice, CreateRequest
 from sui_bot.integrations.platega.models import identifier
+from sui_bot.orders import admission
 from sui_bot.orders import store as orders
 from sui_bot.orders.models import OrderDisabled
 from sui_bot.payments import store as payments
@@ -58,6 +59,7 @@ async def unbound_active(
         raise InvoiceUnavailable()
     if await payments.reference(connection, order_id, customer_ref) is not None:
         raise InvoiceConflict()
+    await admission.require_clear(connection, customer_ref, excluding=order_id)
 
 
 async def prepare(

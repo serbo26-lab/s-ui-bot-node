@@ -15,6 +15,12 @@ order was closed before a create claim; it is separate from financial knowledge.
 `NOT_REQUESTED` and hold absence alone grant no invoice action. See
 [local-order-closure.md](local-order-closure.md).
 
+Provider-backed closures retain independently checked historical GET evidence.
+Verified receipts include a checked application `obligation` with the stable
+order-based operation identity. Its absence or inconsistent receipt time is an
+integrity failure. A historical closure never overrides verified money. See
+[paid-order-lifecycle.md](paid-order-lifecycle.md).
+
 One explicit read transaction combines the immutable order, optional original
 creation intent, payment reference, latest committed recovery observation,
 verified receipt and current hold. It reuses the established integrity-checking

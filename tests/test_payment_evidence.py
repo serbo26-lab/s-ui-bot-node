@@ -12,11 +12,13 @@ import pytest
 from sui_bot.features.models import Feature
 from sui_bot.integrations.platega.errors import PaymentConflict, PlategaError
 from sui_bot.integrations.platega.models import Transaction
+from sui_bot.orders.codec import encode
 from sui_bot.orders.models import Charge
 from sui_bot.payments.models import PaymentReferenceConflict, PaymentUnavailable
 from sui_bot.payments.repository import PaymentEvidenceLedger
 from sui_bot.storage import migrations
 from sui_bot.storage.database import Database
+from sui_bot.storage.timestamps import to_timestamp
 from tests.test_catalog_drafts import NOW
 from tests.test_orders import order_setup, reserve, snapshot
 from tests.test_orders import orders as orders
@@ -32,6 +34,34 @@ async def journal(orders):
     ledger = PaymentEvidenceLedger(orders.database)
     reference = await ledger.register(order.id, orders.customer, TRANSACTION, MERCHANT, now=NOW)
     return SimpleNamespace(orders=orders, order=order, ledger=ledger, reference=reference)
+
+
+async def seed_schema26_order(orders):
+    # Seed historical schema26 directly; the current admission service requires money storage.
+    purchased = snapshot()
+    encoded, fingerprint = encode(purchased)
+    identifier = "a" * 32
+    async with orders.database.transaction() as connection:
+        await connection.execute(
+            "INSERT INTO commercial_orders(id,customer_ref,request_key,kind,offer_key,period_key,"
+            "snapshot_json,snapshot_hash,amount_minor,currency,scale,created_at) "
+            "VALUES(?,?,?,'purchase','example','month',?,?,?,'RUB',2,?)",
+            (
+                identifier,
+                orders.customer,
+                identifier,
+                encoded,
+                fingerprint,
+                purchased.charge.amount_minor,
+                to_timestamp(NOW),
+            ),
+        )
+        await connection.execute(
+            "INSERT INTO commercial_order_holds(customer_ref,order_id) VALUES(?,?)",
+            (orders.customer, identifier),
+        )
+    order = await orders.ledger.get(identifier, orders.customer)
+    return order
 
 
 class Reader:
@@ -336,7 +366,7 @@ async def test_schema_26_upgrade_preserves_orders_and_global_holds(tmp_path, mon
     with monkeypatch.context() as predecessor:
         predecessor.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:26])
         orders = await order_setup(tmp_path / "predecessor.sqlite")
-    order = await reserve(orders)
+    order = await seed_schema26_order(orders)
     await migrations.migrate(orders.database)
     ledger = PaymentEvidenceLedger(orders.database)
     reference = await ledger.register(order.id, orders.customer, TRANSACTION, MERCHANT, now=NOW)

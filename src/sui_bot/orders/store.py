@@ -9,6 +9,7 @@ from pydantic import TypeAdapter
 from sui_bot.features import store as features
 from sui_bot.features.models import Feature
 from sui_bot.integrations.panel.models import Reference
+from sui_bot.orders import admission
 from sui_bot.orders.codec import decode, encode
 from sui_bot.orders.models import (
     ActiveOrderConflict,
@@ -99,6 +100,7 @@ async def reserve(
     pending = await active(connection, customer)
     if pending is not None:
         raise ActiveOrderConflict(pending.id)
+    await admission.require_clear(connection, customer)
     order_id = uuid4().hex
     await connection.execute(
         "INSERT INTO commercial_orders(id,customer_ref,request_key,kind,offer_key,period_key,"

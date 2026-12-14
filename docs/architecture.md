@@ -177,6 +177,13 @@ immutable closure and release of only that order's hold commit together. Financi
 reads retain that closure separately from money. Uncertain or referenced invoices
 cannot enter this path; imports and timers close nothing implicitly.
 
+Independent [provider closure and late-money obligations](paid-order-lifecycle.md)
+extend that ledger with checked provider provenance. Receipt insertion enrolls a
+stable application identity atomically. Unresolved order history and paid rights
+block new reservation/create claims, even without an old hold. Newer callback
+generations prevent stale negative closure; a later confirmation preserves both
+the original purchased rights and any already-authorized sibling invoice.
+
 Provider callback intake commits immutable transport events and a versioned
 reconciliation signal before acceptance. Its independent worker must read the
 provider and resolve the frozen order before recording money; callback body

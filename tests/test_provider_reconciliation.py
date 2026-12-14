@@ -63,13 +63,15 @@ async def test_issued_reference_is_enrolled_and_paid_without_receiving_any_callb
         "PARTIALLY_REFUNDED",
     ],
 )
-async def test_unpaid_status_keeps_hold_and_schedules_an_independent_read(issuance, status):
+async def test_unpaid_status_applies_its_verified_closure_policy_and_retains_late_recovery(
+    issuance, status
+):
     await issue(issuance)
     context = system(issuance, reader=Reader(observation(issuance, status=status)))
     first = await context.service.run()
     assert first.attempt.code == Code.MATCHED
     assert first.receipt is None
-    assert await count(issuance, "commercial_order_holds") == 1
+    assert await count(issuance, "commercial_order_holds") == int(status != "CANCELED")
     assert await count(issuance, "payment_receipts") == 0
     scheduled = await context.work.get(TRANSACTION)
     assert scheduled.next_attempt_at > NOW

@@ -1,0 +1,113 @@
+# Provider closure and late payment obligations
+
+## Financial facts
+
+Provider observations, unpaid closure, verified money and entitlement application
+are separate facts. A closed checkout cannot erase a later verified payment.
+Receipt insertion atomically creates one immutable `PaidObligation`, whose stable
+panel-operation identity is the existing order ID. Re-delivery, operator recovery
+and later provider polling retain that identity and the purchased snapshot.
+
+The shared financial read includes the checked obligation alongside the original
+creation result, receipt, closure and independent/human observations. Money wins
+over historical checkout closure. Missing or inconsistent obligation storage is
+an integrity error; it never becomes permission to bill again.
+
+No application executor or fulfilment receipt is implemented by this boundary.
+All current paid obligations remain unresolved until the checked panel-command
+workflow is added. There is no generic clear, delete or mark-applied operation.
+The new bot remains under development and must not collect real payments yet.
+
+## Independently verified unpaid closure
+
+The [Platega cancellation contract](https://docs.platega.com/canceled-40029713e0)
+defines `CANCELED` for an unsuccessful payment, including refusal and expired
+checkout, and explicitly permits a later `CONFIRMED`. The implemented closure
+rule uses that documented status. Unknown strings, including `FAILED` and
+`EXPIRED`, remain observations without release permission; they are not silently
+treated as documented aliases.
+
+Only the independent provider worker closes such an invoice. In one fenced
+write transaction it validates the immutable reference and order, records the
+matched GET observation, inserts closure with that observation's identity,
+deletes only the matching order/customer hold and finishes its queue generation.
+Verified money already present prevents a new unpaid closure.
+
+The provider observation ID is the claim token. Native insert guards require its
+merchant/transaction/reference, matched amount and payload, `CANCELED` status,
+current lease and captured generation. A newer callback received during GET
+prevents closure even when that older GET reports cancellation. The newer
+generation remains due for a fresh read. Callback bodies, elapsed time and
+advisory URL expiry cannot release a hold.
+
+Provider closure has no fabricated administrator. Its actor is null and its
+immutable provider-read reference is required. Owner-requested local closure
+retains its distinct actor and proof rules. Historical provider proof is checked
+when read, even if a newer provider observation is valid or money arrives later.
+
+A fresh verified cancellation can also close a historical order whose old hold
+is missing or replaced. It records new checked evidence; absence of the hold is
+not its proof. Deleting the matching old hold affects no newer sibling. Repeated
+closure retains the first immutable evidence instead of rewriting history.
+
+Manual recovery keeps its actual administrator checks and observation. Confirmed
+money enrolls through the same receipt trigger. A manual negative observation
+does not bypass the independent worker's generation and fencing requirements.
+
+## Admission and concurrency
+
+| Current facts | Result |
+| --- | --- |
+| Pending, unknown or mismatched provider result | Retain unresolved order; no new invoice |
+| Current verified `CANCELED`, no money and no newer signal | Record unpaid closure; release only its hold |
+| Negative GET overtaken by a callback generation | Retain hold and reconcile the newer generation |
+| Late verified money after closure | Preserve closure and receipt; enroll one application obligation |
+| Already verified money followed by cancellation/dispute | Retain money and its unresolved obligation |
+
+Order reservation, qualified purchase admission, invoice preparation and the
+final create claim share the financial admission check. Missing hold alone is
+insufficient: another unclosed order or unresolved paid rights blocks creation.
+Native hold/create-claim guards enforce the same rule. Other customers remain
+independent. Existing source replay returns its history rather than creating a
+new order.
+
+If late money commits before the replacement's create claim, sending is blocked
+and its prepared request remains unsent. If the replacement already committed
+its claim, retain its authorized provider result. There is no safe assumption
+that it was never sent. Both invoices and any later receipts remain recoverable;
+neither is discarded and no newer hold is deleted. Network calls remain outside
+SQL writers.
+
+Future committed-application proof must resolve these admission barriers
+coherently and release only its matching hold. Panel commit, node propagation,
+notification and referral effects must remain independent.
+
+## Storage and deployment
+
+Migration 34 appends paid-obligation storage and rebuilds closure storage while
+preserving schema-33 owner closures. It backfills application identities from
+existing verified receipts. It neither closes old canceled observations nor
+applies access or starts jobs. Migrations 1–33 are unchanged.
+
+The accepted dedicated test service remains revision `1443494`, schema 32, with
+payment configuration absent. Neither migration 33 nor 34 is deployed. Production
+and the panel installation are untouched. The bounded HTTP/worker lifecycle is
+described in [payment-runtime.md](payment-runtime.md).
+
+## Verification
+
+The composed native SQL set passed 270 cases across the new lifecycle, proof and
+admission guards, schema-33 upgrade, existing financial reads, recovery, claim
+races, checkout, immutable orders and local closure. Closure and paid-obligation
+modules reached 100% statement and branch coverage. Fixtures use invented
+identities and synthetic provider evidence only.
+
+After the shared admission check and its native guards were extracted into
+their order-domain modules, the final 109-case focused set also passed with
+100% admission, closure and obligation statement/branch coverage.
+
+Cases include callback-during-GET, late money before/after a new create claim,
+two preserved paid invoices, native admission bypass attempts, immutable proof,
+failed obligation enrollment, rollback after hold-release failure, historical
+proof corruption and interrupted migration after dropping the old closure table.
+Final-head CI/Sonar and complete commercial/application acceptance remain required.
