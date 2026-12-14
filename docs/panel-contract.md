@@ -190,6 +190,25 @@ must change with relevant assignments or effective group policy. Publication
 and checkout must read current facts; this addition does not authorize either
 operation ahead of a verified live panel API.
 
+Panel [PR #43](https://github.com/serbo26-lab/s-ui-node/pull/43) adds an explicit
+local ownership-enrollment candidate on top of the group-only implementation.
+It binds one exact native client to a confirmed integration/customer and an
+already-granted technical profile. Identical replay retains the same opaque
+subscription reference; changed ownership or classification conflicts. Native
+deletion retires the binding without losing history, and later numeric client-ID
+reuse cannot inherit it. Revocation affects integration access only. The table
+and integrity guards participate in native backup/restore. Mutable descriptions
+and usernames never establish ownership.
+
+The binding candidate exposes an internal owner-scoped lookup, not public
+subscription endpoints or commands. Current credentials and exact grants are
+checked on every lookup; a native group changed outside this enrollment requires
+explicit resolution. Its original profile evidence is not a per-client
+entitlement revision. Head `bc2fbd5` passed all nine CI checks and Sonar with zero
+unresolved findings and an OK gate. The PR remains open; neither it nor its
+dependencies have been installed by this work. Owner projections, atomic
+commands and installed API conformance remain separate acceptance requirements.
+
 Source evidence is at `database/model/model.go`, `database/model/nodes.go`,
 `database/node_access.go`, `antiabuse/model/model.go`,
 `antiabuse/engine/policy.go` and `antiabuse/panel/plan.go` in the refreshed panel
