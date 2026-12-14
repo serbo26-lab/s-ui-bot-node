@@ -120,7 +120,22 @@ It retains whole-ruble HALF_UP and the one-ruble positive minimum, while a
 downgrade is distinct from a free change. All 52 focused pricing/order cases
 passed. A private 1,200-case synthetic comparison matched the legacy pure price
 selection/direction/charge without importing legacy code into the repository.
-Own CI/Sonar and qualified checkout/application integration remain required.
+PR #58 final head `23ea7cf` passed all 1,498 Linux CI cases at 94% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved issues.
+It merged at `2d7826b`. Qualified checkout/application integration remains required.
+
+The next purchase admission flow resolves the real actor/customer/source,
+requires a published enabled offer/period and current group facts, discovers only
+owner-scoped retained trials and requires an advertised provision/conversion
+command. Current charge/discount is a required port, not an implicit default.
+Reviewed values are revalidated before the same-transaction immutable reservation.
+The first composed checkout/order set passed 56 cases, followed by a 164-case
+checkout/order/catalog/panel-client/pricing regression set. The final expanded
+checkout/order set passed all 61 cases, including cancelled reads, a disabled
+period and a trial converted elsewhere, plus identical/independent parallel
+proposals. It has no Telegram/provider exposure or live
+panel conformance yet. Own CI/Sonar and complete commercial acceptance remain
+required; verified progress stays at 64%.
 
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar

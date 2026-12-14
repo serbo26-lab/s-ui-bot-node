@@ -74,3 +74,9 @@ strict mypy passed across 308 source files. PR #57 final head `6f832cb` passed
 all 1,479 Linux CI cases at 94% coverage, both required checks and an OK Sonar
 quality gate with zero unresolved issues. It merged at `c920d49`. Remaining
 checkout/payment/application work is recorded in status.md.
+
+The first qualified purchase boundary is described in
+[purchase-checkout.md](purchase-checkout.md). It verifies current local selection,
+owner-scoped trial discovery, advertised entitlement capability and a reviewed
+customer charge before using this ledger. Its current implementation remains a
+controlled read-port workflow, with no live provider or Telegram exposure.
