@@ -71,4 +71,9 @@ of the new provider boundary and shared response reader is 100% for statements
 and branches in that run. Cases use invented data and mocked HTTPS transports;
 no provider credentials, real payments, customer records or live provider calls
 are used. Ruff and strict mypy pass across 322 source files. Own CI/Sonar must
-pass before merge. No Telegram exposure or test-host deployment is claimed.
+pass before merge. Runtime `7d3bf17` passed all 1,611 Linux CI cases at 95%
+coverage, both required checks and an OK Sonar quality gate with zero unresolved
+issues. PR #60 then required a rebase onto merged PR #59 because branch protection
+requires the current base; the rebased head needs its own checks. The rebased
+checkout/provider/panel/order regression set passed all 211 cases. No Telegram
+exposure or test-host deployment is claimed.
