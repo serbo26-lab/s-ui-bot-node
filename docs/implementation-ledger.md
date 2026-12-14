@@ -1666,3 +1666,25 @@ financial/callback/startup cases at 97% component coverage. Queue, common
 financial reads and frozen-attempt lookup reached 100%. Migration 32 is
 undeployed; migrations 1–31 remain unchanged. Exact-head full CI/Sonar,
 runtime composition and complete commercial acceptance remain required.
+
+## 2026-12-14: explicit payment runtime candidate
+
+PR #69 final head `7266fe7` passed 2,075 Linux CI cases at 95% coverage, both
+required checks and an OK Sonar gate with zero unresolved findings. It merged at
+`21c6bb0`; the accepted test runtime remains `558a242` / schema 25.
+
+The runtime candidate adds bounded native HTTP intake and sequential scheduled
+reconciliation to the prototype only after identity/webhook checks. It is
+disabled without payment configuration and uses one credential snapshot. Failed
+or cancelled startup closes owned resources; shutdown stops intake before the
+worker and client. The callback connection has a shorter SQL waiting budget,
+without changing other connections. No migration changed and no deployment or
+live provider request occurred.
+
+The 155-case local HTTP, lifecycle, configuration, provider-client and database
+set passed at 98% combined runtime/database statement and branch coverage. Native
+TCP and SQLite cover admission, timeout, commit failure, writer contention,
+credential rotation, partial startup and cancellation. The composed HTTP-to-money
+case uses synthetic provider responses. See payment-runtime.md. Own exact-head
+CI/Sonar and complete commercial/runtime acceptance remain required; progress
+stays at 64%.

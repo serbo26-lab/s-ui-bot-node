@@ -18,5 +18,5 @@ config.toml
 *.sqlite-*
 *.db
 *.db-*
-runtime/
+/runtime/
 private/

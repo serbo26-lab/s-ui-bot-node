@@ -27,6 +27,7 @@ async def test_runtime_checks_identity_before_polling(case: str) -> None:
         ),
         database=Path("unused.sqlite"),
         panel=None,
+        payments=None,
         public_contacts=PublicContacts(),
     )
     bot = AsyncMock()

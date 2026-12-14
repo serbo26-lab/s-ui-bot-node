@@ -122,6 +122,12 @@ integration clients and routers. Importing modules does not connect to a network
 seed data or start background jobs. Startup validates schema and configuration;
 shutdown stops intake, drains bounded work and closes clients.
 
+The optional [payment runtime](payment-runtime.md) owns bounded callback HTTP
+intake and sequential reconciliation. It is disabled without payment settings
+and starts after the dedicated prototype identity and webhook guards. HTTP
+acceptance commits events before responding; provider reads run outside SQL
+writers. It adds no infrastructure management or entitlement application.
+
 The prototype uses synthetic customers and orders with no panel mutation or
 payment collection. Production use cases are introduced as separate PRs after
 the corresponding panel capabilities are implemented and tested.

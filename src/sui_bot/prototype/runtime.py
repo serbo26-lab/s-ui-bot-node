@@ -10,6 +10,7 @@ from pydantic import TypeAdapter
 from sui_bot.cli import initialize
 from sui_bot.config import load_settings
 from sui_bot.integrations.panel.client import PanelClient
+from sui_bot.payments.runtime.lifecycle import payment_runtime
 from sui_bot.prototype.composition import compose
 from sui_bot.storage.database import Database
 from sui_bot.users.models import TelegramId
@@ -43,9 +44,11 @@ async def run_prototype(config_path: Path) -> None:
             if settings.panel is not None
             else None
         )
+        database = Database(settings.database)
+        await stack.enter_async_context(payment_runtime(settings.payments, database))
         dispatcher = compose(
             bot,
-            Database(settings.database),
+            database,
             settings.telegram,
             panel=panel,
             public_contacts=settings.public_contacts,

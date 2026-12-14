@@ -59,11 +59,11 @@ does not mean terminal non-payment, released hold or applied access.
 
 ## Runtime and validation
 
-This component does not install an HTTP endpoint or start a worker. A future
-adapter must enforce method, content type, exactly one authorization-header
-value and a streaming body bound before calling intake. It must acknowledge only
-after the durable result. Worker pacing, retries, independent polling, financial
-reconciliation, terminal closure, late payment and access application remain
+This storage component does not install an endpoint or start a worker. The
+optional [runtime adapter](payment-runtime.md) enforces method, content type,
+exactly one authorization-header value and a streaming body bound, acknowledging
+only after the durable result. Financial verification remains an independent
+provider read. Terminal closure, late payment and access application remain
 separate work before payment collection can be enabled.
 
 The [independent reconciler](provider-reconciliation.md) adds due times and

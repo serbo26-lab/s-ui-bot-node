@@ -43,3 +43,8 @@ Paths outside that directory, including escaping symbolic links, are rejected.
 Use the [status ledger](status.md) to record actual completed acceptance items,
 PRs, check results, deployed revisions and remaining work. Percentages represent
 verified deliverables, not time estimates or promises of production readiness.
+
+Payment HTTP and scheduled reconciliation have an explicit, optional lifecycle.
+See [payment-runtime.md](payment-runtime.md) for default-off configuration,
+callback limits, credential rotation and shutdown. Tests use local TCP, native
+SQLite and synthetic provider responses; they never need production credentials.

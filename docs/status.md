@@ -36,7 +36,8 @@ they must not be reseeded or restored as if still pending.
 
 Migrations 1–25 have been applied and are immutable. Migrations 26–32 remain
 undeployed; existing definitions are also retained, with future
-changes added as new migrations. Later commercial components have no runtime entry point yet.
+changes added as new migrations. The optional payment adapter has an explicit
+prototype entry point but has not been deployed or enabled on the test host.
 The installed panel and production service have not been changed by this work.
 
 Runtime initialization and deployment remain explicit. Importing modules does
@@ -53,7 +54,7 @@ acceptance records remain outside Git.
 | Customer identity | Stable customer references and current Telegram identity updates | Controlled legacy binding, complete access/profile and registry screens |
 | Catalog | Draft metadata, independent periods, selected native groups, confirmed publication domain | Full publication and sales UI, live panel conformance and usage guards |
 | Commercial orders | Immutable purchased snapshots, exact change pricing, qualified purchase admission and a global customer hold | Qualified renewal/change/trial flows, closure and application |
-| Provider integration | Strict bounded GET/POST, exact money arithmetic, buyer-fee rule, frozen one-send invoice creation | Callback inbox, reconciliation scheduling and full financial lifecycle |
+| Provider integration | Strict bounded GET/POST, exact arithmetic, buyer-fee rule, frozen one-send creation, durable callback inbox and independent reconciliation | Runtime acceptance and full financial lifecycle |
 | Payment evidence and recovery | Immutable references/receipts, explicit administrator recovery, strict independent verification and atomic persistence | Runtime controls, terminal/late-payment transitions, reversals and referrals |
 
 Recovery never resends a claimed create request, fabricates a checkout URL or
@@ -84,6 +85,7 @@ verified on each final head before the following bot PRs merged.
 | #66 | Consistent owner-scoped financial reads | `7399429` | `987ace2` | 1,927 | 95% |
 | #67 | Current status and preserved implementation history | `cafeb05` | `2187ae1` | 1,927 | 95% |
 | #68 | Durable authenticated callback intake | `cd770a2` | `fae277b` | 2,022 | 95% |
+| #69 | Independent fenced provider reconciliation | `7266fe7` | `21c6bb0` | 2,075 | 95% |
 
 The focused 19-case read suite passed after the final test-assertion clarification.
 The earlier combined read/order/recovery/evidence set passed 122 cases. Final
@@ -113,9 +115,17 @@ generations remain pending. The initial 82 predecessor regressions, 30 new core
 scenarios and combined 99 read/recovery/race/HTTP/upgrade/evidence cases passed.
 The expanded 212-case regression passed at 97% component statement/branch
 coverage, with 100% queue, frozen-attempt and common financial-read coverage.
-Migration 32 is undeployed;
-no background worker, HTTP endpoint, panel command or live payment is enabled.
-Verified progress remains 64% until complete commercial acceptance.
+Migration 32 is undeployed. PR #69 passed its own exact-head CI/Sonar and merged.
+No live payment or panel command is enabled. Verified progress remains 64%
+until complete commercial acceptance.
+
+The optional payment-runtime candidate adds bounded local callback HTTP,
+sequential background reconciliation and explicit resource ownership after the
+prototype identity/webhook guards. Missing payment settings keep it disabled.
+The 155-case local adapter, lifecycle, configuration, client and database set
+passed at 98% combined runtime/database coverage. No migration definition changed,
+and no deployment or live provider call occurred. Full CI/Sonar and runtime
+acceptance remain required. See [payment-runtime.md](payment-runtime.md).
 
 ## Panel dependency
 
@@ -136,9 +146,9 @@ saves. See [panel-contract.md](panel-contract.md).
 
 ## Remaining work
 
-1. Implement authenticated durable callback intake and independent provider
-   reconciliation, including duplicate/out-of-order notifications, restart and
-   unknown-create recovery.
+1. Complete runtime acceptance of authenticated callback HTTP and independent
+   reconciliation, including restart, duplicate/out-of-order notifications,
+   unknown-create recovery and default-off deployment checks.
 2. Complete terminal-unpaid closure, late confirmations, commercial hold release,
    serialized entitlement application, reversals and referrals. Every effect
    must retain purchased terms and a stable operation identity.

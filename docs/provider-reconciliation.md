@@ -96,6 +96,8 @@ restored its old rows and guards before retry.
 
 The last accepted test runtime remains revision `558a242`, schema 25. This
 component has not been deployed and makes no live provider call in acceptance.
-Worker lifecycle, callback HTTP intake, terminal closure/late-payment policy,
-serialized panel application, reversals, referrals and complete commercial UI
-acceptance remain required. Every change must pass exact-head CI and Sonar.
+The optional [runtime adapter](payment-runtime.md) provides worker lifecycle and
+bounded callback HTTP intake. Its test-host acceptance, terminal closure and
+late-payment policy, serialized panel application, reversals, referrals and full
+commercial UI acceptance remain required. Every change must pass exact-head CI
+and Sonar.

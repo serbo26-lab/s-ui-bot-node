@@ -25,6 +25,7 @@ PUBLIC_REFERENCES = frozenset(
         "spec.openapis.org",
         "docs.python.org",
         "docs.aiogram.dev",
+        "docs.aiohttp.org",
         "docs.pydantic.dev",
         "api.platega.io",
         "docs.platega.com",
