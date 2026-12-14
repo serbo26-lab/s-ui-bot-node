@@ -137,10 +137,22 @@ proposals. It has no Telegram/provider exposure or live
 panel conformance yet. Own CI/Sonar and complete commercial acceptance remain
 required; verified progress stays at 64%.
 
-Purchase admission runtime `ad4c033` passed all 1,526 Linux CI cases at 94%
-coverage. Its Sonar analysis remains queued, so PR #59 is unmerged. Missing
-analysis is not a successful quality gate. Final documentation changes also
-require their own exact-head checks before delivery.
+Purchase admission final head `f304b7c` passed all 1,526 Linux CI cases at 94%
+coverage, both required checks and an OK Sonar quality gate with zero unresolved
+issues. PR #59 merged at `d9c8523`. Complete commercial acceptance remains pending.
+
+The next Platega read/verification boundary passed all 150 local provider and
+existing panel-adapter cases, with 100% statement/branch coverage of the new
+provider boundary and shared bounded response reader. Purchased amount, customer
+fee and narrow established rounding remain distinct; ambiguous responses cannot
+authorize another invoice. Ruff and strict mypy pass across 322 source files.
+No live provider call, invoice creation or entitlement application is claimed.
+Its own CI/Sonar and complete payment lifecycle remain required; progress is 64%.
+
+Platega runtime `7d3bf17` passed all 1,611 Linux CI cases at 95% coverage, both
+required checks and an OK Sonar quality gate with zero unresolved issues. PR #60
+requires current-base checks after rebasing onto merged PR #59; no merge or
+deployment is claimed for its rebased head yet.
 
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar

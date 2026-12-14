@@ -55,6 +55,10 @@ responsibilities can be named and tested independently. There is no global
 service locator, mutable import-time cache or `utils.py` containing unrelated
 business logic.
 
+The read-only [Platega boundary](platega-verification.md) distinguishes provider
+observations from verified money. It shares the bounded HTTP body reader with
+the panel adapter; neither adapter releases an invoice hold or applies access.
+
 ## Durable state
 
 Store money as integer minor units with an ISO currency and explicit scale.
