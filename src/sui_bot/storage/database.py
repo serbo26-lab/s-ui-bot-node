@@ -7,10 +7,16 @@ from pathlib import Path
 
 import aiosqlite
 
+from sui_bot.identifiers import positive
+
 
 class Database:
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, busy_timeout_ms: int = 30000) -> None:
+        positive(busy_timeout_ms)
+        if busy_timeout_ms > 30000:
+            raise ValueError("Database busy timeout exceeds 30000 milliseconds")
         self.path = path
+        self.busy_timeout_ms = busy_timeout_ms
 
     @asynccontextmanager
     async def connect(self) -> AsyncIterator[aiosqlite.Connection]:
@@ -24,7 +30,7 @@ class Database:
         try:
             connection.row_factory = aiosqlite.Row
             await connection.execute("PRAGMA foreign_keys=ON")
-            await connection.execute("PRAGMA busy_timeout=30000")
+            await connection.execute(f"PRAGMA busy_timeout={self.busy_timeout_ms}")
             yield connection
         finally:
             await close_connection(connection)

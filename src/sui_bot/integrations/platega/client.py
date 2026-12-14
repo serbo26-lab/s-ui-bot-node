@@ -41,10 +41,18 @@ def authenticate_callback(
 
 class PlategaClient:
     def __init__(
-        self, settings: PlategaSettings, *, transport: httpx.AsyncBaseTransport | None = None
+        self,
+        settings: PlategaSettings,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+        credentials: Credentials | None = None,
     ) -> None:
         self.settings = settings
-        credentials = settings.credentials()
+        credentials = (
+            Credentials.model_validate(credentials)
+            if credentials is not None
+            else settings.credentials()
+        )
         self._merchant_id = credentials.merchant_id
         self._http = httpx.AsyncClient(
             base_url=settings.api_url,
