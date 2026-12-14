@@ -152,3 +152,10 @@ customer-wide creation hold across purchase, renewal and tariff change. Financia
 events and application progress must reference the immutable order rather than
 rewrite it. This storage boundary is not checkout admission or provider payment
 verification; those remain explicit application responsibilities. See orders.md.
+
+Invoice creation and verified money are separate durable facts. A claimed create
+attempt is never automatically resent after uncertainty. Recovery compares an
+existing provider transaction with the frozen request, records observations and
+verified money atomically, and preserves the original creation result/history.
+It neither fabricates checkout URLs nor releases holds or applies panel access.
+See [payment-recovery.md](payment-recovery.md).

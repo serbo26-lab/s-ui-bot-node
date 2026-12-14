@@ -57,7 +57,8 @@ not retain the provider exception, payload or URL.
 Blindly supplying a UUID cannot complete an `unknown` intent. A separate verified
 recovery flow must inspect a real provider transaction against the frozen
 merchant, payload, currency and amount before establishing its outcome. That
-flow is not implemented by this component. There is no hold-release path here.
+flow belongs to the separate [recovery component](payment-recovery.md). There is
+no hold-release path here.
 Elapsed time or an expired checkout link cannot establish terminal non-payment.
 
 A create response saying `CONFIRMED` still records no money receipt and applies
@@ -76,8 +77,8 @@ silently regenerate their bodies.
 The creator is a controlled port. Its [HTTP adapter](platega-create-transport.md)
 is now tested with native SQLite, without real provider requests or Telegram
 runtime integration. Migrations 26–29 remain undeployed; applied migrations 1–25
-are immutable. Full checkout, verified unknown-outcome recovery and live
-scoped-panel acceptance remain required.
+are immutable. Full checkout, runtime recovery orchestration and live scoped-panel
+acceptance remain required.
 
 The initial intent/evidence/order set passed 115 local cases. The expanded
 intent/evidence/order/checkout/WAL/cancellation/customer set passed all 179 cases,
