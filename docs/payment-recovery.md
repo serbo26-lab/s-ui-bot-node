@@ -74,3 +74,8 @@ The initial focused recovery/verification/evidence/issuance/upgrade set passed
 customer and startup set passed at 97% component statement/branch coverage;
 shared provider verification reached 100% in that run. Own exact-head CI and
 Sonar remain required before merging.
+
+Final PR #65 head `15793ad` passed all 1,908 Linux CI cases at 95% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved findings.
+It merged at `2869bbf`. The runtime remains unchanged; no live commercial
+acceptance is claimed.

@@ -49,6 +49,18 @@ async def active(connection: aiosqlite.Connection, customer_ref: str) -> Order |
     return decode(row) if row is not None else None
 
 
+async def get(connection: aiosqlite.Connection, order_id: str, customer_ref: str) -> Order:
+    customer = CUSTOMER.validate_python(customer_ref)
+    identifier = REQUEST.validate_python(order_id)
+    async with connection.execute(
+        "SELECT * FROM commercial_orders WHERE id=? AND customer_ref=?", (identifier, customer)
+    ) as cursor:
+        row = await cursor.fetchone()
+    if row is None:
+        raise OrderUnavailable()
+    return decode(row)
+
+
 async def replay(
     connection: aiosqlite.Connection, customer_ref: str, request_key: str, snapshot: OrderSnapshot
 ) -> Order | None:

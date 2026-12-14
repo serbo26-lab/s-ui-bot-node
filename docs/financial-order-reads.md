@@ -1,0 +1,61 @@
+# Financial order reads
+
+`FinancialOrders` is an internal owner-scoped repository for a single commercial
+order or the owner's active hold. Authorization adapters must resolve the real
+customer before calling it; a supplied customer reference is not authorization.
+It performs no HTTP, writes, invoice creation, recovery or panel application.
+
+One explicit read transaction combines the immutable order, optional original
+creation intent, payment reference, latest committed recovery observation,
+verified receipt and current hold. It reuses the established integrity-checking
+decoders. Another connection can commit during the read without producing a
+mixture of old creation facts and newly committed money.
+
+## Financial knowledge
+
+The read model describes knowledge rather than an application state machine:
+
+| Value | Meaning |
+| --- | --- |
+| `no_charge` | The purchased charge is zero; no verified provider money is implied |
+| `not_requested` | No committed external attempt or known transaction exists |
+| `outcome_unknown` | A creation attempt was claimed, but no transaction reference is known |
+| `transaction_known` | An immutable provider reference exists; confirmed money is absent |
+| `money_verified` | An immutable independently verified money receipt exists |
+
+Receipt evidence takes precedence over the historical creation phase. A recovered
+paid transaction therefore remains `money_verified` even when its original
+create response was lost. A later dispute is visible as a separate observation
+and does not erase the original payment. A known canceled or failed transaction
+is still `transaction_known`; this does not authorize a replacement invoice.
+
+The latest recovery observation means the latest locally committed observation,
+not an authoritative current provider status or a guaranteed provider event
+ordering. Ordinary verification can record money without a recovery observation.
+The original checkout URL is available only through the original creation result;
+no recovered URL is invented. None of these fields grants a payment action.
+
+## Invariants and limits
+
+The original creation request must match the reference's transaction, merchant,
+payload and purchased amount when both exist. Recovered observations must match
+that reference as well. Damaged hashes, mismatched identities or purchased values
+are rejected instead of displayed as financial truth. Aggregates omit private
+fields from their representations.
+
+Hold presence is an independent fact. Its absence does not prove non-payment,
+successful access application or a completed order. The repository has no hold
+release path. Terminal closure, late payment, entitlement application and user
+notification require explicit durable business transitions.
+
+The read model adds no migration and no runtime exposure. Tests use native SQL
+with invented fixtures and compose actual invoice/recovery/verification services,
+including an independent writer between the initial and subsequent reads.
+Financial UI, callback inbox, application and full commercial acceptance remain
+separate work.
+
+All 122 composed read/order/recovery/evidence tests passed locally. The read
+component had 100% statement/branch coverage. Cases include all five knowledge
+values, ordinary and recovered payments, restart, later disputes, owner isolation,
+corrupted identities and an independent writer committing during a read snapshot.
+Ruff and strict mypy passed. Own CI/Sonar remain required before merging.

@@ -221,6 +221,19 @@ verification had 100% coverage in that run. Ruff and strict mypy across 342 sour
 files pass. Own CI/Sonar and complete runtime commercial acceptance remain
 required; progress stays at 64%.
 
+Recovery PR #65 final head `15793ad` passed all 1,908 Linux CI cases at 95%
+coverage, both required checks and an OK Sonar quality gate with zero unresolved
+issues. It merged at `2869bbf`. No runtime or panel deployment occurred.
+
+The next owner-scoped financial read model combines the checked order, original
+creation result, immutable reference, last recovery observation, verified money
+and hold in one SQL snapshot. It performs no HTTP or mutation, invents no checkout
+URL and does not infer access application from money or hold absence. All 122
+composed read/order/recovery/evidence cases passed locally, with 100% statement/
+branch coverage of the new read component. Ruff and strict mypy across 346 source
+files pass. It adds no migration or runtime entry. Own CI/Sonar and complete
+commercial acceptance remain required; verified progress remains 64%.
+
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar
 reported an OK quality gate and zero unresolved findings. One unrelated existing
