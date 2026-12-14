@@ -87,6 +87,7 @@ verified on each final head before the following bot PRs merged.
 | #68 | Durable authenticated callback intake | `cd770a2` | `fae277b` | 2,022 | 95% |
 | #69 | Independent fenced provider reconciliation | `7266fe7` | `21c6bb0` | 2,075 | 95% |
 | #70 | Explicit bounded HTTP and worker lifecycle | `1443494` | `cbc0dea` | 2,160 | 95% |
+| #71 | Native runtime, upgrade and privacy evidence | `d28f53c` | `51e4706` | 2,160 | 95% |
 
 The focused 19-case read suite passed after the final test-assertion clarification.
 The earlier combined read/order/recovery/evidence set passed 122 cases. Final
@@ -133,6 +134,17 @@ duplicate during provider GET, completed both generations with two independent
 reads and one receipt, preserved the hold and closed all resources. Provider
 responses were synthetic; no real collection or panel command occurred. See
 [payment-runtime.md](payment-runtime.md).
+
+The next local-closure component allows only positive-charge orders whose
+provider-create request was never claimed. Ownership, proof, immutable closure
+and release of exactly that hold are atomic. Referenced or uncertain invoices
+remain blocked; replay cannot delete a newer hold. Common financial reads expose
+closure independently. All 150 composed local cases and the final 38 focused
+cases passed, with 100% closure/shared actor-store statement and branch coverage.
+Migration 33 appends storage and is undeployed; applied definitions 1–32 did not
+change. No cancellation handler or automatic caller is exposed. Own final-head
+CI/Sonar and interface acceptance remain required; progress stays at 64%. See
+[local-order-closure.md](local-order-closure.md).
 
 ## Panel dependency
 

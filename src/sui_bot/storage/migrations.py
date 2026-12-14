@@ -14,6 +14,7 @@ from sui_bot.features.schema import SCHEMA as FEATURE_SCHEMA
 from sui_bot.information.editing.schema import SCHEMA as INFORMATION_EDIT_SCHEMA
 from sui_bot.information.schema import SCHEMA as INFORMATION_SCHEMA
 from sui_bot.interaction.schema import SCHEMA as INPUT_SCHEMA
+from sui_bot.orders.closure.schema import SCHEMA as ORDER_CLOSURE_SCHEMA
 from sui_bot.orders.schema import SCHEMA as ORDER_SCHEMA
 from sui_bot.payments.inbox.schema import SCHEMA as CALLBACK_INBOX_SCHEMA
 from sui_bot.payments.issuance.expiry_schema import SCHEMA as INVOICE_EXPIRY_SCHEMA
@@ -144,6 +145,7 @@ MIGRATIONS = (
     Migration(30, PAYMENT_RECOVERY_SCHEMA),
     Migration(31, CALLBACK_INBOX_SCHEMA),
     Migration(32, RECONCILIATION_SCHEMA),
+    Migration(33, ORDER_CLOSURE_SCHEMA),
 )
 
 

@@ -14,18 +14,16 @@ from sui_bot.navigation.sources import require_current
 from sui_bot.orders import store as orders
 from sui_bot.orders.checkout.models import PurchaseSelection, PurchaseUnavailable
 from sui_bot.orders.models import ActiveOrderConflict, OrderDisabled
+from sui_bot.users.store import reference_for_actor
 
 
 async def customer(connection: aiosqlite.Connection, origin: View) -> str:
     if origin.actor_id != origin.chat_id:
         raise NavigationUnavailable()
-    async with connection.execute(
-        "SELECT customer_ref FROM customers WHERE telegram_id=?", (origin.actor_id,)
-    ) as cursor:
-        row = await cursor.fetchone()
-    if row is None:
+    owner = await reference_for_actor(connection, origin.actor_id)
+    if owner is None:
         raise PurchaseUnavailable()
-    return str(row[0])
+    return owner
 
 
 async def select(

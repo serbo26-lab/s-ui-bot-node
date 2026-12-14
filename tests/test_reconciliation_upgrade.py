@@ -77,7 +77,7 @@ async def test_forward32_preserves_old_signals_and_enrolls_reference_without_cal
     )
     await migrations.migrate(store.database)
     assert (await versions(store.database))[:31] == before_versions
-    assert (await versions(store.database))[-1][0] == 32
+    assert (await versions(store.database))[31][0] == 32
     assert await event_rows(store.database) == before_events
     await assert_old_history(store, selected, paid, recovery)
     work = ReconciliationWork(store.database, MERCHANT)

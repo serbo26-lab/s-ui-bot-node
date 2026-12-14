@@ -3,6 +3,7 @@
 import aiosqlite
 
 from sui_bot.integrations.platega.models import ExpectedPayment
+from sui_bot.orders.closure import store as closures
 from sui_bot.orders.models import Order
 from sui_bot.payments import store as payments
 from sui_bot.payments.issuance import store as issuance
@@ -74,4 +75,5 @@ async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder
         (order.customer_ref, order.id),
     ) as cursor:
         held = await cursor.fetchone() is not None
-    return FinancialOrder(order, creation, reference, latest, receipt, held, provider)
+    closure = await closures.read(connection, order)
+    return FinancialOrder(order, creation, reference, latest, receipt, held, provider, closure)
