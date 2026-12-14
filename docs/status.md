@@ -137,6 +137,11 @@ proposals. It has no Telegram/provider exposure or live
 panel conformance yet. Own CI/Sonar and complete commercial acceptance remain
 required; verified progress stays at 64%.
 
+Purchase admission runtime `ad4c033` passed all 1,526 Linux CI cases at 94%
+coverage. Its Sonar analysis remains queued, so PR #59 is unmerged. Missing
+analysis is not a successful quality gate. Final documentation changes also
+require their own exact-head checks before delivery.
+
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar
 reported an OK quality gate and zero unresolved findings. One unrelated existing

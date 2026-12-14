@@ -70,4 +70,7 @@ parallel confirmations and an independent writer during both panel reads.
 The panel namespace is not installed on the test host, so no live conformance is
 claimed. Provider lifecycle, durable checkout UI, hold release and entitlement
 application remain required. Migration 26 is undeployed; applied migrations
-1–25 remain immutable. Own CI/Sonar must pass before merge.
+1–25 remain immutable. Runtime head `ad4c033` passed all 1,526 Linux CI cases at
+94% coverage. Its Sonar analysis has not completed; a missing or queued analysis
+does not qualify for merge. Final delivery still requires both exact-head checks
+and an OK quality gate with zero unresolved issues.
