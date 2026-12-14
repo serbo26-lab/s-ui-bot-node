@@ -58,6 +58,8 @@ business logic.
 The read-only [Platega boundary](platega-verification.md) distinguishes provider
 observations from verified money. It shares the bounded HTTP body reader with
 the panel adapter; neither adapter releases an invoice hold or applies access.
+The [payment evidence ledger](payment-evidence.md) binds that verification to
+the checked immutable order and stores money independently from access delivery.
 
 ## Durable state
 

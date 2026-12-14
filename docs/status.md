@@ -149,10 +149,10 @@ authorize another invoice. Ruff and strict mypy pass across 322 source files.
 No live provider call, invoice creation or entitlement application is claimed.
 Its own CI/Sonar and complete payment lifecycle remain required; progress is 64%.
 
-Platega runtime `7d3bf17` passed all 1,611 Linux CI cases at 95% coverage, both
-required checks and an OK Sonar quality gate with zero unresolved issues. PR #60
-requires current-base checks after rebasing onto merged PR #59; no merge or
-deployment is claimed for its rebased head yet.
+Platega final head `8eec164` passed all 1,639 Linux CI cases at 94% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved issues.
+PR #60 merged at `c509dc2`. Its rebased checkout/provider/panel/order set passed
+all 211 local cases. No deployment or live provider acceptance is claimed.
 
 The next durable payment-evidence ledger passed an initial 181-case local native
 SQL/order/provider set and a final 70-case SQL/order set including two corruption
@@ -160,6 +160,11 @@ cases. It preserves one immutable provider reference and one verified money
 record per order, without releasing its hold or applying access. Migration 27
 is undeployed. Own CI/Sonar, creation/reconciliation lifecycle and complete
 commercial acceptance remain required; verified progress stays at 64%.
+
+After rebasing onto the current provider/purchase base, the combined evidence,
+order, checkout, WAL and cancellation set passed all 106 cases. The separate
+customer/predecessor-schema set passed all 24 cases. Concurrent-startup checks
+explicitly expect versions 1–27. No applied migration was rewritten.
 
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar

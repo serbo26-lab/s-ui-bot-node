@@ -73,7 +73,8 @@ no provider credentials, real payments, customer records or live provider calls
 are used. Ruff and strict mypy pass across 322 source files. Own CI/Sonar must
 pass before merge. Runtime `7d3bf17` passed all 1,611 Linux CI cases at 95%
 coverage, both required checks and an OK Sonar quality gate with zero unresolved
-issues. PR #60 then required a rebase onto merged PR #59 because branch protection
-requires the current base; the rebased head needs its own checks. The rebased
-checkout/provider/panel/order regression set passed all 211 cases. No Telegram
-exposure or test-host deployment is claimed.
+issues. After rebasing onto PR #59, the checkout/provider/panel/order regression
+set passed all 211 cases. Final PR #60 head `8eec164` passed all 1,639 Linux CI
+cases at 94% coverage, both required checks and an OK Sonar quality gate with zero
+unresolved issues. It merged at `c509dc2`. No Telegram exposure or test-host
+deployment is claimed.

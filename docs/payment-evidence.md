@@ -60,4 +60,5 @@ confirmation, restart, late money, owner isolation, transaction-ID reuse,
 read-time independent SQL writes, failed insert rollback, cancellation and
 direct schema-26 upgrade. All identities and provider evidence are invented.
 The current-base evidence/order/checkout/WAL/cancellation set passed all 106 cases.
+The customer and predecessor-schema regression set passed all 24 cases.
 Own exact-head CI and Sonar remain required before merge.
