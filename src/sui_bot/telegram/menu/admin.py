@@ -12,11 +12,12 @@ from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, Vie
 from sui_bot.telegram import controls
 from sui_bot.telegram.admin.home import HOME, home_screen
 from sui_bot.telegram.admin.screens import AdminScreens
-from sui_bot.telegram.content import send_text
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.form_navigation import administrative_origin
 from sui_bot.telegram.form_params import Params
 from sui_bot.telegram.menu.keyboard import MenuKeyboard
+from sui_bot.telegram.menu.receipts.models import Reason
+from sui_bot.telegram.menu.refresh import MenuRefresh
 from sui_bot.telegram.screens import Screen, ScreenButton, ScreenPublisher
 
 MENU_SETTINGS = "admin.menu"
@@ -40,9 +41,11 @@ class MenuAdmin(AdminScreens):
         keyboard: MenuKeyboard,
         publisher: ScreenPublisher,
         administrator: Callable[[int], bool],
+        refresh: MenuRefresh,
     ) -> None:
         super().__init__(publisher, administrator)
         self.copy, self.policy, self.keyboard = copy, policy, keyboard
+        self.refresh = refresh
 
     async def frame(self, *, back: bool) -> Screen:
         current = await self.policy.get()
@@ -179,11 +182,12 @@ class MenuAdmin(AdminScreens):
         elif action.name == "refresh":
             await self.restore(view, message_id)
         elif action.name == "preview":
-            await send_text(
-                self.publisher.bot,
+            await self.refresh.show(
                 view.actor_id,
                 await self.copy.content.get("menu.settings.preview.body"),
-                reply_markup=await self.keyboard.build(view.actor_id),
+                await self.keyboard.build(view.actor_id),
+                reason=Reason.EXPLICIT,
+                update_id=action.source_update_id,
             )
         else:
             raise NavigationUnavailable()

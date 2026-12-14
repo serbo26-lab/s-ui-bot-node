@@ -8,7 +8,7 @@ import pytest
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.methods import DeleteMessage, SendRichMessage
-from aiogram.types import CallbackQuery, Chat, Message, User
+from aiogram.types import CallbackQuery, Chat, Message, Update, User
 
 from sui_bot.config import TelegramSettings
 from sui_bot.content.models import Entity, RichText
@@ -145,8 +145,8 @@ async def test_handlers_authorize_each_entry_and_reject_forged_chat(presentation
         from_user=User(id=2, is_bot=False, first_name="Other"),
         text="/start",
     )
-    await handlers.start(foreign)
-    await handlers.menu(foreign)
+    await handlers.start(foreign, Update(update_id=1, message=foreign))
+    await handlers.menu(foreign, Update(update_id=2, message=foreign))
     bot.send_message.assert_not_awaited()
     answer = AsyncMock()
     query = Mock(
@@ -156,10 +156,10 @@ async def test_handlers_authorize_each_entry_and_reject_forged_chat(presentation
         data="demo:catalog",
         answer=answer,
     )
-    await handlers.callback(query)
+    await handlers.callback(query, Update(update_id=3))
     assert answer.await_count == 1
     query.from_user = User(id=1, is_bot=False, first_name="Admin")
-    await handlers.callback(query)
+    await handlers.callback(query, Update(update_id=3))
     bot.send_rich_message.assert_not_awaited()
 
 
@@ -178,8 +178,8 @@ async def test_native_handlers_dispatch_and_unknown_actions_are_inert(
         from_user=User(id=1, is_bot=False, first_name="Admin"),
         text="🛍 Купить подписку",
     )
-    await handlers.start(message)
-    await handlers.menu(message)
+    await handlers.start(message, Update(update_id=1, message=message))
+    await handlers.menu(message, Update(update_id=2, message=message))
     for action in (
         "menu",
         "catalog",
@@ -205,10 +205,10 @@ async def test_native_handlers_dispatch_and_unknown_actions_are_inert(
         data="demo:close",
         answer=AsyncMock(),
     )
-    await handlers.callback(query)
+    await handlers.callback(query, Update(update_id=3))
     bot.delete_message.assert_awaited_once_with(1, 10)
     query.data = "demo:invoice:month"
-    await handlers.callback(query)
+    await handlers.callback(query, Update(update_id=3))
     assert bot.send_rich_message.await_count >= 5
     routes = router(presenter, settings)
     assert routes.resolve_used_update_types() == ["callback_query", "message"]

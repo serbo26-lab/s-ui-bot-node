@@ -2,7 +2,7 @@
 
 from aiogram import F, Router
 from aiogram.filters import Command
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import CallbackQuery, Message, Update
 
 from sui_bot.config import TelegramSettings
 from sui_bot.prototype.presenter import MENU, Presenter
@@ -15,12 +15,12 @@ class Handlers:
     def __init__(self, presenter: Presenter, settings: TelegramSettings) -> None:
         self.presenter, self.settings = presenter, settings
 
-    async def start(self, message: Message) -> None:
+    async def start(self, message: Message, event_update: Update) -> None:
         actor = private_actor(message)
         if actor is not None and self.settings.is_administrator(actor.id):
-            await self.presenter.start(message.chat.id)
+            await self.presenter.start(message.chat.id, update_id=event_update.update_id)
 
-    async def menu(self, message: Message) -> None:
+    async def menu(self, message: Message, event_update: Update) -> None:
         actor = private_actor(message)
         if actor is None or not self.settings.is_administrator(actor.id):
             return
@@ -37,11 +37,11 @@ class Handlers:
             "admin",
         ]
         action = dict(zip(labels, actions, strict=True)).get(message.text or "", "menu")
-        await self.action(message.chat.id, action)
+        await self.action(message.chat.id, action, update_id=event_update.update_id)
 
-    async def action(self, chat_id: int, action: str) -> None:
+    async def action(self, chat_id: int, action: str, *, update_id: int | None = None) -> None:
         if action == "menu":
-            await self.presenter.menu(chat_id)
+            await self.presenter.menu(chat_id, update_id=update_id)
         elif action in {"catalog", "subscription", "month", "year"}:
             await self.presenter.card(chat_id, action)
         elif action.startswith("text:") and action[5:] in {
@@ -60,7 +60,7 @@ class Handlers:
         elif action in {"trial", "profile", "proxy", "admin"}:
             await self.presenter.simple(chat_id, "demo." + action)
 
-    async def callback(self, query: CallbackQuery) -> None:
+    async def callback(self, query: CallbackQuery, event_update: Update) -> None:
         actor = private_actor(query)
         if (
             actor is None
@@ -74,7 +74,11 @@ class Handlers:
         if action == "close":
             await self.presenter.close(query.message.chat.id, query.message.message_id)
         else:
-            await self.action(query.message.chat.id, action.removeprefix("invoice:"))
+            await self.action(
+                query.message.chat.id,
+                action.removeprefix("invoice:"),
+                update_id=event_update.update_id,
+            )
 
 
 def router(presenter: Presenter, settings: TelegramSettings) -> Router:
