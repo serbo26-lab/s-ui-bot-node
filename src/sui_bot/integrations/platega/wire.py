@@ -25,15 +25,25 @@ def _constant(value: str) -> None:
     raise ValueError("Non-finite JSON number")
 
 
-def decode_transaction(content: bytes | bytearray) -> Transaction:
+def decode_object(content: bytes | bytearray) -> dict[str, Any]:
     if len(content) > MAX_RESPONSE_BYTES:
         raise PlategaError("response_too_large")
     try:
         data = json.loads(
             content, parse_float=Decimal, parse_constant=_constant, object_pairs_hook=_object
         )
-        return _transaction(data)
+        if not isinstance(data, dict):
+            raise ValueError("A provider object is required")
+        return data
     except ValueError, KeyError, TypeError, RecursionError, ValidationError:
+        raise PlategaError("protocol_error") from None
+
+
+def decode_transaction(content: bytes | bytearray) -> Transaction:
+    data = decode_object(content)
+    try:
+        return _transaction(data)
+    except ValueError, KeyError, TypeError, ValidationError:
         raise PlategaError("protocol_error") from None
 
 

@@ -61,4 +61,6 @@ read-time independent SQL writes, failed insert rollback, cancellation and
 direct schema-26 upgrade. All identities and provider evidence are invented.
 The current-base evidence/order/checkout/WAL/cancellation set passed all 106 cases.
 The customer and predecessor-schema regression set passed all 24 cases.
-Own exact-head CI and Sonar remain required before merge.
+Final PR #61 head `28be8df` passed all 1,676 Linux CI cases at 95% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved issues.
+It merged at `206f94f`. No deployment or full commercial acceptance is claimed.
