@@ -177,6 +177,15 @@ validation and rejects oversized normalized URLs without serializer warnings.
 It sends no POST and adds no migration. Own CI/Sonar and durable issuance remain
 required; verified overall progress stays at 64%.
 
+Invoice-contract PR #62 final head `4a8b86d` passed all 1,746 Linux CI cases at
+95% coverage, both required checks and an OK Sonar quality gate with zero
+unresolved issues. It merged at `b671d07`.
+
+The next issuance branch has prepared the genuine schema-26 upgrade fixture
+through a shared order test factory. All 34 order/upgrade cases passed. Durable
+creation intent, one-send claiming, unknown-outcome recovery and actual provider
+creation remain unimplemented; no migration 28 or runtime exposure exists yet.
+
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar
 reported an OK quality gate and zero unresolved findings. One unrelated existing

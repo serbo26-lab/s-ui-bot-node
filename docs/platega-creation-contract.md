@@ -59,3 +59,7 @@ This module sends no POST, creates no intent or invoice, adds no migration and
 has no Telegram entry. Durable prepared/requested/unknown/issued state, one-send
 claiming, atomic result/reference storage and crash recovery must precede any
 live provider create call. Own exact-head CI and Sonar remain required.
+
+Final PR #62 head `4a8b86d` passed all 1,746 Linux CI cases at 95% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved issues.
+It merged at `b671d07`. No deployment or completed checkout is claimed.
