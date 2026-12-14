@@ -32,7 +32,11 @@ from tests.test_catalog_drafts import NOW, TERMS
 
 @pytest.fixture
 async def orders(tmp_path):
-    database = Database(tmp_path / "orders.sqlite")
+    return await order_setup(tmp_path / "orders.sqlite")
+
+
+async def order_setup(path):
+    database = Database(path)
     await migrations.migrate(database)
     customers = CustomerRepository(database)
     one = await customers.observe(
