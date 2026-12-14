@@ -119,8 +119,9 @@ async def test_authority_is_rechecked_after_provider_io(issuance):
             return observation(issuance)
 
     service = PaymentRecovery(issuance.orders.database, lambda actor: allowed)
+    reader = RevokingReader()
     with pytest.raises(RecoveryUnavailable):
-        await recover(issuance, service=service, reader=RevokingReader())
+        await recover(issuance, service=service, reader=reader)
     assert await count(issuance, "payment_references") == 0
     assert await observations(issuance) == []
 
@@ -234,8 +235,9 @@ async def test_failed_or_cancelled_provider_read_never_mutates_financial_state(i
                 raise asyncio.CancelledError()
             return observation(issuance, amount=True)
 
+    reader = FailingReader()
     with pytest.raises((PlategaError, asyncio.CancelledError, ValidationError)):
-        await recover(issuance, reader=FailingReader())
+        await recover(issuance, reader=reader)
     assert await count(issuance, "payment_references") == 0
     assert await count(issuance, "payment_receipts") == 0
     assert await observations(issuance) == []
