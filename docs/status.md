@@ -181,10 +181,15 @@ Invoice-contract PR #62 final head `4a8b86d` passed all 1,746 Linux CI cases at
 95% coverage, both required checks and an OK Sonar quality gate with zero
 unresolved issues. It merged at `b671d07`.
 
-The next issuance branch has prepared the genuine schema-26 upgrade fixture
-through a shared order test factory. All 34 order/upgrade cases passed. Durable
-creation intent, one-send claiming, unknown-outcome recovery and actual provider
-creation remain unimplemented; no migration 28 or runtime exposure exists yet.
+The issuance branch first prepared the genuine schema-26 upgrade fixture through
+a shared order test factory; all 34 order/upgrade cases passed. Its durable
+creation boundary then passed an initial 115-case intent/evidence/order set and
+an expanded 179-case intent/evidence/order/checkout/WAL/cancellation/customer set.
+Issuance coverage was 98.31%. All 49 issuance cases passed after splitting native
+SQL and provider orchestration into separate suites with shared fixtures.
+Migration 28 is undeployed. Own CI/Sonar, verified unknown-outcome recovery,
+actual provider POST, checkout UI and complete commercial acceptance remain
+required; verified overall progress stays at 64%.
 
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar

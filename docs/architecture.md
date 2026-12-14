@@ -60,6 +60,9 @@ observations from verified money. It shares the bounded HTTP body reader with
 the panel adapter; neither adapter releases an invoice hold or applies access.
 The [payment evidence ledger](payment-evidence.md) binds that verification to
 the checked immutable order and stores money independently from access delivery.
+The [invoice issuance boundary](invoice-issuance.md) commits a single create claim
+before provider I/O and records its result/reference together. Uncertain outcomes
+cannot return to a sendable state.
 
 ## Durable state
 
