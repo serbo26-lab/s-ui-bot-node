@@ -17,8 +17,9 @@ accepted; conflicting aliases are rejected. Missing identity is not inferred
 from successful authentication. Unknown statuses remain observations.
 
 The status observation, verified money and successful entitlement application
-are separate types and facts. This module neither changes an order nor grants
-access. It does not contain a callback HTTP server or create-payment method.
+are separate types and facts. Verification neither changes an order nor grants
+access. [Invoice creation](platega-create-transport.md) follows its own durable
+claim boundary. A callback HTTP server is still separate work.
 
 ## Buyer commission compatibility
 
@@ -47,7 +48,8 @@ require explicit reconciliation rather than an invented tolerance.
 
 Credentials are read from separate private files. HTTPS certificate verification
 is enabled; environment proxies and redirect following are disabled. One bounded
-GET has connection and total deadlines. It is not automatically retried. A
+GET has connection and total deadlines. The same bounded transport serves POST
+without implicit retries. A
 timeout, cancellation, HTTP error, malformed body or `UNKNOWN` never establishes
 terminal non-payment or authorizes another invoice.
 
