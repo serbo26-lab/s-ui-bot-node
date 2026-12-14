@@ -96,8 +96,20 @@ and mappings, verifies current group facts for publication and checks local
 source/revision again inside the write transaction. It performs no panel mutation
 and has no Telegram exposure yet. Its initial publication/binding/draft/query
 set passed 99 cases; the full catalog regression set passed all 218 cases. Ruff
-and strict mypy pass across 302 source files. Own CI/Sonar and later full
-catalog/order integration remain required; verified progress stays at 64%.
+and strict mypy pass across 302 source files. PR #56 final head `c92fd7a` passed
+all 1,446 Linux CI cases at 94% coverage, both required checks and an OK Sonar
+quality gate with zero unresolved issues. It merged at `0d58d5d`. Full catalog/
+order integration remains required; verified progress stays at 64%.
+
+The next order ledger stores immutable versioned purchased values and reserves
+one customer-wide active slot across purchase/renewal/change in the same SQL
+transaction. Identical source replay returns the original order, while changed
+terms conflict. Current new-action flags do not invalidate existing orders.
+All 130 focused order/customer/WAL/policy/publication cases passed. Ruff and
+strict mypy pass across 308 source files. Migration 26 is undeployed; checkout
+admission, payment lifecycle, hold release and entitlement application remain
+unfinished. This storage boundary has no Telegram exposure and adds no goal
+point before the complete commercial scenario is accepted.
 
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar

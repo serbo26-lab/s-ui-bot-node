@@ -1,0 +1,74 @@
+# Immutable commercial orders
+
+An order records the exact purchased conditions before an invoice is created.
+It is a commercial fact, separate from a provider transaction, money receipt,
+technical entitlement operation and notification. A later catalog change cannot
+rewrite its selected duration, price, quota, reset policy or discount.
+
+## Snapshot and identity
+
+Migration 26 adds an append-only order ledger. The versioned snapshot stores
+commercial offer/period keys and revisions, public metadata with native entities,
+independent period terms, charge before discount, discount, panel/group identity
+and reviewed group revision. An existing subscription target includes its own
+reviewed revision. Purchase can preserve a trial target; renewal/change require
+an existing target. No credentials or subscription URLs are stored here.
+
+Amounts use strict integer RUB minor units with scale two. Booleans, floats,
+numeric strings, negative amounts and values beyond SQLite storage are rejected.
+Discount cannot exceed the original charge. Purchase and renewal charge the
+selected period before discount; a tariff-change quote records its independently
+calculated charge, including an explicit free change. Provider buyer fees are
+not part of this merchant charge or silently inferred from it.
+
+Canonical JSON and its hash are stored together. Decode validates the hash and
+the corresponding indexed kind, amount and selected keys. SQL triggers prohibit
+updating or deleting the purchased order row. Provider status and application
+progress must live in their own future records, not overwrite the snapshot.
+Foreign keys preserve the customer identity and used catalog period. This is
+history retention, not permission to display another customer's order.
+
+## Global creation gate
+
+Order reservation runs under `BEGIN IMMEDIATE`. A customer-scoped source request
+key returns the original order when its complete snapshot is identical. Reusing
+that key with different values raises a conflict. The replay check precedes
+current action configuration, so disabling new sales cannot discard an already
+created obligation or turn its replay into a new order.
+
+For a new source, the current purchase/renewal/change flag is checked in that same
+transaction. The order and its one customer-wide active hold are then inserted
+together. Purchase, renewal of any subscription and tariff change share that
+hold. Parallel sources cannot reserve two active invoice slots by selecting
+different subscriptions or order kinds. Another customer has an independent
+hold. Failure or cancellation rolls back both the order and hold.
+
+The immutable order record is retained after future invoice closure or completion.
+The payment/application lifecycle must control releasing the hold, preserve late
+confirmed payments and block new creation while an unresolved application needs
+attention. This boundary intentionally exposes no generic hold-removal operation.
+Paid recovery must not depend on occupying a new invoice slot or rewriting the
+original purchased snapshot.
+
+## Admission and authorization
+
+`OrderLedger` is a storage boundary. It grants no Telegram role, subscription
+ownership, permission to charge money or verified panel availability. Its future
+checkout use case must first verify the current actor/customer binding, current
+catalog/period eligibility, hidden-offer renewal rules, fresh panel ownership and
+group facts, trial conversion and any price/discount calculation. Expected local
+revisions must be checked again inside the reservation transaction. The exposed
+transaction-local store permits those checks and reservation to commit together.
+
+The current ledger does not replace those checks with a caller-provided snapshot.
+It is not registered in Telegram handlers, connected to a payment provider or
+used to create a technical client. Existing sales previews remain synthetic.
+No live commercial scenario or completed payment is claimed by this component.
+
+## Delivery state
+
+Migration 26 is undeployed. Applied migrations 1–25 remain immutable. The focused
+order, customer, WAL, feature-policy and publication set passed 130 cases. Tests
+use invented identities, real SQLite and controlled local failures. Ruff and
+strict mypy pass across 308 source files. Own CI/Sonar remain required. Remaining
+checkout/payment/application work is recorded in status.md.

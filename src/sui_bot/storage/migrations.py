@@ -14,6 +14,7 @@ from sui_bot.features.schema import SCHEMA as FEATURE_SCHEMA
 from sui_bot.information.editing.schema import SCHEMA as INFORMATION_EDIT_SCHEMA
 from sui_bot.information.schema import SCHEMA as INFORMATION_SCHEMA
 from sui_bot.interaction.schema import SCHEMA as INPUT_SCHEMA
+from sui_bot.orders.schema import SCHEMA as ORDER_SCHEMA
 from sui_bot.storage.database import Database
 from sui_bot.storage.wal import enable_wal
 from sui_bot.support.album_schema import SCHEMA as SUPPORT_ALBUM_SCHEMA
@@ -130,6 +131,7 @@ MIGRATIONS = (
     Migration(23, INFORMATION_EDIT_SCHEMA),
     Migration(24, FEATURE_SCHEMA),
     Migration(25, MENU_RECEIPT_SCHEMA),
+    Migration(26, ORDER_SCHEMA),
 )
 
 
