@@ -230,8 +230,8 @@ async def test_sql_cannot_update_or_delete_immutable_order_values(orders):
         "UPDATE commercial_orders SET snapshot_json='{}' WHERE id=?",
         "DELETE FROM commercial_orders WHERE id=?",
     ):
-        with pytest.raises(aiosqlite.IntegrityError):
-            async with orders.database.transaction() as connection:
+        async with orders.database.transaction() as connection:
+            with pytest.raises(aiosqlite.IntegrityError):
                 await connection.execute(statement, (saved.id,))
     assert await orders.ledger.get(saved.id, orders.customer) == saved
 
@@ -242,8 +242,8 @@ async def test_used_period_and_customer_cannot_be_deleted(orders):
         ("DELETE FROM catalog_periods WHERE offer_key=?", ("example",)),
         ("DELETE FROM customers WHERE customer_ref=?", (orders.customer,)),
     ):
-        with pytest.raises(aiosqlite.IntegrityError):
-            async with orders.database.transaction() as connection:
+        async with orders.database.transaction() as connection:
+            with pytest.raises(aiosqlite.IntegrityError):
                 await connection.execute(statement, args)
 
 
@@ -324,8 +324,9 @@ def test_discount_cannot_exceed_the_charge_and_free_change_is_explicit():
     ],
 )
 def test_snapshot_rejects_missing_target_revision_and_unexplained_purchase_price(changes):
+    value = {**snapshot().model_dump(), **changes}
     with pytest.raises(ValidationError):
-        OrderSnapshot.model_validate({**snapshot().model_dump(), **changes})
+        OrderSnapshot.model_validate(value)
 
 
 async def test_schema25_upgrade_preserves_customer_policy_and_empty_ledger(tmp_path, monkeypatch):
