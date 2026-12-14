@@ -105,11 +105,22 @@ The next order ledger stores immutable versioned purchased values and reserves
 one customer-wide active slot across purchase/renewal/change in the same SQL
 transaction. Identical source replay returns the original order, while changed
 terms conflict. Current new-action flags do not invalidate existing orders.
-All 130 focused order/customer/WAL/policy/publication cases passed. Ruff and
-strict mypy pass across 308 source files. Migration 26 is undeployed; checkout
+All 130 focused order/customer/WAL/policy/publication cases passed. PR #57
+final head `6f832cb` passed all 1,479 Linux CI cases at 94% coverage, both required
+checks and an OK Sonar quality gate with zero unresolved issues. It merged at
+`c920d49`. Ruff and strict mypy passed across 308 source files. Migration 26 is
+undeployed; checkout
 admission, payment lifecycle, hold release and entitlement application remain
 unfinished. This storage boundary has no Telegram exposure and adds no goal
 point before the complete commercial scenario is accepted.
+
+The next pure change-price module selects nearest source/target periods
+independently, compares exact daily rates and prorates the exact remaining time.
+It retains whole-ruble HALF_UP and the one-ruble positive minimum, while a
+downgrade is distinct from a free change. All 52 focused pricing/order cases
+passed. A private 1,200-case synthetic comparison matched the legacy pure price
+selection/direction/charge without importing legacy code into the repository.
+Own CI/Sonar and qualified checkout/application integration remain required.
 
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar
