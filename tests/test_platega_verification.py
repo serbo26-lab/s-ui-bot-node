@@ -226,8 +226,9 @@ def test_response_budget_is_enforced_before_parsing():
 
 def test_nested_duplicate_fields_are_also_rejected(wire):
     content = json.dumps(wire).replace('"amount": 100', '"amount": 100, "amount": 100')
+    encoded = content.encode()
     with pytest.raises(PlategaError, match="protocol_error"):
-        decode_transaction(content.encode())
+        decode_transaction(encoded)
 
 
 def test_unchecked_local_model_updates_cannot_bypass_validation(expected, wire):
