@@ -1688,3 +1688,27 @@ credential rotation, partial startup and cancellation. The composed HTTP-to-mone
 case uses synthetic provider responses. See payment-runtime.md. Own exact-head
 CI/Sonar and complete commercial/runtime acceptance remain required; progress
 stays at 64%.
+
+## 2026-12-14: payment runtime delivery and native acceptance
+
+PR #70 final head `1443494` passed all 2,160 Linux CI cases at 95% coverage, both
+required checks and an OK Sonar gate with zero unresolved findings. It merged at
+`cbc0dea`. The dedicated test service runs reviewed application revision
+`1443494`, schema 32, with payment configuration absent. Migrations 1–32 are now
+applied and immutable.
+
+A new protected online schema-25 snapshot preceded deployment. All 48 earlier
+tables and migration checksums survived; configuration was preserved except the
+release-specific content path. No default-off HTTP listener opened. The panel
+process/binary were unchanged. The installed Linux wheel then passed isolated
+HTTP-to-money composition with a duplicate during GET, two completed generations,
+two independent reads and exactly one receipt. Hold preservation, owned shutdown
+and temporary-data removal were verified. Only synthetic provider responses were
+used; the dedicated Telegram identity was checked. Production was untouched.
+
+The private history-cleanup candidate was refreshed against the application
+baseline: 269 revisions and 142 refs, protected working trees unchanged,
+known-private-value scan and object verification passed. An original bundle and
+unpublished publication plan were verified. Remote history, pull refs and caches
+have not been purged. Complete financial, panel, UI and migration acceptance
+remain open; progress stays at 64%.

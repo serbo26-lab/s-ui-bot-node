@@ -27,17 +27,17 @@ and merged code do not count as complete commercial or runtime acceptance.
 
 ## Verified runtime
 
-The last accepted dedicated test runtime is revision `558a242`, schema 25. Earlier FAQ, support,
+The accepted dedicated test runtime is revision `1443494`, schema 32. Earlier FAQ, support,
 welcome, catalog draft/period, information/link and menu rehearsals are recorded
 in their feature documents. They include actual Telegram API/Desktop actions,
 confirmation-only changes, service restarts, saved receipts and restoration of
 the original test settings and copy. Previous rehearsal fixtures are finished;
 they must not be reseeded or restored as if still pending.
 
-Migrations 1–25 have been applied and are immutable. Migrations 26–32 remain
-undeployed; existing definitions are also retained, with future
-changes added as new migrations. The optional payment adapter has an explicit
-prototype entry point but has not been deployed or enabled on the test host.
+Migrations 1–32 have been applied and are immutable. Future changes append new
+migrations. A guarded online schema-25 snapshot preceded the direct upgrade;
+all 48 earlier tables and migration checksums were preserved. The optional
+payment adapter is installed but disabled in the test service configuration.
 The installed panel and production service have not been changed by this work.
 
 Runtime initialization and deployment remain explicit. Importing modules does
@@ -86,6 +86,7 @@ verified on each final head before the following bot PRs merged.
 | #67 | Current status and preserved implementation history | `cafeb05` | `2187ae1` | 1,927 | 95% |
 | #68 | Durable authenticated callback intake | `cd770a2` | `fae277b` | 2,022 | 95% |
 | #69 | Independent fenced provider reconciliation | `7266fe7` | `21c6bb0` | 2,075 | 95% |
+| #70 | Explicit bounded HTTP and worker lifecycle | `1443494` | `cbc0dea` | 2,160 | 95% |
 
 The focused 19-case read suite passed after the final test-assertion clarification.
 The earlier combined read/order/recovery/evidence set passed 122 cases. Final
@@ -115,17 +116,23 @@ generations remain pending. The initial 82 predecessor regressions, 30 new core
 scenarios and combined 99 read/recovery/race/HTTP/upgrade/evidence cases passed.
 The expanded 212-case regression passed at 97% component statement/branch
 coverage, with 100% queue, frozen-attempt and common financial-read coverage.
-Migration 32 is undeployed. PR #69 passed its own exact-head CI/Sonar and merged.
+PR #69 passed its own exact-head CI/Sonar and merged.
 No live payment or panel command is enabled. Verified progress remains 64%
 until complete commercial acceptance.
 
-The optional payment-runtime candidate adds bounded local callback HTTP,
+The optional payment runtime adds bounded local callback HTTP,
 sequential background reconciliation and explicit resource ownership after the
 prototype identity/webhook guards. Missing payment settings keep it disabled.
 The 155-case local adapter, lifecycle, configuration, client and database set
-passed at 98% combined runtime/database coverage. No migration definition changed,
-and no deployment or live provider call occurred. Full CI/Sonar and runtime
-acceptance remain required. See [payment-runtime.md](payment-runtime.md).
+passed at 98% combined runtime/database coverage. PR #70 passed all 2,160 Linux
+CI cases at 95% coverage and exact-head Sonar with zero unresolved findings.
+The direct test-host upgrade preserved configuration and left the panel process
+and binary unchanged. Default-off startup opened no callback port. A separate
+synthetic SQL/local-TCP exercise on the installed Linux release retained a
+duplicate during provider GET, completed both generations with two independent
+reads and one receipt, preserved the hold and closed all resources. Provider
+responses were synthetic; no real collection or panel command occurred. See
+[payment-runtime.md](payment-runtime.md).
 
 ## Panel dependency
 
@@ -146,9 +153,9 @@ saves. See [panel-contract.md](panel-contract.md).
 
 ## Remaining work
 
-1. Complete runtime acceptance of authenticated callback HTTP and independent
-   reconciliation, including restart, duplicate/out-of-order notifications,
-   unknown-create recovery and default-off deployment checks.
+1. Complete upstream TLS/provider callback registration and process-restart
+   acceptance of enabled reconciliation in an authorized test integration.
+   Default-off upgrade and isolated native HTTP-to-money composition are verified.
 2. Complete terminal-unpaid closure, late confirmations, commercial hold release,
    serialized entitlement application, reversals and referrals. Every effect
    must retain purchased terms and a stable operation identity.

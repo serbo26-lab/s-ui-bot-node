@@ -11,12 +11,14 @@ The current tracked material passes that guard. This is separate from historical
 Git objects: correcting the current tree does not remove a value from an old
 commit or an earlier pull-request diff.
 
-A refreshed private mirror candidate at the PR #46 baseline was prepared and
-checked across 178 source/rewrite revisions and 93 fetched refs. The already
-sanitized current reference trees were unchanged, and the rewritten reachable
-history passed the known-private-value check and Git object verification.
-The candidate was not published. Private replacement literals, original refs,
-rewritten objects and the detailed manifest remain outside this repository.
+A refreshed private mirror candidate at the PR #70 application baseline was
+checked across 269 source/rewrite revisions and 142 fetched refs. The protected
+current main, runtime, support and privacy-fix trees were unchanged. Archived
+branch heads containing old private data are rewritten as part of cleanup. The
+rewritten reachable history passed the known-private-value scan and Git object
+verification. A separate original-history bundle was verified before preparing
+the publication plan. The candidate was not published. Replacement literals,
+original refs, rewritten objects and detailed manifests remain outside Git.
 
 Publishing rewritten protected history needs a coordinated repository operation
 and explicit approval. It changes commit IDs and requires branches/checkouts to
