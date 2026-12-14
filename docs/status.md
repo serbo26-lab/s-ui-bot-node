@@ -34,8 +34,8 @@ confirmation-only changes, service restarts, saved receipts and restoration of
 the original test settings and copy. Previous rehearsal fixtures are finished;
 they must not be reseeded or restored as if still pending.
 
-Migrations 1–25 have been applied and are immutable. Migrations 26–30 are merged
-but undeployed; their published definitions are also retained, with future
+Migrations 1–25 have been applied and are immutable. Migrations 26–31 remain
+undeployed; existing definitions are also retained, with future
 changes added as new migrations. Later commercial components have no runtime entry point yet.
 The installed panel and production service have not been changed by this work.
 
@@ -82,11 +82,23 @@ verified on each final head before the following bot PRs merged.
 | #64 | Real create transport and advisory expiry | `5d54eb8` | `8681eaf` | 1,856 | 95% |
 | #65 | Verified existing-transaction recovery | `15793ad` | `2869bbf` | 1,908 | 95% |
 | #66 | Consistent owner-scoped financial reads | `7399429` | `987ace2` | 1,927 | 95% |
+| #67 | Current status and preserved implementation history | `cafeb05` | `2187ae1` | 1,927 | 95% |
 
 The focused 19-case read suite passed after the final test-assertion clarification.
 The earlier combined read/order/recovery/evidence set passed 122 cases. Final
 head `7399429` subsequently passed its own exact-head full CI and Sonar before
 merge. New runtime commercial acceptance remains pending.
+
+The durable callback-intake boundary authenticates before decoding, saves
+normalized immutable events and atomically requests independent reconciliation.
+Repeated delivery preserves the event but advances the requested generation;
+completion of an old read leaves a newer request pending. Subscription-status
+subjects are not payment transactions. All 225 expanded local callback/failure/
+upgrade/recovery/read/startup cases passed at 98% component coverage; decoder and
+codec reached 100%. Migration 31 is not deployed. No endpoint,
+worker, provider request or financial application is enabled by this component.
+Exact-head CI/Sonar are required for every PR; complete commercial acceptance remains pending;
+verified progress stays at 64%.
 
 ## Panel dependency
 

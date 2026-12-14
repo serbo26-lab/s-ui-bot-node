@@ -1638,3 +1638,15 @@ coverage. It remains open and is not authorized for an implicit merge or
 deployment. Complete customer reads and paid operations still require their
 own ownership and atomic operation implementation. This proposal alone does
 not increase verified progress.
+
+## 2026-12-14: durable callback intake candidate
+
+Following merged financial reads and documentation PRs #66–67, the callback
+candidate adds authenticated normalized events and versioned independent
+reconciliation signals. Equivalent re-delivery requests a fresh read without
+duplicating history or money. The component has no HTTP endpoint, worker,
+financial application or runtime deployment. Migration 31 appends storage;
+existing migrations 1–30 remain unchanged. The initial 160-case set and expanded
+225-case native SQL/protocol/failure/upgrade/recovery/read/startup set passed,
+with 98% component coverage and 100% decoder/codec coverage. Own CI/Sonar and
+complete commercial acceptance remain required. See platega-callback-inbox.md.
