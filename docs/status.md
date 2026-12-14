@@ -85,8 +85,19 @@ and restoration. An actual welcome input deferred a controlled policy change
 across worker cycles; cancellation delivered it once without changing the
 published welcome. Original policy and input state were restored, and Back
 returned to the original administrative home. The panel process and binary were
-unchanged. Applied migrations 1–25 are now immutable. Final documentation checks
-and PR #55 merge remain required; the remaining goal scope is unchanged.
+unchanged. Applied migrations 1–25 are now immutable. Final documentation head
+`cd9d304` passed its own 1,420 Linux CI cases at 94% coverage, both required checks
+and an OK Sonar quality gate with zero unresolved issues. PR #55 merged at
+`8e17822`; the remaining goal scope is unchanged.
+
+The next local catalog publication boundary shares the existing offer decoder
+and selected-group validator. A confirmed hidden/published target retains terms
+and mappings, verifies current group facts for publication and checks local
+source/revision again inside the write transaction. It performs no panel mutation
+and has no Telegram exposure yet. Its initial publication/binding/draft/query
+set passed 99 cases; the full catalog regression set passed all 218 cases. Ruff
+and strict mypy pass across 302 source files. Own CI/Sonar and later full
+catalog/order integration remain required; verified progress stays at 64%.
 
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar

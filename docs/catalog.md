@@ -1,7 +1,7 @@
 # Commercial catalog
 
 Status: hidden-draft storage, metadata and independent period editing are
-merged and accepted on the dedicated Telegram bot. Applied schemas 1–19 are
+merged and accepted on the dedicated Telegram bot. Applied schemas 1–25 are
 immutable. Publication, real group selection and commercial subscription
 operations remain unfinished.
 
@@ -114,3 +114,9 @@ The next binding use case is described in
 read-port confirmation are local domain work only; an installed scoped panel
 API and actual Telegram selection are still required. Confirming a draft's
 commercial mapping never changes technical clients or publishes it.
+
+The next local publication boundary is described in
+[catalog-publication.md](catalog-publication.md). It shares offer decoding and
+selected-group verification with the existing draft/binding features. Visibility
+changes preserve independent terms and mappings; they do not enable checkout or
+technical entitlement operations ahead of their verified application boundaries.

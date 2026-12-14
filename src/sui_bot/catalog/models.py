@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -27,7 +28,7 @@ class CatalogConflict(RuntimeError):
 
 class CatalogUnavailable(RuntimeError):
     def __init__(self) -> None:
-        super().__init__("Catalog draft is unavailable")
+        super().__init__("Catalog offer is unavailable")
 
 
 class Value(BaseModel):
@@ -73,8 +74,14 @@ class Period:
     revision: int
 
 
+class SaleState(StrEnum):
+    DRAFT = "draft"
+    HIDDEN = "hidden"
+    PUBLISHED = "published"
+
+
 @dataclass(frozen=True)
-class Draft:
+class Offer:
     key: str
     metadata: OfferMetadata
     revision: int
@@ -82,3 +89,4 @@ class Draft:
     periods: tuple[Period, ...]
     created_at: datetime
     updated_at: datetime
+    state: SaleState

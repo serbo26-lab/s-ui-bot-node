@@ -16,6 +16,7 @@ from sui_bot.catalog.binding.models import (
     GroupReader,
     GroupUnavailable,
 )
+from sui_bot.catalog.group_facts import verified_group
 from sui_bot.identifiers import positive
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.models import AccessProfile, Reference
@@ -55,26 +56,7 @@ class GroupBindings:
         )
 
     async def read_group(self, profile_id: str) -> AccessProfile:
-        if self.reader is None or self.panel_id is None:
-            raise GroupUnavailable()
-        identifier = REFERENCE.validate_python(profile_id)
-        capabilities = await self.reader.capabilities()
-        if capabilities.panel_id != self.panel_id:
-            raise GroupUnavailable()
-        capabilities.require_read("access_profiles.get")
-        value = await self.reader.access_profile(identifier)
-        if (
-            value.id != identifier
-            or not value.enabled
-            or value.locations.availability != "available"
-            or value.ip_limit.mode == "unavailable"
-        ):
-            raise GroupUnavailable()
-        try:
-            positive(value.revision)
-        except ValueError:
-            raise GroupUnavailable() from None
-        return value
+        return await verified_group(self.reader, self.panel_id, profile_id)
 
     async def get(self, form_id: str, actor_id: int) -> BindingForm:
         return await self.sessions.get(form_id, actor_id, now=self.clock())
