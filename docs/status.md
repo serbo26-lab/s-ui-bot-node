@@ -154,6 +154,13 @@ required checks and an OK Sonar quality gate with zero unresolved issues. PR #60
 requires current-base checks after rebasing onto merged PR #59; no merge or
 deployment is claimed for its rebased head yet.
 
+The next durable payment-evidence ledger passed an initial 181-case local native
+SQL/order/provider set and a final 70-case SQL/order set including two corruption
+cases. It preserves one immutable provider reference and one verified money
+record per order, without releasing its hold or applying access. Migration 27
+is undeployed. Own CI/Sonar, creation/reconciliation lifecycle and complete
+commercial acceptance remain required; verified progress stays at 64%.
+
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar
 reported an OK quality gate and zero unresolved findings. One unrelated existing

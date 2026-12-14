@@ -1,0 +1,37 @@
+"""A bound invoice and one immutable verified receipt do not imply applied access."""
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Protocol
+from uuid import UUID
+
+from sui_bot.integrations.platega.models import ExpectedPayment, Transaction, VerifiedPayment
+
+
+class PaymentUnavailable(RuntimeError):
+    def __init__(self) -> None:
+        super().__init__("The order payment is unavailable")
+
+
+class PaymentReferenceConflict(RuntimeError):
+    def __init__(self) -> None:
+        super().__init__("The order or transaction already has another payment reference")
+
+
+class PaymentReader(Protocol):
+    async def transaction(self, transaction_id: UUID) -> Transaction: ...
+
+
+@dataclass(frozen=True)
+class PaymentReference:
+    order_id: str = field(repr=False)
+    customer_ref: str = field(repr=False)
+    expected: ExpectedPayment = field(repr=False)
+    created_at: datetime
+
+
+@dataclass(frozen=True)
+class PaymentReceipt:
+    reference: PaymentReference = field(repr=False)
+    evidence: VerifiedPayment = field(repr=False)
+    verified_at: datetime
