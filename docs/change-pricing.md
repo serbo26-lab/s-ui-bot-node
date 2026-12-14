@@ -45,5 +45,7 @@ calculation for 1,200 invented whole-second/whole-ruble combinations. Direction,
 both selected period keys and allowed charge amounts matched. Legacy source was
 not copied into the repository and no network/production call was involved.
 
-Own CI/Sonar and integration with current catalog/ownership admission remain
-required. No production tariff change, invoice or entitlement is enabled here.
+PR #58 final head `23ea7cf` passed all 1,498 Linux CI cases at 94% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved issues.
+It merged at `2d7826b`. Integration with current catalog/ownership admission
+remains required. No production tariff change, invoice or entitlement is enabled.

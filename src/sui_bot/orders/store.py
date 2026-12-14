@@ -49,6 +49,23 @@ async def active(connection: aiosqlite.Connection, customer_ref: str) -> Order |
     return decode(row) if row is not None else None
 
 
+async def replay(
+    connection: aiosqlite.Connection, customer_ref: str, request_key: str, snapshot: OrderSnapshot
+) -> Order | None:
+    customer = CUSTOMER.validate_python(customer_ref)
+    request = REQUEST.validate_python(request_key)
+    async with connection.execute(
+        "SELECT * FROM commercial_orders WHERE customer_ref=? AND request_key=?",
+        (customer, request),
+    ) as cursor:
+        row = await cursor.fetchone()
+    if row is None:
+        return None
+    if row["snapshot_hash"] != encode(snapshot)[1]:
+        raise OrderConflict()
+    return decode(row)
+
+
 async def reserve(
     connection: aiosqlite.Connection,
     customer_ref: str,
@@ -62,15 +79,9 @@ async def reserve(
     encoded, fingerprint = encode(snapshot)
     purchased = OrderSnapshot.model_validate_json(encoded)
     await require_customer(connection, customer)
-    async with connection.execute(
-        "SELECT * FROM commercial_orders WHERE customer_ref=? AND request_key=?",
-        (customer, request),
-    ) as cursor:
-        replay = await cursor.fetchone()
-    if replay is not None:
-        if replay["snapshot_hash"] != fingerprint:
-            raise OrderConflict()
-        return decode(replay)
+    existing = await replay(connection, customer, request, purchased)
+    if existing is not None:
+        return existing
     if not (await features.snapshot(connection)).enabled(ACTION[purchased.kind]):
         raise OrderDisabled()
     pending = await active(connection, customer)
