@@ -28,11 +28,23 @@ unchecked copy first; invalid values cannot escape through serializer warnings.
 ## Response values
 
 `CreatedInvoice` records the generated transaction UUID, protected checkout URL,
-provider status and documented duration. The provider prose names `redirect`
+provider status and optional advisory duration. The provider prose names `redirect`
 while its example uses `url`; either is accepted, but conflicting aliases fail.
 The response uses the same bounded, lossless, duplicate-rejecting JSON decoder
-as transaction status. Missing or malformed success data is an unknown create
-outcome, never a reason to create a replacement automatically.
+as transaction status. Missing or malformed critical success data is an unknown
+create outcome, never a reason to create a replacement automatically.
+
+The [provider response schema](https://docs.platega.com/createtransactionresponse-13226218d0)
+describes `expiresIn` as a string without prescribing a format. Common ASCII
+hours/minutes/seconds and .NET day/fraction forms provide an approximate duration.
+Missing, unfamiliar or invalid advisory duration becomes unavailable, not an
+invented deadline or a discarded transaction. It never authorizes local closure
+or a second invoice. A verified provider status is required for those decisions.
+
+UUIDs normalize before comparison and storage. Optional response merchant claims
+are checked against the configured account when available; conflicting claims
+are rejected. This does not replace the mandatory merchant check on a financial
+transaction read or weaken the exact callback secret.
 
 The checkout address is taken from each response, without a hardcoded payment
 form domain. Shared HTTPS authority validation serves the panel root, provider
@@ -52,13 +64,14 @@ All 255 local creation, status-verification, transport, panel-adapter and native
 payment-evidence cases passed. Tests first reproduced oversized normalized URLs
 and warnings from unchecked model serialization; both now reject safely. Ruff,
 strict mypy across 329 source files and repository-data checks pass.
-The subsequent ASCII-duration refinement passed all 70 creation-contract cases,
-including rejection of Unicode decimal digits in provider durations.
+The earlier ASCII-duration refinement passed all 70 creation-contract cases.
+Its assumption that unfamiliar duration must invalidate the entire invoice was
+later corrected: unsupported duration is advisory data with unknown availability.
 
-This module sends no POST, creates no intent or invoice, adds no migration and
-has no Telegram entry. Durable prepared/requested/unknown/issued state, one-send
-claiming, atomic result/reference storage and crash recovery must precede any
-live provider create call. Own exact-head CI and Sonar remain required.
+The contract module performs no I/O. The [HTTP create adapter](platega-create-transport.md)
+is used through [durable invoice issuance](invoice-issuance.md), not a direct
+Telegram call. Live checkout, verified unknown-outcome recovery and entitlement
+application remain required.
 
 Final PR #62 head `4a8b86d` passed all 1,746 Linux CI cases at 95% coverage,
 both required checks and an OK Sonar quality gate with zero unresolved issues.

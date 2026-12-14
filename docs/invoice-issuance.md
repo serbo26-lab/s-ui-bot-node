@@ -73,10 +73,11 @@ customer/order correspondence. Request version 1 is explicit; a future request
 format change must preserve a reader for previously stored versions rather than
 silently regenerate their bodies.
 
-The creator is a controlled port in the current tests. No provider POST, Telegram
-entry or runtime integration is included. Migration 28 is undeployed, alongside
-26 and 27; applied migrations 1–25 remain immutable. Full checkout, verified
-unknown-outcome recovery and live scoped-panel acceptance remain required.
+The creator is a controlled port. Its [HTTP adapter](platega-create-transport.md)
+is now tested with native SQLite, without real provider requests or Telegram
+runtime integration. Migrations 26–29 remain undeployed; applied migrations 1–25
+are immutable. Full checkout, verified unknown-outcome recovery and live
+scoped-panel acceptance remain required.
 
 The initial intent/evidence/order set passed 115 local cases. The expanded
 intent/evidence/order/checkout/WAL/cancellation/customer set passed all 179 cases,
@@ -85,3 +86,7 @@ SQL invariants and provider orchestration into two suites sharing one fixture,
 all 49 issuance cases passed again. Ruff, strict mypy across 336 source files and
 the repository-data guard pass. These are native SQLite and controlled-port
 checks with invented data; own exact-head CI and Sonar are still required.
+
+Final PR #63 head `57dede1` passed all 1,795 Linux CI cases at 95% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved issues.
+It merged at `df5ef6c`. No live commercial acceptance is claimed.

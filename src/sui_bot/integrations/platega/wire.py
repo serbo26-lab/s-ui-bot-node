@@ -3,11 +3,12 @@
 import json
 from decimal import Decimal
 from typing import Any
+from uuid import UUID
 
 from pydantic import ValidationError
 
 from sui_bot.integrations.platega.errors import PlategaError
-from sui_bot.integrations.platega.models import Transaction
+from sui_bot.integrations.platega.models import Transaction, identifier
 
 MAX_RESPONSE_BYTES = 64 * 1024
 
@@ -23,6 +24,13 @@ def _object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 
 def _constant(value: str) -> None:
     raise ValueError("Non-finite JSON number")
+
+
+def merchant_identity(data: dict[str, Any]) -> UUID:
+    merchant = identifier(data["merchantId"] if "merchantId" in data else data["mechantId"])
+    if "merchantId" in data and "mechantId" in data and merchant != identifier(data["mechantId"]):
+        raise ValueError("Ambiguous merchant identity")
+    return merchant
 
 
 def decode_object(content: bytes | bytearray) -> dict[str, Any]:
@@ -50,9 +58,7 @@ def decode_transaction(content: bytes | bytearray) -> Transaction:
 def _transaction(data: Any) -> Transaction:
     if not isinstance(data, dict) or not isinstance(data.get("paymentDetails"), dict):
         raise ValueError("A transaction with payment details is required")
-    merchant = data["merchantId"] if "merchantId" in data else data["mechantId"]
-    if "merchantId" in data and "mechantId" in data and merchant != data["mechantId"]:
-        raise ValueError("Ambiguous merchant identity")
+    merchant = merchant_identity(data)
     details = data["paymentDetails"]
     return Transaction(
         id=data["id"],

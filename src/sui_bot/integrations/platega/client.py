@@ -1,13 +1,16 @@
-"""One bounded authenticated GET; failures never become proof of non-payment."""
+"""Bounded authenticated provider transport without implicit retries or redirects."""
 
 import asyncio
 import hmac
 from types import TracebackType
+from typing import Literal
 from uuid import UUID
 
 import httpx
+from pydantic import ValidationError
 
 from sui_bot.integrations.http import ResponseTooLarge, response_bytes
+from sui_bot.integrations.platega.creation import CreatedInvoice, CreateRequest, decode_invoice
 from sui_bot.integrations.platega.errors import PlategaError
 from sui_bot.integrations.platega.models import Transaction, identifier
 from sui_bot.integrations.platega.settings import Credentials, PlategaSettings
@@ -24,9 +27,12 @@ def authenticate_callback(
         or not secret_header.isascii()
     ):
         return False
-    merchant_ok = hmac.compare_digest(
-        merchant_header.encode(), str(credentials.merchant_id).encode()
-    )
+    try:
+        merchant = identifier(merchant_header)
+    except ValueError:
+        merchant_ok = False
+    else:
+        merchant_ok = hmac.compare_digest(merchant.bytes, credentials.merchant_id.bytes)
     secret_ok = hmac.compare_digest(
         secret_header.encode(), credentials.secret.get_secret_value().encode()
     )
@@ -73,20 +79,43 @@ class PlategaClient:
 
     async def transaction(self, transaction_id: UUID | str) -> Transaction:
         requested = identifier(transaction_id)
+        result = decode_transaction(await self._request("GET", f"transaction/{requested}"))
+        if result.id != requested:
+            raise PlategaError("transaction_mismatch")
+        if result.merchant_id != self._merchant_id:
+            raise PlategaError("merchant_mismatch")
+        return result
+
+    async def create(self, request: CreateRequest, *, content: bytes) -> CreatedInvoice:
+        try:
+            value = CreateRequest.model_validate(request)
+        except ValidationError:
+            raise PlategaError("request_invalid") from None
+        if value.merchant_id != self._merchant_id:
+            raise PlategaError("merchant_mismatch")
+        if not isinstance(content, bytes) or content != value.content():
+            raise PlategaError("request_mismatch")
+        result = await self._request("POST", "v2/transaction/process", content=content)
+        return decode_invoice(result, expected_merchant=self._merchant_id)
+
+    async def _request(
+        self, method: Literal["GET", "POST"], path: str, *, content: bytes | None = None
+    ) -> bytearray:
         try:
             async with (
                 asyncio.timeout(self.settings.timeout_seconds),
-                self._http.stream("GET", f"transaction/{requested}") as response,
+                self._http.stream(
+                    method,
+                    path,
+                    content=content,
+                    headers={"Content-Type": "application/json"} if content is not None else {},
+                ) as response,
             ):
-                content = await response_bytes(response, limit=MAX_RESPONSE_BYTES)
-                if response.status_code != 200:
+                body = await response_bytes(response, limit=MAX_RESPONSE_BYTES)
+                success = response.status_code == 200 if method == "GET" else response.is_success
+                if not success:
                     raise PlategaError("unexpected_response", status=response.status_code)
-                result = decode_transaction(content)
-                if result.id != requested:
-                    raise PlategaError("transaction_mismatch")
-                if result.merchant_id != self._merchant_id:
-                    raise PlategaError("merchant_mismatch")
-                return result
+                return body
         except ResponseTooLarge as error:
             raise PlategaError("response_too_large", status=error.status) from None
         except TimeoutError, httpx.TransportError:

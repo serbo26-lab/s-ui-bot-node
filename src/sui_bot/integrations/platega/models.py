@@ -19,7 +19,7 @@ def identifier(value: Any) -> UUID:
     if not isinstance(value, str) or len(value) != 36:
         raise ValueError("A canonical transaction or merchant UUID is required")
     parsed = UUID(value)
-    if str(parsed) != value:
+    if str(parsed) != value.lower():
         raise ValueError("A canonical transaction or merchant UUID is required")
     return parsed
 

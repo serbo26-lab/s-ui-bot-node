@@ -204,6 +204,8 @@ def test_credential_representation_is_safe(settings):
     "merchant,secret,valid",
     [
         (MERCHANT, SECRET, True),
+        (MERCHANT.upper(), SECRET, True),
+        (MERCHANT, SECRET.upper(), False),
         (MERCHANT, "wrong", False),
         ("other", SECRET, False),
         ("", "", False),
@@ -213,7 +215,7 @@ def test_credential_representation_is_safe(settings):
         (MERCHANT, "\ud800", False),
     ],
 )
-def test_callbacks_require_both_exact_credentials(settings, merchant, secret, valid):
+def test_callbacks_require_same_merchant_and_exact_secret(settings, merchant, secret, valid):
     assert authenticate_callback(settings.credentials(), merchant, secret) is valid
 
 

@@ -171,7 +171,7 @@ def test_invalid_money_is_a_redacted_protocol_error(wire, amount):
     "change",
     [
         {"id": "../../other"},
-        {"id": "Aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeee1"},
+        {"id": "aaaaaaa-abbbb-4ccc-8ddd-eeeeeeeeeee1"},
         {"mechantId": None},
         {"merchantId": OTHER},
         {"payload": ""},
@@ -197,6 +197,14 @@ def test_documented_merchant_typo_and_corrected_alias_are_both_unambiguous(wire)
     wire["mechantId"] = MERCHANT
     both = observation(wire)
     assert legacy == corrected == both
+
+
+def test_uuid_case_normalizes_before_identity_and_merchant_alias_checks(expected, wire):
+    wire["id"] = TRANSACTION.upper()
+    wire["merchantId"] = MERCHANT.upper()
+    proof = verify_payment(expected, observation(wire))
+    assert str(proof.transaction_id) == TRANSACTION
+    assert str(proof.merchant_id) == MERCHANT
 
 
 @pytest.mark.parametrize(

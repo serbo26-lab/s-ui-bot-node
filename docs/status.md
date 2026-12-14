@@ -191,6 +191,19 @@ Migration 28 is undeployed. Own CI/Sonar, verified unknown-outcome recovery,
 actual provider POST, checkout UI and complete commercial acceptance remain
 required; verified overall progress stays at 64%.
 
+Final issuance PR #63 head `57dede1` passed all 1,795 Linux CI cases at 95%
+coverage, both required checks and an OK Sonar quality gate with zero unresolved
+issues. It merged at `df5ef6c`.
+
+The next HTTP creator adapter passed a composed 421-case contract, verification,
+transport, native issuance, evidence, order, checkout, customer/startup and
+migration set. Provider/issuance coverage was 99.35%. It sends frozen bytes only
+through the durable claim boundary and retains valid invoice identity when
+advisory expiry is unavailable. Migration 29 preserves previous phases and money
+and rolls back an interrupted table replacement. All migrations 1–28 remain
+unchanged. No real provider request, runtime exposure or deployment occurred.
+Own CI/Sonar and complete commercial acceptance remain required; progress is 64%.
+
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar
 reported an OK quality gate and zero unresolved findings. One unrelated existing
