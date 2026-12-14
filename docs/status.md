@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated: 2026-12-13. Goal remains active. No sub-agents are used.
+Updated: 2026-12-14. Goal remains active. No sub-agents are used.
 
 Progress is measured against these weighted deliverables. Partial credit is
 reported only with the completed evidence below; it does not mean a feature is
@@ -15,7 +15,7 @@ ready for production.
 | Live Telegram prototype and recorded acceptance | 15% | API/Desktop/restart verified in PR #2; mobile and display variants pending |
 | Customer/catalog/subscription scenarios | 10% | 3 points: customer identity, draft metadata and independent period editing verified; publication, subscription and customer sales flows pending |
 | Payment, entitlement and referral scenarios | 15% | Blocked by panel contract implementation |
-| Support, content and administrative scenarios | 10% | 8 points: SQL FAQ management, core support, notices, input cleanup, welcome editing and information/link management verified; remaining administration and broader acceptance pending |
+| Support, content and administrative scenarios | 10% | 9 points: SQL FAQ management, core support, notices, input cleanup, welcome editing, information/link management and confirmed menu administration with durable refresh verified; remaining administration and broader acceptance pending |
 | Migration rehearsal and complete test-host acceptance | 10% | Not started |
 
 Verified discovery: the bot repository starts at `fc1bed6`, the panel reference
@@ -30,12 +30,12 @@ polling ownership before deploying; never discard pending updates implicitly.
 
 Information/link management has passed its domain, composed adapter, CI/Sonar and
 dedicated Telegram Desktop acceptance. It adds one support/content/admin point,
-bringing overall verified progress to 63%. That acceptance used `b092c2a`; the
-current dedicated test runtime is the menu adapter `bb4a982`.
+bringing overall verified progress to 63%. That acceptance used `b092c2a`.
+Confirmed menu administration and durable refresh now add one administrative
+point, bringing verified progress to 64%. The dedicated test runtime is `558a242`.
 PR #51 final documentation head `2db0cbf` passed both required checks and an OK
 Sonar quality gate with zero unresolved issues; it merged at `ce81c24`.
-Automatic menu refresh, other administration, commercial scenarios and migration
-remain pending.
+Other administration, commercial scenarios and migration remain pending.
 
 The next menu-policy domain passed 113 focused policy/direct-upgrade/information/
 customer/concurrent-startup cases locally. It keeps eight root entries and two
@@ -74,9 +74,19 @@ coverage, both required checks and an OK Sonar quality gate with zero unresolved
 issues. It merged at `05ece3e`. Its runtime adapter passed an initial 88-case
 composed menu/administrator/prototype/native-content set. After adding the
 busy-request explanation, all 163 expanded receipt, welcome, information/link,
-FAQ-input and support-closure regression cases passed. Final adapter CI/Sonar and
-live periodic-refresh acceptance remain pending. Migration
-25 has not been installed on the dedicated test host.
+FAQ-input and support-closure regression cases passed.
+
+Menu-refresh runtime `558a242` passed all 1,420 Linux CI cases at 94% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved issues.
+Its direct schema-24 upgrade preserved previous data. Actual Desktop and SQL
+receipts verified periodic deduplication, one explicit `/menu` response,
+confirmation-triggered keyboard change, a real restart without repeat delivery,
+and restoration. An actual welcome input deferred a controlled policy change
+across worker cycles; cancellation delivered it once without changing the
+published welcome. Original policy and input state were restored, and Back
+returned to the original administrative home. The panel process and binary were
+unchanged. Applied migrations 1–25 are now immutable. Final documentation checks
+and PR #55 merge remain required; the remaining goal scope is unchanged.
 
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar
@@ -127,18 +137,21 @@ An information card initially reused welcome-specific guidance. The correction
 uses a new SQL key, preserves existing copy and was separately checked on the
 deployed `b092c2a` card. See information.md for evidence and remaining limits.
 
-Overall verified progress: 63%; prototype, SQL FAQ management, core support with
+Overall verified progress: 64%; prototype, SQL FAQ management, core support with
 notices and cleanup, customer identity, draft metadata and independent period
-editing, confirmed welcome editing and information/link management are recorded.
+editing, confirmed welcome editing, information/link management and confirmed
+menu administration with durable refresh are recorded.
 Thirteen of the prototype's fifteen percentage points have evidence. Mobile
 and larger-text checks retain the remaining two points.
-Eight of the ten support/content/admin points are verified: three for user FAQ
+Nine of the ten support/content/admin points are verified: three for user FAQ
 browsing, administrative creation/edit/publication and section management; one
 for core support navigation/input/history; one for counterpart delivery and
 runtime closure; one for original-input ownership, proof and cleanup; and one
 for confirmed SQL welcome editing with bot-name substitution and distinct
 `/start`/`/menu` behavior through real restarts; and one for SQL information,
-explicit feedback, confirmed link management and current visibility checks.
+explicit feedback, confirmed link management and current visibility checks; and
+one for confirmed menu policy, current root-entry checks and deduplicated
+event/periodic keyboard delivery through restart and active-form deferral.
 Remaining administration, independent account/client acceptance and the other
 product scenarios remain pending.
 Three customer/catalog points are verified: one for stable customer identity,
@@ -146,7 +159,7 @@ one for hidden-draft metadata and one for independent draft-period editing.
 This does not credit publication, purchases or technical subscription operations.
 The contract currently contributes nine points; its final point is reserved for
 live conformance against the implemented scoped panel API. Architecture,
-foundation and CI contribute ten each. These credits total 63 of 100.
+foundation and CI contribute ten each. These credits total 64 of 100.
 
 PR #1 merged at `69467a6`. Its head `2fe54f6` passed GitHub CI and SonarCloud
 with zero unresolved findings. Main requires `Python quality` and

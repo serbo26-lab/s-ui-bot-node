@@ -57,8 +57,8 @@ from representations, logs, documentation and repository fixtures.
 
 Receipt PR #54 final head `8b4a4a8` passed 1,402 Linux CI cases at 94% coverage,
 both required checks and an OK Sonar quality gate with zero unresolved issues.
-It merged at `05ece3e`. Migration 25 is undeployed; applied migrations 1–24 remain
-immutable.
+It merged at `05ece3e`. Migration 25 was subsequently deployed with the accepted
+runtime adapter. Applied migrations 1–25 remain immutable.
 
 ## Runtime adapter
 
@@ -94,5 +94,32 @@ and exception classes, never payloads or recipient details.
 The initial adapter set passed 88 local menu, administrator, prototype and native
 content-delivery cases. After adding the busy-request explanation, all 163
 expanded receipt, welcome, information/link, FAQ-input and support-closure cases
-passed. Final CI/Sonar and dedicated live acceptance are still required. No
-additional goal point is assigned yet.
+passed. Runtime head `558a242` passed all 1,420 Linux CI tests at 94% coverage,
+both required checks and an OK Sonar quality gate with zero unresolved issues.
+
+## Dedicated test-bot acceptance
+
+The exact `558a242` build was installed after a protected online schema-24
+snapshot. The direct upgrade to schema 25 preserved all previous SQL copy,
+business records and customer identity. The panel process and binary were
+unchanged. The test service remained active with zero automatic restarts.
+
+Actual Telegram Desktop interactions and protected SQL receipts verified one
+initial current keyboard, no duplicate plan across several real worker cycles,
+and one short reply to `/menu`. A confirmed trial-visibility change delivered one
+current keyboard. A real service restart retained both the disabled flag and
+the successful receipt without another startup notification. Confirmed restoration
+created a fresh intent and restored the original menu.
+
+A real welcome-edit form remained the same active input while a controlled test
+policy change waited across worker cycles. No automatic prompt interrupted it.
+Actual cancellation returned to the original text card and released exactly one
+deferred keyboard update. The published welcome was unchanged. The temporary
+policy change was conditionally restored; subsequent cycles produced no duplicate
+notification, and Back returned to the original administrative home. A preceding
+interrupted attempt was recorded separately and received no acceptance credit.
+
+This verifies the administrative menu and refresh scenario. Trial eligibility,
+actual order creation and entitlement operations still require their application
+flows and panel capabilities. Mobile, independent-account and enlarged-display
+acceptance remain separate work.
