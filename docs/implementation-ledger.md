@@ -1759,3 +1759,31 @@ or closing old provider history; interrupted table replacement rolls back before
 retry. Definitions 1–33 are unchanged. No deployment, real provider collection,
 panel mutation or production change occurred. Exact-head full CI/Sonar and
 commercial/application acceptance remain pending; progress stays at 64%.
+
+## 2026-12-14: lifecycle delivery and explicit panel ownership candidate
+
+PR #73 final head `664bfe3` passed 2,241 Linux CI cases at 95% coverage, both
+required checks and an OK Sonar gate with zero unresolved findings before merge
+at `39ede66`. The final 109 focused admission, closure and obligation cases also
+passed at 100% statement/branch coverage of those modules. Schema 34 remains
+undeployed; the accepted runtime is `1443494` / schema 32 with payments off.
+
+Panel PR #43, stacked on open #42, adds explicit local operator enrollment after
+confirming the native client and bot owner. Its opaque references, global
+client-binding uniqueness, concurrent replay/conflict, exact current grants,
+revocation and native deletion/ID-reuse safeguards preserve ownership without
+parsing descriptions or editing VPN settings. Native backup carries active,
+revoked and retired records and their guards. The first CI run caught the
+missing every-table fixture; the corrected fixture is grant-backed and retains
+the original assertion. Final head `bc2fbd5` passed all nine checks, including
+real SQLite/race/backup/CLI cases, and Sonar with zero findings and an OK gate.
+The panel PR remains open and was not merged or deployed. It advertises no new
+read or command; complete projections and atomic application are still pending.
+
+The private history-cleanup preparation at the merged PR #73 baseline checked
+279 revisions and 147 refs. An additional current-policy scan checked 1,481
+historical text blobs with no findings after cleanup; protected current trees
+were unchanged. The original bundle and unpublished exact-ref plan were
+verified. There was no force push, protection change or support message. Refresh
+the frozen refs before any approved publication. Progress remains 64% until
+complete commercial, installed-panel, UI and migration acceptance.

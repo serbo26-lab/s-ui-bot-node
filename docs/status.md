@@ -89,6 +89,7 @@ verified on each final head before the following bot PRs merged.
 | #70 | Explicit bounded HTTP and worker lifecycle | `1443494` | `cbc0dea` | 2,160 | 95% |
 | #71 | Native runtime, upgrade and privacy evidence | `d28f53c` | `51e4706` | 2,160 | 95% |
 | #72 | Atomic closure of never-requested orders | `290eae7` | `ddad991` | 2,198 | 95% |
+| #73 | Fenced cancellation, late money and paid obligations | `664bfe3` | `39ede66` | 2,241 | 95% |
 
 The focused 19-case read suite passed after the final test-assertion clarification.
 The earlier combined read/order/recovery/evidence set passed 122 cases. Final
@@ -148,14 +149,16 @@ with zero unresolved findings before merge. No customer cancellation handler
 is exposed. Interface acceptance remains required; progress stays at 64%. See
 [local-order-closure.md](local-order-closure.md).
 
-The next lifecycle candidate adds independently fenced provider cancellation,
+The lifecycle component adds independently fenced provider cancellation,
 atomic paid-obligation enrollment and admission checks against unresolved order
 history. Late confirmations retain money, purchased terms and newer siblings;
 no paid application is asserted. All 270 composed local cases passed at 100%
 closure/obligation statement and branch coverage. Migration 34 is additive and
 undeployed, with definitions 1–33 unchanged. The accepted test runtime remains
-schema 32, payments disabled. Own final-head CI/Sonar and full commercial
-acceptance remain required. See [paid-order-lifecycle.md](paid-order-lifecycle.md).
+schema 32, payments disabled. PR #73 passed its own final-head 2,241 Linux CI
+cases at 95% coverage and Sonar with zero unresolved findings and an OK gate
+before merge. Full commercial acceptance remains required. See
+[paid-order-lifecycle.md](paid-order-lifecycle.md).
 
 ## Panel dependency
 
@@ -167,6 +170,11 @@ integration API is not the installed legacy administrator API.
 - [Panel PR #42](https://github.com/serbo26-lab/s-ui-node/pull/42), head `842fd2e`,
   contains a separately enrolled, scoped group-only implementation. All nine
   checks, the OK Sonar gate and zero unresolved findings were verified.
+- [Panel PR #43](https://github.com/serbo26-lab/s-ui-node/pull/43), head `bc2fbd5`,
+  adds explicit local operator enrollment of an existing native client to its
+  confirmed integration/customer, stacked on #42. All nine checks passed,
+  including native SQLite, race, backup and CLI cases; Sonar has zero unresolved
+  findings and an OK gate. It adds no subscription route or entitlement command.
 
 Both PRs remain open for panel-owner review. Neither has been merged or deployed.
 Owner-scoped subscription reads, controlled legacy bindings and atomic idempotent
