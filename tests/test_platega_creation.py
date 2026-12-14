@@ -147,7 +147,17 @@ def test_documented_checkout_aliases_are_accepted_only_when_unambiguous(response
 
 
 @pytest.mark.parametrize(
-    "duration,seconds", [("00:00:00", 0), ("01:02:03", 3723), ("99:59:59", 359999)]
+    "duration,seconds",
+    [
+        ("00:00:00", 0),
+        ("01:02:03", 3723),
+        ("99:59:59", 359999),
+        ("1:00:00", 3600),
+        ("0.00:15:00", 900),
+        ("1.00:15:00", 87300),
+        ("00:14:59.125", 899),
+        ("00:15:00.1234567", 900),
+    ],
 )
 def test_documented_duration_is_preserved_including_an_already_expired_link(
     response_value, duration, seconds
@@ -171,14 +181,6 @@ def test_documented_duration_is_preserved_including_an_already_expired_link(
         {"url": "https://checkout.example.test/#secret"},
         {"url": "x" * 2049},
         {"url": "https://checkout.example.test/?text=" + "☃" * 700},
-        {"expiresIn": None},
-        {"expiresIn": 900},
-        {"expiresIn": "1:00:00"},
-        {"expiresIn": "00:60:00"},
-        {"expiresIn": "00:00:60"},
-        {"expiresIn": "0.00:15:00"},
-        {"expiresIn": "٠٠:١٥:٠٠"},
-        {"expiresIn": "00:1٢:00"},
         {"status": None},
         {"status": "x" * 65},
     ],
@@ -210,3 +212,33 @@ def test_typed_invoice_revalidation_retains_the_protected_checkout_url(response_
     original = decode_invoice(json.dumps(response_value).encode())
     restored = CreatedInvoice.model_validate(original.model_dump())
     assert restored.checkout_url.get_secret_value() == CHECKOUT
+
+
+@pytest.mark.parametrize(
+    "duration",
+    [
+        None,
+        900,
+        True,
+        "not-a-duration",
+        "00:60:00",
+        "00:00:60",
+        "٠٠:١٥:٠٠",
+        "00:1٢:00",
+        "1.24:00:00",
+        "x" * 41,
+    ],
+)
+def test_unknown_advisory_duration_does_not_discard_a_valid_invoice(response_value, duration):
+    response_value["expiresIn"] = duration
+    invoice = decode_invoice(json.dumps(response_value).encode())
+    assert str(invoice.transaction_id) == TRANSACTION
+    assert invoice.checkout_url.get_secret_value() == CHECKOUT
+    assert invoice.expires_in_seconds is None
+
+
+def test_missing_advisory_duration_does_not_discard_a_valid_invoice(response_value):
+    del response_value["expiresIn"]
+    invoice = decode_invoice(json.dumps(response_value).encode())
+    assert str(invoice.transaction_id) == TRANSACTION
+    assert invoice.expires_in_seconds is None

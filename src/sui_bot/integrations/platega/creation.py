@@ -7,10 +7,10 @@ from uuid import UUID
 
 from pydantic import Field, SecretStr, ValidationError, field_validator
 
-from sui_bot.identifiers import Positive
+from sui_bot.identifiers import SQLITE_INTEGER_MAX, Positive
 from sui_bot.integrations.platega.errors import PlategaError
 from sui_bot.integrations.platega.models import Minor, Payload, Value, identifier
-from sui_bot.integrations.platega.wire import decode_object
+from sui_bot.integrations.platega.wire import decode_object, merchant_identity
 from sui_bot.integrations.urls import https_url
 
 
@@ -63,7 +63,7 @@ class CreatedInvoice(Value):
     transaction_id: UUID = Field(repr=False)
     checkout_url: SecretStr
     status: str = Field(strict=True, min_length=1, max_length=64)
-    expires_in_seconds: int = Field(strict=True, ge=0, le=359999)
+    expires_in_seconds: int | None = Field(default=None, strict=True, ge=0, le=SQLITE_INTEGER_MAX)
 
     _transaction = field_validator("transaction_id", mode="before")(identifier)
 
@@ -77,19 +77,32 @@ class CreatedInvoice(Value):
         return SecretStr(checkout_url(value))
 
 
-def _duration(value: Any) -> int:
-    if (
-        not isinstance(value, str)
-        or re.fullmatch(r"\d{2}:[0-5]\d:[0-5]\d", value, re.ASCII) is None
-    ):
-        raise ValueError("A documented provider duration is required")
-    hours, minutes, seconds = map(int, value.split(":"))
-    return hours * 3600 + minutes * 60 + seconds
+def _duration(value: Any) -> int | None:
+    if not isinstance(value, str) or len(value) > 40:
+        return None
+    match = re.fullmatch(
+        r"(?:(\d{1,9})\.)?(\d{1,2}):([0-5]\d):([0-5]\d)(?:\.\d{1,7})?", value, re.ASCII
+    )
+    if match is None:
+        return None
+    days, hours, minutes, seconds = (int(item or "0") for item in match.groups())
+    if match.group(1) is not None and hours >= 24:
+        return None
+    return days * 86400 + hours * 3600 + minutes * 60 + seconds
 
 
-def decode_invoice(content: bytes | bytearray) -> CreatedInvoice:
+def decode_invoice(
+    content: bytes | bytearray, *, expected_merchant: UUID | None = None
+) -> CreatedInvoice:
     data = decode_object(content)
     try:
+        claims = {
+            key: data[key] for key in ("merchantId", "mechantId") if data.get(key) is not None
+        }
+        if claims:
+            merchant = merchant_identity(claims)
+            if expected_merchant is not None and merchant != expected_merchant:
+                raise PlategaError("merchant_mismatch")
         url = data["url"] if "url" in data else data["redirect"]
         if "url" in data and "redirect" in data and url != data["redirect"]:
             raise ValueError("Ambiguous checkout URL")
@@ -97,7 +110,7 @@ def decode_invoice(content: bytes | bytearray) -> CreatedInvoice:
             transaction_id=data["transactionId"],
             checkout_url=url,
             status=data["status"],
-            expires_in_seconds=_duration(data["expiresIn"]),
+            expires_in_seconds=_duration(data.get("expiresIn")),
         )
     except ValueError, KeyError, TypeError, ValidationError:
         raise PlategaError("protocol_error") from None
