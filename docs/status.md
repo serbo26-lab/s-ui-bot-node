@@ -27,14 +27,14 @@ and merged code do not count as complete commercial or runtime acceptance.
 
 ## Verified runtime
 
-The dedicated test bot runs revision `558a242`, schema 25. Earlier FAQ, support,
+The last accepted dedicated test runtime is revision `558a242`, schema 25. Earlier FAQ, support,
 welcome, catalog draft/period, information/link and menu rehearsals are recorded
 in their feature documents. They include actual Telegram API/Desktop actions,
 confirmation-only changes, service restarts, saved receipts and restoration of
 the original test settings and copy. Previous rehearsal fixtures are finished;
 they must not be reseeded or restored as if still pending.
 
-Migrations 1–25 have been applied and are immutable. Migrations 26–31 remain
+Migrations 1–25 have been applied and are immutable. Migrations 26–32 remain
 undeployed; existing definitions are also retained, with future
 changes added as new migrations. Later commercial components have no runtime entry point yet.
 The installed panel and production service have not been changed by this work.
@@ -83,6 +83,7 @@ verified on each final head before the following bot PRs merged.
 | #65 | Verified existing-transaction recovery | `15793ad` | `2869bbf` | 1,908 | 95% |
 | #66 | Consistent owner-scoped financial reads | `7399429` | `987ace2` | 1,927 | 95% |
 | #67 | Current status and preserved implementation history | `cafeb05` | `2187ae1` | 1,927 | 95% |
+| #68 | Durable authenticated callback intake | `cd770a2` | `fae277b` | 2,022 | 95% |
 
 The focused 19-case read suite passed after the final test-assertion clarification.
 The earlier combined read/order/recovery/evidence set passed 122 cases. Final
@@ -103,6 +104,18 @@ verified progress stays at 64%.
 The final 95 callback/failure/upgrade cases passed after explicit merchant-scoped
 event and queue reads; the cross-merchant rejection was first reproduced and
 then verified against native SQL. Migration 31 did not change for this fix.
+
+Independent provider reconciliation now uses the same queue for callbacks and
+scheduled reads of issued references. Native enrollment is atomic, claims are
+committed before GET, and confirmed money/provider observations/work progress
+commit together. Superseded claims cannot mutate financial facts; newer callback
+generations remain pending. The initial 82 predecessor regressions, 30 new core
+scenarios and combined 99 read/recovery/race/HTTP/upgrade/evidence cases passed.
+The expanded 212-case regression passed at 97% component statement/branch
+coverage, with 100% queue, frozen-attempt and common financial-read coverage.
+Migration 32 is undeployed;
+no background worker, HTTP endpoint, panel command or live payment is enabled.
+Verified progress remains 64% until complete commercial acceptance.
 
 ## Panel dependency
 

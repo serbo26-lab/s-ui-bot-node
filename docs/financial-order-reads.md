@@ -5,6 +5,11 @@ order or the owner's active hold. Authorization adapters must resolve the real
 customer before calling it; a supplied customer reference is not authorization.
 It performs no HTTP, writes, invoice creation, recovery or panel application.
 
+The snapshot also includes the last independent provider attempt, separate from
+the last human operator recovery. A provider failure retains any existing paid
+receipt. Matched provider observations must agree with the reference's owner-bound
+order and expected identity/charge before they become displayed facts.
+
 One explicit read transaction combines the immutable order, optional original
 creation intent, payment reference, latest committed recovery observation,
 verified receipt and current hold. It reuses the established integrity-checking

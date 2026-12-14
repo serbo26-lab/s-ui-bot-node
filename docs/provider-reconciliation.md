@@ -1,0 +1,101 @@
+# Independent provider reconciliation
+
+## Responsibilities
+
+`ProviderReconciler` reads existing Platega transactions and records checked
+financial facts. It performs no invoice POST, entitlement command, hold release,
+refund, referral effect or Telegram notification. The same mechanism processes
+callback-driven work and scheduled polls when no callback arrives. No worker or
+HTTP endpoint starts implicitly; runtime composition remains separate.
+
+A provider reference is enrolled atomically when inserted, using the native
+`payment_reference_monitor` trigger. Migration 32 also enrolls existing references.
+It generalizes the existing callback signal table rather than creating another
+queue. Callback provenance is nullable for independently issued references.
+Existing callbacks, requested/completed generations and financial history remain.
+Migrations 1–31 are unchanged.
+
+## Claims and provider reads
+
+An explicit short transaction claims one due row for the configured merchant,
+with a random token and a 120-second lease. It commits before provider I/O.
+An active claim prevents another processor from sending the same read. A restart
+can reclaim an expired lease. A superseded token cannot write financial facts or
+complete the newer owner's work. Cancellation propagates and leaves the durable
+claim available for expiry recovery.
+
+GET runs without a SQL writer. All account/job/resource reads remain scoped to
+the configured merchant. The returned transaction/account IDs must match the
+claim. A known reference supplies its immutable expected order. For a lost create
+response, only the authenticated GET's exact new-order payload can locate the
+stored order/customer and claimed frozen request. Unclaimed intents, unknown
+orders and contradictory existing references cannot be adopted. Callback money,
+payload hints, usernames and current catalog terms never become expectations.
+
+The operator recovery and provider recovery paths share frozen-attempt lookup,
+strict correlation, buyer-fee verification and reference/receipt storage. Automatic
+reconciliation does not impersonate an administrator. Operator authorization is
+still enforced on the separate human entry point.
+
+## Atomic financial outcome
+
+After the read, a short write transaction checks current claim ownership and
+the frozen target again. It binds the immutable reference, records independently
+confirmed money, appends the provider observation and advances work progress
+atomically. Interrupted writes roll back all new financial and observation rows.
+The earlier committed claim remains available for recovery.
+
+Confirmed money uses `verify_payment`; other statuses are correlated observations,
+not paid receipts. Original checkout URLs and creation phases are retained.
+The shared money writer checks identity and purchased amount against its reference.
+Later pending, disputed or failed reads cannot erase existing money. Even a
+later transport error returns known verified money when it can be read safely.
+
+Provider observations have their own immutable provenance, checked JSON hash,
+order/transaction foreign keys and commit sequence. They do not create fictional
+human recovery records. The common owner-scoped financial read includes the last
+provider attempt separately from the last operator recovery. It verifies the
+observation against the immutable reference before exposing financial truth.
+
+## Scheduling and failures
+
+Successful reads schedule another independent poll: pending/unknown states after
+one minute, terminal-negative/dispute/refund states after one hour, and confirmed
+states after six hours. These intervals describe reconciliation frequency, not
+payment finality or permission to apply access.
+
+Failures retain the pending generation and retry with exponential delay from
+10 seconds to one hour. Unknown orders, verification conflicts and local integrity
+failures retain stable diagnostic codes instead of being acknowledged and forgotten.
+Raw provider bodies, arbitrary exception messages and credentials are not stored
+as diagnostics. Unexpected local database/programming failures propagate; they
+are not disguised as successful processing.
+
+A callback received during GET advances the requested generation without changing
+the current claim. Completion advances only the captured generation, leaving the
+newer signal pending. Callbacks wake a long scheduled poll while preserving a
+five-second minimum spacing after the previous completed read. An expired
+callback URL or a terminal-negative observation does not release the order hold.
+
+## Validation and remaining work
+
+Validation uses invented data, native SQLite and the actual HTTP adapter with
+mocked responses. It covers payment without callbacks, lost-create recovery,
+strict identity/amount/fee checks, merchant isolation, independent writers during
+GET, parallel processors, restart/cancellation, superseded claims, fresh-signal
+races, atomic interruption, preserved money, common financial reads and direct
+schema-31 upgrade with rollback after dropping the old queue.
+
+The initial 82 predecessor regressions, 30 new core cases and 99-case composed
+set passed. The expanded 212-case native reconciliation, race, failure, HTTP,
+upgrade, financial-read, evidence, human-recovery, callback, customer and startup
+set passed at 97% component statement/branch coverage. Queue, frozen-attempt
+lookup and common financial reads reached 100% in that run. Existing money and
+operator history survived the direct upgrade; interrupted queue replacement
+restored its old rows and guards before retry.
+
+The last accepted test runtime remains revision `558a242`, schema 25. This
+component has not been deployed and makes no live provider call in acceptance.
+Worker lifecycle, callback HTTP intake, terminal closure/late-payment policy,
+serialized panel application, reversals, referrals and complete commercial UI
+acceptance remain required. Every change must pass exact-head CI and Sonar.
