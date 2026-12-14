@@ -58,4 +58,7 @@ All 122 composed read/order/recovery/evidence tests passed locally. The read
 component had 100% statement/branch coverage. Cases include all five knowledge
 values, ordinary and recovered payments, restart, later disputes, owner isolation,
 corrupted identities and an independent writer committing during a read snapshot.
-Ruff and strict mypy passed. Own CI/Sonar remain required before merging.
+Ruff and strict mypy passed. After clarifying one test assertion, all 19 focused
+read cases passed again. Final PR #66 head `7399429` passed all 1,927 Linux CI
+cases at 95% coverage, both required checks and an OK Sonar quality gate with zero
+unresolved findings. It merged at `987ace2`. No runtime or panel deployment occurred.

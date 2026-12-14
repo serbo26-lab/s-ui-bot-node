@@ -62,10 +62,10 @@ and notification remain distinct facts. Pending, unknown or disputed status does
 not create verified money; a later dispute does not delete the original receipt.
 Neither elapsed expiry nor an observation releases a commercial hold.
 
-The next owner-scoped financial read component combines these facts in one SQL
+The owner-scoped financial read component combines these facts in one SQL
 snapshot. Its 122 composed local cases passed, with 100% statement/branch coverage
 of the new component. It adds no migration, HTTP call, mutation or runtime entry.
-PR #66 remains subject to its own final CI/Sonar and merge proof.
+PR #66 passed its final full CI/Sonar checks and merged without a deployment.
 
 ## Recent delivery evidence
 
@@ -81,11 +81,12 @@ verified on each final head before the following bot PRs merged.
 | #63 | Durable one-send issuance | `57dede1` | `df5ef6c` | 1,795 | 95% |
 | #64 | Real create transport and advisory expiry | `5d54eb8` | `8681eaf` | 1,856 | 95% |
 | #65 | Verified existing-transaction recovery | `15793ad` | `2869bbf` | 1,908 | 95% |
+| #66 | Consistent owner-scoped financial reads | `7399429` | `987ace2` | 1,927 | 95% |
 
-Current read-model candidate: PR #66, head `7399429`. Its focused 19-case read
-suite passed after the final test-assertion clarification. The earlier combined
-read/order/recovery/evidence set passed 122 cases. These local results do not
-replace exact-head full CI and Sonar.
+The focused 19-case read suite passed after the final test-assertion clarification.
+The earlier combined read/order/recovery/evidence set passed 122 cases. Final
+head `7399429` subsequently passed its own exact-head full CI and Sonar before
+merge. New runtime commercial acceptance remains pending.
 
 ## Panel dependency
 
