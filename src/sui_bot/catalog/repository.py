@@ -2,15 +2,14 @@
 
 from datetime import datetime
 
-from sui_bot.catalog import draft_store
-from sui_bot.catalog import rows as catalog_rows
+from sui_bot.catalog import draft_store, entries
 from sui_bot.catalog.models import (
-    Draft,
+    Offer,
     OfferMetadata,
     PeriodTerms,
+    SaleState,
 )
 from sui_bot.storage.database import Database
-from sui_bot.storage.timestamps import from_timestamp
 
 
 class CatalogDrafts:
@@ -21,25 +20,10 @@ class CatalogDrafts:
         async with self.database.transaction() as connection:
             await draft_store.create(connection, key, metadata, now=now)
 
-    async def get(self, key: str) -> Draft:
-        identifier = draft_store.KEY.validate_python(key)
+    async def get(self, key: str) -> Offer:
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
-            row = await draft_store.require_draft(connection, identifier)
-            async with connection.execute(
-                "SELECT * FROM catalog_periods WHERE offer_key=? ORDER BY position,key",
-                (identifier,),
-            ) as cursor:
-                periods = tuple(catalog_rows.period(item) for item in await cursor.fetchall())
-        return Draft(
-            identifier,
-            catalog_rows.metadata(row),
-            row["revision"],
-            row["position"],
-            periods,
-            from_timestamp(row["created_at"]),
-            from_timestamp(row["updated_at"]),
-        )
+            return await entries.load(connection, key, state=SaleState.DRAFT)
 
     async def edit_metadata(
         self, key: str, metadata: OfferMetadata, *, expected_revision: int, now: datetime
