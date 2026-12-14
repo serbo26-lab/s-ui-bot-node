@@ -35,7 +35,8 @@ the original test settings and copy. Previous rehearsal fixtures are finished;
 they must not be reseeded or restored as if still pending.
 
 Migrations 1–25 have been applied and are immutable. Migrations 26–30 are merged
-but undeployed. Later commercial components have no runtime entry point yet.
+but undeployed; their published definitions are also retained, with future
+changes added as new migrations. Later commercial components have no runtime entry point yet.
 The installed panel and production service have not been changed by this work.
 
 Runtime initialization and deployment remain explicit. Importing modules does
