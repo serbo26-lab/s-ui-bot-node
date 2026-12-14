@@ -18,6 +18,7 @@ from sui_bot.orders.schema import SCHEMA as ORDER_SCHEMA
 from sui_bot.payments.inbox.schema import SCHEMA as CALLBACK_INBOX_SCHEMA
 from sui_bot.payments.issuance.expiry_schema import SCHEMA as INVOICE_EXPIRY_SCHEMA
 from sui_bot.payments.issuance.schema import SCHEMA as INVOICE_ISSUANCE_SCHEMA
+from sui_bot.payments.reconciliation.schema import SCHEMA as RECONCILIATION_SCHEMA
 from sui_bot.payments.recovery.schema import SCHEMA as PAYMENT_RECOVERY_SCHEMA
 from sui_bot.payments.schema import SCHEMA as PAYMENT_EVIDENCE_SCHEMA
 from sui_bot.storage.database import Database
@@ -142,6 +143,7 @@ MIGRATIONS = (
     Migration(29, INVOICE_EXPIRY_SCHEMA),
     Migration(30, PAYMENT_RECOVERY_SCHEMA),
     Migration(31, CALLBACK_INBOX_SCHEMA),
+    Migration(32, RECONCILIATION_SCHEMA),
 )
 
 

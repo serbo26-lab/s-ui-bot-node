@@ -15,6 +15,7 @@ from sui_bot.payments.inbox.models import (
     CallbackEvent,
     ReconciliationSignal,
 )
+from sui_bot.payments.reconciliation import queue
 from sui_bot.storage.timestamps import from_timestamp, to_timestamp
 
 
@@ -51,15 +52,7 @@ async def record(
             raise RuntimeError("The callback event disappeared inside its transaction")
         event = codec.decode(row)
     if notice.kind == CallbackKind.TRANSACTION:
-        await connection.execute(
-            "INSERT INTO platega_reconciliation_signals(merchant_id,transaction_id,"
-            "requested_generation,requested_at,latest_event_id) VALUES(?,?,1,?,?) "
-            "ON CONFLICT(merchant_id,transaction_id) DO UPDATE SET "
-            "requested_generation=requested_generation+1,"
-            "requested_at=MAX(requested_at,excluded.requested_at),"
-            "latest_event_id=excluded.latest_event_id",
-            (str(notice.merchant_id), str(notice.subject_id), to_timestamp(now), event.id),
-        )
+        await queue.request(connection, notice.merchant_id, notice.subject_id, event.id, now)
     return CallbackAcceptance(event, duplicate)
 
 
@@ -83,7 +76,8 @@ async def pending(
         raise ValueError("Reconciliation batch limit exceeds 100")
     async with connection.execute(
         "SELECT * FROM platega_reconciliation_signals "
-        "WHERE merchant_id=? AND completed_generation<requested_generation "
+        "WHERE merchant_id=? AND latest_event_id IS NOT NULL "
+        "AND completed_generation<requested_generation "
         "ORDER BY requested_at,merchant_id,transaction_id LIMIT ?",
         (str(merchant), limit),
     ) as cursor:
