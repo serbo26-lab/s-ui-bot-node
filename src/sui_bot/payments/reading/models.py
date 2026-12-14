@@ -1,0 +1,42 @@
+"""Financial knowledge grants no invoice, entitlement or navigation permission."""
+
+from dataclasses import dataclass, field
+from enum import StrEnum
+
+from sui_bot.orders.models import Order
+from sui_bot.payments.issuance.models import CreationIntent, CreationPhase
+from sui_bot.payments.models import PaymentReceipt, PaymentReference
+from sui_bot.payments.recovery.models import RecoveryObservation
+
+
+class PaymentKnowledge(StrEnum):
+    NO_CHARGE = "no_charge"
+    NOT_REQUESTED = "not_requested"
+    OUTCOME_UNKNOWN = "outcome_unknown"
+    TRANSACTION_KNOWN = "transaction_known"
+    MONEY_VERIFIED = "money_verified"
+
+
+@dataclass(frozen=True)
+class FinancialOrder:
+    order: Order = field(repr=False)
+    creation: CreationIntent | None = field(repr=False)
+    reference: PaymentReference | None = field(repr=False)
+    last_recovery: RecoveryObservation | None = field(repr=False)
+    receipt: PaymentReceipt | None = field(repr=False)
+    held: bool
+
+    @property
+    def knowledge(self) -> PaymentKnowledge:
+        if self.receipt is not None:
+            return PaymentKnowledge.MONEY_VERIFIED
+        if self.reference is not None:
+            return PaymentKnowledge.TRANSACTION_KNOWN
+        if self.order.snapshot.charge.amount_minor == 0:
+            return PaymentKnowledge.NO_CHARGE
+        if self.creation is not None and self.creation.phase in {
+            CreationPhase.REQUESTED,
+            CreationPhase.UNKNOWN,
+        }:
+            return PaymentKnowledge.OUTCOME_UNKNOWN
+        return PaymentKnowledge.NOT_REQUESTED

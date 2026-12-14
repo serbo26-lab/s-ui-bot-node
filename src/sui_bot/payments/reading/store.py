@@ -1,0 +1,62 @@
+"""Consistent read composition reuses the order, invoice, reference and receipt decoders."""
+
+import aiosqlite
+
+from sui_bot.integrations.platega.models import ExpectedPayment
+from sui_bot.orders.models import Order
+from sui_bot.payments import store as payments
+from sui_bot.payments.issuance import store as issuance
+from sui_bot.payments.models import PaymentReference
+from sui_bot.payments.reading.models import FinancialOrder
+from sui_bot.payments.recovery.models import RecoveryObservation
+from sui_bot.payments.recovery.store import decode
+
+
+async def last_recovery(
+    connection: aiosqlite.Connection, reference: PaymentReference
+) -> RecoveryObservation | None:
+    async with connection.execute(
+        "SELECT * FROM payment_recovery_observations WHERE order_id=? ORDER BY id DESC LIMIT 1",
+        (reference.order_id,),
+    ) as cursor:
+        row = await cursor.fetchone()
+    if row is None:
+        return None
+    result = decode(row)
+    expected = ExpectedPayment(
+        transaction_id=result.evidence.transaction_id,
+        merchant_id=result.evidence.merchant_id,
+        payload=result.evidence.payload,
+        amount_minor=result.evidence.order_amount_minor,
+    )
+    if expected != reference.expected:
+        raise RuntimeError("Stored recovery observation differs from its payment reference")
+    return result
+
+
+async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder:
+    creation = await issuance.load(connection, order.id, order.customer_ref)
+    reference = await payments.reference(connection, order.id, order.customer_ref)
+    latest, receipt = None, None
+    if reference is not None:
+        if creation is not None:
+            expected = ExpectedPayment(
+                transaction_id=(
+                    creation.invoice.transaction_id
+                    if creation.invoice
+                    else reference.expected.transaction_id
+                ),
+                merchant_id=creation.request.merchant_id,
+                payload=creation.request.payload,
+                amount_minor=creation.request.amount_minor,
+            )
+            if expected != reference.expected:
+                raise RuntimeError("Stored invoice request differs from its payment reference")
+        latest = await last_recovery(connection, reference)
+        receipt = await payments.receipt(connection, reference)
+    async with connection.execute(
+        "SELECT 1 FROM commercial_order_holds WHERE customer_ref=? AND order_id=?",
+        (order.customer_ref, order.id),
+    ) as cursor:
+        held = await cursor.fetchone() is not None
+    return FinancialOrder(order, creation, reference, latest, receipt, held)
