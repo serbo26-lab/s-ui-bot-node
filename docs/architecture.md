@@ -164,3 +164,9 @@ Owner-scoped financial reads combine those facts in one SQL snapshot. The read
 model distinguishes unknown outcomes, known transactions and verified money;
 neither a creation phase nor hold absence implies application or permission to
 create another invoice. See [financial-order-reads.md](financial-order-reads.md).
+
+Provider callback intake commits immutable transport events and a versioned
+reconciliation signal before acceptance. Its independent worker must read the
+provider and resolve the frozen order before recording money; callback body
+values never supply expected purchased terms. Duplicate delivery can request a
+new read without duplicating money. See [platega-callback-inbox.md](platega-callback-inbox.md).
