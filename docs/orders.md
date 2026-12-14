@@ -70,5 +70,7 @@ No live commercial scenario or completed payment is claimed by this component.
 Migration 26 is undeployed. Applied migrations 1–25 remain immutable. The focused
 order, customer, WAL, feature-policy and publication set passed 130 cases. Tests
 use invented identities, real SQLite and controlled local failures. Ruff and
-strict mypy pass across 308 source files. Own CI/Sonar remain required. Remaining
+strict mypy passed across 308 source files. PR #57 final head `6f832cb` passed
+all 1,479 Linux CI cases at 94% coverage, both required checks and an OK Sonar
+quality gate with zero unresolved issues. It merged at `c920d49`. Remaining
 checkout/payment/application work is recorded in status.md.
