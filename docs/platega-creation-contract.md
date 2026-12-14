@@ -52,6 +52,8 @@ All 255 local creation, status-verification, transport, panel-adapter and native
 payment-evidence cases passed. Tests first reproduced oversized normalized URLs
 and warnings from unchecked model serialization; both now reject safely. Ruff,
 strict mypy across 329 source files and repository-data checks pass.
+The subsequent ASCII-duration refinement passed all 70 creation-contract cases,
+including rejection of Unicode decimal digits in provider durations.
 
 This module sends no POST, creates no intent or invoice, adds no migration and
 has no Telegram entry. Durable prepared/requested/unknown/issued state, one-send

@@ -78,7 +78,10 @@ class CreatedInvoice(Value):
 
 
 def _duration(value: Any) -> int:
-    if not isinstance(value, str) or re.fullmatch(r"[0-9]{2}:[0-5][0-9]:[0-5][0-9]", value) is None:
+    if (
+        not isinstance(value, str)
+        or re.fullmatch(r"\d{2}:[0-5]\d:[0-5]\d", value, re.ASCII) is None
+    ):
         raise ValueError("A documented provider duration is required")
     hours, minutes, seconds = map(int, value.split(":"))
     return hours * 3600 + minutes * 60 + seconds

@@ -177,6 +177,8 @@ def test_documented_duration_is_preserved_including_an_already_expired_link(
         {"expiresIn": "00:60:00"},
         {"expiresIn": "00:00:60"},
         {"expiresIn": "0.00:15:00"},
+        {"expiresIn": "٠٠:١٥:٠٠"},
+        {"expiresIn": "00:1٢:00"},
         {"status": None},
         {"status": "x" * 65},
     ],
