@@ -83,6 +83,7 @@ async def test_panel_resource_lifetime_is_owned_by_runtime(tmp_path, monkeypatch
         ),
         database=Path("unused.sqlite"),
         panel=panel_settings,
+        payments=None,
         public_contacts=PublicContacts(),
     )
     bot, dispatcher = AsyncMock(), MagicMock()
