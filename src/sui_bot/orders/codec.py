@@ -22,7 +22,7 @@ def encode(snapshot: OrderSnapshot) -> tuple[str, str]:
     return encoded, hashlib.sha256(encoded.encode()).hexdigest()
 
 
-def decode(row: aiosqlite.Row) -> Order:
+def decode_snapshot(row: aiosqlite.Row) -> OrderSnapshot:
     encoded = row["snapshot_json"]
     if hashlib.sha256(encoded.encode()).hexdigest() != row["snapshot_hash"]:
         raise RuntimeError("Stored order snapshot integrity differs")
@@ -36,6 +36,11 @@ def decode(row: aiosqlite.Row) -> Order:
         or snapshot.terms.scale != row["scale"]
     ):
         raise RuntimeError("Stored order snapshot columns differ")
+    return snapshot
+
+
+def decode(row: aiosqlite.Row) -> Order:
+    snapshot = decode_snapshot(row)
     return Order(
         row["id"],
         row["customer_ref"],
