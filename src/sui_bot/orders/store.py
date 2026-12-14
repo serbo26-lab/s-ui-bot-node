@@ -1,0 +1,109 @@
+"""Atomic order identity, current action flag and one active hold across all order kinds."""
+
+from datetime import datetime
+from uuid import uuid4
+
+import aiosqlite
+from pydantic import TypeAdapter
+
+from sui_bot.features import store as features
+from sui_bot.features.models import Feature
+from sui_bot.integrations.panel.models import Reference
+from sui_bot.orders.codec import decode, encode
+from sui_bot.orders.models import (
+    ActiveOrderConflict,
+    Order,
+    OrderConflict,
+    OrderDisabled,
+    OrderKind,
+    OrderSnapshot,
+    OrderUnavailable,
+    RequestKey,
+)
+from sui_bot.storage.timestamps import to_timestamp
+
+CUSTOMER = TypeAdapter(Reference)
+REQUEST = TypeAdapter(RequestKey)
+ACTION = {
+    OrderKind.PURCHASE: Feature.CATALOG,
+    OrderKind.RENEW: Feature.RENEW,
+    OrderKind.CHANGE: Feature.CHANGE,
+}
+
+
+async def require_customer(connection: aiosqlite.Connection, customer_ref: str) -> None:
+    async with connection.execute(
+        "SELECT 1 FROM customers WHERE customer_ref=?", (customer_ref,)
+    ) as cursor:
+        if await cursor.fetchone() is None:
+            raise OrderUnavailable()
+
+
+async def active(connection: aiosqlite.Connection, customer_ref: str) -> Order | None:
+    async with connection.execute(
+        "SELECT o.* FROM commercial_orders o JOIN commercial_order_holds h ON h.order_id=o.id "
+        "AND h.customer_ref=o.customer_ref WHERE h.customer_ref=?",
+        (customer_ref,),
+    ) as cursor:
+        row = await cursor.fetchone()
+    return decode(row) if row is not None else None
+
+
+async def reserve(
+    connection: aiosqlite.Connection,
+    customer_ref: str,
+    request_key: str,
+    snapshot: OrderSnapshot,
+    *,
+    now: datetime,
+) -> Order:
+    customer = CUSTOMER.validate_python(customer_ref)
+    request = REQUEST.validate_python(request_key)
+    encoded, fingerprint = encode(snapshot)
+    purchased = OrderSnapshot.model_validate_json(encoded)
+    await require_customer(connection, customer)
+    async with connection.execute(
+        "SELECT * FROM commercial_orders WHERE customer_ref=? AND request_key=?",
+        (customer, request),
+    ) as cursor:
+        replay = await cursor.fetchone()
+    if replay is not None:
+        if replay["snapshot_hash"] != fingerprint:
+            raise OrderConflict()
+        return decode(replay)
+    if not (await features.snapshot(connection)).enabled(ACTION[purchased.kind]):
+        raise OrderDisabled()
+    pending = await active(connection, customer)
+    if pending is not None:
+        raise ActiveOrderConflict(pending.id)
+    order_id = uuid4().hex
+    await connection.execute(
+        "INSERT INTO commercial_orders(id,customer_ref,request_key,kind,offer_key,period_key,"
+        "snapshot_json,snapshot_hash,amount_minor,currency,scale,created_at) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            order_id,
+            customer,
+            request,
+            purchased.kind.value,
+            purchased.offer_key,
+            purchased.period_key,
+            encoded,
+            fingerprint,
+            purchased.charge.amount_minor,
+            purchased.terms.currency,
+            purchased.terms.scale,
+            to_timestamp(now),
+        ),
+    )
+    await connection.execute(
+        "INSERT INTO commercial_order_holds(customer_ref,order_id) VALUES(?,?)",
+        (customer, order_id),
+    )
+    async with connection.execute(
+        "SELECT * FROM commercial_orders WHERE id=?", (order_id,)
+    ) as cursor:
+        saved = await cursor.fetchone()
+    if saved is None:
+        raise RuntimeError("The new order disappeared inside its transaction")
+    return decode(saved)

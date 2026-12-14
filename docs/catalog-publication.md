@@ -59,5 +59,7 @@ removal guards, immutable orders and public checkout remain separate work.
 No schema migration, production mutation or panel deployment is involved. Applied
 migrations 1–25 remain immutable. The initial focused set passed 99 cases and
 the full catalog regression set passed all 218 cases. Ruff and strict mypy pass
-across 302 source files. Own CI/Sonar remain required before merge. This boundary
-alone adds no completed-scenario percentage point.
+across 302 source files. PR #56 final head `c92fd7a` passed all 1,446 Linux CI
+cases at 94% coverage, both required checks and an OK Sonar quality gate with zero
+unresolved issues. It merged at `0d58d5d`. This boundary alone adds no
+completed-scenario percentage point.

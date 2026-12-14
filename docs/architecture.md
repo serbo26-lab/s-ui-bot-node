@@ -137,3 +137,9 @@ are keyed to the existing customer registry and rendered keyboard, with explicit
 source-update ordering. The feature adds no second outbox or user registry. Its
 runtime adapter must share actor serialization with update intake and recheck the
 current role and rendered keyboard before transport. See menu-refresh.md.
+
+The append-only commercial order ledger stores versioned purchased terms and one
+customer-wide creation hold across purchase, renewal and tariff change. Financial
+events and application progress must reference the immutable order rather than
+rewrite it. This storage boundary is not checkout admission or provider payment
+verification; those remain explicit application responsibilities. See orders.md.
