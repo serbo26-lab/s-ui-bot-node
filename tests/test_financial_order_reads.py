@@ -163,7 +163,8 @@ async def test_a_concurrent_writer_cannot_mix_old_attempt_and_new_money_in_one_r
     assert before.reference is before.receipt is before.last_recovery is None
     after = await read(issuance)
     assert after.knowledge == PaymentKnowledge.MONEY_VERIFIED
-    assert after.reference is not None and after.receipt is not None
+    assert after.reference is not None
+    assert after.receipt is not None
 
 
 async def test_no_hold_does_not_imply_terminal_unpaid_or_applied_access(issuance):
