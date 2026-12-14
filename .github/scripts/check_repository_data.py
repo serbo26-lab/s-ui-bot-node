@@ -26,6 +26,7 @@ PUBLIC_REFERENCES = frozenset(
         "docs.aiogram.dev",
         "docs.pydantic.dev",
         "api.platega.io",
+        "docs.platega.com",
     }
 )
 SYNTHETIC_IDENTIFIERS = frozenset({"123456789", "987654321"})

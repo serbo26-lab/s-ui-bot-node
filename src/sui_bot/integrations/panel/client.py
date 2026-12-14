@@ -6,6 +6,7 @@ from types import TracebackType
 import httpx
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
+from sui_bot.integrations.http import ResponseTooLarge, response_bytes
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.models import (
     AccessProfile,
@@ -125,17 +126,15 @@ class PanelClient:
                 asyncio.timeout(self.settings.timeout_seconds),
                 self._http.stream("GET", path, params=params) as response,
             ):
-                content = bytearray()
-                async for chunk in response.aiter_bytes(chunk_size=16_384):
-                    if len(content) + len(chunk) > MAX_RESPONSE_BYTES:
-                        raise PanelError("response_too_large", status=response.status_code)
-                    content.extend(chunk)
+                content = await response_bytes(response, limit=MAX_RESPONSE_BYTES)
                 if response.status_code != 200:
                     raise self._error(response.status_code, content)
                 try:
                     return model.model_validate_json(content)
                 except ValidationError:
                     raise PanelError("protocol_error", status=200) from None
+        except ResponseTooLarge as error:
+            raise PanelError("response_too_large", status=error.status) from None
         except TimeoutError, httpx.TransportError:
             raise PanelError("transport_error", retryable=True) from None
 
