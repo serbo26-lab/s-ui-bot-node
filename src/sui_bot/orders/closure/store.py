@@ -5,34 +5,11 @@ from datetime import datetime
 import aiosqlite
 
 from sui_bot.orders.closure.models import OrderClosure, OrderClosureUnsafe
+from sui_bot.orders.closure.reading import read as read
 from sui_bot.orders.models import Order
 from sui_bot.payments.issuance import store as issuance
 from sui_bot.payments.issuance.models import CreationPhase
-from sui_bot.storage.errors import StoredDataError
 from sui_bot.storage.timestamps import from_timestamp, to_timestamp
-
-
-async def read(connection: aiosqlite.Connection, order: Order) -> OrderClosure | None:
-    async with connection.execute(
-        "SELECT x.*,c.telegram_id AS owner_id FROM commercial_order_closures x "
-        "JOIN commercial_orders o ON o.id=x.order_id "
-        "JOIN customers c ON c.customer_ref=o.customer_ref "
-        "WHERE o.id=? AND o.customer_ref=?",
-        (order.id, order.customer_ref),
-    ) as cursor:
-        row = await cursor.fetchone()
-    if row is None:
-        return None
-    if (
-        row["actor_id"] != row["owner_id"]
-        or row["reason"] != "not_requested"
-        or row["closed_at"] < to_timestamp(order.created_at)
-    ):
-        raise StoredDataError("Stored order closure is inconsistent")
-    try:
-        return OrderClosure(order.id, row["actor_id"], from_timestamp(row["closed_at"]))
-    except OverflowError:
-        raise StoredDataError("Stored order closure timestamp is invalid") from None
 
 
 async def abandon(
@@ -40,6 +17,8 @@ async def abandon(
 ) -> OrderClosure:
     previous = await read(connection, order)
     if previous is not None:
+        if previous.reason != "not_requested":
+            raise OrderClosureUnsafe()
         return previous
     stamp = to_timestamp(now)
     if stamp < to_timestamp(order.created_at):

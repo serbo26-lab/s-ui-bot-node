@@ -8,6 +8,7 @@ from sui_bot.orders.models import Order
 from sui_bot.payments import store as payments
 from sui_bot.payments.issuance import store as issuance
 from sui_bot.payments.models import PaymentReference, matches_reference
+from sui_bot.payments.obligations import store as obligations
 from sui_bot.payments.reading.models import FinancialOrder
 from sui_bot.payments.reconciliation import observations
 from sui_bot.payments.reconciliation.models import ReadAttempt
@@ -76,4 +77,7 @@ async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder
     ) as cursor:
         held = await cursor.fetchone() is not None
     closure = await closures.read(connection, order)
-    return FinancialOrder(order, creation, reference, latest, receipt, held, provider, closure)
+    obligation = await obligations.read(connection, order, receipt)
+    return FinancialOrder(
+        order, creation, reference, latest, receipt, held, provider, closure, obligation
+    )

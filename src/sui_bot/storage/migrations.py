@@ -14,11 +14,14 @@ from sui_bot.features.schema import SCHEMA as FEATURE_SCHEMA
 from sui_bot.information.editing.schema import SCHEMA as INFORMATION_EDIT_SCHEMA
 from sui_bot.information.schema import SCHEMA as INFORMATION_SCHEMA
 from sui_bot.interaction.schema import SCHEMA as INPUT_SCHEMA
+from sui_bot.orders.admission_schema import SCHEMA as ORDER_ADMISSION_SCHEMA
+from sui_bot.orders.closure.provider_schema import SCHEMA as PROVIDER_CLOSURE_SCHEMA
 from sui_bot.orders.closure.schema import SCHEMA as ORDER_CLOSURE_SCHEMA
 from sui_bot.orders.schema import SCHEMA as ORDER_SCHEMA
 from sui_bot.payments.inbox.schema import SCHEMA as CALLBACK_INBOX_SCHEMA
 from sui_bot.payments.issuance.expiry_schema import SCHEMA as INVOICE_EXPIRY_SCHEMA
 from sui_bot.payments.issuance.schema import SCHEMA as INVOICE_ISSUANCE_SCHEMA
+from sui_bot.payments.obligations.schema import SCHEMA as PAID_OBLIGATION_SCHEMA
 from sui_bot.payments.reconciliation.schema import SCHEMA as RECONCILIATION_SCHEMA
 from sui_bot.payments.recovery.schema import SCHEMA as PAYMENT_RECOVERY_SCHEMA
 from sui_bot.payments.schema import SCHEMA as PAYMENT_EVIDENCE_SCHEMA
@@ -146,6 +149,7 @@ MIGRATIONS = (
     Migration(31, CALLBACK_INBOX_SCHEMA),
     Migration(32, RECONCILIATION_SCHEMA),
     Migration(33, ORDER_CLOSURE_SCHEMA),
+    Migration(34, PROVIDER_CLOSURE_SCHEMA + PAID_OBLIGATION_SCHEMA + ORDER_ADMISSION_SCHEMA),
 )
 
 

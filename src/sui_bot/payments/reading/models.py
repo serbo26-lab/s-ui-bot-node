@@ -7,6 +7,7 @@ from sui_bot.orders.closure.models import OrderClosure
 from sui_bot.orders.models import Order
 from sui_bot.payments.issuance.models import CreationIntent, CreationPhase
 from sui_bot.payments.models import PaymentReceipt, PaymentReference
+from sui_bot.payments.obligations.models import PaidObligation
 from sui_bot.payments.reconciliation.models import ReadAttempt
 from sui_bot.payments.recovery.models import RecoveryObservation
 
@@ -29,6 +30,7 @@ class FinancialOrder:
     held: bool
     last_reconciliation: ReadAttempt | None = field(default=None, repr=False)
     closure: OrderClosure | None = field(default=None, repr=False)
+    obligation: PaidObligation | None = field(default=None, repr=False)
 
     @property
     def knowledge(self) -> PaymentKnowledge:

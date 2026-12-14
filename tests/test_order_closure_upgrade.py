@@ -71,7 +71,7 @@ async def test_upgrade_preserves_orders_holds_and_reference_then_supports_local_
     await migrations.migrate(source.database)
     after = await versions(source.database)
     assert after[:32] == original
-    assert after[-1][0] == 33
+    assert after[32][0] == 33
     assert {name: await rows(source.database, name) for name in tables} == before
     assert (
         await PaymentEvidenceLedger(source.database).reference(known.id, source.other) == reference
