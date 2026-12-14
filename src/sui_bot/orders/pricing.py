@@ -67,13 +67,11 @@ def prorated_change(
         selected.terms.price_minor * original.terms.days
         - original.terms.price_minor * selected.terms.days
     )
-    direction = (
-        ChangeDirection.UPGRADE
-        if difference > 0
-        else ChangeDirection.DOWNGRADE
-        if difference < 0
-        else ChangeDirection.SAME
-    )
+    direction = ChangeDirection.SAME
+    if difference > 0:
+        direction = ChangeDirection.UPGRADE
+    elif difference < 0:
+        direction = ChangeDirection.DOWNGRADE
     with localcontext() as context:
         context.prec = 96
         raw_minor = (

@@ -109,8 +109,9 @@ def test_global_decimal_precision_does_not_change_direction_or_charge():
 
 @pytest.mark.parametrize("remaining", [timedelta(0), timedelta(seconds=-1)])
 def test_expired_or_perpetual_repurchase_does_not_use_active_prorating(remaining):
+    source, target = (period("one", 30, 10000),), (period("two", 30, 20000),)
     with pytest.raises(ValueError):
-        prorated_change((period("one", 30, 10000),), (period("two", 30, 20000),), remaining)
+        prorated_change(source, target, remaining)
 
 
 def test_period_terms_are_revalidated_before_arithmetic():
@@ -123,7 +124,7 @@ def test_period_terms_are_revalidated_before_arithmetic():
 def test_output_charge_still_enforces_sqlite_money_range():
     from sui_bot.identifiers import SQLITE_INTEGER_MAX
 
+    source, target = (period("old", 1, 1),), (period("new", 1, SQLITE_INTEGER_MAX),)
+    remaining = timedelta(days=2)
     with pytest.raises(ValidationError):
-        prorated_change(
-            (period("old", 1, 1),), (period("new", 1, SQLITE_INTEGER_MAX),), timedelta(days=2)
-        )
+        prorated_change(source, target, remaining)
