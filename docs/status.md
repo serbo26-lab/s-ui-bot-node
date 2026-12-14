@@ -166,6 +166,17 @@ order, checkout, WAL and cancellation set passed all 106 cases. The separate
 customer/predecessor-schema set passed all 24 cases. Concurrent-startup checks
 explicitly expect versions 1–27. No applied migration was rewritten.
 
+Payment-evidence PR #61 final head `28be8df` passed all 1,676 Linux CI cases at
+95% coverage, both required checks and an OK Sonar quality gate with zero
+unresolved issues. It merged at `206f94f`. Runtime and deployment remain unchanged.
+
+The next method-free Platega request/response contract passed all 255 local
+creation, verification, transport, panel and payment-evidence cases. It preserves
+exact minor-unit money and stable customer metadata, shares strict JSON/HTTPS
+validation and rejects oversized normalized URLs without serializer warnings.
+It sends no POST and adds no migration. Own CI/Sonar and durable issuance remain
+required; verified overall progress stays at 64%.
+
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar
 reported an OK quality gate and zero unresolved findings. One unrelated existing

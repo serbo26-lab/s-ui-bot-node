@@ -9,8 +9,8 @@ from sui_bot.integrations.platega.models import ExpectedPayment, Transaction, Ve
 
 def verify_payment(expected: ExpectedPayment, observed: Transaction) -> VerifiedPayment:
     # Validate model copies too; callers cannot bypass invariants with model_copy(update=...).
-    expected = ExpectedPayment.model_validate(expected.model_dump())
-    observed = Transaction.model_validate(observed.model_dump())
+    expected = ExpectedPayment.model_validate(expected)
+    observed = Transaction.model_validate(observed)
     comparisons = (
         (observed.id == expected.transaction_id, "transaction"),
         (observed.merchant_id == expected.merchant_id, "merchant"),

@@ -1,13 +1,12 @@
 """File-backed credentials and a clean HTTPS provider root."""
 
 from pathlib import Path
-from urllib.parse import urlsplit
 from uuid import UUID
 
-import httpx
 from pydantic import Field, SecretStr, field_validator
 
 from sui_bot.integrations.platega.models import Value, identifier
+from sui_bot.integrations.urls import https_url
 
 
 class Credentials(Value):
@@ -24,21 +23,8 @@ class PlategaSettings(Value):
     @field_validator("api_url")
     @classmethod
     def https_root(cls, value: str) -> str:
-        try:
-            url = httpx.URL(value)
-            parsed = urlsplit(value)
-            _ = parsed.port  # Reject malformed authorities accepted by lenient HTTP parsers.
-        except httpx.InvalidURL, ValueError:
-            raise ValueError("A clean HTTPS provider root is required") from None
-        if (
-            url.scheme != "https"
-            or not url.host
-            or url.username
-            or url.password
-            or url.query
-            or url.fragment
-            or url.path != "/"
-        ):
+        url = https_url(value)
+        if url.query or url.path != "/":
             raise ValueError("A clean HTTPS provider root is required")
         return str(url)
 

@@ -39,7 +39,9 @@ def decimal_value(value: Any) -> Decimal:
 
 
 class Value(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
+    model_config = ConfigDict(
+        frozen=True, extra="forbid", hide_input_in_errors=True, revalidate_instances="always"
+    )
 
 
 class ExpectedPayment(Value):

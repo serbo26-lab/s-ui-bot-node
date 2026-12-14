@@ -15,6 +15,7 @@ PUBLIC_REFERENCES = frozenset(
         "github.com",
         "raw.githubusercontent.com",
         "core.telegram.org",
+        "telegram.org",
         "api.telegram.org",
         "sonarcloud.io",
         "api.sonarcloud.io",
