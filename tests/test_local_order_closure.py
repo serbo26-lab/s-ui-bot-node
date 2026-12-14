@@ -39,14 +39,16 @@ async def closure_count(orders):
 async def test_order_without_invoice_can_close_without_erasing_purchased_history(orders):
     selected = await reserve(orders)
     result = await close(orders, selected)
-    assert result.order_id == selected.id and result.actor_id == 100
+    assert result.order_id == selected.id
+    assert result.actor_id == 100
     assert result.closed_at == NOW
     assert await orders.ledger.get(selected.id, orders.customer) == selected
     assert await orders.ledger.active(orders.customer) is None
     view = await FinancialOrders(orders.database).get(selected.id, orders.customer)
     assert view.closure == result
     assert view.knowledge == PaymentKnowledge.NOT_REQUESTED
-    assert not view.held and view.creation is view.reference is view.receipt is None
+    assert not view.held
+    assert view.creation is view.reference is view.receipt is None
 
 
 async def test_prepared_invoice_stays_frozen_but_can_never_be_sent_after_closure(issuance):
@@ -78,8 +80,9 @@ async def test_claimed_or_referenced_invoice_cannot_be_closed_even_after_long_de
                 Reader(observation(issuance)),
                 now=NOW,
             )
+    much_later = NOW + timedelta(days=90)
     with pytest.raises(OrderClosureUnsafe):
-        await close(issuance.orders, issuance.order, now=NOW + timedelta(days=90))
+        await close(issuance.orders, issuance.order, now=much_later)
     assert await closure_count(issuance.orders) == 0
     assert (await issuance.orders.ledger.active(issuance.orders.customer)).id == issuance.order.id
 
@@ -135,12 +138,13 @@ async def test_free_order_requires_its_application_policy_instead_of_unpaid_clos
     assert await orders.ledger.active(orders.customer) == selected
     from sui_bot.storage.timestamps import to_timestamp
 
+    closed_at = to_timestamp(NOW)
     async with orders.database.transaction() as connection:
         with pytest.raises(aiosqlite.IntegrityError, match="requires an unrequested invoice"):
             await connection.execute(
                 "INSERT INTO commercial_order_closures(order_id,actor_id,reason,closed_at) "
                 "VALUES(?,100,'not_requested',?)",
-                (selected.id, to_timestamp(NOW)),
+                (selected.id, closed_at),
             )
 
 
@@ -156,8 +160,9 @@ async def test_disabled_new_sales_do_not_prevent_closure_but_still_block_new_res
 
 async def test_closure_cannot_predate_creation(orders):
     selected = await reserve(orders)
+    too_early = NOW - timedelta(microseconds=1)
     with pytest.raises(ValueError, match="before its creation"):
-        await close(orders, selected, now=NOW - timedelta(microseconds=1))
+        await close(orders, selected, now=too_early)
     assert await orders.ledger.active(orders.customer) == selected
 
 
@@ -285,16 +290,14 @@ async def test_native_insert_guard_rejects_missing_proof_even_without_service(is
     elif invalid == "hold":
         async with issuance.orders.database.transaction() as connection:
             await connection.execute("DELETE FROM commercial_order_holds")
+    actor = 200 if invalid == "actor" else 100
+    stamp = to_timestamp(NOW) - int(invalid == "time")
     async with issuance.orders.database.transaction() as connection:
         with pytest.raises(aiosqlite.IntegrityError, match="requires an unrequested invoice"):
             await connection.execute(
                 "INSERT INTO commercial_order_closures(order_id,actor_id,reason,closed_at) "
                 "VALUES(?,?,'not_requested',?)",
-                (
-                    issuance.order.id,
-                    200 if invalid == "actor" else 100,
-                    to_timestamp(NOW) - int(invalid == "time"),
-                ),
+                (issuance.order.id, actor, stamp),
             )
     assert await closure_count(issuance.orders) == 0
 
@@ -317,5 +320,6 @@ async def test_corrupted_closure_cannot_be_exposed_as_an_owned_valid_fact(orders
                 else to_timestamp(NOW) - int(corruption == "date"),
             ),
         )
+    repository = FinancialOrders(orders.database)
     with pytest.raises(StoredDataError, match="Stored order closure"):
-        await FinancialOrders(orders.database).get(selected.id, orders.customer)
+        await repository.get(selected.id, orders.customer)
