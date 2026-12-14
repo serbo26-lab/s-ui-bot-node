@@ -159,3 +159,8 @@ existing provider transaction with the frozen request, records observations and
 verified money atomically, and preserves the original creation result/history.
 It neither fabricates checkout URLs nor releases holds or applies panel access.
 See [payment-recovery.md](payment-recovery.md).
+
+Owner-scoped financial reads combine those facts in one SQL snapshot. The read
+model distinguishes unknown outcomes, known transactions and verified money;
+neither a creation phase nor hold absence implies application or permission to
+create another invoice. See [financial-order-reads.md](financial-order-reads.md).
