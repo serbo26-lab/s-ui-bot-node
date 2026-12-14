@@ -130,6 +130,12 @@ async def test_two_authenticated_merchants_do_not_share_event_or_work_identity(i
     two = await receive(second, merchant=another_merchant)
     assert one.event.id != two.event.id
     assert await rows(inbox, "platega_reconciliation_signals") == 2
+    assert len(await inbox.pending()) == 1
+    assert len(await second.pending()) == 1
+    with pytest.raises(CallbackConflict):
+        await inbox.event(two.event.id)
+    with pytest.raises(CallbackConflict):
+        await second.event(one.event.id)
 
 
 @pytest.mark.parametrize("failure", ["authorization", "payload"])

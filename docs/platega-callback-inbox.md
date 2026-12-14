@@ -41,6 +41,8 @@ Migration 31 appends immutable callback history and versioned reconciliation
 signals. Migrations 1–30 are unchanged. Equivalent events retain their original
 identifier and receipt time. Different refund operations remain separate events.
 Account namespaces remain independent even if subject UUIDs coincide.
+Event lookup and pending batches also filter by the configured merchant; one
+account cannot read another account's event or reconciliation signals.
 
 Every authenticated transaction callback, including an equivalent re-delivery,
 increments the transaction's requested generation. This does not insert a second
@@ -72,3 +74,7 @@ inserts, generation races, preserved operator/payment history, direct schema-30
 upgrade and interrupted DDL followed by retry. No deployment, real provider call
 or production change occurred. Every change must pass exact-head full CI/Sonar
 before merge.
+
+The final 95 callback/failure/upgrade cases passed after adding merchant-scoped
+queue and event reads. The cross-merchant rejection was first reproduced with
+native SQLite and then corrected without changing the migration.

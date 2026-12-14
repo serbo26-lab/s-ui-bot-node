@@ -100,6 +100,10 @@ worker, provider request or financial application is enabled by this component.
 Exact-head CI/Sonar are required for every PR; complete commercial acceptance remains pending;
 verified progress stays at 64%.
 
+The final 95 callback/failure/upgrade cases passed after explicit merchant-scoped
+event and queue reads; the cross-merchant rejection was first reproduced and
+then verified against native SQL. Migration 31 did not change for this fix.
+
 ## Panel dependency
 
 The reference panel main remains `1104c59`, rechecked on 2026-12-14. The proposed

@@ -27,8 +27,8 @@ class CallbackInbox:
 
     async def event(self, event_id: int) -> CallbackEvent:
         async with self.database.connect() as connection:
-            return await store.event(connection, event_id)
+            return await store.event(connection, self.credentials.merchant_id, event_id)
 
     async def pending(self, *, limit: int = 20) -> tuple[ReconciliationSignal, ...]:
         async with self.database.connect() as connection:
-            return await store.pending(connection, limit)
+            return await store.pending(connection, self.credentials.merchant_id, limit)

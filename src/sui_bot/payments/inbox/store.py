@@ -1,6 +1,7 @@
 """Record callback provenance and schedule work atomically in caller-owned transactions."""
 
 from datetime import datetime
+from uuid import UUID
 
 import aiosqlite
 
@@ -73,15 +74,18 @@ def signal(row: aiosqlite.Row) -> ReconciliationSignal:
     )
 
 
-async def pending(connection: aiosqlite.Connection, limit: int) -> tuple[ReconciliationSignal, ...]:
+async def pending(
+    connection: aiosqlite.Connection, merchant_id: UUID, limit: int
+) -> tuple[ReconciliationSignal, ...]:
+    merchant = identifier(merchant_id)
     positive(limit)
     if limit > 100:
         raise ValueError("Reconciliation batch limit exceeds 100")
     async with connection.execute(
         "SELECT * FROM platega_reconciliation_signals "
-        "WHERE completed_generation<requested_generation "
+        "WHERE merchant_id=? AND completed_generation<requested_generation "
         "ORDER BY requested_at,merchant_id,transaction_id LIMIT ?",
-        (limit,),
+        (str(merchant), limit),
     ) as cursor:
         return tuple(signal(row) for row in await cursor.fetchall())
 
@@ -105,10 +109,14 @@ async def complete(connection: aiosqlite.Connection, selected: ReconciliationSig
             raise CallbackConflict()
 
 
-async def event(connection: aiosqlite.Connection, event_id: int) -> CallbackEvent:
+async def event(
+    connection: aiosqlite.Connection, merchant_id: UUID, event_id: int
+) -> CallbackEvent:
+    merchant = identifier(merchant_id)
     positive(event_id)
     async with connection.execute(
-        "SELECT * FROM platega_callback_events WHERE id=?", (event_id,)
+        "SELECT * FROM platega_callback_events WHERE id=? AND merchant_id=?",
+        (event_id, str(merchant)),
     ) as cursor:
         row = await cursor.fetchone()
     if row is None:
