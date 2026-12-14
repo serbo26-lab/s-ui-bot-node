@@ -30,7 +30,7 @@ async def test_schema29_upgrade_preserves_prior_checksums_attempts_and_paid_rece
     await migrations.migrate(store.database)
     after = await versions(store.database)
     assert after[:29] == before
-    assert after[-1][0] == 30
+    assert after[29][0] == 30
     await assert_preserved(store, selected, paid)
     service = PaymentRecovery(store.database, lambda actor: actor == ACTOR)
     expected = paid.reference.expected
