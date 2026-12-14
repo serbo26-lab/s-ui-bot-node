@@ -3,10 +3,14 @@
 ## Responsibilities
 
 `ProviderReconciler` reads existing Platega transactions and records checked
-financial facts. It performs no invoice POST, entitlement command, hold release,
-refund, referral effect or Telegram notification. The same mechanism processes
+financial facts. It performs no invoice POST, entitlement command, refund,
+referral effect or Telegram notification. The same mechanism processes
 callback-driven work and scheduled polls when no callback arrives. No worker or
 HTTP endpoint starts implicitly; runtime composition remains separate.
+
+The lifecycle extension can record a proven unpaid closure and release only its
+matching hold. It requires a current independent `CANCELED` read without verified
+money or a newer callback generation. Paid application remains separate.
 
 A provider reference is enrolled atomically when inserted, using the native
 `payment_reference_monitor` trigger. Migration 32 also enrolls existing references.
@@ -76,6 +80,11 @@ the current claim. Completion advances only the captured generation, leaving the
 newer signal pending. Callbacks wake a long scheduled poll while preserving a
 five-second minimum spacing after the previous completed read. An expired
 callback URL or a terminal-negative observation does not release the order hold.
+
+The [lifecycle extension](paid-order-lifecycle.md) permits release only for a
+current independently matched `CANCELED` without money or a newer callback
+generation. Other observations retain the barrier. Verified money atomically
+enrolls a separate durable application obligation and survives later negatives.
 
 ## Validation and remaining work
 

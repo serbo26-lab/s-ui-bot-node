@@ -88,6 +88,7 @@ verified on each final head before the following bot PRs merged.
 | #69 | Independent fenced provider reconciliation | `7266fe7` | `21c6bb0` | 2,075 | 95% |
 | #70 | Explicit bounded HTTP and worker lifecycle | `1443494` | `cbc0dea` | 2,160 | 95% |
 | #71 | Native runtime, upgrade and privacy evidence | `d28f53c` | `51e4706` | 2,160 | 95% |
+| #72 | Atomic closure of never-requested orders | `290eae7` | `ddad991` | 2,198 | 95% |
 
 The focused 19-case read suite passed after the final test-assertion clarification.
 The earlier combined read/order/recovery/evidence set passed 122 cases. Final
@@ -142,9 +143,19 @@ remain blocked; replay cannot delete a newer hold. Common financial reads expose
 closure independently. All 150 composed local cases and the final 38 focused
 cases passed, with 100% closure/shared actor-store statement and branch coverage.
 Migration 33 appends storage and is undeployed; applied definitions 1–32 did not
-change. No cancellation handler or automatic caller is exposed. Own final-head
-CI/Sonar and interface acceptance remain required; progress stays at 64%. See
+change. PR #72 passed 2,198 Linux CI cases at 95% coverage and exact-head Sonar
+with zero unresolved findings before merge. No customer cancellation handler
+is exposed. Interface acceptance remains required; progress stays at 64%. See
 [local-order-closure.md](local-order-closure.md).
+
+The next lifecycle candidate adds independently fenced provider cancellation,
+atomic paid-obligation enrollment and admission checks against unresolved order
+history. Late confirmations retain money, purchased terms and newer siblings;
+no paid application is asserted. All 270 composed local cases passed at 100%
+closure/obligation statement and branch coverage. Migration 34 is additive and
+undeployed, with definitions 1–33 unchanged. The accepted test runtime remains
+schema 32, payments disabled. Own final-head CI/Sonar and full commercial
+acceptance remain required. See [paid-order-lifecycle.md](paid-order-lifecycle.md).
 
 ## Panel dependency
 
@@ -168,8 +179,9 @@ saves. See [panel-contract.md](panel-contract.md).
 1. Complete upstream TLS/provider callback registration and process-restart
    acceptance of enabled reconciliation in an authorized test integration.
    Default-off upgrade and isolated native HTTP-to-money composition are verified.
-2. Complete terminal-unpaid closure, late confirmations, commercial hold release,
-   serialized entitlement application, reversals and referrals. Every effect
+2. Complete the terminal/late-payment interface, proven fulfilment and hold
+   release, serialized panel application, reversals and referrals. Implement
+   Telegram Stars and qualified free-order paths alongside Platega. Every effect
    must retain purchased terms and a stable operation identity.
 3. Propose the missing owner-scoped panel reads, bindings and atomic commands in
    panel PRs. Verify actual API conformance before exposing dependent sales.

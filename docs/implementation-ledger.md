@@ -1736,3 +1736,26 @@ store reached 100% statement and branch coverage. Native SQL tests exercise
 claim races, duplicate/replay, ownership, proof/immutability guards, rollback,
 cancellation, stored corruption and interrupted schema-32 upgrade. Exact-head
 CI/Sonar and complete commercial acceptance remain pending; progress stays 64%.
+
+## 2026-12-14: verified closure and late-money candidate
+
+PR #72 final head `290eae7` passed 2,198 Linux CI cases at 95% coverage, both
+required checks and an OK Sonar gate with zero unresolved findings before merge
+at `ddad991`. The accepted runtime remains `1443494` / schema 32, payments off.
+
+The next candidate joins independent provider cancellation with atomic paid
+application obligations. Current matched `CANCELED` GET evidence can close an
+unpaid order, while a newer callback generation retains the hold. Native proof
+checks bind closure to the actual fenced provider read. Late confirmed money
+retains the original snapshot, one operation identity and any newer sibling.
+Admission checks unresolved immutable history as well as current holds; an
+already-authorized create result is preserved after a late payment race.
+
+The composed lifecycle, native proof/admission, upgrade, financial, recovery,
+claim-race, checkout, order and local-closure set passed 270 cases. Closure and
+paid-obligation modules reached 100% statement and branch coverage. Migration 34
+preserves old closures/money and backfills identities without starting application
+or closing old provider history; interrupted table replacement rolls back before
+retry. Definitions 1–33 are unchanged. No deployment, real provider collection,
+panel mutation or production change occurred. Exact-head full CI/Sonar and
+commercial/application acceptance remain pending; progress stays at 64%.
