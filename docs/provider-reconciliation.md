@@ -94,8 +94,10 @@ lookup and common financial reads reached 100% in that run. Existing money and
 operator history survived the direct upgrade; interrupted queue replacement
 restored its old rows and guards before retry.
 
-The last accepted test runtime remains revision `558a242`, schema 25. This
-component has not been deployed and makes no live provider call in acceptance.
+The accepted test runtime is revision `1443494`, schema 32. Its configured payment
+runtime remains disabled. Isolated native Linux acceptance uses a separate
+synthetic database, local HTTP and mocked provider responses, with no live
+provider request. See [payment-runtime.md](payment-runtime.md).
 The optional [runtime adapter](payment-runtime.md) provides worker lifecycle and
 bounded callback HTTP intake. Its test-host acceptance, terminal closure and
 late-payment policy, serialized panel application, reversals, referrals and full

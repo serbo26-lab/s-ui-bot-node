@@ -118,7 +118,29 @@ receipt using the real provider client with synthetic HTTP responses. Poll-only
 work, rotation, failed binds, cancellation, duplicate starts, context errors and
 prototype identity/webhook guards are covered. No live provider request occurred.
 
-These are component results, not full commercial acceptance. Test-host deployment,
-TLS/provider callback registration, terminal-unpaid closure, late-payment
-transitions, hold release, serialized panel application, referrals, reversals
-and customer checkout remain separate work.
+PR #70 final head `1443494` passed 2,160 Linux CI cases at 95% coverage, both
+required checks and an OK Sonar gate with zero unresolved findings before merge
+at `cbc0dea`.
+
+## Dedicated test-host acceptance
+
+The reviewed application revision `1443494` was installed after a new protected
+online schema-25 snapshot. The direct upgrade to schema 32 preserved all 48
+previous tables, their rows and checksums for migrations 1–25. Configuration was
+preserved except the release-specific content-file path. The panel process and
+binary remained unchanged. Default-off startup opened no callback listener; the
+dedicated test-bot identity and absence of an existing webhook were verified.
+
+A separate temporary database on that Linux host exercised the installed wheel
+with local TCP and synthetic provider responses. It recovered a claimed unknown
+invoice, retained a duplicate callback arriving during the first GET and
+completed both generations with two independent reads. Exactly one event,
+reference and money receipt remained. The creation hold was preserved. Shutdown
+closed the listener, worker task and HTTP client; temporary data was removed.
+The running test service stayed default-off throughout. No real payment,
+production access, panel mutation or infrastructure change occurred.
+
+This verifies deployment and native composition, not full commercial acceptance.
+Upstream TLS/provider registration, enabled process-restart acceptance,
+terminal-unpaid closure, late payments, hold release, serialized panel application,
+referrals, reversals and customer checkout remain separate work.
