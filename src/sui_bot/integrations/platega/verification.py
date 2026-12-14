@@ -4,10 +4,24 @@ import hmac
 from decimal import ROUND_CEILING, Decimal, localcontext
 
 from sui_bot.integrations.platega.errors import PaymentConflict
-from sui_bot.integrations.platega.models import ExpectedPayment, Transaction, VerifiedPayment
+from sui_bot.integrations.platega.models import (
+    CorrelatedTransaction,
+    ExpectedPayment,
+    Transaction,
+    VerifiedPayment,
+)
 
 
 def verify_payment(expected: ExpectedPayment, observed: Transaction) -> VerifiedPayment:
+    matched = correlate_transaction(expected, observed)
+    if matched.provider_status != "CONFIRMED":
+        raise PaymentConflict("status")
+    return VerifiedPayment.model_validate(matched.model_dump(exclude={"provider_status"}))
+
+
+def correlate_transaction(
+    expected: ExpectedPayment, observed: Transaction
+) -> CorrelatedTransaction:
     # Validate model copies too; callers cannot bypass invariants with model_copy(update=...).
     expected = ExpectedPayment.model_validate(expected)
     observed = Transaction.model_validate(observed)
@@ -15,7 +29,6 @@ def verify_payment(expected: ExpectedPayment, observed: Transaction) -> Verified
         (observed.id == expected.transaction_id, "transaction"),
         (observed.merchant_id == expected.merchant_id, "merchant"),
         (hmac.compare_digest(observed.payload.encode(), expected.payload.encode()), "payload"),
-        (observed.status == "CONFIRMED", "status"),
         (observed.currency == "RUB", "currency"),
     )
     for matches, reason in comparisons:
@@ -25,7 +38,7 @@ def verify_payment(expected: ExpectedPayment, observed: Transaction) -> Verified
         context.prec = 96
         base = Decimal(expected.amount_minor) / 100
         fee, rounding = _customer_fee(base, observed)
-        return VerifiedPayment(
+        return CorrelatedTransaction(
             transaction_id=expected.transaction_id,
             merchant_id=expected.merchant_id,
             payload=expected.payload,
@@ -33,6 +46,7 @@ def verify_payment(expected: ExpectedPayment, observed: Transaction) -> Verified
             received_amount_minor=_minor(observed.amount),
             customer_fee_minor=_minor(fee),
             rounding_minor=_minor(rounding),
+            provider_status=observed.status,
         )
 
 

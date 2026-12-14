@@ -74,7 +74,7 @@ class Transaction(Value):
         return None if value is None else decimal_value(value)
 
 
-class VerifiedPayment(Value):
+class MatchedCharge(Value):
     transaction_id: UUID = Field(repr=False)
     merchant_id: UUID = Field(repr=False)
     payload: Payload = Field(repr=False)
@@ -82,3 +82,13 @@ class VerifiedPayment(Value):
     received_amount_minor: Minor
     customer_fee_minor: int = Field(strict=True, ge=0, le=SQLITE_INTEGER_MAX)
     rounding_minor: int = Field(strict=True, ge=0, lt=100)
+
+
+class VerifiedPayment(MatchedCharge):
+    """Strictly verified CONFIRMED money, independent of entitlement application."""
+
+
+class CorrelatedTransaction(MatchedCharge):
+    """Matching invoice identity and charge are not proof that money was paid."""
+
+    provider_status: str = Field(strict=True, min_length=1, max_length=64)

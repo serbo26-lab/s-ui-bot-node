@@ -57,6 +57,9 @@ all data and guards before a successful retry.
 
 All identities, accounts, credentials and HTTP responses are invented. No real
 provider request or deployment occurred. Migrations 26–29 remain undeployed;
-applied migrations 1–25 are immutable. Own exact-head CI/Sonar, verified recovery,
-provider reconciliation, checkout UI and complete commercial acceptance remain
-required. Overall verified goal progress remains 64%.
+applied migrations 1–25 are immutable. Final PR #64 head `5d54eb8` passed all
+1,856 Linux CI cases at 95% coverage, both required checks and an OK Sonar quality
+gate with zero unresolved issues. It merged at `8681eaf`.
+The separate [recovery boundary](payment-recovery.md), provider reconciliation,
+checkout UI and complete commercial acceptance remain required. Overall verified
+goal progress remains 64%.

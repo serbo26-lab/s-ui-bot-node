@@ -204,6 +204,23 @@ and rolls back an interrupted table replacement. All migrations 1–28 remain
 unchanged. No real provider request, runtime exposure or deployment occurred.
 Own CI/Sonar and complete commercial acceptance remain required; progress is 64%.
 
+Final transport PR #64 head `5d54eb8` passed all 1,856 Linux CI cases at 95%
+coverage, both required checks and an OK Sonar quality gate with zero unresolved
+issues. It merged at `8681eaf`. No runtime or panel deployment occurred.
+
+The next recovery component compares an existing provider transaction with the
+owner-bound frozen create request. It distinguishes correlated observations from
+confirmed money, preserves original references and checkout results, and commits
+the reference, immutable observation and verified money atomically. It performs
+no second POST, hold release or panel operation. Migration 30 is undeployed;
+all migrations 1–29 remain unchanged. The initial focused recovery/verification/
+evidence/issuance/upgrade set passed 191 local cases. The expanded recovery,
+interruption, real-HTTP-adapter, forward-upgrade, customer and startup set passed
+all 154 cases, with 97% recovery/verification statement/branch coverage; shared
+verification had 100% coverage in that run. Ruff and strict mypy across 342 source
+files pass. Own CI/Sonar and complete runtime commercial acceptance remain
+required; progress stays at 64%.
+
 Panel implementation PR #42 is ready for panel-owner review at `842fd2e`.
 All nine checks passed, including native SQLite/backup and race checks; Sonar
 reported an OK quality gate and zero unresolved findings. One unrelated existing

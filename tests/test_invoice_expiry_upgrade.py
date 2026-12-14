@@ -86,7 +86,7 @@ async def test_schema_28_upgrade_preserves_all_phases_original_bytes_and_paid_mo
     await migrations.migrate(store.database)
     updated_versions = await versions(store.database)
     assert updated_versions[:28] == original_versions
-    assert updated_versions[-1][0] == 29
+    assert updated_versions[28][0] == 29
     await assert_preserved(store, selected, paid)
     first = selected[0]
     intents = InvoiceIntents(store.database)
@@ -104,14 +104,14 @@ async def test_interrupted_rebuild_restores_original_table_triggers_and_money(
 ):
     store, selected, paid = await predecessor(tmp_path, monkeypatch)
     original_versions = await versions(store.database)
-    latest = migrations.MIGRATIONS[-1]
+    latest = migrations.MIGRATIONS[28]
     cut = latest.statements.index("DROP TABLE invoice_creation_intents") + 1
     statements = (
         latest.statements[:cut] + ("SELECT missing_migration_probe",) + latest.statements[cut:]
     )
     failing = replace(latest, statements=statements)
     with monkeypatch.context() as interrupted:
-        interrupted.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:-1] + (failing,))
+        interrupted.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:28] + (failing,))
         with pytest.raises(aiosqlite.OperationalError, match="missing_migration_probe"):
             await migrations.migrate(store.database)
     assert await versions(store.database) == original_versions
