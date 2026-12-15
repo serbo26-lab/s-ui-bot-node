@@ -35,6 +35,12 @@ class PaidSubscriptions:
 
     async def list(self, telegram_id: int) -> tuple[PaidAccess[NativeClientSummary], ...]:
         positive(telegram_id)
+        return tuple(
+            access for access in await self.list_all() if access.markers.telegram_id == telegram_id
+        )
+
+    async def list_all(self) -> tuple[PaidAccess[NativeClientSummary], ...]:
+        """Share native validation and marker recognition with administrative observations."""
         clients = await self.panel.clients()
         result = []
         seen: set[int] = set()
@@ -44,7 +50,7 @@ class PaidSubscriptions:
                 raise PanelError("client_identity_conflict")
             seen.add(client.id)
             markers = paid_markers(client.desc, self.plans)
-            if markers is not None and markers.telegram_id == telegram_id:
+            if markers is not None:
                 result.append(PaidAccess(client, markers))
         return tuple(result)
 

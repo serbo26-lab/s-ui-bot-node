@@ -32,9 +32,11 @@ from sui_bot.prototype.handlers import router
 from sui_bot.prototype.information import compose_information
 from sui_bot.prototype.menu import compose_menu
 from sui_bot.prototype.presenter import MENU, Presenter
+from sui_bot.prototype.profile_returns import restore_profile_source
 from sui_bot.prototype.subscriptions import compose_subscriptions
 from sui_bot.prototype.support import compose_support
 from sui_bot.prototype.texts import compose_texts
+from sui_bot.prototype.users import compose_users
 from sui_bot.storage.database import Database
 from sui_bot.support.albums import SupportAlbums
 from sui_bot.support.forms.store import FEATURE as SUPPORT_INPUT
@@ -100,6 +102,9 @@ from sui_bot.telegram.support.search import FEATURE as SUPPORT_SEARCH
 from sui_bot.telegram.texts.params import DIRECTORY as TEXT_DIRECTORY
 from sui_bot.telegram.texts.params import FORM as TEXT_FORM
 from sui_bot.telegram.texts.params import SLOT as TEXT_SLOT
+from sui_bot.telegram.users.params import DIRECTORY as USER_DIRECTORY
+from sui_bot.telegram.users.params import FEATURE as USER_SEARCH_INPUT
+from sui_bot.telegram.users.params import SEARCH as USER_SEARCH
 from sui_bot.users.repository import CustomerRepository
 
 
@@ -163,7 +168,7 @@ def compose(
     admin = AdminFaqController(screens, DraftViews(copy.repository), edits, locks)
 
     async def restore_profile(origin: View, message_id: int, replacing: str) -> None:
-        await support.restore(origin, message_id, replacing=replacing)
+        await restore_profile_source(users.browser, support, origin, message_id, replacing)
 
     async def open_profile_tickets(
         actor_id: int, telegram_id: int, parent: str, message_id: int
@@ -193,6 +198,7 @@ def compose(
         restore_external=profiles.restore,
     )
     support, worker = support_feature.browser, support_feature.worker
+    users = compose_users(database, profiles, locks, inputs, panel)
     catalog = compose_catalog(database, publisher, settings, locks, inputs, panel)
     subscriptions = compose_subscriptions(
         database, copy.repository, publisher, locks, settings.is_administrator, panel
@@ -227,6 +233,7 @@ def compose(
             "information": information.admin.from_admin,
             "menu": menu.admin.from_admin,
             "direct_message": direct_messages.controller.from_admin,
+            "users": users.browser.from_admin,
         },
         locks,
     )
@@ -263,6 +270,10 @@ def compose(
         INFORMATION_LINK_FORM, information.forms.act, requires_admin=True, preserves_input=True
     )
     navigation.register(PROFILE, profiles.act, requires_admin=True)
+    navigation.register(
+        USER_DIRECTORY, users.browser.act, requires_admin=True, input_actions=frozenset({"search"})
+    )
+    navigation.register(USER_SEARCH, users.search.cancel, requires_admin=True, preserves_input=True)
     navigation.register(SUBSCRIPTIONS, subscriptions.act)
     for selected in (CATALOG_SALES, CATALOG_DIRECTORY, CATALOG_OFFER):
         navigation.register(
@@ -370,6 +381,7 @@ def compose(
                 TEXT_INPUT: texts.forms.capture,
                 INFORMATION_INPUT: information.forms.capture,
                 DIRECT_MESSAGE_INPUT: direct_messages.controller.capture,
+                USER_SEARCH_INPUT: users.search.capture,
             },
         )
     )

@@ -42,8 +42,8 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F18 | Tariff change | Code implemented | Pricing component exists; qualified native application and UI required |
 | F19 | New trial lifecycle | Not started | Fresh issuance/eligibility and conversion; no legacy trial import |
 | F20 | Customer profile | Not started | Complete real commercial/referral view required |
-| F21 | Shared administrative profile | Connected | Identity/support entry works; full commercial and restriction projections required |
-| F22 | Administrative user directory | Not started | Complete directory, search and filters required |
+| F21 | Shared administrative profile | Connected | Identity/support/directory entry works; full commercial and restriction projections required |
+| F22 | Administrative user directory | Connected | All/search/pages/shared-profile return, username changes and restart exercised on the dedicated bot; Active explicitly unavailable until the new-trial source is integrated |
 | F23 | Administrative payment directory/actions | Code implemented | Financial reads/recovery components exist; complete administrative UI required |
 | F24 | Customer restrictions | Not started | Agreed bot restriction controls and semantics required |
 | F25 | Broadcasts | Not started | Agreed audiences, preview, delivery and result handling required |
@@ -55,8 +55,8 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F31 | Administrative monitoring | Not started | Agreed business/technical observations and actual UI required |
 | F32 | Legacy import and cutover rehearsal | Not started | Source-preserving import, unchanged-panel proof, reconciliation, recovery and rollback required |
 
-Current recorded distribution: 11 verified on the stand, 3 connected, 5 code
-implemented and 13 not started. These are counts of the defined functions, not
+Current recorded distribution: 11 verified on the stand, 4 connected, 5 code
+implemented and 12 not started. These are counts of the defined functions, not
 an effort estimate or a production-readiness percentage. A green check does not
 advance a row without its corresponding scenario evidence.
 

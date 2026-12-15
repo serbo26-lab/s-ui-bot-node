@@ -1,5 +1,7 @@
 """One customer registry, atomic identity refresh and bounded directory reads."""
 
+import json
+from collections.abc import Collection
 from datetime import datetime
 from uuid import uuid4
 
@@ -33,6 +35,12 @@ def _lookup(query: str | None) -> tuple[str, tuple[int | str, ...]]:
         return "username=?", (USERNAME.validate_python(value.removeprefix("@")),)
     except ValidationError:
         raise ValueError("Enter a positive TGID or an exact Telegram username") from None
+
+
+def search_query(value: str) -> str:
+    """Share the directory's exact query grammar with contextual text input."""
+    _lookup(value)
+    return value.strip()
 
 
 class CustomerRepository:
@@ -92,10 +100,15 @@ class CustomerRepository:
         query: str | None = None,
         limit: int = 10,
         after: DirectoryPosition | None = None,
+        telegram_ids: Collection[int] | None = None,
     ) -> DirectoryPage:
         if type(limit) is not int or not 1 <= limit <= 100:
             raise ValueError("Directory page size must be an integer between 1 and 100")
         where, parameters = _lookup(query)
+        if telegram_ids is not None:
+            identifiers = sorted({TGID.validate_python(identifier) for identifier in telegram_ids})
+            where += " AND telegram_id IN (SELECT value FROM json_each(?))"
+            parameters += (json.dumps(identifiers),)
         position = ""
         args = parameters
         if after is not None:
