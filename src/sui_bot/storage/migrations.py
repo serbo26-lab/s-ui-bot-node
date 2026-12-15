@@ -28,6 +28,7 @@ from sui_bot.payments.obligations.schema import SCHEMA as PAID_OBLIGATION_SCHEMA
 from sui_bot.payments.reconciliation.schema import SCHEMA as RECONCILIATION_SCHEMA
 from sui_bot.payments.recovery.schema import SCHEMA as PAYMENT_RECOVERY_SCHEMA
 from sui_bot.payments.schema import SCHEMA as PAYMENT_EVIDENCE_SCHEMA
+from sui_bot.restrictions.schema import SCHEMA as RESTRICTION_SCHEMA
 from sui_bot.storage.database import Database
 from sui_bot.storage.wal import enable_wal
 from sui_bot.support.album_schema import SCHEMA as SUPPORT_ALBUM_SCHEMA
@@ -160,6 +161,7 @@ MIGRATIONS = (
     Migration(37, DIRECT_MESSAGE_SCHEMA),
     Migration(38, TRIAL_SCHEMA),
     Migration(39, TRIAL_HISTORY_SCHEMA),
+    Migration(40, RESTRICTION_SCHEMA),
 )
 
 
