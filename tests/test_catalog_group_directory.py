@@ -31,13 +31,15 @@ async def test_local_pages_keep_exact_native_names_and_use_only_existing_gets(se
 
 
 @pytest.mark.parametrize(
-    "cursor", ["", "same", "a" * 64 + ":0", "a" * 64 + ":-1", "a" * 64 + ":" + "9" * 11]
+    "cursor",
+    ["", "same", "a" * 64 + ":0", "a" * 64 + ":-1", "a" * 64 + ":" + "9" * 11, "a" * 64 + ":8٠"],
 )
 async def test_invalid_or_unrelated_page_position_is_rejected(settings, cursor):
     server = GroupServer(count=17)
     async with NativePanelClient(settings, transport=httpx.MockTransport(server)) as panel:
+        groups = GroupDirectory(panel, "primary")
         with pytest.raises(GroupUnavailable):
-            await GroupDirectory(panel, "primary").page(cursor)
+            await groups.page(cursor)
 
 
 async def test_directory_change_requires_refresh_instead_of_skipping_or_repeating_names(settings):

@@ -38,7 +38,7 @@ class GroupDirectory:
         fingerprint = hashlib.sha256(json.dumps(names, ensure_ascii=False).encode()).hexdigest()
         start = 0
         if cursor is not None:
-            match = re.fullmatch(r"([0-9a-f]{64}):([1-9][0-9]{0,9})", cursor)
+            match = re.fullmatch(r"([0-9a-f]{64}):([1-9]\d{0,9})", cursor, re.ASCII)
             if match is None or match[1] != fingerprint:
                 raise GroupUnavailable()
             start = int(match[2])
