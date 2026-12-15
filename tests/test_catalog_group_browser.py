@@ -16,15 +16,16 @@ from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.telegram.catalog.groups.params import GROUP_FORM, GROUPS
 from sui_bot.telegram.catalog.params import OFFER
+from tests.native_panel_fixtures import native_settings as native_settings
 from tests.support.panel_groups import GroupServer
 from tests.support.telegram_app import NOW, Harness, create_harness
 from tests.test_catalog_browser import create, directory
 
 
 @pytest.fixture
-async def app(tmp_path, settings):
+async def app(tmp_path, native_settings):
     server = GroupServer(count=17)
-    async with NativePanelClient(settings, transport=httpx.MockTransport(server)) as panel:
+    async with NativePanelClient(native_settings, transport=httpx.MockTransport(server)) as panel:
         yield await create_harness(tmp_path, panel=panel), server, panel
 
 
