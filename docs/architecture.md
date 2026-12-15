@@ -1,6 +1,6 @@
 # Architecture
 
-Status: shared foundation retained; panel integration architecture under correction.
+Status: shared foundation retained; rejected panel storage proposals closed unmerged.
 No production migration is authorized. The
 [panel API reassessment](panel-api-reassessment.md) supersedes the earlier
 storage-backed integration assumptions.
@@ -45,6 +45,7 @@ use case and present its result. Business rules do not import aiogram.
 | `config` | Validated settings and secret references |
 | `storage` | Connections, ordered migrations and transactions |
 | `content` | SQL-backed messages, entities, revisions and template rendering |
+| `direct_messages` | Owner-bound administrative text forms and confirmed shared delivery; no support ticket or panel dependency |
 | `information` | Explicit public-section visibility, ordered links and configured feedback contacts |
 | `features` | Shared root-entry visibility and independent new-action policy |
 | `faq` | SQL article tree, stable routes and owner-bound editing drafts |

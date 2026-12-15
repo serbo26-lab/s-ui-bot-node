@@ -34,8 +34,8 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F10 | Tariff drafts and independent periods | Verified on the stand | Metadata, price, days, quota and reset parameters; no live sale claim |
 | F11 | Native group selection | Code implemented | Native replacement merged; installed group/IP-route conformance remains unresolved |
 | F12 | Tariff publication and withdrawal | Code implemented | Domain boundary exists; complete administrative entry remains required |
-| F13 | Owned subscription cards | Connected | Native marker-based cards/arrows merged, not deployed; complete live acceptance required |
-| F14 | HAPP/Clash reveal and copy | Not started | Real native URL adapter and customer controls required |
+| F13 | Owned subscription cards | Verified on the stand | Native marker ownership, same-message arrows, restart, API failure/recovery and finite cyclic reset display exercised; existing native clients/schema preserved |
+| F14 | HAPP/Clash reveal and copy | Connected | PR #82 UI/copy/restart accepted on the dedicated bot; installed native HAPP endpoint returns 400 and requires panel-owner resolution; PR remains unmerged |
 | F15 | Subscription IP limit and active IP count | Not started | Native per-client projection and presentation required |
 | F16 | Purchase | Code implemented | Order/payment components exist; complete paid native application and UI required |
 | F17 | Renewal | Not started | End-to-end native renewal and recovery required |
@@ -47,7 +47,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F23 | Administrative payment directory/actions | Code implemented | Financial reads/recovery components exist; complete administrative UI required |
 | F24 | Customer restrictions | Not started | Agreed bot restriction controls and semantics required |
 | F25 | Broadcasts | Not started | Agreed audiences, preview, delivery and result handling required |
-| F26 | Direct customer message | Not started | Search, confirmation and delivery required |
+| F26 | Direct customer message | Verified on the stand | Actual numeric/exact/ambiguous-name search, explicit choice/cancel, native bold preview/edit, restart/refresh, confirmed delivery and terminal Telegram rejection; repeated refresh creates no new send |
 | F27 | Referrals | Not started | Qualification, rewards, discounts, reversals and UI required |
 | F28 | Expiry reminders | Not started | Agreed schedule, editable content and durable deduplication required |
 | F29 | Telegram proxy catalog | Not started | Existing metadata/access policy and administrative/customer UI required; no installers |
@@ -55,8 +55,8 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F31 | Administrative monitoring | Not started | Agreed business/technical observations and actual UI required |
 | F32 | Legacy import and cutover rehearsal | Not started | Source-preserving import, unchanged-panel proof, reconciliation, recovery and rollback required |
 
-Current recorded distribution: 9 verified on the stand, 3 connected, 5 code
-implemented and 15 not started. These are counts of the defined functions, not
+Current recorded distribution: 11 verified on the stand, 3 connected, 5 code
+implemented and 13 not started. These are counts of the defined functions, not
 an effort estimate or a production-readiness percentage. A green check does not
 advance a row without its corresponding scenario evidence.
 

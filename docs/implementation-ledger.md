@@ -1,5 +1,34 @@
 # Historical implementation ledger
 
+## Direct administrative message candidate
+
+The candidate's `bed0951` code passed 2,580 full Linux CI cases at 95% coverage,
+both required checks and Sonar with an OK gate and zero unresolved findings.
+Actual dedicated-bot acceptance then verified recipient search/choice,
+formatted preview/edit, cancellation, restart, delivery, terminal rejection and
+no duplicate on refresh. F26 is now Verified on the stand within that boundary;
+see [the complete evidence](direct-messages.md#dedicated-bot-acceptance).
+The earlier implementation checkpoint below is retained as historical evidence.
+
+F26 is connected on an independent branch while PR #82 awaits installed-panel
+HAPP conformance. Recipient search reuses the known-customer registry, supports
+an unknown numeric TGID, requires explicit choice for ambiguous stored usernames
+and fixes the selected numeric identity. One confirmed text request and its
+saved form receipt commit atomically in the bot database. Delivery reuses the
+shared runner, including terminal rejection, known retry timing and explicit
+unknown outcomes. No panel API, schema, client or behavior changes are involved.
+
+Twenty-two core cases passed. Seventeen composed UI cases and the direct
+schema-36 upgrade case passed after the administrative input entry was wired
+through the existing input coordinator. The full latest-head CI/Sonar and
+actual dedicated-bot rehearsal are still required. Component evidence does not
+advance F26 to Verified on the stand.
+
+F13 now has actual native-marker/card/restart/failure and cyclic-reset display
+evidence. F14's actual UI/copy rehearsal passed, but the installed native HAPP
+endpoint returns 400; PR #82 remains open. Its panel must be updated by its owner,
+not by this bot work. See the current acceptance register for the fixed totals.
+
 ## Commercial marker recognition bootstrap
 
 Added a bot-only, explicit maintenance import for the previous catalog's stable
@@ -21,7 +50,7 @@ supersedes the origin-proof investigation recorded below.
 Current-state override, 2026-12-15: the panel-storage integration proposal in
 PRs #41–#45 and dependent bot PR #76 is stopped. Earlier passing checks and
 completion statements below are historical component evidence, not acceptance
-of that architecture. Current verified progress is 60%; see
+of that architecture. The former weighted progress figure is withdrawn; see
 [the reassessment](panel-api-reassessment.md) and [status](status.md).
 
 This is the preserved revision-specific record through PR #66's local checks.

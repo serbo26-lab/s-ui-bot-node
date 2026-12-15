@@ -10,6 +10,7 @@ from sui_bot.catalog.markers.schema import SCHEMA as CATALOG_MARKER_SCHEMA
 from sui_bot.catalog.periods.schema import SCHEMA as CATALOG_PERIOD_SCHEMA
 from sui_bot.catalog.schema import SCHEMA as CATALOG_SCHEMA
 from sui_bot.content.editing.schema import SCHEMA as CONTENT_EDIT_SCHEMA
+from sui_bot.direct_messages.schema import SCHEMA as DIRECT_MESSAGE_SCHEMA
 from sui_bot.faq.editing.schema import SCHEMA as FAQ_EDIT_SCHEMA
 from sui_bot.faq.schema import SCHEMA as FAQ_SCHEMA
 from sui_bot.features.schema import SCHEMA as FEATURE_SCHEMA
@@ -154,6 +155,7 @@ MIGRATIONS = (
     Migration(34, PROVIDER_CLOSURE_SCHEMA + PAID_OBLIGATION_SCHEMA + ORDER_ADMISSION_SCHEMA),
     Migration(35, CATALOG_NATIVE_BINDING_SCHEMA),
     Migration(36, CATALOG_MARKER_SCHEMA),
+    Migration(37, DIRECT_MESSAGE_SCHEMA),
 )
 
 
