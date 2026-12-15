@@ -195,3 +195,11 @@ references without callbacks. It commits a fenced claim before GET, uses the
 frozen expected order, and atomically records money, provider provenance and
 work progress. Human recovery authorization remains a separate boundary.
 See [provider-reconciliation.md](provider-reconciliation.md).
+
+The developing [paid application journal](paid-application.md) separates frozen
+intention, execution attempt, transport claim, native commitment and financial
+settlement. Subscription serialization outlives process leases. Late transport
+results retain proof without replacing another claim. Only a checked committed
+attempt can resolve paid admission and release its exact order hold; physical
+propagation and notification remain separate. This coordinator is not wired to
+the runtime, and its migration remains unaccepted.

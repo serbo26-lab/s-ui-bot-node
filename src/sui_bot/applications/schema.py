@@ -1,7 +1,12 @@
-"""Initial immutable paid intention and attempt; no grant or worker starts here."""
+"""Immutable paid intention and initial attempt; no worker starts on migration."""
+
+from sui_bot.applications.dispatch_schema import SCHEMA as DISPATCH_SCHEMA
+from sui_bot.applications.outcome_schema import SCHEMA as OUTCOME_SCHEMA
+from sui_bot.orders.settlement_admission_schema import SCHEMA as ADMISSION_SCHEMA
 
 SCHEMA = (
-    """CREATE TABLE paid_application_intents (
+    (
+        """CREATE TABLE paid_application_intents (
         order_id TEXT PRIMARY KEY REFERENCES paid_order_obligations(order_id) ON DELETE RESTRICT,
         customer_ref TEXT NOT NULL REFERENCES customers(customer_ref) ON DELETE RESTRICT,
         snapshot_hash TEXT NOT NULL CHECK(length(snapshot_hash)=64),
@@ -9,7 +14,7 @@ SCHEMA = (
         command_hash TEXT NOT NULL CHECK(length(command_hash)=64),
         created_at INTEGER NOT NULL CHECK(created_at>=0)
     ) STRICT""",
-    """CREATE TRIGGER paid_application_intent_source BEFORE INSERT ON paid_application_intents
+        """CREATE TRIGGER paid_application_intent_source BEFORE INSERT ON paid_application_intents
         WHEN NOT EXISTS (
             SELECT 1 FROM commercial_orders o
             JOIN payment_receipts p ON p.order_id=o.id
@@ -43,14 +48,17 @@ SCHEMA = (
         ) BEGIN
             SELECT RAISE(ABORT,'Paid application must retain verified purchased conditions');
         END""",
-    """CREATE TRIGGER paid_application_intent_no_replace BEFORE INSERT ON paid_application_intents
+        """CREATE TRIGGER paid_application_intent_no_replace
+        BEFORE INSERT ON paid_application_intents
         WHEN EXISTS(SELECT 1 FROM paid_application_intents WHERE order_id=NEW.order_id)
         BEGIN SELECT RAISE(ABORT,'Application intention replacement is forbidden'); END""",
-    """CREATE TRIGGER paid_application_intent_no_update BEFORE UPDATE ON paid_application_intents
+        """CREATE TRIGGER paid_application_intent_no_update
+        BEFORE UPDATE ON paid_application_intents
         BEGIN SELECT RAISE(ABORT,'Application intention is immutable'); END""",
-    """CREATE TRIGGER paid_application_intent_no_delete BEFORE DELETE ON paid_application_intents
+        """CREATE TRIGGER paid_application_intent_no_delete
+        BEFORE DELETE ON paid_application_intents
         BEGIN SELECT RAISE(ABORT,'Application intention cannot be discarded'); END""",
-    """CREATE TABLE paid_application_attempts (
+        """CREATE TABLE paid_application_attempts (
         attempt_id TEXT PRIMARY KEY CHECK(length(attempt_id)=32),
         order_id TEXT NOT NULL UNIQUE
             REFERENCES paid_application_intents(order_id) ON DELETE RESTRICT,
@@ -60,7 +68,7 @@ SCHEMA = (
         profile_revision INTEGER NOT NULL CHECK(profile_revision>0),
         created_at INTEGER NOT NULL CHECK(created_at>=0)
     ) STRICT""",
-    """CREATE TRIGGER paid_application_attempt_source BEFORE INSERT ON paid_application_attempts
+        """CREATE TRIGGER paid_application_attempt_source BEFORE INSERT ON paid_application_attempts
         WHEN NOT EXISTS (
             SELECT 1 FROM paid_application_intents i
             JOIN commercial_orders o ON o.id=i.order_id
@@ -76,12 +84,19 @@ SCHEMA = (
         ) BEGIN
             SELECT RAISE(ABORT,'Initial application attempt requires its original quote fence');
         END""",
-    """CREATE TRIGGER paid_application_attempt_no_replace BEFORE INSERT ON paid_application_attempts
+        """CREATE TRIGGER paid_application_attempt_no_replace
+        BEFORE INSERT ON paid_application_attempts
         WHEN EXISTS(SELECT 1 FROM paid_application_attempts
                     WHERE attempt_id=NEW.attempt_id OR order_id=NEW.order_id)
         BEGIN SELECT RAISE(ABORT,'Application attempt replacement is forbidden'); END""",
-    """CREATE TRIGGER paid_application_attempt_no_update BEFORE UPDATE ON paid_application_attempts
+        """CREATE TRIGGER paid_application_attempt_no_update
+        BEFORE UPDATE ON paid_application_attempts
         BEGIN SELECT RAISE(ABORT,'Application attempt is immutable'); END""",
-    """CREATE TRIGGER paid_application_attempt_no_delete BEFORE DELETE ON paid_application_attempts
+        """CREATE TRIGGER paid_application_attempt_no_delete
+        BEFORE DELETE ON paid_application_attempts
         BEGIN SELECT RAISE(ABORT,'Application attempt cannot be discarded'); END""",
+    )
+    + OUTCOME_SCHEMA
+    + DISPATCH_SCHEMA
+    + ADMISSION_SCHEMA
 )

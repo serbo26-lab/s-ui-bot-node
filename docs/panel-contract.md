@@ -255,3 +255,11 @@ and the deployed test-panel version before enabling any paid scenario.
 
 External-source ownership requires its own panel-owned catalog or narrow
 source-scoped update API. A raw replacement of `Client.Links` is not accepted.
+
+Automatic resend after an unknown write additionally requires qualified command
+namespace and absence evidence. The proposed lookup keys operations by the
+authenticated integration, owner and operation identity; a scoped 404 alone
+does not identify the original integration's history. The current bot dispatcher
+retains this as review rather than assuming global absence. A focused panel
+contract/implementation PR and cross-credential recovery tests must precede any
+automatic resend path. No new namespace endpoint or guarantee is claimed here.

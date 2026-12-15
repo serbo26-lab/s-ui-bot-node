@@ -53,9 +53,9 @@ acceptance records remain outside Git.
 | Menu and information | Independent feature controls, confirmation, native links, durable keyboard refresh and active-input deferral | Commercial admission remains independently enforced |
 | Customer identity | Stable customer references and current Telegram identity updates | Controlled legacy binding, complete access/profile and registry screens |
 | Catalog | Draft metadata, independent periods, selected native groups, confirmed publication domain | Full publication and sales UI, live panel conformance and usage guards |
-| Commercial orders | Immutable purchased snapshots, exact change pricing, qualified purchase admission and a global customer hold | Qualified renewal/change/trial flows, closure and application |
+| Commercial orders | Immutable purchased snapshots, exact change pricing, qualified purchase admission and a global customer hold | Qualified renewal/change/trial flows, customer closure interface and application |
 | Provider integration | Strict bounded GET/POST, exact arithmetic, buyer-fee rule, frozen one-send creation, durable callback inbox and independent reconciliation | Runtime acceptance and full financial lifecycle |
-| Panel command adapter | Typed immutable intentions/attempts, native byte/hash vectors, one-send transport, owner-scoped lookup and receipt validation | Durable bot application coordinator, installed API and full commercial acceptance |
+| Panel command adapter | Typed immutable intentions/attempts, native byte/hash vectors, one-send transport, owner-scoped lookup and receipt validation | Complete durable application coordinator, installed API and full commercial acceptance |
 | Payment evidence and recovery | Immutable references/receipts, explicit administrator recovery, strict independent verification and atomic persistence | Runtime controls, terminal/late-payment transitions, reversals and referrals |
 
 Recovery never resends a claimed create request, fabricates a checkout URL or
@@ -91,6 +91,7 @@ verified on each final head before the following bot PRs merged.
 | #71 | Native runtime, upgrade and privacy evidence | `d28f53c` | `51e4706` | 2,160 | 95% |
 | #72 | Atomic closure of never-requested orders | `290eae7` | `ddad991` | 2,198 | 95% |
 | #73 | Fenced cancellation, late money and paid obligations | `664bfe3` | `39ede66` | 2,241 | 95% |
+| #75 | Exact native command wire and bounded panel adapter | `d5131d1` | `a50d0da` | 2,302 | 95% |
 
 The focused 19-case read suite passed after the final test-assertion clarification.
 The earlier combined read/order/recovery/evidence set passed 122 cases. Final
@@ -161,6 +162,15 @@ cases at 95% coverage and Sonar with zero unresolved findings and an OK gate
 before merge. Full commercial acceptance remains required. See
 [paid-order-lifecycle.md](paid-order-lifecycle.md).
 
+The next local [paid application journal](paid-application.md) passed 168 composed
+cases at 93.24% component/admission coverage. Immutable commitment, financially
+eligible settlement, exact hold release, subscription lanes and claimed-before-I/O
+lookup recovery are implemented locally. Migration 35 is unaccepted/undeployed,
+with definitions 1–34 unchanged. Reviewed retries, explained revision rebasing,
+namespace-qualified absence recovery, full CI/Sonar and runtime acceptance are
+still required. The coordinator is not enabled. Overall verified progress stays
+at 64%; these component results do not complete a commercial scenario.
+
 ## Panel dependency
 
 The reference panel main remains `1104c59`, rechecked on 2026-12-14. The proposed
@@ -176,10 +186,17 @@ integration API is not the installed legacy administrator API.
   confirmed integration/customer, stacked on #42. All nine checks passed,
   including native SQLite, race, backup and CLI cases; Sonar has zero unresolved
   findings and an OK gate. It adds no subscription route or entitlement command.
+- [Panel PR #44](https://github.com/serbo26-lab/s-ui-node/pull/44), head `549d103`,
+  adds owner-filtered subscription reads and native access revisions.
+- [Panel PR #45](https://github.com/serbo26-lab/s-ui-node/pull/45), head `2f3ec3c`,
+  adds native renewal/access-control commands, immutable attempt/effect proof and
+  postcommit delivery. Both subsequent candidates passed their own nine checks,
+  zero unresolved Sonar findings and an OK gate.
 
-Both PRs remain open for panel-owner review. Neither has been merged or deployed.
-Owner-scoped subscription reads, controlled legacy bindings and atomic idempotent
-paid commands still require panel implementation. The bot must not substitute
+These panel PRs remain open for panel-owner review; none has been merged or
+deployed by this work. Installed API conformance, safe namespace-qualified
+recovery and the remaining commercial commands still require acceptance.
+The bot must not substitute
 SSH, direct panel-database access, administrator tokens or legacy full client
 saves. See [panel-contract.md](panel-contract.md).
 

@@ -66,6 +66,7 @@ def initial_renewal_request(
     *,
     attempt_id: str,
 ) -> CommandRequest:
+    context = EntitlementContext.model_validate(context)
     command = paid_renewal_command(order, obligation)
     if (
         context.customer_ref != order.customer_ref

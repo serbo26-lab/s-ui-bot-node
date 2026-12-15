@@ -38,6 +38,9 @@ def verify_command_result(request: CommandRequest, result: CommandResult) -> Com
         and result.attempt.before_revision != request.execution.expected_revision
     ):
         raise PanelError("command_receipt_mismatch")
+    expected_action = command.renew.traffic_action if command.renew is not None else "preserve"
+    if result.effect is not None and result.effect.traffic_action != expected_action:
+        raise PanelError("command_receipt_mismatch")
     # Native quota, reset and access calculations belong to the panel. The bot
     # verifies identity, exact terms and fencing rather than building a second
     # entitlement engine. A committed result can still await physical delivery.

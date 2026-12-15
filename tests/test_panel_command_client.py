@@ -23,6 +23,7 @@ def matching_command(command_request_data, command_result_data):
     result = deepcopy(command_result_data)
     result.update(panel_id="panel-lab", command_hash=request.command.digest())
     result["attempt"]["request_hash"] = request.digest()
+    result["effect"]["traffic_action"] = request.command.renew.traffic_action
     return request, result
 
 
@@ -77,7 +78,7 @@ async def test_missing_command_permission_does_not_send_a_write(
 
 
 @pytest.mark.parametrize(
-    "failure", ["timeout", "bad-json", "wrong-hash", "oversized", "untrusted-409"]
+    "failure", ["timeout", "bad-json", "wrong-hash", "wrong-policy", "oversized", "untrusted-409"]
 )
 async def test_uncertain_reply_never_resends_or_fabricates_a_final_decision(
     settings, fixture, command_request_data, command_result_data, failure
@@ -95,6 +96,9 @@ async def test_uncertain_reply_never_resends_or_fabricates_a_final_decision(
             return httpx.Response(200, text="synthetic-sensitive-diagnostic")
         if failure == "wrong-hash":
             result["attempt"]["request_hash"] = "0" * 64
+            return httpx.Response(200, json=result)
+        if failure == "wrong-policy":
+            result["effect"]["traffic_action"] = "preserve"
             return httpx.Response(200, json=result)
         if failure == "oversized":
             return httpx.Response(200, content=b"x" * (MAX_RESPONSE_BYTES + 1))

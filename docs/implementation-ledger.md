@@ -1812,3 +1812,32 @@ invented vectors matched the actual Go coordinator byte for byte. The initial
 No migration, runtime change, real payment or panel command was enabled.
 Durable application and complete commercial acceptance remain pending, so
 overall verified progress stays at 64%. See [panel commands](panel-commands.md).
+
+## 2026-12-15: paid application journal and claimed recovery
+
+Bot PR #75 completed its exact-head checks and merged as `a50d0da`. Its Linux
+suite passed 2,302 cases at 95% coverage; an independent local run passed the
+same cases. The installed dedicated runtime remains `1443494`, schema 32, with
+payment configuration absent. No panel or production deployment occurred.
+
+The following local increment adds immutable native observations/commitment,
+financially eligible settlement and exact hold release. Application queries and
+replacement native admission guards recognize completion without deleting money
+or paid obligations. Checked contradictory provider facts retain technical
+proof while keeping financial review and billing barriers explicit.
+
+Transport work enrolls atomically with the initial attempt. Immutable claims
+commit before HTTP; subscription lanes survive process lease expiry. Unknown
+outcomes recover by exact operation/attempt lookup. Late replies preserve proof
+without clearing another owner, and an old lookup error cannot undo a stored
+commitment. A scoped 404 requires review; namespace-qualified absence recovery
+remains a contract acceptance item rather than an assumed guarantee.
+
+The composed 168-case local regression passed at 93.24% component/admission
+coverage, including upgrade rollback, SQL guards, lost replies, cancellation,
+late completions, missing restore rows, financial conflicts and paid sibling
+serialization. Mypy passed 21 source files and the changed lint set passed.
+Migrations 1–34 match the independent accepted checksum baseline. Working
+migration 35 remains unaccepted and undeployed. Reviewed attempts, safe revision
+rebasing, full CI/Sonar and installed/commercial acceptance remain pending.
+Progress stays at 64%. See [paid application](paid-application.md).
