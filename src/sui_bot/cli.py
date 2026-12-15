@@ -3,8 +3,10 @@
 import argparse
 import asyncio
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
+from sui_bot.catalog.markers.importing import MarkerSource, import_markers
 from sui_bot.config import load_settings
 from sui_bot.content.models import Entity, RichText
 from sui_bot.content.repository import ContentRepository
@@ -24,9 +26,24 @@ async def initialize(config_path: Path) -> None:
     await ContentRepository(database).seed(resources)
 
 
+async def import_commercial_markers(config_path: Path, source_path: Path) -> None:
+    settings = load_settings(config_path)
+    source = MarkerSource.read(source_path, directory=config_path.resolve(strict=True).parent)
+    result = await import_markers(Database(settings.database), source, now=datetime.now(UTC))
+    print(json.dumps({"created": result.created, "existing": result.existing}))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="S-UI Node Bot maintenance")
-    parser.add_argument("command", choices=["initialize"])
+    parser.add_argument("command", choices=["initialize", "import-commercial-markers"])
     parser.add_argument("--config", required=True, type=Path)
+    parser.add_argument("--source", type=Path)
     arguments = parser.parse_args()
-    asyncio.run(initialize(arguments.config))
+    if arguments.command == "initialize":
+        if arguments.source is not None:
+            parser.error("--source is only valid for import-commercial-markers")
+        asyncio.run(initialize(arguments.config))
+    else:
+        if arguments.source is None:
+            parser.error("import-commercial-markers requires --source")
+        asyncio.run(import_commercial_markers(arguments.config, arguments.source))

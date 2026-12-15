@@ -3,6 +3,11 @@
 No production changes are authorized by the development goal. Build and
 rehearse migration on isolated copies before requesting a cutover.
 
+The [commercial marker import](commercial-marker-import.md) supplies the old
+catalog's names and exact aliases for native subscription reads without panel
+enrollment. It is only a recognition bootstrap, not the complete business-data
+import or evidence of cutover readiness.
+
 Preserve the complete known-user directory, real payment history, pending and
 paid-but-unapplied orders, subscription ownership and paid rights, referral
 balances and qualification history, support tickets and attachment references,

@@ -1,5 +1,6 @@
 """Configuration validation and explicit database initialization."""
 
+import asyncio
 import json
 import runpy
 from pathlib import Path
@@ -8,6 +9,7 @@ from unittest.mock import patch
 import pytest
 from pydantic import ValidationError
 
+from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.cli import initialize, main
 from sui_bot.config import TelegramSettings, load_settings
 from sui_bot.content.repository import ContentRepository
@@ -77,6 +79,47 @@ def test_cli_initialization_uses_explicit_config(tmp_path: Path) -> None:
     with patch("sys.argv", ["sui-bot", "initialize", "--config", str(path)]):
         main()
     assert (tmp_path / "data.sqlite").is_file()
+
+
+def test_cli_imports_commercial_markers_without_loading_token(tmp_path: Path, capsys) -> None:
+    path = write_config(tmp_path)
+    (tmp_path / "content.json").write_text("{}")
+    with patch("sys.argv", ["sui-bot", "initialize", "--config", str(path)]):
+        main()
+    source = tmp_path / "commercial.json"
+    source.write_text(
+        json.dumps(
+            {
+                "format_version": 1,
+                "server_code": "LAB",
+                "offers": [{"key": "sample", "title": "Existing commercial name"}],
+            }
+        )
+    )
+    with patch(
+        "sys.argv",
+        ["sui-bot", "import-commercial-markers", "--config", str(path), "--source", str(source)],
+    ):
+        main()
+    assert json.loads(capsys.readouterr().out) == {"created": 1, "existing": 0}
+    plans = asyncio.run(CatalogMarkers(Database(tmp_path / "data.sqlite")).read())
+    assert {value.marker for value in plans} == {"sample", "sample_LAB"}
+
+
+@pytest.mark.parametrize(
+    "command,extra",
+    [
+        ("initialize", ["--source", "unused.json"]),
+        ("import-commercial-markers", []),
+    ],
+)
+def test_cli_rejects_missing_or_misplaced_source(tmp_path: Path, command, extra) -> None:
+    with (
+        patch("sys.argv", ["sui-bot", command, "--config", str(write_config(tmp_path)), *extra]),
+        pytest.raises(SystemExit) as error,
+    ):
+        main()
+    assert error.value.code == 2
 
 
 def test_module_entry_point(tmp_path: Path) -> None:
