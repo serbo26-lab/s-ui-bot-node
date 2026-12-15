@@ -1,5 +1,16 @@
 # Historical implementation ledger
 
+## Commercial marker recognition bootstrap
+
+Added a bot-only, explicit maintenance import for the previous catalog's stable
+keys, labels and exact PLAN aliases. It supplies the existing subscription
+browser without panel enrollment or a client registry. The full batch is atomic;
+conflicting names or alias owners fail without replacing destination settings.
+Retries retain existing terms, revisions and visibility; new offers remain
+drafts without periods. Old trial entries are rejected. This is a label import,
+not completed financial migration, native paid application or stand acceptance.
+See [the source contract and limits](commercial-marker-import.md).
+
 Latest user clarification, 2026-12-15: matching TGID/commercial desc markers
 admit manually created panel clients as normal managed access. No historical
 origin/payment gate or provenance registry is required. Old trial accesses and
