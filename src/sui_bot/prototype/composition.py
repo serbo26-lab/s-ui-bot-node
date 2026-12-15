@@ -14,6 +14,7 @@ from sui_bot.config import TelegramSettings
 from sui_bot.content.editing.interaction import FEATURE as TEXT_INPUT
 from sui_bot.content.editing.store import cancel_context as cancel_text
 from sui_bot.content.repository import ContentRepository
+from sui_bot.direct_messages.store import FEATURE as DIRECT_MESSAGE_INPUT
 from sui_bot.faq.editing.interaction import FEATURE, FaqInputs, cancel_context
 from sui_bot.faq.repository import FaqRepository
 from sui_bot.information.contacts import PublicContacts
@@ -26,6 +27,7 @@ from sui_bot.navigation.repository import NavigationRepository
 from sui_bot.profiles.repository import ProfileRepository
 from sui_bot.prototype.catalog import compose_catalog
 from sui_bot.prototype.copy import Copy
+from sui_bot.prototype.direct_messages import compose_direct_messages
 from sui_bot.prototype.handlers import router
 from sui_bot.prototype.information import compose_information
 from sui_bot.prototype.menu import compose_menu
@@ -49,6 +51,7 @@ from sui_bot.telegram.catalog.params import PERIOD, PERIOD_FORM, PERIODS
 from sui_bot.telegram.catalog.params import SALES as CATALOG_SALES
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.customers import CustomerMiddleware
+from sui_bot.telegram.direct_messages.params import FORM as DIRECT_MESSAGE_FORM
 from sui_bot.telegram.faq.controller import FaqController
 from sui_bot.telegram.faq.editing.controller import AdminFaqController
 from sui_bot.telegram.faq.editing.draft_views import DraftViews
@@ -211,6 +214,7 @@ def compose(
         texts.browser.open_slot,
     )
     menu = compose_menu(database, publisher, settings, locks, inputs)
+    direct_messages = compose_direct_messages(bot, database, settings, publisher, locks, inputs)
     home = AdminHome(
         publisher,
         copy.repository,
@@ -222,6 +226,7 @@ def compose(
             "texts": texts.browser.from_admin,
             "information": information.admin.from_admin,
             "menu": menu.admin.from_admin,
+            "direct_message": direct_messages.controller.from_admin,
         },
         locks,
     )
@@ -229,9 +234,19 @@ def compose(
     dispatcher.shutdown.register(worker.stop)
     dispatcher.startup.register(menu.worker.start)
     dispatcher.shutdown.register(menu.worker.stop)
+    dispatcher.startup.register(direct_messages.worker.start)
+    dispatcher.shutdown.register(direct_messages.worker.stop)
     tree = TreeActions(screens)
     navigation.register(FAQ_VIEW, faq.act)
-    navigation.register(HOME, home.act, requires_admin=True)
+    navigation.register(
+        HOME, home.act, requires_admin=True, input_actions=frozenset({"direct_message"})
+    )
+    navigation.register(
+        DIRECT_MESSAGE_FORM,
+        direct_messages.controller.act,
+        requires_admin=True,
+        preserves_input=True,
+    )
     menu.register(navigation)
     for selected in (INFORMATION_PUBLIC, INFORMATION_FEEDBACK):
         navigation.register(selected, information.browser.act)
@@ -354,6 +369,7 @@ def compose(
                 GROUP_INPUT: catalog.groups.input.capture,
                 TEXT_INPUT: texts.forms.capture,
                 INFORMATION_INPUT: information.forms.capture,
+                DIRECT_MESSAGE_INPUT: direct_messages.controller.capture,
             },
         )
     )

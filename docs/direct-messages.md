@@ -43,6 +43,22 @@ outcome and interface presentation are distinct facts. Telegram provides no
 general exactly-once send API: an ambiguous result stays explicit instead of
 being reported as a definite failure or retried as a new send.
 
-The core transaction/delivery scenarios are tested. Administrative routing and
-actual dedicated-bot acceptance are still being connected; this document does
-not claim a completed user function or production readiness.
+## Administrative route
+
+Open the administrative home and choose the SQL-labelled direct-message entry.
+The same editable card proceeds through recipient search, optional ambiguous-name
+selection, text input, paginated formatted preview and the delivery result.
+Cancel returns to the administrative home. Closing or another input operation
+retires unconfirmed work; neither can undo an already authorized send.
+
+The delivery worker starts and stops through the existing dispatcher lifecycle.
+It scans a bounded batch of due direct-message jobs every two seconds. Refreshing
+a saved result uses the same durable job, not a new message or confirmation.
+The current administrator check applies to navigation, input, confirmation and
+each attempt. Callback navigation stores form references and keyset positions;
+text stays in the bot's form and frozen delivery records.
+
+Core, composed-routing, transport-failure, restart and direct-upgrade scenarios
+are tested locally. Full latest-head CI/Sonar and actual dedicated-bot acceptance
+remain required. This document does not claim completed live acceptance or
+production readiness. This function has no panel dependency or panel write.

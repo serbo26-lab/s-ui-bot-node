@@ -5,25 +5,33 @@ replace the legacy production service. The weighted progress percentage is
 withdrawn; it did not describe completed customer functions.
 
 The authoritative function states are in [the acceptance register](acceptance.md).
-The current counts are 9 functions verified on the stand, 3 connected, 5 with
-implementation and 15 not started. Each row states its actual boundary. Code
+The current counts are 10 functions verified on the stand, 4 connected, 5 with
+implementation and 13 not started. Each row states its actual boundary. Code
 and green checks alone do not count as complete user acceptance.
 
 ## Current stage
 
-Finish the panel PR disposition before the unchanged-database rehearsal. Panel
-PRs #41–#45 and dependent bot draft #76 are rejected as integration targets.
+Panel PR disposition is complete: panel PRs #41–#45 and dependent bot draft #76
+are closed unmerged and rejected as integration targets.
 Existing native API operations must be used first. No additional panel method is
 justified merely to replace an obsolete PR. A demonstrated missing exposure may
 receive a minimal wrapper around existing native logic, without schema or
 behavior changes. Panel merge/deployment remain prohibited for this work.
 
-The current bot main includes native reads, marker recognition, catalog/runtime
-replacement and the read-only subscription-card component from PRs #77–#79.
-PR #79 final head `69102e9` passed 2,517 Linux CI cases at 95% coverage and both
-required checks, with zero unresolved Sonar findings and an OK gate; it merged
-as `13cffa3`. It has not been deployed. Native paid application, new trials,
-complete commercial UI and actual-copy migration are not accepted yet.
+Bot main includes native reads, marker recognition, catalog/runtime replacement,
+the read-only subscription browser and bot-only catalog-label import through
+PR #81. Its final head `278829f` passed 2,540 Linux CI cases at 95% coverage,
+both required checks and Sonar with zero unresolved findings and an OK gate.
+It merged as `035daeb` and passed actual native subscription-card acceptance.
+Native paid application, new trials, complete commercial UI and actual-copy
+migration are not accepted yet.
+
+PR #82 (`4f8401c`) passed 2,579 Linux CI cases and strict Sonar checks. Its
+dedicated-bot URL reveal/copy/restart rehearsal passed, but actual native HAPP
+requests return 400 while normal and Clash requests succeed. It remains open
+and unmerged; the panel owner must resolve installed API conformance. The
+independent F26 direct-message scenario is now connected and locally checked;
+its latest-head CI and actual Telegram acceptance remain pending.
 
 [The panel reassessment](panel-api-reassessment.md) and
 [current contract](panel-contract.md) define the corrected boundary.
@@ -32,20 +40,21 @@ Earlier revision-specific results remain in the
 that ledger are withdrawn accounting, not current progress or authorization.
 The [final PR disposition](panel-pr-disposition.md) records the verified closed,
 unmerged state of the rejected proposals. No replacement panel API is currently
-justified for their identified operations. Native scenario acceptance is next.
+justified for their identified operations. Native scenario acceptance continues.
 
 ## Verified runtime
 
-The accepted dedicated test runtime is revision `1443494`, schema 32. Earlier FAQ, support,
+The dedicated test runtime is PR #82 revision `4f8401c`, schema 36. Earlier FAQ, support,
 welcome, catalog draft/period, information/link and menu rehearsals are recorded
 in their feature documents. They include actual Telegram API/Desktop actions,
 confirmation-only changes, service restarts, saved receipts and restoration of
 the original test settings and copy. Previous rehearsal fixtures are finished;
 they must not be reseeded or restored as if still pending.
 
-Migrations 1–32 have been applied and are immutable. Future changes append new
-migrations. A guarded online schema-25 snapshot preceded the direct upgrade;
-all 48 earlier tables and migration checksums were preserved. The optional
+Migrations 1–36 have been applied and are immutable. Future changes append new
+migrations. The latest guarded online snapshot/upgrade preserved all 62 earlier
+tables and migration checksums. F26 adds bot migration 37, not yet deployed.
+Its isolated profile must preserve the subscription rehearsal database. The optional
 payment adapter is installed but disabled in the test service configuration.
 The installed panel and production service have not been changed by this work.
 
