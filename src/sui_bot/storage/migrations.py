@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from sui_bot.catalog.binding.native_schema import SCHEMA as CATALOG_NATIVE_BINDING_SCHEMA
 from sui_bot.catalog.binding.schema import SCHEMA as CATALOG_BINDING_SCHEMA
 from sui_bot.catalog.editing.schema import SCHEMA as CATALOG_EDIT_SCHEMA
+from sui_bot.catalog.markers.schema import SCHEMA as CATALOG_MARKER_SCHEMA
 from sui_bot.catalog.periods.schema import SCHEMA as CATALOG_PERIOD_SCHEMA
 from sui_bot.catalog.schema import SCHEMA as CATALOG_SCHEMA
 from sui_bot.content.editing.schema import SCHEMA as CONTENT_EDIT_SCHEMA
@@ -152,6 +153,7 @@ MIGRATIONS = (
     Migration(33, ORDER_CLOSURE_SCHEMA),
     Migration(34, PROVIDER_CLOSURE_SCHEMA + PAID_OBLIGATION_SCHEMA + ORDER_ADMISSION_SCHEMA),
     Migration(35, CATALOG_NATIVE_BINDING_SCHEMA),
+    Migration(36, CATALOG_MARKER_SCHEMA),
 )
 
 
