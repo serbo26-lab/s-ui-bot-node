@@ -43,7 +43,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F19 | New trial lifecycle | Not started | Fresh issuance/eligibility and conversion; no legacy trial import |
 | F20 | Customer profile | Not started | Complete real commercial/referral view required |
 | F21 | Shared administrative profile | Connected | Identity/support/directory entry works; full commercial and restriction projections required |
-| F22 | Administrative user directory | Connected | All/search/pages/shared-profile return connected; Active explicitly unavailable until the new-trial source is integrated; live acceptance pending |
+| F22 | Administrative user directory | Connected | All/search/pages/shared-profile return, username changes and restart exercised on the dedicated bot; Active explicitly unavailable until the new-trial source is integrated |
 | F23 | Administrative payment directory/actions | Code implemented | Financial reads/recovery components exist; complete administrative UI required |
 | F24 | Customer restrictions | Not started | Agreed bot restriction controls and semantics required |
 | F25 | Broadcasts | Not started | Agreed audiences, preview, delivery and result handling required |

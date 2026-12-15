@@ -8,8 +8,13 @@ are connected. Nine selection, 28 native/access read and 35 composed/navigation/
 shared-profile cases passed. It adds no panel API, schema or client registration,
 and no bot migration. A missing new-trial source remains explicit unavailability
 for Active; it is not represented as an empty trial population or partial
-paid-only total. F22 is Connected, not Verified on the stand. Latest-head CI/Sonar,
-live acceptance and the new-trial dependency remain required.
+paid-only total. Code revision `93668c9` passed 2,623 Linux CI cases at 95%
+coverage and both required checks with Sonar zero unresolved findings/gate OK.
+Actual dedicated-bot acceptance exercised All pages, exact and ambiguous search,
+username changes, precise profile return and restart; native client values and
+schema remained unchanged. See [the boundary](user-directory-plan.md#dedicated-bot-acceptance).
+F22 remains Connected: its new-trial source and complete Active acceptance are
+still required. The function count does not advance from this partial evidence.
 
 ## Direct administrative message candidate
 

@@ -1,6 +1,7 @@
 # Administrative user directory: next scenario
 
-F22 routing is connected; complete live acceptance is still pending.
+F22 routing is connected. All/search/profile acceptance has been exercised on
+the dedicated stand; complete Active acceptance remains pending.
 It follows the agreed functional requirements, section 7.6. It is independent
 of the direct-message delivery PR and must remain on its own branch.
 
@@ -26,6 +27,32 @@ directly affected read/access cases passed, including existing owned-subscriptio
 reads. The All/search/profile route is connected, and 35 composed/navigation/
 shared-profile cases passed. Complete Active and live acceptance remain
 outstanding; F22 must not be reported as a completed function from this evidence.
+
+## Dedicated-bot acceptance
+
+Code revision `93668c9` passed 2,623 Linux CI cases at 95% coverage, both
+required checks and Sonar with zero unresolved findings and an OK gate.
+The dedicated Telegram bot then exercised these boundaries:
+
+- Active showed explicit unavailability rather than a false zero count.
+- All displayed 28 known identities over three ten-row pages, including an
+  administrator and an identity without a username.
+- Opening the shared profile from page two and returning restored the exact
+  mode, query, cursor and page in the same inline message.
+- An outstanding search survived an actual bot-service restart. Invalid zero
+  input retained the prompt; exact positive TGID and case-insensitive username
+  searches returned the expected identity.
+- A username shared by two synthetic identities displayed both TGIDs and an
+  explicit ambiguity warning. No first-match selection was made.
+- Renaming and removing a synthetic identity's username changed the refreshed
+  shared profile without changing TGID or first-seen data. Restoring it and
+  returning preserved the exact search context.
+- Cancelling search restored its source; clearing it restored the first All
+  page. Repeated reads preserved every native client value and the panel schema.
+
+Only lookup-only fixtures were added to the isolated bot database; none received
+messages. The new-trial source, complete Active mode and the remaining profile
+projections are not covered by this acceptance. F22 remains Connected.
 
 ## Existing components
 
