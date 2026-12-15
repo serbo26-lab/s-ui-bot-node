@@ -17,6 +17,7 @@ from sui_bot.telegram.menu.refresh import MenuRefresh
 ROOT_COMMANDS = {
     "/faq": Feature.FAQ,
     "/support": Feature.SUPPORT,
+    "/subscriptions": Feature.SUBSCRIPTIONS,
 }
 ROOT_CALLBACKS = {
     "demo:trial": Feature.TRIAL,
@@ -24,6 +25,9 @@ ROOT_CALLBACKS = {
     "demo:proxy": Feature.PROXY,
     "demo:faq": Feature.FAQ,
     "demo:support": Feature.SUPPORT,
+    "demo:subscription": Feature.SUBSCRIPTIONS,
+    "demo:text:subscription": Feature.SUBSCRIPTIONS,
+    "demo:links": Feature.SUBSCRIPTIONS,
     "demo:text:catalog": Feature.CATALOG,
     "demo:invoice:month": Feature.CATALOG,
     "demo:invoice:year": Feature.CATALOG,

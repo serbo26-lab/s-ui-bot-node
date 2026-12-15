@@ -1937,3 +1937,44 @@ content; injected migration failure rolls back before retry. Exact Unicode/long
 names and callback limits are exercised through the dispatcher. Full latest-head
 Actions/Sonar and installed native conformance remain pending. No panel or
 production change occurred; verified progress remains 60%.
+
+## 2026-12-15: accepted native catalog replacement
+
+PR #78 final head `65f582f` passed all 2,454 Linux Actions cases at 95% coverage,
+both required checks and an OK Sonar gate with zero unresolved findings. It
+merged as `ff1dec5`. The first full run identified two old migration assertions
+that assumed 34 versions; they now compare the complete versions and checksums.
+Only those failed cases were rerun locally before Actions checked the new head.
+No duplicate full local suite, panel change or bot deployment occurred.
+
+Read-only installed conformance confirms native client list/detail and nodes
+GET responses. The configured group/IP routes currently return a redirect
+rather than a native JSON result. This remains an installed-version dependency;
+the adapter must not follow it or invent successful group facts. No new panel
+API or schema change was made to hide that result. Overall progress stays 60%.
+
+## 2026-12-15: catalog-backed paid subscription read component
+
+Bot migration 36 adds canonical/historical PLAN aliases in the bot SQL catalog.
+Canonical aliases accompany new offers atomically; conflicts reject instead of
+reclassifying old access. No panel schema or per-client enrollment is involved.
+The current-owner native reader is reused after listing, and catalog changes
+during the read require a refresh. Manual access participates equally; old TEST
+cards/history and unmatched descriptions remain excluded. No customer, payment
+or referral fact is manufactured by recognition.
+
+The composed Telegram entry now opens the first real paid card, with in-place
+arrows for multiple accesses. It retains the exact selected client across
+refresh/restart, rechecks owner markers, preserves full names/native entities
+through shared text pagination and rejects obsolete/foreign callbacks. Native
+seconds, expiry priority and completed-plus-current lifetime traffic preserve
+panel semantics. Shared integer unit formatting is reused by tariff fields.
+All new copy uses new SQL keys; existing content and placeholder contracts stay
+unchanged. Old prototype subscription entries use the real read path.
+
+Focused marker/current-owner, composed Telegram/value, native upgrade, menu
+policy and directly affected period-display checks passed. No full local suite
+was run; latest-head Actions/Sonar will provide full regression. Native IP/URL,
+commercial actions, new trials and live acceptance remain separate work. The
+read-only slice does not claim complete subscription workflow acceptance.
+No deployment occurred. Verified overall progress remains 60%.

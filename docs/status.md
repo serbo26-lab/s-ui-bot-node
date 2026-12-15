@@ -105,6 +105,7 @@ verified on each final head before the following bot PRs merged.
 | #73 | Fenced cancellation, late money and paid obligations | `664bfe3` | `39ede66` | 2,241 | 95% |
 | #75 | Old proposed command adapter; architecture now stopped | `d5131d1` | `a50d0da` | 2,302 | 95% |
 | #77 | Native API reads and marker-based customer access | `193b1d3` | `a08f6f6` | 2,409 | 95% |
+| #78 | Native catalog groups, runtime and compatible order targets | `65f582f` | `ff1dec5` | 2,454 | 95% |
 
 The focused 19-case read suite passed after the final test-assertion clarification.
 The earlier combined read/order/recovery/evidence set passed 122 cases. Final
@@ -177,20 +178,24 @@ before merge. Full commercial acceptance remains required. See
 
 ## Panel dependency
 
-The next candidate replaces runtime configuration, catalog selection/forms,
+PR #78 replaces runtime configuration, catalog selection/forms,
 publication and purchase target representation with native group facts. Bot
 migration 35 appends selection storage; frozen definitions 1–34 and prior rows
 are retained. Native snapshots use v2 while historical v1 canonical bytes and
-hashes remain unchanged. Current focused checks cover exact Unicode names,
+hashes remain unchanged. Focused checks cover exact Unicode names,
 callback limits, source/owner guards, restart/replay, concurrent writes and
-rollback/retry. These are local results; exact-head Actions/Sonar and live native
-acceptance are still required.
+rollback/retry. Its final head passed 2,454 Linux CI cases at 95% coverage and
+both exact-head checks, with zero unresolved Sonar findings and an OK gate.
+Live native acceptance remains required; no deployment accompanied the merge.
 
 Purchase admission now requires an explicit bot application policy and new-trial
 facts. No default policy enables collection. Old TEST cards/history are not
-scanned or imported. Customer subscription screens, catalog PLAN aliases, native
-application/recovery and the new trial lifecycle remain pending. The existing
-test runtime and panel have not been changed by this candidate.
+scanned or imported. The next read-only candidate connects SQL PLAN aliases and
+the first real paid-subscription card with in-place arrows. Its existing access
+membership includes valid manually created clients without payment provenance.
+Native IP/URL integration, commercial actions, application/recovery and the new
+trial lifecycle remain pending. The existing test runtime and panel have not
+been changed by these candidates. See [subscription reading](subscription-reading.md).
 
 The native replacement candidate now reads existing clients, full cards and
 group names. Recognized manual access needs no history/enrollment; current

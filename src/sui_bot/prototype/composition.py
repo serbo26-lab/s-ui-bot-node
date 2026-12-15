@@ -30,6 +30,7 @@ from sui_bot.prototype.handlers import router
 from sui_bot.prototype.information import compose_information
 from sui_bot.prototype.menu import compose_menu
 from sui_bot.prototype.presenter import MENU, Presenter
+from sui_bot.prototype.subscriptions import compose_subscriptions
 from sui_bot.prototype.support import compose_support
 from sui_bot.prototype.texts import compose_texts
 from sui_bot.storage.database import Database
@@ -75,6 +76,8 @@ from sui_bot.telegram.profiles.controller import ProfileController
 from sui_bot.telegram.profiles.views import PROFILE, ProfileViews
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.serialization import ActorIntake
+from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS
+from sui_bot.telegram.subscriptions.router import router as subscriptions_router
 from sui_bot.telegram.support.forms.albums import router as album_router
 from sui_bot.telegram.support.forms.views import ADMIN_FORM, FORM
 from sui_bot.telegram.support.lifecycle import ADMIN_CONFIRM
@@ -188,6 +191,9 @@ def compose(
     )
     support, worker = support_feature.browser, support_feature.worker
     catalog = compose_catalog(database, publisher, settings, locks, inputs, panel)
+    subscriptions = compose_subscriptions(
+        database, copy.repository, publisher, locks, settings.is_administrator, panel
+    )
 
     async def restore_information(origin: View, message_id: int) -> None:
         await information.admin.restore(origin, message_id)
@@ -242,6 +248,7 @@ def compose(
         INFORMATION_LINK_FORM, information.forms.act, requires_admin=True, preserves_input=True
     )
     navigation.register(PROFILE, profiles.act, requires_admin=True)
+    navigation.register(SUBSCRIPTIONS, subscriptions.act)
     for selected in (CATALOG_SALES, CATALOG_DIRECTORY, CATALOG_OFFER):
         navigation.register(
             selected,
@@ -326,6 +333,7 @@ def compose(
     dispatcher.include_router(navigation_router(navigation))
     dispatcher.include_router(admin_router(home))
     dispatcher.include_router(information_router(information.browser))
+    dispatcher.include_router(subscriptions_router(subscriptions))
     dispatcher.include_router(support_router(support))
     dispatcher.include_router(faq_router(faq))
     dispatcher.include_router(

@@ -7,8 +7,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from sui_bot.catalog.models import SQLITE_INTEGER_MAX, Period, PeriodTerms, Positive, Value
-
-GIB = 1_073_741_824
+from sui_bot.quantities import GIB as GIB
 
 
 class PeriodField(StrEnum):
