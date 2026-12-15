@@ -25,6 +25,11 @@ def test_http_documentation_allowance_does_not_allow_arbitrary_subdomains():
     assert not CHECKER["example_host"]("private.aiohttp" + ".org")
 
 
+def test_fixed_json_precision_fixture_does_not_allow_neighboring_numeric_identities():
+    assert CHECKER["inspect_text"](str(2**53 + 1)) == []
+    assert (1, "non-fixture long numeric identifier") in CHECKER["inspect_text"](str(2**53 + 3))
+
+
 def test_non_example_operational_fields_are_reported_without_echoing_the_value(capsys):
     # Construct fictional negative input; do not commit a routable deployment target.
     address = ".".join(map(str, (240, 0, 0, 1)))

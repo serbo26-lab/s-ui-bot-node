@@ -7,7 +7,10 @@ import httpx
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from sui_bot.integrations.http import ResponseTooLarge, response_bytes
-from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.integrations.panel.command_receipts import verify_command_result
+from sui_bot.integrations.panel.command_requests import CommandRequest, validated_request
+from sui_bot.integrations.panel.command_results import CommandResult, EntitlementContext
+from sui_bot.integrations.panel.errors import PanelCommandOutcomeUnknown, PanelError
 from sui_bot.integrations.panel.models import (
     AccessProfile,
     Capabilities,
@@ -21,6 +24,16 @@ from sui_bot.integrations.panel.settings import PanelSettings
 
 MAX_RESPONSE_BYTES = 512 * 1024
 REFERENCE = TypeAdapter(Reference)
+
+COMMAND_REJECTIONS = {
+    (400, "invalid_request"),
+    (401, "integration_unauthorized"),
+    (403, "command_not_allowed"),
+    (404, "resource_unavailable"),
+    (409, "operation_conflict"),
+    (409, "attempt_conflict"),
+    (409, "operation_finished"),
+}
 
 
 class PanelClient:
@@ -102,6 +115,55 @@ class PanelClient:
             raise PanelError("owner_mismatch")
         return value
 
+    async def execute_command(self, request: CommandRequest) -> CommandResult:
+        """Send one persisted attempt; this method never retries a write."""
+        request = validated_request(request)
+        capabilities = await self.capabilities()
+        capabilities.require_command(request.command.kind)
+        if request.command.panel_id != capabilities.panel_id:
+            raise PanelError("panel_identity_mismatch")
+        try:
+            result = await self._exchange(
+                "POST", "commands", {}, CommandResult, content=request.canonical_bytes()
+            )
+            return verify_command_result(request, result)
+        except PanelError as error:
+            if (error.status, error.code) in COMMAND_REJECTIONS:
+                raise
+            raise PanelCommandOutcomeUnknown(status=error.status) from None
+
+    async def command_status(self, request: CommandRequest) -> CommandResult:
+        request = validated_request(request)
+        capabilities = await self.capabilities()
+        capabilities.require_command(request.command.kind)
+        if request.command.panel_id != capabilities.panel_id:
+            raise PanelError("panel_identity_mismatch")
+        result = await self._get(
+            f"commands/{request.command.operation_id}",
+            {
+                "customer_ref": request.command.customer_ref,
+                "attempt_id": request.execution.attempt_id,
+            },
+            CommandResult,
+        )
+        return verify_command_result(request, result)
+
+    async def entitlement_context(
+        self, customer_ref: str, subscription_id: str
+    ) -> EntitlementContext:
+        customer = REFERENCE.validate_python(customer_ref)
+        identifier = REFERENCE.validate_python(subscription_id)
+        capabilities = await self.capabilities()
+        capabilities.require_command("renew")
+        result = await self._get(
+            f"subscriptions/{identifier}/entitlement-context",
+            {"customer_ref": customer},
+            EntitlementContext,
+        )
+        if result.customer_ref != customer or result.subscription_id != identifier:
+            raise PanelError("owner_mismatch")
+        return result
+
     async def _page_params(
         self, limit: int, cursor: str | None, operation: str
     ) -> dict[str, str | int]:
@@ -121,16 +183,33 @@ class PanelClient:
     async def _get[Model: BaseModel](
         self, path: str, params: dict[str, str | int], model: type[Model]
     ) -> Model:
+        return await self._exchange("GET", path, params, model)
+
+    async def _exchange[Model: BaseModel](
+        self,
+        method: str,
+        path: str,
+        params: dict[str, str | int],
+        model: type[Model],
+        *,
+        content: bytes | None = None,
+    ) -> Model:
         try:
             async with (
                 asyncio.timeout(self.settings.timeout_seconds),
-                self._http.stream("GET", path, params=params) as response,
+                self._http.stream(
+                    method,
+                    path,
+                    params=params,
+                    content=content,
+                    headers={"Content-Type": "application/json"} if content is not None else None,
+                ) as response,
             ):
-                content = await response_bytes(response, limit=MAX_RESPONSE_BYTES)
+                response_content = await response_bytes(response, limit=MAX_RESPONSE_BYTES)
                 if response.status_code != 200:
-                    raise self._error(response.status_code, content)
+                    raise self._error(response.status_code, response_content)
                 try:
-                    return model.model_validate_json(content)
+                    return model.model_validate_json(response_content)
                 except ValidationError:
                     raise PanelError("protocol_error", status=200) from None
         except ResponseTooLarge as error:

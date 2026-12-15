@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated: 2026-12-14. Overall verified progress: **64%**. The project remains in
+Updated: 2026-12-15. Overall verified progress: **64%**. The project remains in
 development and is not ready to replace the legacy production service.
 
 This document describes the current state. Earlier revision-specific notes and
@@ -55,6 +55,7 @@ acceptance records remain outside Git.
 | Catalog | Draft metadata, independent periods, selected native groups, confirmed publication domain | Full publication and sales UI, live panel conformance and usage guards |
 | Commercial orders | Immutable purchased snapshots, exact change pricing, qualified purchase admission and a global customer hold | Qualified renewal/change/trial flows, closure and application |
 | Provider integration | Strict bounded GET/POST, exact arithmetic, buyer-fee rule, frozen one-send creation, durable callback inbox and independent reconciliation | Runtime acceptance and full financial lifecycle |
+| Panel command adapter | Typed immutable intentions/attempts, native byte/hash vectors, one-send transport, owner-scoped lookup and receipt validation | Durable bot application coordinator, installed API and full commercial acceptance |
 | Payment evidence and recovery | Immutable references/receipts, explicit administrator recovery, strict independent verification and atomic persistence | Runtime controls, terminal/late-payment transitions, reversals and referrals |
 
 Recovery never resends a claimed create request, fabricates a checkout URL or
