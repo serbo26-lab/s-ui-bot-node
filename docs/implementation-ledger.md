@@ -2,6 +2,14 @@
 
 ## Direct administrative message candidate
 
+The candidate's `bed0951` code passed 2,580 full Linux CI cases at 95% coverage,
+both required checks and Sonar with an OK gate and zero unresolved findings.
+Actual dedicated-bot acceptance then verified recipient search/choice,
+formatted preview/edit, cancellation, restart, delivery, terminal rejection and
+no duplicate on refresh. F26 is now Verified on the stand within that boundary;
+see [the complete evidence](direct-messages.md#dedicated-bot-acceptance).
+The earlier implementation checkpoint below is retained as historical evidence.
+
 F26 is connected on an independent branch while PR #82 awaits installed-panel
 HAPP conformance. Recipient search reuses the known-customer registry, supports
 an unknown numeric TGID, requires explicit choice for ambiguous stored usernames

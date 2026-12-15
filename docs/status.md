@@ -5,7 +5,7 @@ replace the legacy production service. The weighted progress percentage is
 withdrawn; it did not describe completed customer functions.
 
 The authoritative function states are in [the acceptance register](acceptance.md).
-The current counts are 10 functions verified on the stand, 4 connected, 5 with
+The current counts are 11 functions verified on the stand, 3 connected, 5 with
 implementation and 13 not started. Each row states its actual boundary. Code
 and green checks alone do not count as complete user acceptance.
 
@@ -30,8 +30,10 @@ PR #82 (`4f8401c`) passed 2,579 Linux CI cases and strict Sonar checks. Its
 dedicated-bot URL reveal/copy/restart rehearsal passed, but actual native HAPP
 requests return 400 while normal and Clash requests succeed. It remains open
 and unmerged; the panel owner must resolve installed API conformance. The
-independent F26 direct-message scenario is now connected and locally checked;
-its latest-head CI and actual Telegram acceptance remain pending.
+independent F26 direct-message scenario passed full CI/Sonar at `bed0951` and
+actual dedicated-bot acceptance: exact/ambiguous recipient lookup, formatted
+preview/edit, cancellation, restart/refresh, confirmed delivery and terminal
+rejection. It changes no panel capability or schema.
 
 [The panel reassessment](panel-api-reassessment.md) and
 [current contract](panel-contract.md) define the corrected boundary.
@@ -44,17 +46,20 @@ justified for their identified operations. Native scenario acceptance continues.
 
 ## Verified runtime
 
-The dedicated test runtime is PR #82 revision `4f8401c`, schema 36. Earlier FAQ, support,
+The dedicated test runtime is PR #83 code revision `bed0951`, schema 37, using
+an isolated bot database/configuration. PR #82's original schema-36 database and
+configuration remain intact for its pending panel conformance rehearsal.
+Earlier FAQ, support,
 welcome, catalog draft/period, information/link and menu rehearsals are recorded
 in their feature documents. They include actual Telegram API/Desktop actions,
 confirmation-only changes, service restarts, saved receipts and restoration of
 the original test settings and copy. Previous rehearsal fixtures are finished;
 they must not be reseeded or restored as if still pending.
 
-Migrations 1–36 have been applied and are immutable. Future changes append new
+Migrations 1–37 have been applied and are immutable. Future changes append new
 migrations. The latest guarded online snapshot/upgrade preserved all 62 earlier
-tables and migration checksums. F26 adds bot migration 37, not yet deployed.
-Its isolated profile must preserve the subscription rehearsal database. The optional
+tables and migration checksums. F26's isolated profile added bot migration 37
+without changing the original subscription rehearsal database. The optional
 payment adapter is installed but disabled in the test service configuration.
 The installed panel and production service have not been changed by this work.
 

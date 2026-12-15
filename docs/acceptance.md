@@ -47,7 +47,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F23 | Administrative payment directory/actions | Code implemented | Financial reads/recovery components exist; complete administrative UI required |
 | F24 | Customer restrictions | Not started | Agreed bot restriction controls and semantics required |
 | F25 | Broadcasts | Not started | Agreed audiences, preview, delivery and result handling required |
-| F26 | Direct customer message | Connected | Exact recipient search, pinned TGID, formatted preview and shared durable delivery connected; CI and actual dedicated-bot acceptance remain required |
+| F26 | Direct customer message | Verified on the stand | Actual numeric/exact/ambiguous-name search, explicit choice/cancel, native bold preview/edit, restart/refresh, confirmed delivery and terminal Telegram rejection; repeated refresh creates no new send |
 | F27 | Referrals | Not started | Qualification, rewards, discounts, reversals and UI required |
 | F28 | Expiry reminders | Not started | Agreed schedule, editable content and durable deduplication required |
 | F29 | Telegram proxy catalog | Not started | Existing metadata/access policy and administrative/customer UI required; no installers |
@@ -55,7 +55,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F31 | Administrative monitoring | Not started | Agreed business/technical observations and actual UI required |
 | F32 | Legacy import and cutover rehearsal | Not started | Source-preserving import, unchanged-panel proof, reconciliation, recovery and rollback required |
 
-Current recorded distribution: 10 verified on the stand, 4 connected, 5 code
+Current recorded distribution: 11 verified on the stand, 3 connected, 5 code
 implemented and 13 not started. These are counts of the defined functions, not
 an effort estimate or a production-readiness percentage. A green check does not
 advance a row without its corresponding scenario evidence.

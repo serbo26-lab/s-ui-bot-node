@@ -58,7 +58,29 @@ The current administrator check applies to navigation, input, confirmation and
 each attempt. Callback navigation stores form references and keyset positions;
 text stays in the bot's form and frozen delivery records.
 
-Core, composed-routing, transport-failure, restart and direct-upgrade scenarios
-are tested locally. Full latest-head CI/Sonar and actual dedicated-bot acceptance
-remain required. This document does not claim completed live acceptance or
-production readiness. This function has no panel dependency or panel write.
+## Dedicated-bot acceptance
+
+Revision `bed0951` passed 2,580 Linux CI cases at 95% coverage, both required
+checks, an OK Sonar gate and zero unresolved findings. Its direct schema-36
+upgrade added only the bot's form table. The live rehearsal used an isolated
+copy of the dedicated bot database, preserving the previous subscription
+rehearsal's original database and configuration.
+
+Actual Telegram Desktop actions verified numeric recipient lookup, native bold
+formatting, preview, replacement text, service restart and refresh of that exact
+preview. Confirmation delivered the final text with formatting. The same card
+showed the stored confirmed result; repeated refresh retained one send. Returning
+restored the administrative origin in the same message.
+
+A numeric identity absent from the customer registry was accepted. An attempt
+to message the test bot itself produced a terminal Telegram rejection, displayed
+it explicitly, and was not retried by refresh. No unrelated recipient was used.
+Exact case-insensitive lookup selected the existing numeric identity. Two
+invented, lookup-only identities with one stored username required explicit
+TGID selection; cancellation sent nothing. Cancelled forms had no delivery job.
+
+The saved rehearsal contains one confirmed send and one rejected attempt, each
+with one request. All test-panel client values and its complete schema remained
+unchanged. Payments were disabled. This function has no panel dependency or
+panel write. Mobile/display variants and whole-product production readiness
+remain separate acceptance work.
