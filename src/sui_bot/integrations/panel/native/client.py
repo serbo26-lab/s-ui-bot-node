@@ -1,6 +1,7 @@
-"""Read existing S-UI clients/groups through native routes; no mutation methods."""
+"""Use native client/group reads and the existing normal new-client save operation."""
 
 import asyncio
+import json
 from types import TracebackType
 
 import httpx
@@ -8,6 +9,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.codec import envelope
+from sui_bot.integrations.panel.native.creation import NewClient
 from sui_bot.integrations.panel.native.groups import (
     GroupName,
     IPConfiguration,
@@ -77,6 +79,24 @@ class NativePanelClient:
         if len({value.id for value in values}) != len(values):
             raise PanelError("client_identity_conflict", status=200)
         return tuple(values)
+
+    async def create_client(self, value: NewClient) -> None:
+        checked = NewClient.model_validate(value)
+        reply = await self._connection.exchange(
+            "POST",
+            "save",
+            {},
+            form={
+                "object": "clients",
+                "action": "new",
+                "data": json.dumps(checked.wire(), separators=(",", ":")),
+            },
+        )
+        if reply.status != 200:
+            raise PanelError("unexpected_response", status=reply.status)
+        # Save returns a partial load, not a durable operation receipt. Retain
+        # the attempt in the bot and correlate a separate native read.
+        envelope(reply.content)
 
     async def client(self, client_id: int) -> NativeClient:
         identifier = IDENTIFIER.validate_python(client_id)

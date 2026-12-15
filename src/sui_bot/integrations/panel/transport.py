@@ -53,7 +53,10 @@ class PanelTransport:
         params: dict[str, str | int],
         *,
         content: bytes | None = None,
+        form: dict[str, str] | None = None,
     ) -> PanelReply:
+        if content is not None and form is not None:
+            raise ValueError("A panel request has one body encoding")
         try:
             async with (
                 asyncio.timeout(self.timeout),
@@ -62,6 +65,7 @@ class PanelTransport:
                     path,
                     params=params,
                     content=content,
+                    data=form,
                     headers={"Content-Type": "application/json"} if content is not None else None,
                 ) as response,
             ):

@@ -31,8 +31,10 @@ async def test_schema36_upgrade_preserves_existing_tables_copy_and_migration_che
     value = RichText("Existing formatted text", (Entity("italic", 0, 8),))
     await copy.seed({"welcome": value, "direct_message.title": RichText("")})
     before = await snapshot(database)
-    await migrations.migrate(database)
-    await migrations.migrate(database)
+    with monkeypatch.context() as target:
+        target.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:37])
+        await migrations.migrate(database)
+        await migrations.migrate(database)
     after = await snapshot(database)
     for name in before.keys() - {"schema_migrations"}:
         assert after[name] == before[name]
