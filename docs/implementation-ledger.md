@@ -1895,3 +1895,20 @@ snapshot. Narrow projections discard unused sensitive bundle fields. Both
 parallel reads are awaited on failure. The initial focused 87 cases and changed
 mypy/Ruff checks passed. Catalog storage/runtime/UI replacement remains pending;
 no schema or behavior changes were made to the panel. Progress remains 60%.
+
+## 2026-12-15: compatible native purchased targets
+
+Snapshot v2 records exact native group/client observations and a local panel
+configuration key without inventing panel revisions or integration IDs. Common
+purchased terms, strict charges, request replay and indexed/hash checks remain
+shared with historical v1. The ledger reads both formats without rewriting v1
+or changing the SQL schema. Primitive values are validated before JSON encoding
+can coerce an invalid copied boolean into an integer identity.
+
+The final focused native-snapshot/order set passed 52 cases, with changed
+mypy/Ruff checks passing. Provider-evidence regressions passed in the preceding
+composed run. Accepted-source comparison confirmed the three v1 canonical
+snapshots/hashes and all 34 frozen migration checksums unchanged. Runtime,
+catalog selection and paid application still need the native replacement; this
+component does not enable money collection or change panel records. Progress
+remains 60%.

@@ -10,15 +10,15 @@ from sui_bot.features import store as features
 from sui_bot.features.models import Feature
 from sui_bot.integrations.panel.models import Reference
 from sui_bot.orders import admission
-from sui_bot.orders.codec import decode, encode
+from sui_bot.orders.codec import decode, encode, parse_snapshot
 from sui_bot.orders.models import (
     ActiveOrderConflict,
     Order,
     OrderConflict,
     OrderDisabled,
     OrderKind,
-    OrderSnapshot,
     OrderUnavailable,
+    PurchasedSnapshot,
     RequestKey,
 )
 from sui_bot.storage.timestamps import to_timestamp
@@ -63,7 +63,10 @@ async def get(connection: aiosqlite.Connection, order_id: str, customer_ref: str
 
 
 async def replay(
-    connection: aiosqlite.Connection, customer_ref: str, request_key: str, snapshot: OrderSnapshot
+    connection: aiosqlite.Connection,
+    customer_ref: str,
+    request_key: str,
+    snapshot: PurchasedSnapshot,
 ) -> Order | None:
     customer = CUSTOMER.validate_python(customer_ref)
     request = REQUEST.validate_python(request_key)
@@ -83,14 +86,14 @@ async def reserve(
     connection: aiosqlite.Connection,
     customer_ref: str,
     request_key: str,
-    snapshot: OrderSnapshot,
+    snapshot: PurchasedSnapshot,
     *,
     now: datetime,
 ) -> Order:
     customer = CUSTOMER.validate_python(customer_ref)
     request = REQUEST.validate_python(request_key)
     encoded, fingerprint = encode(snapshot)
-    purchased = OrderSnapshot.model_validate_json(encoded)
+    purchased = parse_snapshot(encoded)
     await require_customer(connection, customer)
     existing = await replay(connection, customer, request, purchased)
     if existing is not None:

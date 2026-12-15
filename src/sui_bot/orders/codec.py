@@ -4,15 +4,24 @@ import hashlib
 import json
 
 import aiosqlite
+from pydantic import TypeAdapter
 
-from sui_bot.orders.models import Order, OrderSnapshot
+from sui_bot.orders.models import Order, PurchasedSnapshot
 from sui_bot.storage.errors import StoredDataError
 from sui_bot.storage.timestamps import from_timestamp
 
+SNAPSHOT = TypeAdapter(PurchasedSnapshot)
 
-def encode(snapshot: OrderSnapshot) -> tuple[str, str]:
+
+def parse_snapshot(content: str) -> PurchasedSnapshot:
+    return SNAPSHOT.validate_json(content)
+
+
+def encode(snapshot: PurchasedSnapshot) -> tuple[str, str]:
     # Revalidate nested values, including objects supplied through model_copy.
-    value = OrderSnapshot.model_validate_json(snapshot.model_dump_json())
+    # Validate primitive Python values before JSON serialization can coerce a
+    # copied bool into an integer. Never trust a previously constructed instance.
+    value = SNAPSHOT.validate_python(snapshot.model_dump(mode="python"))
     encoded = json.dumps(
         value.model_dump(mode="json"),
         ensure_ascii=False,
@@ -23,11 +32,11 @@ def encode(snapshot: OrderSnapshot) -> tuple[str, str]:
     return encoded, hashlib.sha256(encoded.encode()).hexdigest()
 
 
-def decode_snapshot(row: aiosqlite.Row) -> OrderSnapshot:
+def decode_snapshot(row: aiosqlite.Row) -> PurchasedSnapshot:
     encoded = row["snapshot_json"]
     if hashlib.sha256(encoded.encode()).hexdigest() != row["snapshot_hash"]:
         raise StoredDataError("Stored order snapshot integrity differs")
-    snapshot = OrderSnapshot.model_validate_json(encoded)
+    snapshot = parse_snapshot(encoded)
     if (
         snapshot.kind != row["kind"]
         or snapshot.offer_key != row["offer_key"]
