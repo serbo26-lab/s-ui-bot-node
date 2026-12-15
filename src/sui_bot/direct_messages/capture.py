@@ -52,11 +52,11 @@ async def recipient(
 async def body(
     connection: aiosqlite.Connection, form: Form, value: RichText | None, timestamp: int
 ) -> Change[Capture]:
+    if value is None:
+        return Change(Capture(problem="text_only"), True)
     error = text_problem(value)
     if error is not None:
         return Change(Capture(problem=error), True)
-    if value is None:
-        raise DirectMessageUnavailable()
     await connection.execute(
         "UPDATE direct_message_forms SET phase='preview',body_text=?,entities_json=?,"
         "revision=revision+1 WHERE id=?",

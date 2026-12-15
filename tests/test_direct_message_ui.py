@@ -78,7 +78,8 @@ async def test_numeric_unknown_preview_keeps_native_format_and_confirmation_send
         app, text="Example bold", entities=[MessageEntity(type="bold", offset=8, length=4)]
     )
     card = app.session.card_id
-    assert "42" in app.card_text() and "Предпросмотр" in app.card_text()
+    assert "42" in app.card_text()
+    assert "Предпросмотр" in app.card_text()
     assert (await form(app)).recipient.telegram_id == 42
     assert not sent(app)
     confirmation = app.button_data("confirm")
@@ -88,10 +89,12 @@ async def test_numeric_unknown_preview_keeps_native_format_and_confirmation_send
     assert "Telegram подтвердил" in app.card_text()
     assert sent(app)[0].text == "Example bold"
     assert sent(app)[0].entities[0].type == "bold"
-    assert sent(app)[0].parse_mode is None and sent(app)[0].reply_markup is None
+    assert sent(app)[0].parse_mode is None
+    assert sent(app)[0].reply_markup is None
     await app.click("confirm", data=confirmation)
     await app.click("refresh")
-    assert len(sent(app)) == 1 and len(await jobs(app)) == 1
+    assert len(sent(app)) == 1
+    assert len(await jobs(app)) == 1
     await app.click("back")
     assert (await app.view()).state.route == "admin.home"
 
@@ -102,7 +105,8 @@ async def test_edited_preview_invalidates_old_confirmation_and_cancel_sends_noth
     await app.click("edit")
     await app.text("Replacement text")
     await app.click("confirm", data=old)
-    assert not sent(app) and not await jobs(app)
+    assert not sent(app)
+    assert not await jobs(app)
     await app.click("back")
     assert (await app.view()).state.route == "admin.home"
     assert not await jobs(app)
@@ -261,7 +265,8 @@ async def test_nonadministrator_cannot_open_capture_confirm_or_take_another_acto
     foreign = User(id=2, first_name="Other", is_bot=False)
     await app.click("confirm", actor=foreign)
     await app.text("Foreign input", actor=foreign)
-    assert not await jobs(app) and (await form(app)) == before
+    assert not await jobs(app)
+    assert (await form(app)) == before
     revoked = Harness(
         app.bot, app.database, app.settings.model_copy(update={"administrators": ()}), app.session
     )
@@ -299,5 +304,6 @@ async def test_worker_starts_explicitly_retains_failures_and_stops_cleanly():
             await worker.start()
         await asyncio.wait_for(completed.wait(), 1)
         await worker.stop()
-    assert worker.task is None and delivery.tick.await_count >= 2
+    assert worker.task is None
+    assert delivery.tick.await_count >= 2
     await worker.stop()
