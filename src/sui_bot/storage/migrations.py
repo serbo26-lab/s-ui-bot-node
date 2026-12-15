@@ -3,6 +3,7 @@
 import hashlib
 from dataclasses import dataclass
 
+from sui_bot.applications.schema import SCHEMA as APPLICATION_SCHEMA
 from sui_bot.catalog.binding.schema import SCHEMA as CATALOG_BINDING_SCHEMA
 from sui_bot.catalog.editing.schema import SCHEMA as CATALOG_EDIT_SCHEMA
 from sui_bot.catalog.periods.schema import SCHEMA as CATALOG_PERIOD_SCHEMA
@@ -150,6 +151,7 @@ MIGRATIONS = (
     Migration(32, RECONCILIATION_SCHEMA),
     Migration(33, ORDER_CLOSURE_SCHEMA),
     Migration(34, PROVIDER_CLOSURE_SCHEMA + PAID_OBLIGATION_SCHEMA + ORDER_ADMISSION_SCHEMA),
+    Migration(35, APPLICATION_SCHEMA),
 )
 
 
