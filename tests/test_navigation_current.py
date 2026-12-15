@@ -22,9 +22,8 @@ async def test_current_rejects_foreign_missing_closed_expired_or_unauthorized_co
     view = await bound(store, admin=case == "role")
     if case == "closed":
         await store.close(callback_data(view.token, "close"), 1, 1, 10, now=NOW)
+    actor = 2 if case == "owner" else 1
+    message = 11 if case == "message" else 10
+    observed = NOW + timedelta(days=8) if case == "expired" else NOW
     with pytest.raises(NavigationUnavailable):
-        await store.current(
-            2 if case == "owner" else 1,
-            11 if case == "message" else 10,
-            now=NOW + timedelta(days=8) if case == "expired" else NOW,
-        )
+        await store.current(actor, message, now=observed)

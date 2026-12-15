@@ -32,6 +32,7 @@ from sui_bot.prototype.handlers import router
 from sui_bot.prototype.information import compose_information
 from sui_bot.prototype.menu import compose_menu
 from sui_bot.prototype.presenter import MENU, Presenter
+from sui_bot.prototype.profile_returns import restore_profile_source
 from sui_bot.prototype.subscriptions import compose_subscriptions
 from sui_bot.prototype.support import compose_support
 from sui_bot.prototype.texts import compose_texts
@@ -167,10 +168,7 @@ def compose(
     admin = AdminFaqController(screens, DraftViews(copy.repository), edits, locks)
 
     async def restore_profile(origin: View, message_id: int, replacing: str) -> None:
-        if origin.state.route == USER_DIRECTORY:
-            await users.browser.restore(origin, message_id)
-        else:
-            await support.restore(origin, message_id, replacing=replacing)
+        await restore_profile_source(users.browser, support, origin, message_id, replacing)
 
     async def open_profile_tickets(
         actor_id: int, telegram_id: int, parent: str, message_id: int

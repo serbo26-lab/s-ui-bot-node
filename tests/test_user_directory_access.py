@@ -119,6 +119,7 @@ async def test_invalid_mode_or_naive_observation_does_not_start_panel_io(users):
     directory, panel, _, _ = components(users)
     with pytest.raises(ValueError):
         await directory.read(now=NOW, mode="unknown")
+    naive = NOW.replace(tzinfo=None)
     with pytest.raises(ValueError):
-        await directory.read(now=NOW.replace(tzinfo=None), mode=Mode.ALL)
+        await directory.read(now=naive, mode=Mode.ALL)
     assert panel.calls == []
