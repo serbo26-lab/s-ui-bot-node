@@ -1,6 +1,6 @@
 # Administrative user directory: next scenario
 
-This is implementation planning for F22, not a connected or accepted function.
+F22 routing is connected; complete live acceptance is still pending.
 It follows the agreed functional requirements, section 7.6. It is independent
 of the direct-message delivery PR and must remain on its own branch.
 
@@ -21,10 +21,11 @@ both observations: an absent new-trial reader is explicit unavailability,
 not an invented empty trial population or a partial paid-only result.
 
 The new-trial reader is an input boundary, not a second registry or a trial
-implementation. No runtime source is connected yet. Twenty-eight directly
-affected read/access cases passed, including existing owned-subscription reads.
-Administrative routing and live acceptance remain unimplemented; F22 must not
-be reported as a completed function from this component evidence.
+implementation. No new-trial runtime source is connected yet. Twenty-eight
+directly affected read/access cases passed, including existing owned-subscription
+reads. The All/search/profile route is connected, and 35 composed/navigation/
+shared-profile cases passed. Complete Active and live acceptance remain
+outstanding; F22 must not be reported as a completed function from this evidence.
 
 ## Existing components
 

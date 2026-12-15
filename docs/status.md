@@ -5,8 +5,8 @@ replace the legacy production service. The weighted progress percentage is
 withdrawn; it did not describe completed customer functions.
 
 The authoritative function states are in [the acceptance register](acceptance.md).
-The current counts are 11 functions verified on the stand, 3 connected, 5 with
-implementation and 13 not started. Each row states its actual boundary. Code
+The current counts are 11 functions verified on the stand, 4 connected, 5 with
+implementation and 12 not started. Each row states its actual boundary. Code
 and green checks alone do not count as complete user acceptance.
 
 ## Current stage
@@ -34,6 +34,13 @@ independent F26 direct-message scenario passed full CI/Sonar at `bed0951` and
 actual dedicated-bot acceptance: exact/ambiguous recipient lookup, formatted
 preview/edit, cancellation, restart/refresh, confirmed delivery and terminal
 rejection. It changes no panel capability or schema.
+
+F26 merged in PR #83 at `7e1ded8` after exact latest-head checks. The independent
+F22 directory candidate now connects All, exact search, paging and shared-profile
+return. Active requires the new trial lifecycle's real reader, which is not yet
+implemented; it shows unavailable observations rather than guessed totals. See
+[the directory boundary](user-directory.md). Complete live acceptance remains
+pending; the verified-function count does not advance for this candidate.
 
 [The panel reassessment](panel-api-reassessment.md) and
 [current contract](panel-contract.md) define the corrected boundary.

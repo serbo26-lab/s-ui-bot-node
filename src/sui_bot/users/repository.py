@@ -37,6 +37,12 @@ def _lookup(query: str | None) -> tuple[str, tuple[int | str, ...]]:
         raise ValueError("Enter a positive TGID or an exact Telegram username") from None
 
 
+def search_query(value: str) -> str:
+    """Share the directory's exact query grammar with contextual text input."""
+    _lookup(value)
+    return value.strip()
+
+
 class CustomerRepository:
     def __init__(self, database: Database) -> None:
         self.database = database

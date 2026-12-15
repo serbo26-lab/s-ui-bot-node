@@ -1,5 +1,16 @@
 # Historical implementation ledger
 
+## Administrative user directory candidate
+
+The candidate uses one existing customer registry, native commercial marker
+validation and shared profile rendering. All/exact-search/pages/contextual return
+are connected. Nine selection, 28 native/access read and 35 composed/navigation/
+shared-profile cases passed. It adds no panel API, schema or client registration,
+and no bot migration. A missing new-trial source remains explicit unavailability
+for Active; it is not represented as an empty trial population or partial
+paid-only total. F22 is Connected, not Verified on the stand. Latest-head CI/Sonar,
+live acceptance and the new-trial dependency remain required.
+
 ## Direct administrative message candidate
 
 The candidate's `bed0951` code passed 2,580 full Linux CI cases at 95% coverage,

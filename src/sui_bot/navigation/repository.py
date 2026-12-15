@@ -103,6 +103,26 @@ class NavigationRepository:
             from_timestamp(expires),
         )
 
+    async def current(
+        self, actor_id: int, message_id: int, *, now: datetime, administrator: bool = False
+    ) -> View:
+        """Read the current owner-bound card for contextual input, never another message."""
+        _owner(actor_id, actor_id, administrator)
+        _message(message_id)
+        async with self.database.connect() as connection:
+            await connection.execute("BEGIN")
+            async with connection.execute(
+                "SELECT active_token FROM navigation_messages "
+                "WHERE actor_id=? AND chat_id=? AND message_id=?",
+                (actor_id, actor_id, message_id),
+            ) as cursor:
+                row = await cursor.fetchone()
+            if row is None:
+                raise NavigationUnavailable()
+            return await self._find(
+                connection, row[0], actor_id, actor_id, to_timestamp(now), administrator
+            )
+
     async def bind(
         self,
         token: str,
