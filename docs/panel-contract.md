@@ -43,24 +43,24 @@ actual target. Current native API has no general paid-operation lookup,
 per-client monotonic revision or atomic conditional client write. Do not expose
 the old proposed capabilities as if the installed panel implemented them.
 
-## Ownership and bot origin
+## Membership and current ownership
 
 Current ownership comes from the existing unambiguous numeric `TGID` marker in
 `desc`. Usernames and a known-customer directory entry are insufficient. Keep the
 agreed `PLAN`, `PERIOD`, `PERIOD_DAYS` and `TEST` conventions; not every older
 record is required to contain every optional/newer marker.
 
-Origin is separate. A TGID-only manual panel client must not become bot-managed.
-Use applicable existing per-subscription evidence from the automatically
-imported legacy bot data, without registration or writes in S-UI. Do not claim
-that a group, name prefix or copied marker pattern proves historical creation.
-Native identity and current ownership are checked again after import; a local
-derived provenance index is not another panel ownership authority.
+The user's clarified rule deliberately accepts manually created clients whose
+TGID and commercial markers match the bot's catalog. Such access is managed on
+the same terms as bought access; there is no creation-origin classification or
+payment-history gate. A TGID without recognized commercial markers, an empty
+description or a malformed/contradictory identity is excluded. Check current
+metadata again before disclosure or action. Normal paid-access participation
+does not manufacture a receipt or a referral-qualifying payment.
 
-If the only input is the S-UI database and manual/bot records have indistinguishable
-origin metadata, universal origin classification is impossible. Do not adopt a
-weaker marker-trust policy silently. The actual-copy reconciliation must report
-such cases instead of rewriting or registering clients to hide the gap.
+Old trial accesses and old trial issuance history are not imported into the new
+trial system. They do not consume its eligibility. Do not delete the old panel
+records during migration. The new trial flow owns only its new issuance facts.
 
 ## Writes and recovery
 
@@ -98,8 +98,8 @@ does not merge or deploy them.
 The next evidence must come from an untouched isolated copy of the current panel
 database with the existing bot data imported automatically. First startup and
 reads must create no panel schema objects, need no per-client registration and
-preserve client metadata. Verify bot-origin visibility and manual exclusion with
-reconciliation counts. A later permitted renewal may change only its approved
+preserve client metadata. Verify marker-based visibility and unmatched-desc
+exclusion with reconciliation counts. A later permitted renewal may change only its approved
 native fields through the normal API. Verify preservation and ambiguous recovery
 without replacing the panel's native behavior. No such rehearsal is claimed by
 the source-only architecture review.

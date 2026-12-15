@@ -16,15 +16,18 @@ rewrite, credential regeneration or per-client registration. Existing structured
 TGID in desc supplies current owner; optional commercial markers retain their
 existing meaning. Usernames do not establish ownership.
 
-Distinguish bot origin from current TGID. Automatically import applicable
-per-subscription provenance from the old bot's payments, issuance/trial and
-subscription history alongside the required commercial data. Keep evidence in
-the bot database, not another panel registry. A known TGID alone must not enroll
-an independently created panel client. Report ambiguous/missing evidence in the
-reconciliation; do not manufacture a source payment or modify clients to make
-the import appear complete. A panel-only copy cannot prove origin for records
-whose metadata is indistinguishable. See
+The user's clarified membership rule accepts any native client with a valid
+TGID and recognized commercial desc markers, including manually created clients.
+Do not require proof of creation, an old payment, CLI enrollment or a provenance
+registry. Empty/unrecognized descriptions are excluded. This does not create
+financial receipts or referral qualification. See
 [the compatibility reassessment](panel-api-reassessment.md).
+
+Do not import old trial accesses or their issuance/eligibility history into the
+new trial system. The administrator may remove expired old records separately;
+migration deletes none of them. Preserve the source archive, and keep actual
+commercial payment/refund/support history independently from the fresh trial
+eligibility rules.
 
 The replacement uses the existing production Telegram account at cutover. Its
 token is outside this development environment. The prototype uses an independent
@@ -40,6 +43,6 @@ an explicitly approved retention decision.
 The actual-copy rehearsal must also compare panel sqlite_master objects and
 client values before/after first startup and reads. Include columns, indexes,
 views and triggers, not just table names. It must need no enrollment CLI and
-must report which existing clients are visible, manual or unresolved. Ordinary
+must report which existing clients match, do not match or have invalid markers. Ordinary
 native traffic updates are accounted for separately. This rehearsal has not
 been performed by the architecture-only review.

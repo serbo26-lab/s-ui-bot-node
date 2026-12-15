@@ -22,8 +22,9 @@ guarantee; unknown outcomes require reconciliation rather than invented proof.
 
 The panel database and existing clients remain unchanged during import. There
 is no integration/binding/revision/financial registry in the panel. Current
-TGID is read from existing structured desc; bot origin uses applicable existing
-source provenance. Customers, orders, attempts and migration evidence live in
+TGID and recognized commercial markers are read from existing structured desc;
+manual creation has the same access status and needs no origin evidence.
+Customers, orders, attempts and migration evidence live in
 the bot database. No client-registration CLI is a migration prerequisite.
 
 ## Boundaries

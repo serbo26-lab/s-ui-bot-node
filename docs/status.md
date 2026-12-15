@@ -22,7 +22,7 @@ and merged code do not count as complete commercial or runtime acceptance.
 | Deliverable | Weight | Verified | Remaining acceptance |
 | --- | ---: | ---: | --- |
 | Architecture and migration constraints | 10% | 8% | Replace the incompatible integration assumptions and prove unchanged-panel migration |
-| Versioned panel contract and gap register | 10% | 7% | Native adapter, exact ownership/origin evidence and installed API conformance |
+| Versioned panel contract and gap register | 10% | 7% | Native adapter, marker-based ownership and installed API conformance |
 | Modular foundation, SQL content and validated configuration | 10% | 10% | Preserve existing SQL edits, empty content and tombstones |
 | CI, coverage and Sonar quality gate | 10% | 10% | Exact-head checks remain mandatory for every PR |
 | Live Telegram prototype | 15% | 13% | Mobile and remaining client/display variants |
@@ -63,11 +63,11 @@ acceptance records remain outside Git.
 | --- | --- | --- |
 | Content and support | SQL copy/entities, FAQ management, media/albums, shared input/navigation, support messages/history/notices, cleanup and closure | Remaining administrative variants and broader client acceptance |
 | Menu and information | Independent feature controls, confirmation, native links, durable keyboard refresh and active-input deferral | Commercial admission remains independently enforced |
-| Customer identity | Stable customer references and current Telegram identity updates | Automatic source provenance import with current desc ownership, complete access/profile and registry screens |
+| Customer identity | Stable customer references and current Telegram identity updates | Current TGID/PLAN recognition including manual access, complete access/profile and registry screens |
 | Catalog | Draft metadata, independent periods, selected native groups, confirmed publication domain | Full publication and sales UI, live panel conformance and usage guards |
 | Commercial orders | Immutable purchased snapshots, exact change pricing, qualified purchase admission and a global customer hold | Qualified renewal/change/trial flows, closure and application |
 | Provider integration | Strict bounded GET/POST, exact arithmetic, buyer-fee rule, frozen one-send creation, durable callback inbox and independent reconciliation | Runtime acceptance and full financial lifecycle |
-| Panel adapter | Bounded transport and protocol components exist; the old proposed integration is stopped | Native API replacement without panel storage/enrollment, installed API and full commercial acceptance |
+| Panel adapter | Native GET and marker/current-owner candidate; shared bounded transport; the old proposed integration is stopped | Runtime/config/catalog replacement without panel storage/enrollment, installed API and full commercial acceptance |
 | Payment evidence and recovery | Immutable references/receipts, explicit administrator recovery, strict independent verification and atomic persistence | Runtime controls, terminal/late-payment transitions, reversals and referrals |
 
 Recovery never resends a claimed create request, fabricates a checkout URL or
@@ -176,6 +176,13 @@ before merge. Full commercial acceptance remains required. See
 
 ## Panel dependency
 
+The native replacement candidate now reads existing clients, full cards and
+group names. Recognized manual access needs no history/enrollment; current
+owner is rechecked on exact detail reads. Its initial 145 native/marker/shared
+transport cases and 17 subsequent owner-read cases passed locally, with strict
+mypy on ten source files. Full latest-head CI/Sonar and live/runtime acceptance
+remain required. See [native-panel-reads.md](native-panel-reads.md).
+
 The reference panel main is `1104c59`, source-rechecked on 2026-12-15. Native
 client list/detail, edits, groups, IP and statistics already have API exposure.
 They must be used first, with their actual limitations. The old proposed
@@ -214,11 +221,11 @@ missing guarantees by quietly adding panel state or changing its native jobs.
    changes. Preserve paid terms and honestly retain ambiguous outcomes. Stars is
    excluded from the agreed new commercial scope; preserve its source archive
    as required rather than reintroducing a payment feature.
-3. Implement the native API adapter and automatic legacy-origin import without
-   changing the panel schema or registering clients. A panel-only copy cannot
-   universally distinguish indistinguishable origins. Verify actual source data
-   and native API conformance; propose only missing exposure of existing native
-   functionality through minimal panel PRs.
+3. Implement native API reads and current TGID/PLAN recognition without changing
+   the panel schema or registering clients. The user's clarified rule accepts
+   matching manually created access; no origin evidence is needed. Old trials
+   and old trial eligibility are not imported into the new trial system. Verify
+   native API conformance and add only missing exposure of native functionality.
 4. Finish publication, purchase, renewal, tariff change, trial, subscription,
    shared profile and payment/user administration scenarios. Retain the current
    source/page on Back and recheck identity, role and state at action boundaries.

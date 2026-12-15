@@ -1,0 +1,93 @@
+# Native panel reads and subscription markers
+
+Status: implementation candidate, not wired to runtime. No panel code, schema,
+client or deployment change is included. This replaces the storage-backed
+integration direction described in [the reassessment](panel-api-reassessment.md).
+
+## Transport and native wire
+
+`integrations.panel.native` reads the existing API with a file-backed native
+token and a configured HTTPS root ending in `/apiv2/`. It does not need a panel
+identity table, generated integration token, capabilities endpoint, group
+enrollment or per-client registration.
+
+The new and stopped proposed adapters share one bounded HTTPS transport.
+Redirects and environment proxy inheritance are disabled; TLS verification
+uses the HTTP client's default trust. Connections and timeouts are bounded.
+The native response budget is four MiB because the existing client directory
+is not paginated. Larger responses fail explicitly; there is no truncation or
+partial directory result. Request errors are redacted and reads are not retried
+implicitly. Cancellation propagates and client ownership includes explicit close.
+
+The adapter exposes only these native reads:
+
+| Method | Existing route | Result |
+| --- | --- | --- |
+| `clients()` | `GET /clients` | Immutable reduced native client projections |
+| `client(id)` | `GET /clients?id=…` | One exact full-card projection |
+| `group_names()` | `GET /antiabuse/groups` | Exact existing group names |
+
+HTTP 200 is not success by itself. The decoder requires the native
+`success/msg/obj` envelope. False success, missing facts, duplicate JSON members,
+non-finite numbers, invalid UTF-8/JSON and inexact field types fail explicitly.
+Duplicate client IDs, another returned ID or several cards for an exact detail
+request are integrity errors. Explicit empty lists are valid; failed reads are
+not empty lists. Native errors never expose their message body.
+
+Reduced lists and full cards have different models. Required full-card totals
+and reset fields cannot be inferred from a reduced result. Current counters,
+lifetime counters and reset policy remain separate facts. Config, credentials,
+raw links and unrelated native fields are discarded, not stored in a second
+registry or exposed by the projection. Exact Name and group spelling remain
+unchanged. This is a backend adapter; a caller must apply customer authorization
+before displaying client data.
+
+## Marker policy
+
+`subscriptions.markers.paid_markers` recognizes existing paid-access metadata
+without checking its creation origin or payment history. The caller supplies
+the exact accepted PLAN spellings mapped to configured commercial offer keys,
+including historical aliases. Deployment tariff names and server suffixes are
+not hardcoded or guessed by splitting underscores.
+
+Recognition requires one positive numeric ASCII TGID and one recognized PLAN.
+PERIOD and PERIOD_DAYS remain optional for older clients; when supplied they
+are checked and retained. Duplicate, malformed or contradictory markers are
+excluded. Empty/unrecognized desc is excluded. Usernames and unrelated notes
+do not establish or change ownership. MANUAL=1 does not exclude matching access.
+
+This implements the user's clarification: a manually created marked client is
+managed like bought access. Recognition is not a payment receipt, financial
+settlement or referral qualification. It also does not calculate the access
+status, grant a period or change the panel.
+
+Old TEST records are not recognized as paid access or imported as new trial
+grants. Old trial issuance history will not seed the new eligibility rules.
+No old panel record is deleted or rewritten by this component. New trials need
+their own new lifecycle and are not implemented here.
+
+## Verification and remaining work
+
+The initial focused native-read, marker and directly affected existing panel
+transport set passed 145 cases. The following current-owner read use case passed
+17 additional focused cases. Strict mypy passed the ten changed source files
+and the changed lint set passed. Fixtures use invented data only. This
+is protocol/component evidence, not installed API or commercial acceptance.
+Full latest-head regression belongs to existing GitHub Actions when the PR
+is ready; a duplicate full local suite is not required.
+
+`subscriptions.reading.PaidSubscriptions` lists matching accesses for a numeric
+Telegram actor and reads one exact current card. It includes valid manual,
+expired and disabled paid accesses, rejects foreign or changed current owners,
+and checks markers again rather than trusting a prior list or Telegram card.
+It requires no payment store or registration. Listing a disabled/expired access
+is not a claim that its access is active. The actor is validated before I/O.
+
+The root runtime configuration and catalog/subscription consumers still use
+the old proposed port and must be replaced coherently. Do not insert the new
+native root into the old `/bot/v1/` configuration. Remaining work includes the
+catalog alias wiring, customer/admin screens,
+native group facts and URLs, compatible bot-side target representation,
+ordinary native write/recovery, fresh trial logic and unchanged-copy rehearsal.
+The old proposed adapter will be removed as its consumers move; it is not an
+alternative supported production integration.

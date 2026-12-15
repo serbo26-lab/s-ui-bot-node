@@ -1,12 +1,10 @@
 """Bounded read adapter for the proposed API, with explicit owner isolation."""
 
-import asyncio
 from types import TracebackType
 
 import httpx
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
-from sui_bot.integrations.http import ResponseTooLarge, response_bytes
 from sui_bot.integrations.panel.command_receipts import verify_command_result
 from sui_bot.integrations.panel.command_requests import CommandRequest, validated_request
 from sui_bot.integrations.panel.command_results import CommandResult, EntitlementContext
@@ -21,6 +19,7 @@ from sui_bot.integrations.panel.models import (
     SubscriptionSummary,
 )
 from sui_bot.integrations.panel.settings import PanelSettings
+from sui_bot.integrations.panel.transport import PanelTransport
 
 MAX_RESPONSE_BYTES = 512 * 1024
 REFERENCE = TypeAdapter(Reference)
@@ -42,17 +41,7 @@ class PanelClient:
     ) -> None:
         self.settings = settings
         self._capabilities: Capabilities | None = None
-        self._http = httpx.AsyncClient(
-            base_url=settings.api_url,
-            headers={"Token": settings.token().get_secret_value(), "Accept": "application/json"},
-            timeout=httpx.Timeout(
-                settings.timeout_seconds, connect=min(5, settings.timeout_seconds)
-            ),
-            limits=httpx.Limits(max_connections=4, max_keepalive_connections=2),
-            follow_redirects=False,
-            trust_env=False,
-            transport=transport,
-        )
+        self._connection = PanelTransport(settings, limit=MAX_RESPONSE_BYTES, transport=transport)
 
     async def __aenter__(self) -> PanelClient:
         return self
@@ -66,7 +55,7 @@ class PanelClient:
         await self.aclose()
 
     async def aclose(self) -> None:
-        await self._http.aclose()
+        await self._connection.aclose()
 
     async def capabilities(self) -> Capabilities:
         self._capabilities = None
@@ -194,28 +183,13 @@ class PanelClient:
         *,
         content: bytes | None = None,
     ) -> Model:
+        response = await self._connection.exchange(method, path, params, content=content)
+        if response.status != 200:
+            raise self._error(response.status, response.content)
         try:
-            async with (
-                asyncio.timeout(self.settings.timeout_seconds),
-                self._http.stream(
-                    method,
-                    path,
-                    params=params,
-                    content=content,
-                    headers={"Content-Type": "application/json"} if content is not None else None,
-                ) as response,
-            ):
-                response_content = await response_bytes(response, limit=MAX_RESPONSE_BYTES)
-                if response.status_code != 200:
-                    raise self._error(response.status_code, response_content)
-                try:
-                    return model.model_validate_json(response_content)
-                except ValidationError:
-                    raise PanelError("protocol_error", status=200) from None
-        except ResponseTooLarge as error:
-            raise PanelError("response_too_large", status=error.status) from None
-        except TimeoutError, httpx.TransportError:
-            raise PanelError("transport_error", retryable=True) from None
+            return model.model_validate_json(response.content)
+        except ValidationError:
+            raise PanelError("protocol_error", status=200) from None
 
     @staticmethod
     def _error(status: int, content: bytearray) -> PanelError:

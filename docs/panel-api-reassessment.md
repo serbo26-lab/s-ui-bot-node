@@ -1,6 +1,6 @@
 # Panel API compatibility reassessment
 
-Date: 2026-12-15. Status: architecture review; implementation stopped.
+Date: 2026-12-15. Status: old integration stopped; native replacement in progress.
 
 The previous integration proposal does not satisfy the migration requirement.
 Panel PRs #41–#45 must not be merged as the integration baseline. Bot PR #76
@@ -8,18 +8,20 @@ depends on that proposal and must not proceed to acceptance or deployment.
 Passing code checks do not establish compliance with this requirement.
 
 This review changes no panel source, PR state, database or running service.
-It does not claim that migration has been rehearsed. No new tests were started
-in this documentation-only step. Source findings and future acceptance are separated.
+It does not claim that migration has been rehearsed. The initial documentation-only
+review started no tests. The subsequent native read implementation and its
+focused verification are documented in [native-panel-reads.md](native-panel-reads.md).
 
 ## Required boundary
 
 The existing S-UI database must be usable as copied, without adding integration
 columns, tables, indexes or triggers, rewriting clients for enrollment, or
 registering subscriptions through a CLI. The bot uses existing structured
-`desc` metadata and native client identity. A Telegram ID alone must not enroll
-an independently created panel client into bot subscription management.
+`desc` metadata and native client identity. TGID plus recognized commercial
+markers admit access, including manually created clients, under the user's
+explicitly clarified rule. TGID alone or an unmatched description does not.
 
-Customers, commercial catalog, source provenance, orders, financial evidence,
+Customers, commercial catalog, orders, financial evidence,
 attempts, scheduling and notification state belong in the bot database. The
 panel continues to own credentials, rendering, groups, assignments, enforcement
 and its existing technical reconciliation. There is no second ownership,
@@ -52,7 +54,7 @@ included in this document.
 | --- | --- | --- | --- |
 | [#41](https://github.com/serbo26-lab/s-ui-node/pull/41), `603cbf5` | A documented inventory of native reads/writes, authentication, returned fields and genuine API gaps | Contract and validation only; no runtime schema change. It nevertheless assumes opaque panel-issued profiles, independent integration credentials, customer bindings, monotonic revisions and durable paid commands | Replace the incompatible contract. Keep transport limits, accurate field semantics, privacy requirements and synthetic examples. Do not retain architectural promises that require new panel storage |
 | [#42](https://github.com/serbo26-lab/s-ui-node/pull/42), `842fd2e` | Existing group names, assignments, effective native IP policy and eligibility for bot catalog selection | Five new tables, a new client-group index, explicit integration/group enrollment, hashed credential storage, opaque profile IDs, persisted fingerprints/revisions, cursor state, startup and backup integration | Remove the integration/profile storage and enrollment. Use existing token authentication, exact group names and current native APIs. Keep catalog selection and optional observations in the bot database. Reuse native group/policy calculations where a narrow read projection is genuinely needed |
-| [#43](https://github.com/serbo26-lab/s-ui-node/pull/43), `bc2fbd5` | Resolve current owner and bot origin while preserving existing native client identity | `bot_subscription_bindings`, mandatory per-client CLI enrollment, generated subscription IDs, persistent kind/label/revocation/retirement, client/binding triggers and backup/restore changes | Remove the panel binding table, CLI and associated triggers. Do not require per-client registration. Resolve current TGID from `desc`; determine bot origin from existing metadata and imported bot provenance, subject to the limits below |
+| [#43](https://github.com/serbo26-lab/s-ui-node/pull/43), `bc2fbd5` | Resolve current owner and recognized commercial markers while preserving native identity | `bot_subscription_bindings`, mandatory per-client CLI enrollment, generated subscription IDs, persistent kind/label/revocation/retirement, client/binding triggers and backup/restore changes | Remove the panel binding table, CLI and associated triggers. Use existing TGID and recognized commercial desc markers; accept matching manually created clients without origin evidence |
 | [#44](https://github.com/serbo26-lab/s-ui-node/pull/44), `549d103` | List a customer's existing subscriptions and show actual Name, access, reset, traffic, IP facts and native URLs | Reads require #43 joins; adds `bot_client_revisions`, backfill, revision triggers/index, native initialization changes and backup checks. Some nominally read-only group projection also updates its stored fingerprints | Remove the registry-dependent reads and persistent revision machinery. Start with native client list/detail, groups, statistics and IP APIs. Preserve useful projection/URL formatting only if it can wrap existing native logic without schema changes. A bot-side fingerprint is not a native monotonic revision |
 | [#45](https://github.com/serbo26-lab/s-ui-node/pull/45), `2f3ec3c` | Apply an order using normal client operations, retain bot financial history, detect ambiguous outcomes and observe native delivery | Six new tables for grants, access policy, operations, attempts, effects and work; transactional grant engine, enforcement/revision triggers, lifecycle worker, propagation machinery and changes to existing edit/reset saves | Remove this bot-specific panel subsystem. Retain money, attempts and recovery in the bot database; reuse native edit/reset and reconciliation. Do not substitute a new paid command engine or second restriction policy for existing panel behavior. The stronger guarantees it implemented cannot simply be claimed after moving its journal |
 
@@ -131,87 +133,52 @@ exposes and preserve this normal save path. A new conditional mutation,
 idempotency service or access-review engine is not merely API exposure and is
 not authorized by this requirement.
 
-## Owner and origin are different facts
+## Marker-based membership: clarified user policy
 
-Current ownership is obtained from the structured positive numeric `TGID` in
-`desc`. Usernames and group names do not establish ownership. Validate marker
-boundaries and reject contradictory duplicate identities rather than selecting
-whichever token appears first. Preserve the existing client ID, exact Name,
-credentials, expiry and subscription URL.
+The user explicitly clarified that creation origin is irrelevant. A manually
+created panel client with the bot's recognized tariff markers and a valid TGID
+must be accepted as normal managed access. It can participate in the ordinary
+subscription screen, renewal and plan-change flows under the same access rules.
+No old payment, creation event, provenance registry or enrollment is required.
+This clarification replaces the earlier origin-proof investigation.
 
-Bot origin answers a different question: whether this particular subscription
-belongs to the service managed by the bot. Merely knowing that its TGID appears
-in the bot's customer directory is insufficient. A known customer can also have
-an independently created panel subscription.
+Current ownership comes from the unambiguous positive numeric `TGID` in `desc`.
+Recognized `PLAN` values map to configured commercial offer keys, including
+configured historical spellings. Do not hardcode deployment tariff/server names
+or guess the key by splitting underscores. Optional `PERIOD` and `PERIOD_DAYS`
+retain their values; older valid paid access need not contain newer optional
+period markers. `MANUAL=1` is not a reason to exclude otherwise valid access.
 
-The actual legacy `get_user_subscriptions` matches TGID without an origin gate.
-The source therefore does not prove that a new TGID-only filter excludes manual
-panel clients. `build_desc` emits `TGID` and `PLAN`, with optional `TEST` and
-period markers. `build_manual_desc` can also emit TGID and PLAN, plus `MANUAL=1`
-and a manual record reference. There is no unforgeable creation-origin column
-in the native client model. Do not claim that a name prefix, group, period
-marker or the absence of `MANUAL=1` proves a historical creation event.
+Empty descriptions, TGID without a recognized plan, unknown plan markers and
+malformed/contradictory duplicate identities are excluded. Usernames, name
+prefixes, panel groups and presence in a known-user directory do not replace
+the required markers. Check current native metadata again before disclosure
+or an action; preserve the exact native ID, Name, credentials and URLs.
 
-### Migration using existing bot data, without panel enrollment
+These invented records demonstrate the intended result:
 
-The service migration already requires importing the old bot's customers,
-payments, trials and relevant history. Use that existing per-subscription
-evidence during automatic import, rather than requiring an operator to register
-clients one by one in S-UI:
+| Description | Result |
+| --- | --- |
+| `TGID=100 PLAN=sample_demo` | Recognized access when the configured plan maps to a known offer |
+| `MANUAL=1 TGID=100 PLAN=sample_demo` | The same recognized access; no origin distinction |
+| `TGID=100` | Excluded: no recognized commercial plan |
+| Empty or unrelated text | Excluded |
+| `TGID=100 TGID=200 PLAN=sample_demo` | Excluded: contradictory identity |
+| `TGID=100 PLAN=test_demo TEST` | Not imported as paid access or a new trial grant |
 
-1. Read the unchanged panel copy through its existing API. Parse current owner
-   and commercial metadata without writing to the client.
-2. Read legacy bot evidence from its own source databases: payment client IDs,
-   successful application result client names, trial issuance/claim records,
-   and applicable explicit legacy subscription records. A paid invoice with no
-   applied result does not by itself prove client creation. Preserve its
-   unresolved financial obligation separately.
-3. Match exact per-subscription evidence to the current native identity and
-   owner. Do not match all clients of a known TGID, all members of a tariff
-   group, or a reused numeric client ID without supporting identity evidence.
-4. Preserve source evidence and any review outcome in the imported bot records.
-   A derived local index/cache is not another panel registry or a replacement
-   owner authority: current `desc` is checked again for reads and actions.
-5. Show proven bot-origin subscriptions automatically. Do not enroll unrelated
-   panel clients just because their TGID is known. Missing or contradictory
-   provenance is reported in migration reconciliation, not silently rewritten,
-   claimed or discarded as irrelevant history.
+Normal access recognition does not fabricate a payment receipt, financial
+history or referral qualification. Existing genuine commercial history still
+migrates independently. A manually created subscription can be recognized
+without falsely claiming that a provider charged the customer.
 
-Legacy manual subscriptions issued through the old bot and independently
-created panel clients must not be conflated. The former have explicit legacy
-history that must be preserved; deleting that old menu does not authorize
-deleting existing access. Whether such a record belongs in the customer-facing
-list must follow its actual prior service relationship and the agreed migration
-scope, not a blanket rule that discards every `MANUAL=1` record.
+Old trial accesses and old trial issuance/eligibility history are not migrated
+into the new trial system. The administrator may clean up expired legacy trials
+separately. Migration does not delete or rewrite those panel clients. The new
+trial implementation records only its own new grants and eligibility facts.
 
-New bot-created subscriptions are recorded in the same bot commercial/issuance
-history when the native create result is known. Continue the agreed existing
-description markers. Do not add a migration marker, synthetic payment,
-mandatory panel binding or per-client setup step.
-
-### Limit when only the panel database is available
-
-If the acceptance input literally consists only of S-UI, with no source bot
-history and no distinguishing origin marker, strict historical origin cannot
-always be determined. Consider these invented records:
-
-| Client | Description | Actual origin not recorded in S-UI |
-| --- | --- | --- |
-| `example-a` | `TGID=100 PLAN=sample_demo` | Created by the old bot |
-| `example-b` | `TGID=100 PLAN=sample_demo` | Created manually with the same markers |
-
-An algorithm reading those fields cannot recover an origin fact that was not
-recorded. Names may be arbitrary and payment history is absent from this input.
-A native `changes` history may help an investigation when present, but may be
-purged and has no enforced bot-origin invariant. It cannot be a universal gate.
-
-For ordinary manually created records containing only TGID, a structural
-bot-marker check can exclude them. Treating the complete marker pattern as a
-trusted origin convention is a weaker policy, not proof for all historical
-clients. That exception is not adopted here. The exact-copy rehearsal must
-measure available provenance and unresolved cases before compatibility is
-claimed. No manual registration or client rewrite is prescribed as the default
-way to make the criterion pass.
+The current native-read/marker component is an implementation increment, not a
+completed customer screen. It has no import, payment or native mutation methods.
+The actual-copy rehearsal and new trial flow remain pending.
 
 ## Guarantees under an unchanged panel
 
@@ -219,7 +186,7 @@ way to make the criterion pass.
 | --- | --- | --- |
 | Preserve client schema, ID, Name, credentials and URLs during import | Yes as an implementation requirement | Bot import writes only its own database; the actual-copy rehearsal is still pending |
 | Resolve current owner without a panel binding table | Yes for unambiguous structured TGID | Conflicting/missing current identity requires explicit handling, not guessing |
-| Exclude every possible manual client from panel data alone | No | Indistinguishable historical origin cannot be reconstructed |
+| Accept matching manual clients and exclude unmatched descriptions | Yes under the clarified marker rule | Recognize current TGID and configured commercial markers; do not require historical origin proof |
 | Durable order terms, payment verification and notification deduplication | Yes in the bot database | They must not be confused with proof of a panel-side effect |
 | Serialize this bot's own mutations | Yes in the bot database | It does not lock the panel UI, another integration or native jobs |
 | Exactly-once additive renewal across crashes and lost replies | Not as a universal guarantee | The native client update and bot receipt are separate transactions; existing API has no durable unique order-result record |
@@ -253,19 +220,18 @@ No additional panel guarantee is silently accepted as a prerequisite.
    above. Remove dependence on enrollment, opaque panel profile/subscription
    IDs, native revision tables and paid-command lookup. Keep only applicable
    shared transport, validation, rendering and bot financial-domain components.
-3. Inventory the actual existing bot provenance on private isolated copies.
-   Produce counts for proven bot subscriptions, independent manual clients and
-   unresolved cases. No production client writes or registration are allowed.
+3. Use current desc markers without an origin/provenance gate. Recognized manual
+   access is ordinary managed access. Do not import old trial accesses or old
+   trial eligibility into the new trial flow. No client rewrite or deletion.
 4. Rehearse a copied current panel database and automatically imported bot data.
    Capture `sqlite_master` objects including tables, columns, indexes, views and
    triggers, plus logical client records before/after. Startup and first reads
    must add no objects and require no writes to client metadata. Account for
    ordinary native traffic jobs separately from integration-induced changes.
-5. Verify existing API client list/detail and the owner/origin cases: several
-   subscriptions for one TGID, trial/converted trial, expired/disabled clients,
-   hidden/deleted tariffs, changed/removed username, TGID-only manual client,
-   copied marker pattern, conflicting evidence and numeric ID reuse. Count and
-   report every excluded/unresolved existing record.
+5. Verify current API reads and marker cases: several paid accesses per TGID,
+   expired/disabled clients, hidden/historical tariffs, changed username, valid
+   manual access, TGID without PLAN, empty/malformed/duplicate markers, old TEST
+   records and exact target identity. Report excluded/invalid descriptions.
 6. Implement ordinary renewal using only approved client fields and native
    operations. Verify preservation of unrelated identity, links, assignments,
    quota/reset state and native enforcement behavior. Journal the bot's attempt

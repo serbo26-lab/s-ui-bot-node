@@ -15,11 +15,14 @@
   client-registration CLI. Use existing native API operations first. An API
   extension may expose existing panel functionality through its normal service
   logic; it must not introduce bot registries, workers, enforcement or reset
-  behavior. Financial/provenance/attempt state belongs in the bot database.
-- Current owner comes from existing structured TGID in desc; bot origin is a
-  separate fact. Do not enroll a manual panel client merely from TGID or a known
-  customer. Report missing provenance/guarantee limits; do not silently weaken
-  the migration criterion or implement an architectural exception.
+  behavior. Financial/attempt state belongs in the bot database.
+- Accept a native client with a valid TGID and recognized commercial desc
+  markers as managed access, including manually created clients. Do not require
+  creation/payment provenance or distinguish manual origin. Empty or unmatched
+  desc is excluded. Managed access alone does not fabricate a payment/referral.
+- Do not migrate old trial accesses or old trial issuance history into the new
+  trial system. Preserve panel records; the administrator handles old expiry
+  cleanup. New trial eligibility starts with its own new implementation.
 - Production is read-only and its bot token must not be used. Runtime work uses
   the dedicated test bot and explicitly designated test host only.
 - Keep tokens, personal data and runtime databases outside Git, logs and docs.
