@@ -1,5 +1,13 @@
 # Historical implementation ledger
 
+## New trial first-issuance candidate
+
+The candidate connects read-only preview, explicit first issuance, durable
+bot attempts, one native Save, read-only recovery, shared subscription cards
+and actual new-trial observations for the directory. It adds bot migration 38
+and no panel changes. The complete trial lifecycle and actual dedicated-bot
+acceptance are outstanding; see [the boundary](new-trials.md).
+
 ## Administrative user directory candidate
 
 The candidate uses one existing customer registry, native commercial marker

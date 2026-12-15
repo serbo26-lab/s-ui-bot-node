@@ -1,12 +1,12 @@
 # Implementation status
 
-Updated: 2026-12-15. The project remains in development and is not ready to
+Updated: 2026-12-16. The project remains in development and is not ready to
 replace the legacy production service. The weighted progress percentage is
 withdrawn; it did not describe completed customer functions.
 
 The authoritative function states are in [the acceptance register](acceptance.md).
-The current counts are 11 functions verified on the stand, 4 connected, 5 with
-implementation and 12 not started. Each row states its actual boundary. Code
+The current counts are 11 functions verified on the stand, 5 connected, 5 with
+implementation and 11 not started. Each row states its actual boundary. Code
 and green checks alone do not count as complete user acceptance.
 
 ## Current stage
@@ -35,12 +35,12 @@ actual dedicated-bot acceptance: exact/ambiguous recipient lookup, formatted
 preview/edit, cancellation, restart/refresh, confirmed delivery and terminal
 rejection. It changes no panel capability or schema.
 
-F26 merged in PR #83 at `7e1ded8` after exact latest-head checks. The independent
-F22 directory candidate now connects All, exact search, paging and shared-profile
-return. Active requires the new trial lifecycle's real reader, which is not yet
-implemented; it shows unavailable observations rather than guessed totals. See
-[the directory boundary](user-directory.md). Complete live acceptance remains
-pending; the verified-function count does not advance for this candidate.
+F26 merged in PR #83 at `7e1ded8`. F22's All/search/pages/shared-profile
+boundary passed actual dedicated-bot acceptance, including username changes and
+restart, and merged in PR #84 at `3b1a7f5`. F22 remains Connected until complete
+Active acceptance. The new-trial candidate supplies a real grant-backed reader,
+explicit first issuance and read-only uncertain recovery. Full trial lifecycle
+and live acceptance remain outstanding; see [new trials](new-trials.md).
 
 [The panel reassessment](panel-api-reassessment.md) and
 [current contract](panel-contract.md) define the corrected boundary.
@@ -53,7 +53,7 @@ justified for their identified operations. Native scenario acceptance continues.
 
 ## Verified runtime
 
-The dedicated test runtime is PR #83 code revision `bed0951`, schema 37, using
+The dedicated test runtime is PR #84 code revision `93668c9`, schema 37, using
 an isolated bot database/configuration. PR #82's original schema-36 database and
 configuration remain intact for its pending panel conformance rehearsal.
 Earlier FAQ, support,
@@ -63,7 +63,8 @@ confirmation-only changes, service restarts, saved receipts and restoration of
 the original test settings and copy. Previous rehearsal fixtures are finished;
 they must not be reseeded or restored as if still pending.
 
-Migrations 1–37 have been applied and are immutable. Future changes append new
+Migrations 1–37 have been applied and are immutable. The new-trial candidate
+appends bot migration 38; it is not deployed. Future changes append new
 migrations. The latest guarded online snapshot/upgrade preserved all 62 earlier
 tables and migration checksums. F26's isolated profile added bot migration 37
 without changing the original subscription rehearsal database. The optional

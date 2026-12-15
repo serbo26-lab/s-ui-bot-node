@@ -20,6 +20,7 @@ from sui_bot.telegram.menu.keyboard import MenuKeyboard
 from sui_bot.telegram.menu.receipts.models import Reason
 from sui_bot.telegram.menu.refresh import MenuRefresh
 from sui_bot.telegram.menu.worker import MenuRefreshWorker
+from sui_bot.telegram.trials.controller import TrialController
 from sui_bot.users.models import TelegramIdentity
 from sui_bot.users.repository import CustomerRepository
 from tests.support.telegram_app import Harness, create_harness
@@ -28,7 +29,10 @@ NOW = datetime.now(UTC)
 
 
 @pytest.fixture
-async def menu(tmp_path):
+async def menu(tmp_path, monkeypatch):
+    # These cases isolate keyboard policy/delivery with an eligible trial.
+    # Actual native eligibility is exercised in test_trial_ui separately.
+    monkeypatch.setattr(TrialController, "available", AsyncMock(return_value=True))
     app = await create_harness(tmp_path)
     content, policy = ContentRepository(app.database), FeatureRepository(app.database)
     inputs = InputCoordinator(app.database)

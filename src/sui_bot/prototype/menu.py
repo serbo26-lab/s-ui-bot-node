@@ -1,5 +1,6 @@
 """Menu assembly owns policy, rendering, administrative routes and root guards."""
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
 from sui_bot.config import TelegramSettings
@@ -39,11 +40,12 @@ def compose_menu(
     settings: TelegramSettings,
     locks: ActorLocks,
     inputs: InputCoordinator,
+    trial_available: Callable[[int], Awaitable[bool]] | None = None,
 ) -> MenuFeature:
     content = ContentRepository(database)
     policy = FeatureRepository(database)
     administrator = settings.is_administrator
-    keyboard = MenuKeyboard(content, policy, administrator)
+    keyboard = MenuKeyboard(content, policy, administrator, trial_available)
     refresh = MenuRefresh(publisher.bot, content, keyboard, locks, inputs, administrator)
     return MenuFeature(
         keyboard,

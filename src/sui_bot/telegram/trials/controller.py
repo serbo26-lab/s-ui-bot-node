@@ -1,0 +1,95 @@
+"""Only an explicit current issuance action can reach the native write adapter."""
+
+from collections.abc import Callable
+from datetime import UTC, datetime
+
+from aiogram.types import CallbackQuery, Message
+
+from sui_bot.catalog.binding.models import GroupUnavailable
+from sui_bot.catalog.models import CatalogUnavailable
+from sui_bot.features.models import FeatureUnavailable
+from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction
+from sui_bot.telegram.actors import private_actor
+from sui_bot.telegram.locks import ActorLocks
+from sui_bot.telegram.screens import ScreenPublisher
+from sui_bot.telegram.subscriptions.controller import SubscriptionController
+from sui_bot.telegram.subscriptions.params import SubscriptionParams
+from sui_bot.telegram.trials.views import TRIAL, TrialViews
+from sui_bot.trials.issuance import TrialIssuance
+from sui_bot.trials.models import Phase, TrialUnavailable
+
+ERRORS = (TrialUnavailable, PanelError, GroupUnavailable, CatalogUnavailable, FeatureUnavailable)
+
+
+class TrialController:
+    def __init__(
+        self,
+        views: TrialViews,
+        service: TrialIssuance | None,
+        publisher: ScreenPublisher,
+        subscriptions: SubscriptionController,
+        locks: ActorLocks,
+        allowed: Callable[[int], bool],
+    ) -> None:
+        self.views, self.service, self.publisher = views, service, publisher
+        self.subscriptions, self.locks, self.allowed = subscriptions, locks, allowed
+
+    async def available(self, telegram_id: int) -> bool:
+        return self.service is not None and await self.service.available(telegram_id)
+
+    async def show(self, telegram_id: int, message_id: int | None = None) -> None:
+        if not self.allowed(telegram_id):
+            raise NavigationUnavailable()
+        screen = await self.views.unavailable()
+        if self.service is not None:
+            try:
+                grant = await self.service.existing(telegram_id)
+                if grant is not None and grant.phase == Phase.ISSUED:
+                    await self.subscriptions.show(
+                        telegram_id, SubscriptionParams(client_id=grant.client_id), message_id
+                    )
+                    return
+                screen = (
+                    await self.views.pending(grant)
+                    if grant is not None
+                    else await self.views.preview(self.service, telegram_id)
+                )
+            except ERRORS:
+                pass
+        await self.publisher.show(telegram_id, screen, now=datetime.now(UTC), message_id=message_id)
+
+    async def open_message(self, message: Message) -> None:
+        actor = private_actor(message)
+        if actor is not None and self.allowed(actor.id):
+            async with self.locks.hold(actor.id):
+                await self.show(actor.id)
+
+    async def open_callback(self, query: CallbackQuery) -> None:
+        actor = private_actor(query)
+        if actor is not None and self.allowed(actor.id) and isinstance(query.message, Message):
+            async with self.locks.hold(actor.id):
+                await self.show(actor.id, query.message.message_id)
+        await query.answer()
+
+    async def act(self, action: ResolvedAction, data: str, message_id: int) -> str | None:
+        view = action.view
+        if view.requires_admin or view.state.route != TRIAL or not self.allowed(view.actor_id):
+            raise NavigationUnavailable()
+        if action.name == "close":
+            await self.publisher.close(
+                data, view.actor_id, message_id, now=datetime.now(UTC), administrator=False
+            )
+            return None
+        if action.name not in {"issue", "reconcile", "refresh"}:
+            raise NavigationUnavailable()
+        if self.service is not None:
+            try:
+                if action.name == "issue":
+                    await self.service.issue(view.actor_id)
+                elif action.name == "reconcile":
+                    await self.service.reconcile(view.actor_id)
+            except ERRORS:
+                pass
+        await self.show(view.actor_id, message_id)
+        return None

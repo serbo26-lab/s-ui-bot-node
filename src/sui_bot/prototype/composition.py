@@ -36,6 +36,7 @@ from sui_bot.prototype.profile_returns import restore_profile_source
 from sui_bot.prototype.subscriptions import compose_subscriptions
 from sui_bot.prototype.support import compose_support
 from sui_bot.prototype.texts import compose_texts
+from sui_bot.prototype.trials import compose_trials
 from sui_bot.prototype.users import compose_users
 from sui_bot.storage.database import Database
 from sui_bot.support.albums import SupportAlbums
@@ -102,6 +103,8 @@ from sui_bot.telegram.support.search import FEATURE as SUPPORT_SEARCH
 from sui_bot.telegram.texts.params import DIRECTORY as TEXT_DIRECTORY
 from sui_bot.telegram.texts.params import FORM as TEXT_FORM
 from sui_bot.telegram.texts.params import SLOT as TEXT_SLOT
+from sui_bot.telegram.trials.router import router as trials_router
+from sui_bot.telegram.trials.views import TRIAL
 from sui_bot.telegram.users.params import DIRECTORY as USER_DIRECTORY
 from sui_bot.telegram.users.params import FEATURE as USER_SEARCH_INPUT
 from sui_bot.telegram.users.params import SEARCH as USER_SEARCH
@@ -203,6 +206,9 @@ def compose(
     subscriptions = compose_subscriptions(
         database, copy.repository, publisher, locks, settings.is_administrator, panel
     )
+    trials = compose_trials(
+        database, panel, publisher, subscriptions, locks, settings.is_administrator
+    )
 
     async def restore_information(origin: View, message_id: int) -> None:
         await information.admin.restore(origin, message_id)
@@ -219,7 +225,7 @@ def compose(
         public_contacts or PublicContacts(),
         texts.browser.open_slot,
     )
-    menu = compose_menu(database, publisher, settings, locks, inputs)
+    menu = compose_menu(database, publisher, settings, locks, inputs, trials.available)
     direct_messages = compose_direct_messages(bot, database, settings, publisher, locks, inputs)
     home = AdminHome(
         publisher,
@@ -275,6 +281,7 @@ def compose(
     )
     navigation.register(USER_SEARCH, users.search.cancel, requires_admin=True, preserves_input=True)
     navigation.register(SUBSCRIPTIONS, subscriptions.act)
+    navigation.register(TRIAL, trials.act)
     for selected in (CATALOG_SALES, CATALOG_DIRECTORY, CATALOG_OFFER):
         navigation.register(
             selected,
@@ -360,6 +367,7 @@ def compose(
     dispatcher.include_router(admin_router(home))
     dispatcher.include_router(information_router(information.browser))
     dispatcher.include_router(subscriptions_router(subscriptions))
+    dispatcher.include_router(trials_router(trials))
     dispatcher.include_router(support_router(support))
     dispatcher.include_router(faq_router(faq))
     dispatcher.include_router(
