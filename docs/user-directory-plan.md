@@ -12,6 +12,20 @@ SQLite placeholder limits and duplicate rows for a large native observation.
 Nine focused selection/pagination/validation cases passed. No panel or trial
 source, administrative route or new schema is connected by this query change.
 
+The next read component shares native validation/marker recognition through
+`PaidSubscriptions.list_all`, then intersects paid and new-trial eligibility
+with the known-user registry. Paid eligibility uses enable/expiry, including
+native delayed-start terms, and never compares current traffic with volume.
+All mode stays available without panel/trial services. Active mode requires
+both observations: an absent new-trial reader is explicit unavailability,
+not an invented empty trial population or a partial paid-only result.
+
+The new-trial reader is an input boundary, not a second registry or a trial
+implementation. No runtime source is connected yet. Twenty-eight directly
+affected read/access cases passed, including existing owned-subscription reads.
+Administrative routing and live acceptance remain unimplemented; F22 must not
+be reported as a completed function from this component evidence.
+
 ## Existing components
 
 - `CustomerRepository.directory` already supplies exact TGID/username lookup,
