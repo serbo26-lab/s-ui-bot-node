@@ -1,68 +1,97 @@
-"""Directory boundaries reject identity, pagination and unavailable transport failures."""
+"""Native names use bounded local pages and reject stale/invalid cursor positions."""
 
 import httpx
 import pytest
+from pydantic import ValidationError
 
 from sui_bot.catalog.binding.directory import GroupDirectory
 from sui_bot.catalog.binding.models import GroupUnavailable
-from sui_bot.integrations.panel.client import PanelClient
+from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.integrations.panel.native.client import NativePanelClient
+from tests.native_panel_fixtures import native_settings as native_settings
 from tests.support.panel_groups import GroupServer
-from tests.test_panel_client import fixture as fixture
-from tests.test_panel_client import settings as settings
 
 
-async def test_directory_respects_smaller_panel_limit_and_reads_current_profile(settings, fixture):
-    server = GroupServer(fixture, count=3)
-    server.capabilities["max_page_size"] = 1
-    async with PanelClient(settings, transport=httpx.MockTransport(server)) as panel:
-        groups = GroupDirectory(panel, settings.expected_panel_id)
-        page = await groups.page()
-        assert len(page.items) == 1
-        assert page.next_cursor == "after-1"
-        assert server.calls[-1].url.params["limit"] == "1"
-        current = await groups.selected("profile-0")
-        assert current == page.items[0]
-        assert (await groups.page(page.next_cursor)).items[0].id == "profile-1"
+async def test_local_pages_keep_exact_native_names_and_use_only_existing_gets(native_settings):
+    server = GroupServer(count=17)
+    async with NativePanelClient(native_settings, transport=httpx.MockTransport(server)) as panel:
+        groups = GroupDirectory(panel, "primary")
+        first = await groups.page()
+        assert first.items == tuple(server.names[:8])
+        assert first.next_cursor.endswith(":8")
+        second = await groups.page(first.next_cursor)
+        assert second.items == tuple(server.names[8:16])
+        last = await groups.page(second.next_cursor)
+        assert last.items == (server.names[16],)
+        assert last.next_cursor is None
+        current = await groups.selected(first.items[0])
+        assert current.name == first.items[0]
+        assert current.locations_count == 0
+        assert all(not call.url.params for call in server.calls)
+        assert all("/bot/v1/" not in call.url.path for call in server.calls)
 
 
-@pytest.mark.parametrize("case", ["oversized", "duplicate", "same_cursor", "cursor_bytes"])
-async def test_invalid_page_does_not_create_controls_or_unbounded_navigation(
-    settings, fixture, case
+@pytest.mark.parametrize(
+    "cursor",
+    ["", "same", "a" * 64 + ":0", "a" * 64 + ":-1", "a" * 64 + ":" + "9" * 11, "a" * 64 + ":8٠"],
+)
+async def test_invalid_or_unrelated_page_position_is_rejected(native_settings, cursor):
+    server = GroupServer(count=17)
+    async with NativePanelClient(native_settings, transport=httpx.MockTransport(server)) as panel:
+        groups = GroupDirectory(panel, "primary")
+        with pytest.raises(GroupUnavailable):
+            await groups.page(cursor)
+
+
+async def test_directory_change_requires_refresh_instead_of_skipping_or_repeating_names(
+    native_settings,
 ):
-    server = GroupServer(fixture, count=9)
-
-    def handle(request):
-        if request.url.path.endswith("/access-profiles"):
-            items = server.profiles if case == "oversized" else server.profiles[:2]
-            if case == "duplicate":
-                items = [items[0], items[0]]
-            cursor = {"same_cursor": "same", "cursor_bytes": "😀" * 600}.get(case)
-            return httpx.Response(200, json={"items": items, "next_cursor": cursor})
-        return server(request)
-
-    async with PanelClient(settings, transport=httpx.MockTransport(handle)) as panel:
-        groups = GroupDirectory(panel, settings.expected_panel_id)
+    server = GroupServer(count=17)
+    async with NativePanelClient(native_settings, transport=httpx.MockTransport(server)) as panel:
+        groups = GroupDirectory(panel, "primary")
+        page = await groups.page()
+        server.names.append("New Group")
         with pytest.raises(GroupUnavailable):
-            await groups.page("same" if case == "same_cursor" else None)
+            await groups.page(page.next_cursor)
+        assert (await groups.page()).items == page.items
 
 
-async def test_directory_checks_configured_identity_independently_of_adapter(settings, fixture):
-    server = GroupServer(fixture)
-    async with PanelClient(settings, transport=httpx.MockTransport(server)) as panel:
-        groups = GroupDirectory(panel, "another-configured-panel")
+@pytest.mark.parametrize("offset", [1, 24])
+async def test_fingerprint_alone_cannot_authorize_unaligned_or_past_end_offset(
+    native_settings, offset
+):
+    server = GroupServer(count=17)
+    async with NativePanelClient(native_settings, transport=httpx.MockTransport(server)) as panel:
+        groups = GroupDirectory(panel, "primary")
+        page = await groups.page()
+        invalid = page.next_cursor.rsplit(":", 1)[0] + ":" + str(offset)
         with pytest.raises(GroupUnavailable):
-            await groups.page()
-    assert len(server.calls) == 1
+            await groups.page(invalid)
 
 
-async def test_capability_change_during_page_validation_is_an_unavailable_result(settings, fixture):
-    server = GroupServer(fixture)
-    async with PanelClient(settings, transport=httpx.MockTransport(server)) as panel:
-        groups = GroupDirectory(panel, settings.expected_panel_id)
+async def test_unicode_spaces_and_long_names_remain_exact_without_callback_encoding(
+    native_settings,
+):
+    server = GroupServer()
+    name = " Group \u03a9 / " + "g" * 180
+    server.names = [name]
+    async with NativePanelClient(native_settings, transport=httpx.MockTransport(server)) as panel:
+        groups = GroupDirectory(panel, "primary")
+        assert (await groups.page()).items == (name,)
+        assert (await groups.selected(name)).name == name
 
-        async def changed(**kwargs):
-            raise ValueError("Synthetic capability size changed")
 
-        panel.access_profiles = changed
-        with pytest.raises(GroupUnavailable):
-            await groups.page()
+async def test_empty_directory_and_failed_native_observation_are_explicit(native_settings):
+    server = GroupServer(count=0)
+    async with NativePanelClient(native_settings, transport=httpx.MockTransport(server)) as panel:
+        groups = GroupDirectory(panel, "primary")
+        assert (await groups.page()).items == ()
+        server.names = ["Available name"]
+        server.detail_failure = True
+        with pytest.raises(PanelError):
+            await groups.selected(server.names[0])
+
+
+def test_local_panel_key_is_validated_without_claiming_remote_identity():
+    with pytest.raises(ValidationError):
+        GroupDirectory(None, "invalid key")

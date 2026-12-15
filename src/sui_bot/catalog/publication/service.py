@@ -21,14 +21,16 @@ class CatalogVisibility:
         self,
         database: Database,
         reader: GroupReader | None,
-        panel_id: str | None,
+        panel_key: str | None,
         *,
         clock: Callable[[], datetime] = utc_now,
     ) -> None:
-        if (reader is None) != (panel_id is None):
-            raise ValueError("A panel reader and identity must be configured together")
+        if (reader is None) != (panel_key is None):
+            raise ValueError(
+                "A native reader and local configuration key must be configured together"
+            )
         self.database, self.reader, self.clock = database, reader, clock
-        self.panel_id = REFERENCE.validate_python(panel_id) if panel_id is not None else None
+        self.panel_key = REFERENCE.validate_python(panel_key) if panel_key is not None else None
 
     async def preview(
         self, origin: View, key: str, revision: int, target: SaleState
@@ -41,18 +43,18 @@ class CatalogVisibility:
             value, binding = await store.source(
                 connection, origin, key, revision, selected, self.clock()
             )
-        profile = None
+        group = None
         if selected == SaleState.PUBLISHED:
-            if binding is None or binding.panel_id != self.panel_id:
+            if binding is None or binding.panel_key != self.panel_key:
                 raise GroupUnavailable()
-            profile = await verified_group(self.reader, self.panel_id, binding.profile_id)
+            group = await verified_group(self.reader, self.panel_key, binding.group_name)
         proposal = VisibilityProposal(
             offer_key=key,
             base_revision=revision,
             previous=value.state,
             target=selected,
             binding=binding,
-            profile=profile,
+            group=group,
         )
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
@@ -65,10 +67,10 @@ class CatalogVisibility:
             await store.require_proposal(connection, origin, proposal, self.clock())
         if proposal.target == SaleState.PUBLISHED:
             binding = proposal.binding
-            if binding is None or binding.panel_id != self.panel_id:
+            if binding is None or binding.panel_key != self.panel_key:
                 raise GroupUnavailable()
-            current = await verified_group(self.reader, self.panel_id, binding.profile_id)
-            if current != proposal.profile:
+            current = await verified_group(self.reader, self.panel_key, binding.group_name)
+            if current != proposal.group:
                 raise GroupChanged()
         async with self.database.transaction() as connection:
             return await store.apply(connection, origin, proposal, self.clock())

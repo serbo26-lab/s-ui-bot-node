@@ -1880,3 +1880,60 @@ head; it is not duplicated locally. All examples are invented. The root runtime,
 catalog consumers and complete UI are not switched by this increment. Panel and
 production remain unchanged. Current verified progress stays at 60% pending
 complete native/runtime/commercial acceptance.
+
+## 2026-12-15: accepted native read boundary and group observations
+
+Bot PR #77 final head `193b1d3` passed the 2,409-case Linux Actions suite at 95%
+coverage, both required checks, zero unresolved Sonar findings and an OK gate.
+It merged as `a08f6f6`. No duplicate full local suite or deployment occurred.
+
+The next native group observation uses existing group, node and IP settings
+GET routes. It keeps exact group names, configured membership, explicit zero,
+default inheritance and disabled-enforcement presentation. A content hash
+compares observations without inventing a native epoch or cross-request atomic
+snapshot. Narrow projections discard unused sensitive bundle fields. Both
+parallel reads are awaited on failure. The initial focused 87 cases and changed
+mypy/Ruff checks passed. Catalog storage/runtime/UI replacement remains pending;
+no schema or behavior changes were made to the panel. Progress remains 60%.
+
+## 2026-12-15: compatible native purchased targets
+
+Snapshot v2 records exact native group/client observations and a local panel
+configuration key without inventing panel revisions or integration IDs. Common
+purchased terms, strict charges, request replay and indexed/hash checks remain
+shared with historical v1. The ledger reads both formats without rewriting v1
+or changing the SQL schema. Primitive values are validated before JSON encoding
+can coerce an invalid copied boolean into an integer identity.
+
+The final focused native-snapshot/order set passed 52 cases, with changed
+mypy/Ruff checks passing. Provider-evidence regressions passed in the preceding
+composed run. Accepted-source comparison confirmed the three v1 canonical
+snapshots/hashes and all 34 frozen migration checksums unchanged. Runtime,
+catalog selection and paid application still need the native replacement; this
+component does not enable money collection or change panel records. Progress
+remains 60%.
+
+## 2026-12-15: native catalog selection and runtime candidate
+
+Runtime configuration and composition now construct the native API client.
+Catalog group selection uses exact native names, observed node/IP facts and a
+local configuration key. Local pagination detects a changed group list; Telegram
+callbacks remain opaque and bounded. Existing shared form/session/navigation
+transactions retain confirmation, cancellation, restart, duplicate-save and
+concurrent-failure recovery. Publication uses the same native fact validator.
+
+Bot migration 35 appends selection and form tables. Historical proposed mappings
+and reviews remain intact without interpreting an opaque ID as a group name.
+Existing panel clients need no registration or rewrite. Snapshot v2 supplies
+native purchase targets; v1 bytes and all frozen definitions remain unchanged.
+Purchase admission is now an explicit bot application-policy port. It has no
+permissive implementation or runtime commercial entry. Only the new trial
+lifecycle may supply a retained target; old TEST records/history are not scanned.
+
+The focused binding/publication set passed 43 cases and native directory/Telegram
+dispatcher set passed 30. Configuration/resource-ownership and checkout checks
+passed. Additional upgrade cases preserve old rows, orders, checksums and rich
+content; injected migration failure rolls back before retry. Exact Unicode/long
+names and callback limits are exercised through the dispatcher. Full latest-head
+Actions/Sonar and installed native conformance remain pending. No panel or
+production change occurred; verified progress remains 60%.

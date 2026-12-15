@@ -1,11 +1,11 @@
 # Immutable commercial orders
 
-Panel-target caveat, 2026-12-15: the stored v1 snapshot currently includes
+Panel-target caveat, 2026-12-15: the historical v1 snapshot includes
 references/revision fences from the rejected integration proposal. This schema
 description is implementation history, not proof that native S-UI provides
 those fields. Do not edit historical snapshot bytes/hashes or applied migration
-definitions to hide the mismatch. Plan a compatible bot-side representation
-change while retaining existing order terms. See
+definitions to hide the mismatch. The compatible v2 representation below
+retains existing order terms. See
 [the API reassessment](panel-api-reassessment.md). The domain ledger is not
 authorized for live commercial use by this component documentation.
 
@@ -22,6 +22,21 @@ independent period terms, charge before discount, discount, panel/group identity
 and reviewed group revision. An existing subscription target includes its own
 reviewed revision. Purchase can preserve a trial target; renewal/change require
 an existing target. No credentials or subscription URLs are stored here.
+
+New native targets use snapshot version 2. They contain a local panel
+configuration key, the exact native group name and a reviewed-content hash.
+An existing target requires its native numeric client ID, exact name and
+observed-content hash together. These observations are not server-issued
+identities, monotonic revisions, compare-and-write tokens or application proof.
+Purchase/renewal/change conditions and strict financial checks are shared by
+both versions. Stored v1 records are decoded as v1 without conversion. No
+database migration is required to retain v2 JSON in the existing order ledger.
+
+The focused v2/order set passed 52 cases. Existing provider-evidence regressions
+also passed during the composed check. A separate comparison with accepted
+source confirmed identical canonical bytes and hashes for all three v1 order
+kinds and identical checksums for migrations 1–34. The new representation is
+not itself native checkout, trial conversion, paid application or live acceptance.
 
 Amounts use strict integer RUB minor units with scale two. Booleans, floats,
 numeric strings, negative amounts and values beyond SQLite storage are rejected.

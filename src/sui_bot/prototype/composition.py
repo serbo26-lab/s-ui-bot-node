@@ -19,7 +19,7 @@ from sui_bot.faq.repository import FaqRepository
 from sui_bot.information.contacts import PublicContacts
 from sui_bot.information.editing.interaction import FEATURE as INFORMATION_INPUT
 from sui_bot.information.editing.store import cancel_context as cancel_information
-from sui_bot.integrations.panel.client import PanelClient
+from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.navigation.repository import NavigationRepository
@@ -102,7 +102,7 @@ def compose(
     database: Database,
     settings: TelegramSettings,
     *,
-    panel: PanelClient | None = None,
+    panel: NativePanelClient | None = None,
     public_contacts: PublicContacts | None = None,
 ) -> Dispatcher:
     copy = Copy(ContentRepository(database))

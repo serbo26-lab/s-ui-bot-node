@@ -1,45 +1,37 @@
-"""Synthetic read-only panel transport for composed group-selection rehearsals."""
-
-from copy import deepcopy
+"""Synthetic existing native GET routes for composed group-selection rehearsals."""
 
 import httpx
 
 
 class GroupServer:
-    def __init__(self, fixture, *, count=1):
-        self.capabilities = deepcopy(fixture["capabilities"])
-        self.profiles = [
-            {
-                **deepcopy(fixture["profile"]),
-                "id": f"profile-{index}",
-                "name": f"Exact group {index}",
-            }
-            for index in range(count)
-        ]
+    def __init__(self, *, count=1):
+        self.names = [f"Exact group {index:02}" for index in range(count)]
+        self.nodes = []
+        self.policy = {"enabled": True, "default_limit": 0, "groups": []}
         self.calls, self.failure, self.detail_failure = [], False, False
+
+    def change(self, index, **fields):
+        name = self.names[index]
+        if "name" in fields:
+            self.names[index] = fields["name"]
+        if "nodes" in fields:
+            self.nodes = [{"id": identifier, "groups": [name]} for identifier in fields["nodes"]]
+        if "limit" in fields:
+            self.policy["groups"] = [{"group": name, "limit": fields["limit"]}]
 
     def __call__(self, request):
         self.calls.append(request)
         assert request.method == "GET"
-        assert request.headers["Token"] == "synthetic-integration-token"
-        path = request.url.path.split("/bot/v1/", 1)[1]
-        if self.failure or (self.detail_failure and path.startswith("access-profiles/")):
-            return httpx.Response(503, json={"error": {"code": "unavailable", "retryable": True}})
-        if path == "capabilities":
-            value = self.capabilities
-        elif path == "access-profiles":
-            after = request.url.params.get("cursor", "after-0")
-            offset, limit = int(after.removeprefix("after-")), int(request.url.params["limit"])
-            end = offset + limit
-            value = {
-                "items": self.profiles[offset:end],
-                "next_cursor": "after-" + str(end) if end < len(self.profiles) else None,
-            }
+        assert request.headers["Token"] == "synthetic-native-token"
+        path = request.url.path.split("/apiv2/", 1)[1]
+        if self.failure or (self.detail_failure and path != "antiabuse/groups"):
+            return httpx.Response(503, json={"success": False, "msg": "Synthetic failure"})
+        if path == "antiabuse/groups":
+            value = self.names
+        elif path == "nodes":
+            value = {"nodes": self.nodes}
+        elif path == "antiabuse/settings":
+            value = self.policy
         else:
-            identifier = path.removeprefix("access-profiles/")
-            value = next((item for item in self.profiles if item["id"] == identifier), None)
-            if value is None:
-                return httpx.Response(
-                    404, json={"error": {"code": "not_found", "retryable": False}}
-                )
-        return httpx.Response(200, json=value)
+            raise AssertionError("Unexpected native route")
+        return httpx.Response(200, json={"success": True, "msg": "", "obj": value})

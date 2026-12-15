@@ -1,4 +1,4 @@
-"""A partial scoped API advertises reads without granting fictitious compatibility."""
+"""Historical proposed codecs remain strict; they are not the runtime integration."""
 
 import httpx
 import pytest
@@ -7,18 +7,32 @@ from pydantic import ValidationError
 from sui_bot.integrations.panel.client import PanelClient
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.models import Capabilities
-from tests.support.panel_groups import GroupServer
 from tests.test_panel_client import fixture as fixture
 from tests.test_panel_client import settings as settings
 
 READS = ("access_profiles.list", "access_profiles.get", "subscriptions.list", "subscriptions.get")
 
 
+class ProposedReads:
+    def __init__(self, fixture):
+        self.fixture, self.capabilities, self.calls = fixture, fixture["capabilities"], []
+
+    def __call__(self, request):
+        self.calls.append(request)
+        if request.url.path.endswith("/capabilities"):
+            value = self.capabilities
+        elif request.url.path.endswith("/access-profiles"):
+            value = self.fixture["profiles"]
+        else:
+            value = self.fixture["profile"]
+        return httpx.Response(200, json=value)
+
+
 async def read(client, operation):
     if operation == "access_profiles.list":
         return await client.access_profiles()
     if operation == "access_profiles.get":
-        return await client.access_profile("profile-0")
+        return await client.access_profile("profile-standard")
     if operation == "subscriptions.list":
         return await client.subscriptions("customer-one")
     return await client.subscription("customer-one", "42")
@@ -26,7 +40,7 @@ async def read(client, operation):
 
 @pytest.mark.parametrize("operation", READS)
 async def test_nonadvertised_read_is_rejected_before_resource_request(settings, fixture, operation):
-    server = GroupServer(fixture)
+    server = ProposedReads(fixture)
     server.capabilities["supported_reads"] = []
     async with PanelClient(settings, transport=httpx.MockTransport(server)) as client:
         with pytest.raises(PanelError, match="read_not_supported") as failure:
@@ -37,11 +51,11 @@ async def test_nonadvertised_read_is_rejected_before_resource_request(settings, 
 
 
 async def test_group_only_contract_does_not_claim_customer_reads(settings, fixture):
-    server = GroupServer(fixture, count=2)
+    server = ProposedReads(fixture)
     server.capabilities["supported_reads"] = list(READS[:2])
     async with PanelClient(settings, transport=httpx.MockTransport(server)) as client:
-        assert len((await client.access_profiles()).items) == 2
-        assert (await client.access_profile("profile-0")).name == "Exact group 0"
+        assert len((await client.access_profiles()).items) == 1
+        assert (await client.access_profile("profile-standard")).name == "Standard"
         before = len(server.calls)
         with pytest.raises(PanelError, match="read_not_supported"):
             await client.subscriptions("customer-one")
@@ -51,7 +65,7 @@ async def test_group_only_contract_does_not_claim_customer_reads(settings, fixtu
 async def test_missing_read_advertisement_is_protocol_failure_not_implicit_permission(
     settings, fixture
 ):
-    server = GroupServer(fixture)
+    server = ProposedReads(fixture)
     del server.capabilities["supported_reads"]
     async with PanelClient(settings, transport=httpx.MockTransport(server)) as client:
         with pytest.raises(PanelError, match="protocol_error"):
@@ -85,12 +99,12 @@ def test_unknown_future_read_names_do_not_grant_known_operations(fixture):
 
 
 async def test_explicit_capability_refresh_removes_prior_cached_permission(settings, fixture):
-    server = GroupServer(fixture)
+    server = ProposedReads(fixture)
     async with PanelClient(settings, transport=httpx.MockTransport(server)) as client:
-        assert (await client.access_profile("profile-0")).id == "profile-0"
+        assert (await client.access_profile("profile-standard")).id == "profile-standard"
         server.capabilities["supported_reads"] = []
         await client.capabilities()
         before = len(server.calls)
         with pytest.raises(PanelError, match="read_not_supported"):
-            await client.access_profile("profile-0")
+            await client.access_profile("profile-standard")
         assert len(server.calls) == before

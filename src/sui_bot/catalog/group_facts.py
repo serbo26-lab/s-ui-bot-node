@@ -1,34 +1,22 @@
-"""Shared capability, identity and available-access checks for selected panel groups."""
+"""Validate exact native observations without claiming a server identity or epoch."""
 
 from pydantic import TypeAdapter
 
 from sui_bot.catalog.binding.models import GroupReader, GroupUnavailable
-from sui_bot.identifiers import positive
-from sui_bot.integrations.panel.models import AccessProfile, Reference
+from sui_bot.integrations.panel.models import Reference
+from sui_bot.integrations.panel.native.groups import GroupName, NativeGroupFacts
 
 REFERENCE = TypeAdapter(Reference)
+NAME = TypeAdapter(GroupName)
 
 
 async def verified_group(
-    reader: GroupReader | None, panel_id: str | None, profile_id: str
-) -> AccessProfile:
-    if reader is None or panel_id is None:
+    reader: GroupReader | None, panel_key: str | None, name: str
+) -> NativeGroupFacts:
+    if reader is None or panel_key is None:
         raise GroupUnavailable()
-    identifier = REFERENCE.validate_python(profile_id)
-    capabilities = await reader.capabilities()
-    if capabilities.panel_id != panel_id:
+    requested = NAME.validate_python(name)
+    value = NativeGroupFacts.model_validate(await reader.group_facts(requested))
+    if value.name != requested:
         raise GroupUnavailable()
-    capabilities.require_read("access_profiles.get")
-    value = await reader.access_profile(identifier)
-    if (
-        value.id != identifier
-        or not value.enabled
-        or value.locations.availability != "available"
-        or value.ip_limit.mode == "unavailable"
-    ):
-        raise GroupUnavailable()
-    try:
-        positive(value.revision)
-    except ValueError:
-        raise GroupUnavailable() from None
     return value

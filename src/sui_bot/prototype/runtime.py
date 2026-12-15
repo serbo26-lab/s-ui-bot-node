@@ -9,7 +9,7 @@ from pydantic import TypeAdapter
 
 from sui_bot.cli import initialize
 from sui_bot.config import load_settings
-from sui_bot.integrations.panel.client import PanelClient
+from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.payments.runtime.lifecycle import payment_runtime
 from sui_bot.prototype.composition import compose
 from sui_bot.storage.database import Database
@@ -40,7 +40,7 @@ async def run_prototype(config_path: Path) -> None:
         if webhook.url:
             raise RuntimeError("Existing webhook must be investigated before starting polling")
         panel = (
-            await stack.enter_async_context(PanelClient(settings.panel))
+            await stack.enter_async_context(NativePanelClient(settings.panel))
             if settings.panel is not None
             else None
         )

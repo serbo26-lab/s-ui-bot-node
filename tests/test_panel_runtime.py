@@ -11,8 +11,8 @@ from pydantic import SecretStr, ValidationError
 from sui_bot.cli import initialize
 from sui_bot.config import load_settings
 from sui_bot.information.contacts import PublicContacts
-from sui_bot.integrations.panel.client import PanelClient
-from sui_bot.integrations.panel.settings import PanelSettings
+from sui_bot.integrations.panel.native.client import NativePanelClient
+from sui_bot.integrations.panel.native.settings import NativePanelSettings
 from sui_bot.prototype.runtime import run_prototype
 from tests.test_config_cli import write_config
 
@@ -20,8 +20,8 @@ from tests.test_config_cli import write_config
 def add_panel(path):
     with path.open("a", encoding="utf-8") as stream:
         stream.write(
-            '\n[panel]\napi_url="https://panel.example.test/apiv2/bot/v1/"\n'
-            'expected_panel_id="panel-example"\ntoken_file="absent-integration-credential"\n'
+            '\n[panel]\napi_url="https://panel.example.test/apiv2/"\n'
+            'key="primary"\ntoken_file="absent-integration-credential"\n'
         )
 
 
@@ -34,25 +34,36 @@ async def test_loading_and_initializing_config_does_not_open_panel_credentials_o
     add_panel(path)
     with (
         patch.object(
-            PanelSettings, "token", side_effect=AssertionError("Unexpected credential read")
+            NativePanelSettings, "token", side_effect=AssertionError("Unexpected credential read")
         ),
         patch("httpx.AsyncClient", side_effect=AssertionError("Unexpected HTTP client")),
     ):
         settings = load_settings(path)
-        assert settings.panel.expected_panel_id == "panel-example"
+        assert settings.panel.key == "primary"
         await initialize(path)
     assert (tmp_path / "data.sqlite").is_file()
 
 
 @pytest.mark.parametrize("identity", ["invalid identity", "group/path", "", "x" * 129])
-def test_invalid_configured_panel_identity_is_rejected_before_startup(tmp_path, identity):
+def test_invalid_local_panel_key_is_rejected_before_startup(tmp_path, identity):
     values = {
-        "api_url": "https://panel.example.test/apiv2/bot/v1/",
-        "expected_panel_id": identity,
+        "api_url": "https://panel.example.test/apiv2/",
+        "key": identity,
         "token_file": tmp_path / "unused",
     }
     with pytest.raises(ValidationError):
-        PanelSettings.model_validate(values)
+        NativePanelSettings.model_validate(values)
+
+
+def test_rejected_integration_root_and_identity_are_not_silently_reinterpreted(tmp_path):
+    with pytest.raises(ValidationError):
+        NativePanelSettings.model_validate(
+            {
+                "api_url": "https://panel.example.test/apiv2/bot/v1/",
+                "expected_panel_id": "old-panel",
+                "token_file": tmp_path / "unused",
+            }
+        )
 
 
 class ObservedTransport(httpx.AsyncBaseTransport):
@@ -71,9 +82,9 @@ class ObservedTransport(httpx.AsyncBaseTransport):
 async def test_panel_resource_lifetime_is_owned_by_runtime(tmp_path, monkeypatch, polling_error):
     token_file = tmp_path / "integration-token"
     token_file.write_text("synthetic-integration-token")
-    panel_settings = PanelSettings(
-        api_url="https://panel.example.test/apiv2/bot/v1/",
-        expected_panel_id="panel-example",
+    panel_settings = NativePanelSettings(
+        api_url="https://panel.example.test/apiv2/",
+        key="primary",
         token_file=token_file,
     )
     settings = SimpleNamespace(
@@ -98,7 +109,7 @@ async def test_panel_resource_lifetime_is_owned_by_runtime(tmp_path, monkeypatch
         side_effect=RuntimeError("Synthetic polling failure") if polling_error else None
     )
     transport = ObservedTransport()
-    panel = PanelClient(panel_settings, transport=transport)
+    panel = NativePanelClient(panel_settings, transport=transport)
     compose = MagicMock(return_value=dispatcher)
     config_path = Path("fixture.toml")
     monkeypatch.setenv("SUI_BOT_TEST_BOT_ID", "123456789")
@@ -106,7 +117,7 @@ async def test_panel_resource_lifetime_is_owned_by_runtime(tmp_path, monkeypatch
         patch("sui_bot.prototype.runtime.load_settings", return_value=settings),
         patch("sui_bot.prototype.runtime.initialize", AsyncMock()),
         patch("sui_bot.prototype.runtime.Bot", return_value=manager),
-        patch("sui_bot.prototype.runtime.PanelClient", return_value=panel),
+        patch("sui_bot.prototype.runtime.NativePanelClient", return_value=panel),
         patch("sui_bot.prototype.runtime.compose", compose),
     ):
         if polling_error:

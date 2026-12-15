@@ -6,7 +6,7 @@ from pydantic import model_validator
 
 from sui_bot.catalog.binding.models import GroupBinding
 from sui_bot.catalog.models import CatalogKey, Positive, SaleState, Value
-from sui_bot.integrations.panel.models import AccessProfile
+from sui_bot.integrations.panel.native.groups import NativeGroupFacts
 
 
 class PublicationUnavailable(RuntimeError):
@@ -20,15 +20,15 @@ class VisibilityProposal(Value):
     previous: SaleState
     target: Literal[SaleState.HIDDEN, SaleState.PUBLISHED]
     binding: GroupBinding | None
-    profile: AccessProfile | None
+    group: NativeGroupFacts | None
 
     @model_validator(mode="after")
     def publication_facts(self) -> VisibilityProposal:
         if self.target == SaleState.PUBLISHED:
-            if self.binding is None or self.profile is None:
+            if self.binding is None or self.group is None:
                 raise ValueError("Publishing requires reviewed panel group facts")
-            if self.binding.profile_id != self.profile.id:
+            if self.binding.group_name != self.group.name:
                 raise ValueError("The reviewed group must match the current commercial mapping")
-        elif self.profile is not None:
+        elif self.group is not None:
             raise ValueError("Hiding an offer does not require panel access facts")
         return self

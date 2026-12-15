@@ -8,7 +8,7 @@ from sui_bot.catalog.editing.interaction import CatalogEdits
 from sui_bot.catalog.queries import CatalogQueries
 from sui_bot.config import TelegramSettings
 from sui_bot.content.repository import ContentRepository
-from sui_bot.integrations.panel.client import PanelClient
+from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import ResolvedAction
 from sui_bot.prototype.catalog_periods import PeriodFeature, compose_periods
@@ -38,7 +38,7 @@ def compose_catalog(
     settings: TelegramSettings,
     locks: ActorLocks,
     inputs: InputCoordinator,
-    panel: PanelClient | None = None,
+    panel: NativePanelClient | None = None,
 ) -> CatalogFeature:
     views = CatalogViews(CatalogQueries(database), SqlCopy(ContentRepository(database)))
 
@@ -56,8 +56,8 @@ def compose_catalog(
     )
     forms = CatalogForms(CatalogEdits(inputs), FormViews(views), browser, locks)
     periods = compose_periods(database, browser, locks, inputs)
-    panel_id = panel.settings.expected_panel_id if panel is not None else None
-    bindings = GroupBindings(inputs, panel, panel_id)
-    directory = GroupDirectory(panel, panel_id) if panel is not None and panel_id else None
+    panel_key = panel.settings.key if panel is not None else None
+    bindings = GroupBindings(inputs, panel, panel_key)
+    directory = GroupDirectory(panel, panel_key) if panel is not None and panel_key else None
     groups = GroupController(GroupViews(views, bindings, directory), bindings, browser, locks)
     return CatalogFeature(browser, forms, periods, groups)
