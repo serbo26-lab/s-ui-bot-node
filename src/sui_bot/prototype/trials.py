@@ -2,6 +2,8 @@
 
 from collections.abc import Callable
 
+from aiogram import Dispatcher
+
 from sui_bot.content.repository import ContentRepository
 from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.storage.database import Database
@@ -37,11 +39,10 @@ def compose_trials(
     )
 
 
-def trial_history_worker(
-    database: Database, panel: NativePanelClient | None
-) -> TrialHistoryWorker | None:
-    return (
-        TrialHistoryWorker(TrialHistory(database, panel, panel.settings.key))
-        if panel is not None
-        else None
-    )
+def register_trial_history(
+    dispatcher: Dispatcher, database: Database, panel: NativePanelClient | None
+) -> None:
+    if panel is not None:
+        worker = TrialHistoryWorker(TrialHistory(database, panel, panel.settings.key))
+        dispatcher.startup.register(worker.start)
+        dispatcher.shutdown.register(worker.stop)

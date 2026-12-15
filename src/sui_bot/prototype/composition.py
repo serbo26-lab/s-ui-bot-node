@@ -36,7 +36,7 @@ from sui_bot.prototype.profile_returns import restore_profile_source
 from sui_bot.prototype.subscriptions import compose_subscriptions
 from sui_bot.prototype.support import compose_support
 from sui_bot.prototype.texts import compose_texts
-from sui_bot.prototype.trials import compose_trials, trial_history_worker
+from sui_bot.prototype.trials import compose_trials, register_trial_history
 from sui_bot.prototype.users import compose_users
 from sui_bot.storage.database import Database
 from sui_bot.support.albums import SupportAlbums
@@ -249,10 +249,7 @@ def compose(
     dispatcher.shutdown.register(menu.worker.stop)
     dispatcher.startup.register(direct_messages.worker.start)
     dispatcher.shutdown.register(direct_messages.worker.stop)
-    trial_history = trial_history_worker(database, panel)
-    if trial_history is not None:
-        dispatcher.startup.register(trial_history.start)
-        dispatcher.shutdown.register(trial_history.stop)
+    register_trial_history(dispatcher, database, panel)
     tree = TreeActions(screens)
     navigation.register(FAQ_VIEW, faq.act)
     navigation.register(
