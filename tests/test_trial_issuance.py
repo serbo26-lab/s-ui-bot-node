@@ -130,12 +130,63 @@ async def test_reserved_intent_survives_restart_without_sending_until_explicit_i
     assert len(issuance.panel.writes) == 1
 
 
-async def test_settings_change_between_reservation_and_start_blocks_stale_create(issuance):
-    await issuance.service.prepare(100)
+async def test_settings_change_refreshes_only_unstarted_intent_before_explicit_issue(issuance):
+    original = await issuance.service.prepare(100)
     async with issuance.database.transaction() as connection:
         await connection.execute("UPDATE trial_settings SET duration_days=11,revision=revision+1")
-    with pytest.raises(TrialUnavailable):
-        await issuance.service.issue(100)
+    issued = await issuance.service.issue(100)
+    assert issued.phase == Phase.ISSUED
+    assert issued.id == original.id
+    assert issued.target.name == original.target.name
+    assert issued.target.expiry == int(NOW.timestamp()) + 11 * 86400
+    assert len(issuance.panel.writes) == 1
+    assert issuance.panel.writes[0] == issued.target
+
+
+async def test_expired_unstarted_intent_refreshes_own_duration_without_another_identity(issuance):
+    original = await issuance.service.prepare(100)
+    issuance.clock.now += timedelta(days=11)
+    issued = await issuance.service.issue(100)
+    assert issued.id == original.id
+    assert issued.target.name == original.target.name
+    assert issued.target.expiry == int(issuance.clock.now.timestamp()) + 10 * 86400
+    assert len(issuance.panel.writes) == 1
+
+
+async def test_unstarted_intent_uses_new_cheapest_basis_before_first_native_write(issuance):
+    original = await issuance.service.prepare(100)
+    await offer(issuance.database, "cheaper", price=5000)
+    async with issuance.database.transaction() as connection:
+        await connection.execute(
+            "UPDATE catalog_periods SET quota_bytes=500,reset_days=2 WHERE offer_key='cheaper'"
+        )
+    issued = await issuance.service.issue(100)
+    assert issued.id == original.id
+    assert issued.target.volume == 500
+    assert issued.target.reset_days == 2
+    assert len(issuance.panel.writes) == 1
+
+
+async def test_stale_claim_cannot_send_a_target_replaced_by_a_sibling(issuance):
+    original = await issuance.service.prepare(100)
+    target = original.target.model_copy(update={"expiry": original.target.expiry + 1})
+    async with issuance.database.transaction() as connection:
+        refreshed = await store.refresh_reserved(connection, original, target, original.source)
+        assert refreshed is not None
+        assert not await store.claim(connection, original)
+        assert await store.claim(connection, refreshed)
+    assert issuance.panel.writes == []
+
+
+async def test_started_intent_target_is_immutable_even_if_no_client_is_observed(issuance):
+    original = await issuance.service.prepare(100)
+    async with issuance.database.transaction() as connection:
+        assert await store.claim(connection, original)
+        target = original.target.model_copy(update={"expiry": original.target.expiry + 1})
+        assert await store.refresh_reserved(connection, original, target, original.source) is None
+    current = await issuance.service.existing(100)
+    assert current.phase == Phase.STARTED
+    assert current.target == original.target
     assert issuance.panel.writes == []
 
 

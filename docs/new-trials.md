@@ -37,6 +37,12 @@ Bot migration 38 adds settings and grant attempts only to the bot database.
 the single native request. Sibling clicks share that grant. A claimed request
 is never resent after timeout, rejected envelope or interruption.
 
+Before a request is claimed, an explicit issuance action may refresh changed
+basis/settings or an expired reservation. It preserves the same grant and Name,
+rechecks native absence and the current group, and conditionally replaces only
+the unstarted target. The claim compares that exact source and target; a stale
+sibling cannot send an earlier payload. Started requests remain immutable.
+
 Readback correlates exact Name, ID, desc and target fields. Traffic can advance
 before observation; recovery does not reset it. Missing/conflicting evidence
 remains `recovery`. Its button performs native reads and saves the bot receipt

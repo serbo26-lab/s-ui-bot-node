@@ -3,6 +3,7 @@
 import secrets
 from collections.abc import Callable
 from contextlib import suppress
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Protocol
 from uuid import uuid4
@@ -33,6 +34,26 @@ class TrialPanel(GroupReader, Protocol):
 
 def utc_now() -> datetime:
     return datetime.now(UTC)
+
+
+def target_for(
+    telegram_id: int,
+    config: TrialSettings,
+    selected: basis.Basis,
+    now: datetime,
+    name: str,
+) -> NewClient:
+    terms = selected.period.terms
+    return NewClient(
+        name=name,
+        desc=f"TGID={telegram_id} PLAN=trial TEST",
+        group=selected.binding.group_name,
+        expiry=int(now.timestamp()) + config.duration_days * 86400,
+        volume=terms.quota_bytes or 0,
+        autoReset=terms.auto_reset,
+        resetDays=terms.reset_days or 0,
+        nextReset=int(now.timestamp()) + terms.reset_days * 86400 if terms.reset_days else 0,
+    )
 
 
 async def observation(panel: NativeSubscriptions) -> tuple[NativeClientSummary, ...]:
@@ -126,17 +147,7 @@ class TrialIssuance:
                 raise
             return sibling
         now = self.clock()
-        terms = selected.period.terms
-        target = NewClient(
-            name="sub_" + secrets.token_hex(16),
-            desc=f"TGID={telegram_id} PLAN=trial TEST",
-            group=selected.binding.group_name,
-            expiry=int(now.timestamp()) + config.duration_days * 86400,
-            volume=terms.quota_bytes or 0,
-            autoReset=terms.auto_reset,
-            resetDays=terms.reset_days or 0,
-            nextReset=int(now.timestamp()) + terms.reset_days * 86400 if terms.reset_days else 0,
-        )
+        target = target_for(telegram_id, config, selected, now, "sub_" + secrets.token_hex(16))
         source = store.source_json(config, selected)
         async with self.database.transaction() as connection:
             self.authorize(telegram_id)
@@ -169,26 +180,44 @@ class TrialIssuance:
             return grant
         if grant.phase != Phase.RESERVED:
             return await self.reconcile(telegram_id)
-        observed = await observation(self.panel)
-        refreshed = await self.existing(telegram_id)
-        if refreshed is not None and refreshed.phase != Phase.RESERVED:
-            return await self.reconcile(telegram_id)
-        require_absent(observed, telegram_id)
-        if any(value.name == grant.target.name for value in observed):
-            raise TrialUnavailable()
-        await self.require_group(grant.target.group)
-        async with self.database.transaction() as connection:
-            self.authorize(telegram_id)
-            current = store.source_json(*(await store.source(connection, self.panel_key)))
-            if current != grant.source or grant.target.expiry <= int(self.clock().timestamp()):
-                raise TrialUnavailable()
-            claimed = await store.claim(connection, grant)
-        if claimed:
+        claimed = await self.claim_reserved(telegram_id)
+        if claimed is not None:
             # A failed Save response may follow a committed client. Keep the
             # started attempt and inspect; never resend it.
             with suppress(PanelError):
-                await self.panel.create_client(grant.target)
+                await self.panel.create_client(claimed.target)
+        current = await self.existing(telegram_id)
+        if current is not None and current.phase == Phase.RESERVED:
+            return current
         return await self.reconcile(telegram_id)
+
+    async def claim_reserved(self, telegram_id: int) -> Grant | None:
+        observed = await observation(self.panel)
+        grant = await self.existing(telegram_id)
+        if grant is None or grant.phase != Phase.RESERVED:
+            return None
+        require_absent(observed, telegram_id)
+        if any(value.name == grant.target.name for value in observed):
+            raise TrialUnavailable()
+        async with self.database.connect() as connection:
+            await connection.execute("BEGIN")
+            config, selected = await store.source(connection, self.panel_key)
+        await self.require_group(selected.binding.group_name)
+        selected_source = store.source_json(config, selected)
+        now = self.clock()
+        target = grant.target
+        if selected_source != grant.source or target.expiry <= int(now.timestamp()):
+            target = target_for(telegram_id, config, selected, now, target.name)
+        async with self.database.transaction() as connection:
+            self.authorize(telegram_id)
+            if selected_source != store.source_json(
+                *(await store.source(connection, self.panel_key))
+            ):
+                raise TrialUnavailable()
+            refreshed = await store.refresh_reserved(connection, grant, target, selected_source)
+            if refreshed is None or not await store.claim(connection, refreshed):
+                return None
+        return replace(refreshed, phase=Phase.STARTED)
 
     async def reconcile(self, telegram_id: int) -> Grant:
         grant = await self.existing(telegram_id)

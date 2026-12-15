@@ -1,6 +1,7 @@
 """Reserve locally and claim once; a started native request is never resent."""
 
 import json
+from dataclasses import replace
 
 import aiosqlite
 
@@ -106,9 +107,31 @@ async def reserve(
 
 async def claim(connection: aiosqlite.Connection, grant: Grant) -> bool:
     cursor = await connection.execute(
-        "UPDATE trial_grants SET phase='started' WHERE id=? AND phase='reserved'", (grant.id,)
+        "UPDATE trial_grants SET phase='started' WHERE id=? AND phase='reserved' "
+        "AND source_json=? AND target_json=?",
+        (grant.id, grant.source, grant.target.model_dump_json(by_alias=True)),
     )
     return cursor.rowcount == 1
+
+
+async def refresh_reserved(
+    connection: aiosqlite.Connection,
+    grant: Grant,
+    target: NewClient,
+    selected_source: str,
+) -> Grant | None:
+    cursor = await connection.execute(
+        "UPDATE trial_grants SET target_json=?,source_json=? WHERE id=? AND phase='reserved' "
+        "AND source_json=? AND target_json=?",
+        (
+            target.model_dump_json(by_alias=True),
+            selected_source,
+            grant.id,
+            grant.source,
+            grant.target.model_dump_json(by_alias=True),
+        ),
+    )
+    return replace(grant, target=target, source=selected_source) if cursor.rowcount == 1 else None
 
 
 async def result(connection: aiosqlite.Connection, grant: Grant, client_id: int | None) -> None:
