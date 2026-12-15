@@ -9,6 +9,8 @@ from sui_bot.telegram.links import can_copy
 from sui_bot.telegram.screens import ScreenButton
 from sui_bot.telegram.subscriptions.params import SubscriptionParams
 
+PREFIX = "access.links."
+
 
 async def body(
     copy: SqlCopy, urls: SubscriptionURLs | None, params: SubscriptionParams
@@ -20,11 +22,11 @@ async def body(
         url = getattr(urls, kind)
         if getattr(params, "show_" + kind):
             fields[kind] = await copy.fill(
-                "access.links." + kind + ".revealed",
+                PREFIX + kind + ".revealed",
                 url=RichText(url, (Entity("code", 0, utf16_length(url)),)),
             )
         else:
-            fields[kind] = await copy.content.get("access.links." + kind + ".hidden")
+            fields[kind] = await copy.content.get(PREFIX + kind + ".hidden")
     fields["copy_note"] = await copy.content.get(
         "access.links.copy_note"
         if not all(can_copy(url) for url in (urls.happ, urls.clash))
@@ -46,7 +48,7 @@ async def controls(
         shown = getattr(params, "show_" + kind)
         actions[kind] = {"show_" + kind: not shown, "text_page": 0}
         reveal = ScreenButton(
-            await copy.text("access.links." + kind + (".hide" if shown else ".show")), kind
+            await copy.text(PREFIX + kind + (".hide" if shown else ".show")), kind
         )
         url = getattr(urls, kind)
         buttons = [reveal]
