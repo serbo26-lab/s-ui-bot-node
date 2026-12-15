@@ -86,21 +86,24 @@ async def test_unknown_tariff_is_not_guessed_from_current_native_group():
 
 async def test_service_rejects_another_native_id_even_if_desc_has_the_requested_owner():
     panel = Panel(selected=detail(id=11))
+    service = PaidSubscriptions(panel, PLANS)
     with pytest.raises(PanelError, match="client_identity_conflict"):
-        await PaidSubscriptions(panel, PLANS).get(100, 10)
+        await service.get(100, 10)
 
 
 async def test_native_duplicate_identity_is_not_silently_removed_by_the_use_case():
     panel = Panel([summary(), summary()])
+    service = PaidSubscriptions(panel, PLANS)
     with pytest.raises(PanelError, match="client_identity_conflict"):
-        await PaidSubscriptions(panel, PLANS).list(100)
+        await service.list(100)
 
 
 async def test_copied_invalid_native_model_is_revalidated_at_the_owner_boundary():
     panel = Panel([summary()])
     panel.selected = panel.selected.model_copy(update={"id": True})
+    service = PaidSubscriptions(panel, PLANS)
     with pytest.raises(ValidationError):
-        await PaidSubscriptions(panel, PLANS).get(100, 10)
+        await service.get(100, 10)
 
 
 @pytest.mark.parametrize("actor", [0, -1, True, "100", 1.0, 2**63])

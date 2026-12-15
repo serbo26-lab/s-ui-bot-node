@@ -37,8 +37,11 @@ async def test_native_client_list_detail_and_group_names_use_only_current_get_ro
         full = await client.client(10)
         groups = await client.group_names()
     assert len(calls) == 3
-    assert listed[0].name == full.name == "example-client"
-    assert full.auto_reset and full.total_up == 50 and full.up == 5
+    assert listed[0].name == "example-client"
+    assert full.name == "example-client"
+    assert full.auto_reset
+    assert full.total_up == 50
+    assert full.up == 5
     assert not hasattr(listed[0], "total_up")
     assert groups == ("Example Group", " Empty Group ")
     assert "synthetic-vpn-key" not in repr(full)

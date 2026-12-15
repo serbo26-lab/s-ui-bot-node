@@ -5,7 +5,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 MARKER_KEYS = frozenset({"TGID", "PLAN", "PERIOD", "PERIOD_DAYS"})
-POSITIVE_ID = re.compile(r"[0-9]+\Z")
+POSITIVE_ID = re.compile(r"\d+\Z", re.ASCII)
 KEY = re.compile(r"[A-Za-z0-9_-]+\Z")
 
 

@@ -24,7 +24,7 @@ def envelope(content: bytearray) -> object:
         value = json.loads(
             content, object_pairs_hook=unique_object, parse_constant=invalid_constant
         )
-    except ValueError, UnicodeError, RecursionError:
+    except ValueError, RecursionError:
         raise PanelError("protocol_error", status=200) from None
     if not isinstance(value, dict) or type(value.get("success")) is not bool:
         raise PanelError("protocol_error", status=200)

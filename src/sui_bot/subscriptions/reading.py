@@ -23,8 +23,8 @@ class SubscriptionUnavailable(RuntimeError):
 
 
 @dataclass(frozen=True)
-class PaidAccess[Client: NativeClientSummary]:
-    client: Client = field(repr=False)
+class PaidAccess[Projection: NativeClientSummary]:
+    client: Projection = field(repr=False)
     markers: PaidMarkers = field(repr=False)
 
 
