@@ -10,10 +10,21 @@ FAQ IDs/routes/content, proxy metadata, external-source assignments and reminder
 deduplication history. Keep a verifiable source archive even when records are
 excluded from working reports, such as the owner's historical Stars tests.
 
-Preserve panel client identity, names, credentials and active subscription URLs.
-Translate legacy metadata only after checking actual records and ambiguity.
-Descriptions can support an import investigation but must not silently assign
-ownership where evidence is incomplete.
+Preserve the existing panel database schema, client identity, exact names,
+credentials, access and subscription URLs. Import performs no panel DDL, client
+rewrite, credential regeneration or per-client registration. Existing structured
+TGID in desc supplies current owner; optional commercial markers retain their
+existing meaning. Usernames do not establish ownership.
+
+Distinguish bot origin from current TGID. Automatically import applicable
+per-subscription provenance from the old bot's payments, issuance/trial and
+subscription history alongside the required commercial data. Keep evidence in
+the bot database, not another panel registry. A known TGID alone must not enroll
+an independently created panel client. Report ambiguous/missing evidence in the
+reconciliation; do not manufacture a source payment or modify clients to make
+the import appear complete. A panel-only copy cannot prove origin for records
+whose metadata is indistinguishable. See
+[the compatibility reassessment](panel-api-reassessment.md).
 
 The replacement uses the existing production Telegram account at cutover. Its
 token is outside this development environment. The prototype uses an independent
@@ -25,3 +36,10 @@ operations, expiry/quota state, ownership and links. Exercise an interrupted
 import, an idempotent rerun and rollback. Specify how operations arriving during
 cutover are accounted for. Do not remove the source data until verification and
 an explicitly approved retention decision.
+
+The actual-copy rehearsal must also compare panel sqlite_master objects and
+client values before/after first startup and reads. Include columns, indexes,
+views and triggers, not just table names. It must need no enrollment CLI and
+must report which existing clients are visible, manual or unresolved. Ordinary
+native traffic updates are accounted for separately. This rehearsal has not
+been performed by the architecture-only review.

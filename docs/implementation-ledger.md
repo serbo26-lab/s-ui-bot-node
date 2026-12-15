@@ -1,5 +1,11 @@
 # Historical implementation ledger
 
+Current-state override, 2026-12-15: the panel-storage integration proposal in
+PRs #41–#45 and dependent bot PR #76 is stopped. Earlier passing checks and
+completion statements below are historical component evidence, not acceptance
+of that architecture. Current verified progress is 60%; see
+[the reassessment](panel-api-reassessment.md) and [status](status.md).
+
 This is the preserved revision-specific record through PR #66's local checks.
 Statements such as "pending" describe their original checkpoint, not today's
 status. Later evidence in this ledger may supersede them. Use
@@ -1812,3 +1818,33 @@ invented vectors matched the actual Go coordinator byte for byte. The initial
 No migration, runtime change, real payment or panel command was enabled.
 Durable application and complete commercial acceptance remain pending, so
 overall verified progress stays at 64%. See [panel commands](panel-commands.md).
+
+## 2026-12-15: unchanged-panel architecture reassessment
+
+The user required preserving the copied native panel database without bot
+tables, fields, indexes, views, triggers, client rewrites or mandatory enrollment.
+Source review of the actual stacked PR heads #41–#45 found that the proposal
+violates this boundary. It adds 13 tables and related startup, backup, revision,
+access-control and worker behavior. Existing native client APIs already expose
+many of the required actions. The full disposition and source evidence are in
+[panel-api-reassessment.md](panel-api-reassessment.md).
+
+Current TGID ownership and historical bot origin are distinct. Existing bot
+history can supply per-subscription provenance through automatic import without
+registering clients in the panel. Panel-only data cannot universally distinguish
+indistinguishable manually copied origin metadata. This limit and cross-store
+exactly-once/concurrency limits are explicit; no schema or behavior exception is
+adopted to hide them.
+
+The current contract, migration requirements and repository rules now prohibit
+the rejected architecture. The original contract is retained under docs/history.
+The stacked panel PRs remain open, unmerged and undeployed; their remote state
+was not changed. Dependent bot draft #76 and its local reviewed-attempt work are
+stopped. No implementation or production changes were made for this review.
+
+No tests, native startup or actual-copy rehearsal were run in this
+architecture-only step. Earlier check results remain historical component
+evidence. The progress calculation withdraws two architecture and two contract
+points: current verified progress is 60%. Next acceptance is the native adapter,
+private source-provenance inventory and unchanged-schema copy rehearsal, not
+continuation of the old enrollment stack.

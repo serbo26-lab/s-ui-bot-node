@@ -1,6 +1,9 @@
 # Architecture
 
-Status: accepted foundation; no production migration is authorized.
+Status: shared foundation retained; panel integration architecture under correction.
+No production migration is authorized. The
+[panel API reassessment](panel-api-reassessment.md) supersedes the earlier
+storage-backed integration assumptions.
 
 ## Ownership
 
@@ -10,11 +13,18 @@ The panel owns technical clients, generated credentials, subscription content,
 access profiles, groups, nodes, certificates, quotas, expiry enforcement, IP
 limits and technical reconciliation.
 
-The bot sends an explicit entitlement command after independently verifying
-payment. A successful provider payment and a successfully applied entitlement
-are separate durable facts. Neither an HTTP timeout nor notification failure
-reverses an applied entitlement. Repeating an operation must return the
-original result; it must never add a second period.
+The bot uses existing native client operations after independently verifying
+payment and current subscription ownership. Money and applied access are
+separate facts. Timeout or notification failure does not undo a successful
+application and is not permission to add a second period. The current native
+API does not provide a durable paid-operation result or a universal exactly-once
+guarantee; unknown outcomes require reconciliation rather than invented proof.
+
+The panel database and existing clients remain unchanged during import. There
+is no integration/binding/revision/financial registry in the panel. Current
+TGID is read from existing structured desc; bot origin uses applicable existing
+source provenance. Customers, orders, attempts and migration evidence live in
+the bot database. No client-registration CLI is a migration prerequisite.
 
 ## Boundaries
 
@@ -37,7 +47,7 @@ use case and present its result. Business rules do not import aiogram.
 | `information` | Explicit public-section visibility, ordered links and configured feedback contacts |
 | `features` | Shared root-entry visibility and independent new-action policy |
 | `faq` | SQL article tree, stable routes and owner-bound editing drafts |
-| `integrations.panel` | Versioned API client, capabilities, typed errors |
+| `integrations.panel` | Bounded native API adapter, validated projections and redacted errors; old proposed adapter awaiting replacement |
 | `integrations.platega` | Authenticated payment verification and provider events |
 | `users` | Telegram identity and customer directory |
 | `profiles` | Read-only assembly of actual customer and support facts |
@@ -72,10 +82,11 @@ mutable attributes. Offers have stable IDs and revisions. Orders snapshot
 prices, periods, quotas and relevant terms before payment creation.
 
 The order ledger, payment events and delivery outbox share a local transaction.
-Panel operations use a stable operation ID derived from the order action.
-Timeout recovery reads that operation before retrying. A lease is not proof
-that a remote side effect did not happen. The panel must supply idempotency;
-the bot must not infer it from a successful full-card readback.
+Bot attempts retain a stable order identity and before/target/observed state.
+A lease is not proof that a remote side effect did not happen. Native API lacks
+a paid-operation lookup; successful full-card readback is current-state evidence,
+not a unique order receipt. The bot must not quietly add panel state to claim
+idempotency or resubmit an ambiguous renewal as if it were proven unapplied.
 
 Do not hold a database transaction while calling Telegram, Platega or the panel.
 Use bounded retries with jitter for transient failures. Unknown outcomes remain

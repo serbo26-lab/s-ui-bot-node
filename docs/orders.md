@@ -1,5 +1,14 @@
 # Immutable commercial orders
 
+Panel-target caveat, 2026-12-15: the stored v1 snapshot currently includes
+references/revision fences from the rejected integration proposal. This schema
+description is implementation history, not proof that native S-UI provides
+those fields. Do not edit historical snapshot bytes/hashes or applied migration
+definitions to hide the mismatch. Plan a compatible bot-side representation
+change while retaining existing order terms. See
+[the API reassessment](panel-api-reassessment.md). The domain ledger is not
+authorized for live commercial use by this component documentation.
+
 An order records the exact purchased conditions before an invoice is created.
 It is a commercial fact, separate from a provider transaction, money receipt,
 technical entitlement operation and notification. A later catalog change cannot
