@@ -4,6 +4,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
+from sui_bot.integrations.panel.models import Reference
 from sui_bot.integrations.urls import https_url
 
 
@@ -12,6 +13,8 @@ class NativePanelSettings(BaseModel):
         extra="forbid", frozen=True, hide_input_in_errors=True, revalidate_instances="always"
     )
 
+    # Local configuration name, not a native server identity.
+    key: Reference = "primary"
     api_url: str
     token_file: Path
     timeout_seconds: float = Field(default=15, gt=0, le=60)

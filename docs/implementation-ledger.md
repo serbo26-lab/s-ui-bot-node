@@ -1912,3 +1912,28 @@ snapshots/hashes and all 34 frozen migration checksums unchanged. Runtime,
 catalog selection and paid application still need the native replacement; this
 component does not enable money collection or change panel records. Progress
 remains 60%.
+
+## 2026-12-15: native catalog selection and runtime candidate
+
+Runtime configuration and composition now construct the native API client.
+Catalog group selection uses exact native names, observed node/IP facts and a
+local configuration key. Local pagination detects a changed group list; Telegram
+callbacks remain opaque and bounded. Existing shared form/session/navigation
+transactions retain confirmation, cancellation, restart, duplicate-save and
+concurrent-failure recovery. Publication uses the same native fact validator.
+
+Bot migration 35 appends selection and form tables. Historical proposed mappings
+and reviews remain intact without interpreting an opaque ID as a group name.
+Existing panel clients need no registration or rewrite. Snapshot v2 supplies
+native purchase targets; v1 bytes and all frozen definitions remain unchanged.
+Purchase admission is now an explicit bot application-policy port. It has no
+permissive implementation or runtime commercial entry. Only the new trial
+lifecycle may supply a retained target; old TEST records/history are not scanned.
+
+The focused binding/publication set passed 43 cases and native directory/Telegram
+dispatcher set passed 30. Configuration/resource-ownership and checkout checks
+passed. Additional upgrade cases preserve old rows, orders, checksums and rich
+content; injected migration failure rolls back before retry. Exact Unicode/long
+names and callback limits are exercised through the dispatcher. Full latest-head
+Actions/Sonar and installed native conformance remain pending. No panel or
+production change occurred; verified progress remains 60%.

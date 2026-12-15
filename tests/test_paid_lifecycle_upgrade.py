@@ -82,7 +82,7 @@ async def test_forward34_preserves_proofs_and_money_without_implicit_closure_or_
     before = {name: await rows(source.database, name) for name in tables}
     old_closures = await rows(source.database, "commercial_order_closures")
     if interrupted:
-        current = migrations.MIGRATIONS
+        current = migrations.MIGRATIONS[:34]
         point = current[-1].statements.index("DROP TABLE commercial_order_closures") + 1
         broken = replace(
             current[-1], statements=(*current[-1].statements[:point], "SELECT absent_column")
@@ -103,7 +103,7 @@ async def test_forward34_preserves_proofs_and_money_without_implicit_closure_or_
     await migrations.migrate(source.database)
     after = await versions(source.database)
     assert after[:33] == prior
-    assert after[-1][0] == 34
+    assert after[33][0] == 34
     assert {name: await rows(source.database, name) for name in tables} == before
     local = await FinancialOrders(source.database).get(closed_order.id, source.customer)
     assert local.closure == closure

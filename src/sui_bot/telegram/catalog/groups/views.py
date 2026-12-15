@@ -7,7 +7,7 @@ from sui_bot.catalog.binding.interaction import GroupBindings
 from sui_bot.catalog.binding.models import BindingForm, GroupUnavailable
 from sui_bot.content.models import RichText
 from sui_bot.integrations.panel.errors import PanelError
-from sui_bot.integrations.panel.models import AccessProfile
+from sui_bot.integrations.panel.native.groups import NativeGroupFacts
 from sui_bot.navigation.models import ViewState
 from sui_bot.telegram.catalog.groups.params import GROUP_FORM, GROUPS, GroupListParams
 from sui_bot.telegram.catalog.params import InputFormParams
@@ -22,30 +22,25 @@ class GroupViews:
         self.catalog, self.bindings, self.directory = catalog, bindings, directory
         self.copy = catalog.copy
 
-    async def facts(self, profile: AccessProfile) -> RichText:
-        locations = (
-            str(profile.locations.count)
-            if profile.locations.availability == "available"
-            else await self.copy.text("catalog.group.unknown")
-        )
+    async def facts(self, group: NativeGroupFacts) -> RichText:
+        locations = str(group.locations_count)
         ip = (
-            str(profile.ip_limit.limit)
-            if profile.ip_limit.mode == "limited"
-            else await self.copy.text("catalog.group.ip." + profile.ip_limit.mode)
+            str(group.ip_limit.limit)
+            if group.ip_limit.mode == "limited"
+            else await self.copy.text("catalog.group.ip." + group.ip_limit.mode)
         )
         return await self.copy.fill(
-            "catalog.group.facts", name=profile.name, locations=locations, ip=ip
+            "catalog.group.facts", name=group.name, locations=locations, ip=ip
         )
 
     async def current(self, key: str) -> RichText:
         binding = await self.bindings.binding(key)
         if binding is None:
             return await self.copy.content.get("catalog.group.none")
-        if self.directory is not None and binding.panel_id == self.directory.panel_id:
+        if self.directory is not None and binding.panel_key == self.directory.panel_key:
             try:
-                profile = await self.directory.selected(binding.profile_id)
-                if profile.enabled:
-                    return await self.facts(profile)
+                group = await self.directory.selected(binding.group_name)
+                return await self.facts(group)
             except PanelError, GroupUnavailable:
                 pass
         return await self.copy.content.get("catalog.group.current_unavailable")
@@ -60,10 +55,10 @@ class GroupViews:
             try:
                 page = await self.directory.page(params.cursor)
                 reason = "catalog.group.choose" if page.items else "catalog.group.empty"
-                for index, profile in enumerate(page.items):
+                for index, name in enumerate(page.items):
                     action = "group_" + str(index)
-                    actions[action] = {"profile_id": profile.id}
-                    rows.append((ScreenButton(profile.name, action),))
+                    actions[action] = {"group_name": name}
+                    rows.append((ScreenButton(name, action),))
                 if page.next_cursor is not None:
                     actions["next"] = {"cursor": page.next_cursor, "page": params.page + 1}
                     rows.append((await self.catalog.button("catalog.next", "next"),))
@@ -95,7 +90,7 @@ class GroupViews:
             await self.copy.fill(
                 "catalog.group.preview",
                 title=offer.metadata.title,
-                facts=await self.facts(form.profile),
+                facts=await self.facts(form.group),
             ),
             ViewState(
                 route=GROUP_FORM,

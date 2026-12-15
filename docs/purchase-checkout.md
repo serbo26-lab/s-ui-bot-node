@@ -16,17 +16,19 @@ mapping present and the purchase action enabled. An existing customer-wide activ
 order blocks another preview/reservation across all subscriptions and kinds.
 Read the complete selected values and mapping in one SQLite snapshot.
 
-The configured panel identity and selected group are then freshly verified through
-the existing capability/group validator. Owner-filtered subscription pages are
-read through the proposed scoped API. The reader rejects another owner, repeated
-IDs/cursors, excessive pages and ambiguous multiple trials. Exactly one retained
-trial is selected for conversion even if disabled or expired; existing paid
-subscriptions are not mistaken for trials. Technical credentials and URLs are
-unnecessary for this selection.
+The selected local panel configuration key and exact native group name are
+verified through the shared native group reader. No panel integration ID,
+capability registry, profile epoch or scoped-subscription endpoint is required.
+The immutable result uses native snapshot v2; historical v1 orders remain v1.
 
-The panel must advertise `provision` or `convert_trial`, as appropriate. A read-only
-integration with no entitlement commands cannot authorize collecting another
-payment. There is no administrator-token, SSH or full-client fallback. A separate
+A required bot-owned `PurchaseAdmission` port supplies only a retained trial
+from the new trial lifecycle and checks native application readiness. It is not
+implemented or enabled by the read-only adapter. It must not import old TEST
+cards or old issuance history. A retained new trial carries its owner, local
+panel key, native client identity and current observation. Another owner or
+panel key is rejected. Missing application policy has no permissive default;
+native reads alone cannot authorize taking a new payment. There is no SSH or
+direct panel database fallback. A separate
 pricing port supplies the current customer charge/discount; its pre-discount base
 must match the selected period. Missing pricing eligibility is not replaced with
 a guessed zero discount.
@@ -55,9 +57,10 @@ the result. No guessed success or new order is synthesized.
 
 Current actor permission and customer/source identity remain mandatory. Saved
 order replay is not a substitute for provider confirmation or entitlement lookup.
-Commercial offer ownership for renewal/change must come from proven order/import
-bindings, never inference from a shared technical group. Those flows remain
-separate work.
+Existing access membership for renewal/change comes from current recognized
+TGID/PLAN markers, including valid manually created clients, rather than payment
+or creation provenance or a shared technical group alone. Those qualified flows
+and the new trial implementation remain separate work.
 
 ## Delivery state
 
@@ -67,7 +70,7 @@ expanded checkout/order set passed all 61 cases. These use actual SQLite, bound
 navigation sources and controlled scoped read/pricing ports. Cases include
 cancelled reads, changed trial kind/discount/group, obsolete and disabled choices,
 parallel confirmations and an independent writer during both panel reads.
-The panel namespace is not installed on the test host, so no live conformance is
+The stopped proposed panel namespace is not an integration target. No live native conformance is
 claimed. Provider lifecycle, durable checkout UI, hold release and entitlement
 application remain required. Migration 26 is undeployed; applied migrations
 1–25 remain immutable. Final PR #59 head `f304b7c` passed all 1,526 Linux CI cases

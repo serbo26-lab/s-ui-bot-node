@@ -13,11 +13,12 @@ that decoder while retaining its draft-only guard. There is one `Offer` value
 type with explicit `SaleState`; there is no duplicate live-offer metadata model.
 Existing draft mutation methods continue to reject live offers.
 
-Selected-group validation is shared with confirmed group binding. It requires the
-configured panel identity, advertised detail-read capability, exact profile ID,
-enabled group and available location/IP-policy facts. Available zero locations
-and explicit unlimited IP access remain valid. Missing facts do not become zero
-or unlimited. The bot selects an existing panel group and never creates one.
+Selected-group validation is shared with confirmed native group selection. It
+requires the selected local panel configuration key, exact native name and
+current configured-node/IP facts. Native group names have no opaque profile ID,
+enabled flag or monotonic revision. Known zero locations and explicit unlimited
+IP access remain valid; missing facts do not become zero or unlimited. The bot
+selects an existing panel group and never creates one.
 
 ## Preview and confirmation
 
@@ -56,8 +57,9 @@ catalog screens or a live scoped panel installation yet. Existing test-bot sales
 cards remain synthetic. Published-offer metadata/period editing, used-entry
 removal guards, immutable orders and public checkout remain separate work.
 
-No schema migration, production mutation or panel deployment is involved. Applied
-migrations 1–25 remain immutable. The initial focused set passed 99 cases and
+The publication boundary itself adds no schema. Native selection storage now
+uses additive bot migration 35; no panel migration or deployment is involved.
+Earlier implementation evidence follows. The initial focused set passed 99 cases and
 the full catalog regression set passed all 218 cases. Ruff and strict mypy pass
 across 302 source files. PR #56 final head `c92fd7a` passed all 1,446 Linux CI
 cases at 94% coverage, both required checks and an OK Sonar quality gate with zero

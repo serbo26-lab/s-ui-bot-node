@@ -7,7 +7,7 @@ from pathlib import Path
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from sui_bot.information.contacts import PublicContacts
-from sui_bot.integrations.panel.settings import PanelSettings
+from sui_bot.integrations.panel.native.settings import NativePanelSettings
 from sui_bot.payments.runtime.settings import PaymentRuntimeSettings
 
 CONFIG_DIRECTORY = Path(os.environ.get("SUI_BOT_CONFIG_DIRECTORY", "/etc/s-ui-node-bot"))
@@ -43,7 +43,7 @@ class Settings(BaseModel):
     telegram: TelegramSettings
     database: Path
     content_file: Path
-    panel: PanelSettings | None = None
+    panel: NativePanelSettings | None = None
     payments: PaymentRuntimeSettings | None = None
     public_contacts: PublicContacts = Field(default_factory=PublicContacts)
 

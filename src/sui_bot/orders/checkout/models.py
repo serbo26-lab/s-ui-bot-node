@@ -4,17 +4,29 @@ from typing import Protocol
 
 from pydantic import AwareDatetime, Field
 
-from sui_bot.catalog.binding.models import GroupBinding, GroupReader
-from sui_bot.catalog.models import Offer, Period, Value
-from sui_bot.integrations.panel.models import AccessProfile, Page, Reference, SubscriptionSummary
+from sui_bot.catalog.binding.models import GroupBinding
+from sui_bot.catalog.models import Offer, Period, Positive, Value
+from sui_bot.integrations.panel.models import Reference
+from sui_bot.integrations.panel.native.groups import NativeGroupFacts
 from sui_bot.navigation.callbacks import TOKEN
-from sui_bot.orders.models import Charge, OrderKind, OrderSnapshot, RequestKey
+from sui_bot.orders.models import Charge, NativeOrderSnapshot, OrderKind, RequestKey
+from sui_bot.orders.targets import Digest, NativeName, NativeTarget
 
 
-class PurchaseReader(GroupReader, Protocol):
-    async def subscriptions(
-        self, customer_ref: str, *, limit: int = 20, cursor: str | None = None
-    ) -> Page[SubscriptionSummary]: ...
+class RetainedTrial(Value):
+    """A trial owned by the new bot lifecycle, never an imported old TEST card."""
+
+    customer_ref: Reference = Field(repr=False)
+    panel_key: Reference
+    client_id: Positive = Field(repr=False)
+    client_name: NativeName = Field(repr=False)
+    client_fingerprint: Digest = Field(repr=False)
+
+
+class PurchaseAdmission(Protocol):
+    async def retained_trial(self, customer_ref: str, panel_key: str) -> RetainedTrial | None: ...
+
+    async def require_available(self, panel_key: str, *, convert_trial: bool) -> None: ...
 
 
 class PurchasePricing(Protocol):
@@ -40,13 +52,13 @@ class PurchaseProposal(Value):
     )
     expires_at: AwareDatetime
     selection: PurchaseSelection = Field(repr=False)
-    profile: AccessProfile
-    trial: SubscriptionSummary | None = Field(repr=False)
+    group: NativeGroupFacts
+    trial: RetainedTrial | None = Field(repr=False)
     charge: Charge
 
-    def snapshot(self) -> OrderSnapshot:
+    def snapshot(self) -> NativeOrderSnapshot:
         selected = self.selection
-        return OrderSnapshot(
+        return NativeOrderSnapshot(
             kind=OrderKind.PURCHASE,
             offer_key=selected.offer.key,
             offer_revision=selected.offer.revision,
@@ -55,9 +67,12 @@ class PurchaseProposal(Value):
             metadata=selected.offer.metadata,
             terms=selected.period.terms,
             charge=self.charge,
-            panel_id=selected.binding.panel_id,
-            profile_id=self.profile.id,
-            profile_revision=self.profile.revision,
-            subscription_id=self.trial.id if self.trial else None,
-            subscription_revision=self.trial.revision if self.trial else None,
+            target=NativeTarget(
+                panel_key=selected.binding.panel_key,
+                group_name=self.group.name,
+                group_fingerprint=self.group.fingerprint(),
+                client_id=self.trial.client_id if self.trial else None,
+                client_name=self.trial.client_name if self.trial else None,
+                client_fingerprint=self.trial.client_fingerprint if self.trial else None,
+            ),
         )

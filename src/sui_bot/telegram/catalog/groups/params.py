@@ -2,7 +2,7 @@
 
 from pydantic import Field
 
-from sui_bot.integrations.panel.models import Reference
+from sui_bot.integrations.panel.native.groups import GroupName
 from sui_bot.telegram.catalog.params import OfferParams, Params
 
 GROUPS = "admin.catalog.groups"
@@ -16,4 +16,4 @@ class GroupListParams(OfferParams):
 
 
 class SelectionParams(Params):
-    profile_id: Reference
+    group_name: GroupName

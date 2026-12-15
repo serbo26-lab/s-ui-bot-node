@@ -84,11 +84,11 @@ and checks markers again rather than trusting a prior list or Telegram card.
 It requires no payment store or registration. Listing a disabled/expired access
 is not a claim that its access is active. The actor is validated before I/O.
 
-The root runtime configuration and catalog/subscription consumers still use
-the old proposed port and must be replaced coherently. Do not insert the new
-native root into the old `/bot/v1/` configuration. Remaining work includes the
-catalog alias wiring, customer/admin screens,
-native group facts and URLs, compatible bot-side target representation,
+The candidate root configuration, runtime client, catalog selection, publication
+and purchase target representation now use native facts. The old `/bot/v1/`
+configuration and `expected_panel_id` are rejected, not silently remapped.
+Remaining work includes catalog PLAN alias wiring, customer/admin screens,
+native subscription URLs,
 ordinary native write/recovery, fresh trial logic and unchanged-copy rehearsal.
 The old proposed adapter will be removed as its consumers move; it is not an
 alternative supported production integration.
@@ -121,5 +121,5 @@ bundle fields are discarded by the narrow projections.
 The focused group-fact and directly affected native-client set passed 87 cases;
 strict mypy passed the two changed source files and their Ruff checks passed.
 No native schema, worker, token scope, client metadata or enforcement behavior
-changed. Catalog form storage, runtime/configuration and actual Telegram
-selection still need the native replacement described above.
+changed. Catalog form storage, runtime/configuration and Telegram selection now
+use these native observations; live test-host conformance remains required.

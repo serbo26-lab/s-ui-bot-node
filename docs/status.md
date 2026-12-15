@@ -177,6 +177,21 @@ before merge. Full commercial acceptance remains required. See
 
 ## Panel dependency
 
+The next candidate replaces runtime configuration, catalog selection/forms,
+publication and purchase target representation with native group facts. Bot
+migration 35 appends selection storage; frozen definitions 1–34 and prior rows
+are retained. Native snapshots use v2 while historical v1 canonical bytes and
+hashes remain unchanged. Current focused checks cover exact Unicode names,
+callback limits, source/owner guards, restart/replay, concurrent writes and
+rollback/retry. These are local results; exact-head Actions/Sonar and live native
+acceptance are still required.
+
+Purchase admission now requires an explicit bot application policy and new-trial
+facts. No default policy enables collection. Old TEST cards/history are not
+scanned or imported. Customer subscription screens, catalog PLAN aliases, native
+application/recovery and the new trial lifecycle remain pending. The existing
+test runtime and panel have not been changed by this candidate.
+
 The native replacement candidate now reads existing clients, full cards and
 group names. Recognized manual access needs no history/enrollment; current
 owner is rechecked on exact detail reads. Its initial 145 native/marker/shared

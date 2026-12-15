@@ -41,7 +41,7 @@ async def catalog(tmp_path):
     reader = Reader()
     bindings = GroupBindings(inputs, reader, "panel-one", clock=lambda: NOW)
     origin = await source(database)
-    form = await bindings.begin(origin, "example", 2, "group-one", 1)
+    form = await bindings.begin(origin, "example", 2, "Exact group", 1)
     await bindings.save(form.id, 100, form.revision, 2)
     reader.calls = 0
     clock = SimpleNamespace(now=NOW)
@@ -75,8 +75,8 @@ async def test_preview_is_readonly_and_confirmation_changes_only_explicit_sale_s
     mapping = await catalog.bindings.binding("example")
     proposal = await preview(catalog)
     assert await catalog.entries.get("example") == before
-    assert proposal.profile.locations.count == 0
-    assert proposal.profile.ip_limit.mode == "unlimited"
+    assert proposal.group.locations_count == 0
+    assert proposal.group.ip_limit.mode == "unlimited"
     assert catalog.reader.calls == 1
     saved = await catalog.service.confirm(catalog.origin, proposal)
     assert saved.state == SaleState.PUBLISHED
@@ -141,7 +141,7 @@ async def test_proposal_serialization_and_service_restart_preserve_reviewed_fact
 async def test_incomplete_offer_is_rejected_before_panel_io(catalog, missing):
     async with catalog.database.transaction() as connection:
         if missing == "binding":
-            await connection.execute("DELETE FROM catalog_group_bindings")
+            await connection.execute("DELETE FROM catalog_native_group_bindings")
         elif missing == "periods":
             await connection.execute("DELETE FROM catalog_periods")
         else:
@@ -152,36 +152,22 @@ async def test_incomplete_offer_is_rejected_before_panel_io(catalog, missing):
     assert (await catalog.entries.get("example")).state == SaleState.DRAFT
 
 
-@pytest.mark.parametrize("fault", ["disabled", "locations", "ip_limit", "wrong_id", "wrong_panel"])
+@pytest.mark.parametrize("fault", ["wrong_name", "different_configuration", "unavailable"])
 async def test_ineligible_current_group_cannot_authorize_publication(catalog, fault):
-    changes = {
-        "disabled": {"enabled": False},
-        "locations": {"locations": {"availability": "unavailable", "count": None}},
-        "ip_limit": {"ip_limit": {"mode": "unavailable", "limit": None}},
-        "wrong_id": {"id": "another-group"},
-    }
-    if fault == "wrong_panel":
-        catalog.reader.panel_id = "other-panel"
+    if fault == "different_configuration":
+        catalog.service.panel_key = "another-configuration"
+    elif fault == "unavailable":
+        catalog.reader.failure = PanelError("group_unavailable", status=200)
     else:
-        profile = catalog.reader.profile.model_dump()
-        catalog.reader.profile = type(catalog.reader.profile).model_validate(
-            {**profile, **changes[fault]}
-        )
-    with pytest.raises(GroupUnavailable):
+        catalog.reader.group = catalog.reader.group.model_copy(update={"name": "Other"})
+    with pytest.raises((GroupUnavailable, PanelError)):
         await preview(catalog)
     assert (await catalog.entries.get("example")).state == SaleState.DRAFT
 
 
-async def test_missing_advertised_read_cannot_use_an_old_or_admin_endpoint(catalog):
-    catalog.reader.reads = ()
-    with pytest.raises(PanelError, match="read_not_supported"):
-        await preview(catalog)
-    assert catalog.reader.calls == 0
-
-
 async def test_changed_group_after_preview_retains_original_draft(catalog):
     proposal = await preview(catalog)
-    catalog.reader.profile = catalog.reader.profile.model_copy(update={"revision": 2})
+    catalog.reader.group = catalog.reader.group.model_copy(update={"node_ids": (2,)})
     with pytest.raises(GroupChanged):
         await catalog.service.confirm(catalog.origin, proposal)
     assert (await catalog.entries.get("example")).state == SaleState.DRAFT
@@ -227,7 +213,9 @@ async def test_mapping_replacement_during_confirmation_cannot_publish_the_wrong_
 
     async def changed():
         async with catalog.database.transaction() as connection:
-            await connection.execute("UPDATE catalog_group_bindings SET profile_id='another-group'")
+            await connection.execute(
+                "UPDATE catalog_native_group_bindings SET group_name='another-group'"
+            )
 
     catalog.reader.hook = changed
     with pytest.raises(CatalogConflict):
@@ -326,5 +314,5 @@ def test_invalid_publication_proposal_cannot_omit_or_mismatch_reviewed_facts():
             previous="draft",
             target="published",
             binding=None,
-            profile=None,
+            group=None,
         )

@@ -12,21 +12,19 @@ from sui_bot.catalog.models import OfferMetadata
 from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import Entity, RichText
 from sui_bot.content.repository import ContentRepository
-from sui_bot.integrations.panel.client import PanelClient
+from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.telegram.catalog.groups.params import GROUP_FORM, GROUPS
 from sui_bot.telegram.catalog.params import OFFER
 from tests.support.panel_groups import GroupServer
 from tests.support.telegram_app import NOW, Harness, create_harness
 from tests.test_catalog_browser import create, directory
-from tests.test_panel_client import fixture as fixture
-from tests.test_panel_client import settings as settings
 
 
 @pytest.fixture
-async def app(tmp_path, settings, fixture):
-    server = GroupServer(fixture, count=17)
-    async with PanelClient(settings, transport=httpx.MockTransport(server)) as panel:
+async def app(tmp_path, settings):
+    server = GroupServer(count=17)
+    async with NativePanelClient(settings, transport=httpx.MockTransport(server)) as panel:
         yield await create_harness(tmp_path, panel=panel), server, panel
 
 
@@ -56,17 +54,13 @@ async def test_confirmed_group_preserves_public_title_and_original_offer_return(
     key = await create(bot)
     offer = await bot.view()
     assert server.calls == []
-    server.profiles[0].update(
-        locations={"count": 0, "availability": "available"},
-        ip_limit={"mode": "unlimited", "limit": None},
-    )
     await bot.click("groups")
     directory = await bot.view()
     assert directory.state.route == GROUPS
     await bot.click("group_0")
     staged = await bot.view()
     assert staged.state.route == GROUP_FORM
-    assert "Exact group 0" in bot.card_text()
+    assert "Exact group 00" in bot.card_text()
     assert "Локаций: 0" in bot.card_text()
     assert "без ограничения" in bot.card_text()
     assert await offline(bot).binding(key) is None
@@ -79,8 +73,8 @@ async def test_confirmed_group_preserves_public_title_and_original_offer_return(
     duplicate = bot.button_data("save")
     await bot.click("save")
     result = await offline(bot).binding(key)
-    assert result.profile_id == "profile-0"
-    assert result.profile_revision == 4
+    assert result.group_name == "Exact group 00"
+    assert len(result.group_fingerprint) == 64
     assert (await bot.view()).state.route == OFFER
     assert (await bot.view()).parent_token == offer.parent_token
     draft = await CatalogDrafts(bot.database).get(key)
@@ -109,7 +103,7 @@ async def test_pagination_cancel_and_save_restore_exact_groups_and_offer_sources
     await bot.click("next")
     second = await bot.view()
     assert second.state.params["page"] == 2
-    assert second.state.params["cursor"] == "after-8"
+    assert second.state.params["cursor"].endswith(":8")
     assert second.parent_token == first.token
     await bot.click("group_0")
     await bot.click("back")
@@ -122,7 +116,7 @@ async def test_pagination_cancel_and_save_restore_exact_groups_and_offer_sources
     await bot.click("save")
     assert (await bot.view()).state.route == OFFER
     assert (await bot.view()).parent_token == original.parent_token
-    assert (await offline(bot).binding(key)).profile_id == "profile-8"
+    assert (await offline(bot).binding(key)).group_name == "Exact group 08"
 
 
 async def test_preview_survives_dispatcher_reconstruction_and_saves_same_form(app):
@@ -133,25 +127,23 @@ async def test_preview_survives_dispatcher_reconstruction_and_saves_same_form(ap
     restarted.updates = bot.updates
     await restarted.click("save")
     assert (await offline(bot).get(form_id, 1)).phase == "saved"
-    assert (await offline(bot).binding(key)).profile_id == "profile-0"
+    assert (await offline(bot).binding(key)).group_name == "Exact group 00"
     assert (await restarted.view()).state.route == OFFER
 
 
 @pytest.mark.parametrize(
     "change",
     [
-        {"revision": 5},
         {"name": "Changed exact name"},
-        {"enabled": False},
-        {"locations": {"count": None, "availability": "unavailable"}},
-        {"ip_limit": {"mode": "limited", "limit": 3}},
+        {"nodes": [1]},
+        {"limit": 3},
     ],
 )
 async def test_changed_facts_retain_review_and_do_not_apply_binding(app, change):
     bot, server, _ = app
     key = await preview(bot)
     staged = await bot.view()
-    server.profiles[0].update(change)
+    server.change(0, **change)
     await bot.click("save")
     assert (await bot.view()).token == staged.token
     assert await offline(bot).binding(key) is None
@@ -230,16 +222,16 @@ async def test_wrong_actor_and_lost_permission_cannot_confirm_group(app):
     assert await offline(bot).binding(key) is None
 
 
-async def test_unavailable_group_and_wrong_panel_are_not_selectable(app):
+async def test_unavailable_native_group_does_not_create_selection_controls(app):
     bot, server, _ = app
     key = await create(bot)
-    server.profiles[0]["enabled"] = False
+    server.detail_failure = True
     await bot.click("groups")
     await bot.click("group_0")
     assert (await bot.view()).state.route == GROUPS
     assert alert(bot)
     assert await offline(bot).inputs.current(1, now=NOW) is None
-    server.capabilities["panel_id"] = "wrong-panel"
+    server.failure = True
     await bot.click("refresh")
     assert "Не удалось получить группы" in bot.card_text()
     assert set((await bot.view()).state.actions) == {"refresh"}
@@ -265,13 +257,10 @@ async def test_current_facts_refresh_and_unknowns_are_not_substituted(app):
     key = await preview(bot)
     await bot.click("save")
     original = await offline(bot).binding(key)
-    server.profiles[0].update(
-        locations={"count": None, "availability": "unavailable"},
-        ip_limit={"mode": "unavailable", "limit": None},
-    )
+    server.detail_failure = True
     await bot.click("groups")
-    assert "Локаций: нет данных" in bot.card_text()
-    assert "Одновременно используемых IP: нет данных" in bot.card_text()
+    assert "параметры группы сейчас не удалось подтвердить" in bot.card_text()
+    assert "Локаций: 0" not in bot.card_text()
     assert await offline(bot).binding(key) == original
 
 
@@ -284,7 +273,7 @@ async def test_native_sql_fact_formatting_is_retained_in_group_review(app):
     await bot.click("group_0")
     message = bot.session.contents[bot.session.card_id]
     assert any(entity.type == "bold" and entity.length == 5 for entity in message.entities)
-    assert "Group Exact group 0" in bot.card_text()
+    assert "Group Exact group 00" in bot.card_text()
 
 
 async def test_post_commit_presentation_failure_retains_one_binding_and_recovers(app, monkeypatch):
@@ -303,12 +292,26 @@ async def test_post_commit_presentation_failure_retains_one_binding_and_recovers
         await bot.click("save")
     monkeypatch.setattr(bot.session, "make_request", transport)
     original = await offline(bot).binding(key)
-    assert original.profile_id == "profile-0"
+    assert original.group_name == "Exact group 00"
     assert (await CatalogDrafts(bot.database).get(key)).revision == 2
     restarted = Harness(bot.bot, bot.database, bot.settings, bot.session, panel=panel)
     restarted.updates = bot.updates
     await directory(restarted)
     await restarted.click("offer_0")
     await restarted.click("groups")
-    assert "Exact group 0" in restarted.card_text()
+    assert "Exact group 00" in restarted.card_text()
     assert await offline(bot).binding(key) == original
+
+
+async def test_exact_unicode_long_name_is_retained_without_long_telegram_callbacks(app):
+    bot, server, _ = app
+    name = " Group Ω / " + "g" * 180
+    server.names = [name]
+    key = await create(bot)
+    await bot.click("groups")
+    assert (await bot.view()).state.actions["group_0"] == {"group_name": name}
+    assert len(bot.button_data("group_0").encode()) <= 64
+    await bot.click("group_0")
+    assert name in bot.card_text()
+    await bot.click("save")
+    assert (await offline(bot).binding(key)).group_name == name

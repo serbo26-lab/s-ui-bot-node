@@ -8,10 +8,9 @@ import pytest
 
 from sui_bot.catalog.models import CatalogUnavailable
 from sui_bot.integrations.panel.errors import PanelError
-from sui_bot.integrations.panel.models import Page, SubscriptionSummary
 from sui_bot.navigation.models import NavigationUnavailable, ViewState
 from sui_bot.navigation.repository import NavigationRepository
-from sui_bot.orders.checkout.models import PurchaseProposal, PurchaseUnavailable
+from sui_bot.orders.checkout.models import PurchaseProposal, PurchaseUnavailable, RetainedTrial
 from sui_bot.orders.checkout.service import PurchaseCheckout
 from sui_bot.orders.models import ActiveOrderConflict, Charge, OrderConflict, OrderDisabled
 from sui_bot.orders.repository import OrderLedger
@@ -23,22 +22,18 @@ from tests.test_catalog_publication import catalog as catalog
 from tests.test_catalog_publication import preview as publication_preview
 
 
-class Panel(Reader):
+class Admission:
     def __init__(self):
-        super().__init__()
-        self.reads = ("access_profiles.get", "subscriptions.list")
-        self.commands = ("provision", "convert_trial")
-        self.pages = [Page[SubscriptionSummary](items=(), next_cursor=None)]
-        self.list_calls = 0
+        self.trial, self.available, self.calls, self.conversions = None, True, 0, []
 
-    async def capabilities(self):
-        value = await super().capabilities()
-        return value.model_copy(update={"commands": self.commands})
+    async def retained_trial(self, customer_ref, panel_key):
+        self.calls += 1
+        return self.trial
 
-    async def subscriptions(self, customer_ref, *, limit=20, cursor=None):
-        self.list_calls += 1
-        index = 0 if cursor is None else int(cursor)
-        return self.pages[min(index, len(self.pages) - 1)]
+    async def require_available(self, panel_key, *, convert_trial):
+        self.conversions.append(convert_trial)
+        if not self.available:
+            raise PurchaseUnavailable()
 
 
 class Pricing:
@@ -66,19 +61,22 @@ async def checkout(catalog):
     customer = await CustomerRepository(catalog.database).observe(
         TelegramIdentity(telegram_id=100, username=None, first_name="Test"), NOW
     )
-    panel, pricing, clock = Panel(), Pricing(), SimpleNamespace(now=NOW, allowed=True)
+    panel, pricing, clock = Reader(), Pricing(), SimpleNamespace(now=NOW, allowed=True)
+    admission = Admission()
     service = PurchaseCheckout(
         catalog.database,
         panel,
         "panel-one",
         pricing,
         lambda actor: actor == 100 and clock.allowed,
+        admission=admission,
         clock=lambda: clock.now,
     )
     return SimpleNamespace(
         database=catalog.database,
         catalog=catalog,
         panel=panel,
+        admission=admission,
         pricing=pricing,
         clock=clock,
         service=service,
@@ -88,17 +86,13 @@ async def checkout(catalog):
     )
 
 
-def subscription(checkout, *, identifier="trial-one", kind="trial", owner=None, revision=1):
-    return SubscriptionSummary(
-        id=identifier,
+def trial(checkout, *, owner=None, fingerprint="a" * 64):
+    return RetainedTrial(
         customer_ref=owner or checkout.customer.reference,
-        display_name="Existing access",
-        access_profile_id="group-one",
-        revision=revision,
-        kind=kind,
-        enabled=False,
-        expires_at=NOW - timedelta(days=1),
-        access_state="expired",
+        panel_key="panel-one",
+        client_id=10,
+        client_name="new-trial-client",
+        client_fingerprint=fingerprint,
     )
 
 
@@ -112,67 +106,56 @@ async def test_preview_has_no_order_and_confirm_reserves_exact_reviewed_purchase
     assert reviewed.charge.amount_minor == 9000
     order = await checkout.service.confirm(checkout.origin, reviewed)
     assert order.snapshot == reviewed.snapshot()
-    assert order.snapshot.subscription_id is None
+    assert order.snapshot.target.client_id is None
     assert order.customer_ref == checkout.customer.reference
     assert checkout.panel.calls == 2
-    assert checkout.panel.list_calls == 2
+    assert checkout.admission.calls == 2
     assert checkout.pricing.calls == 2
 
 
-async def test_expired_disabled_trial_is_preserved_instead_of_creating_another_client(checkout):
-    trial = subscription(checkout)
-    checkout.panel.pages = [Page[SubscriptionSummary](items=(trial,), next_cursor=None)]
+async def test_only_new_bot_trial_fact_can_select_an_existing_conversion_target(checkout):
+    retained = trial(checkout)
+    checkout.admission.trial = retained
     reviewed = await proposal(checkout)
     saved = await checkout.service.confirm(checkout.origin, reviewed)
-    assert saved.snapshot.subscription_id == trial.id
-    assert saved.snapshot.subscription_revision == trial.revision
-    assert reviewed.trial == trial
+    assert saved.snapshot.target.client_id == retained.client_id
+    assert saved.snapshot.target.client_name == retained.client_name
+    assert saved.snapshot.target.client_fingerprint == retained.client_fingerprint
+    assert reviewed.trial == retained
+    assert checkout.admission.conversions == [True, True]
 
 
-async def test_existing_paid_access_is_not_mistaken_for_a_trial_conversion(checkout):
-    paid = subscription(checkout, kind="paid")
-    checkout.panel.pages = [Page[SubscriptionSummary](items=(paid,), next_cursor=None)]
-    assert (await proposal(checkout)).trial is None
-
-
-async def test_trial_on_later_owned_page_is_discovered_without_full_client_credentials(checkout):
-    paid = subscription(checkout, identifier="paid-one", kind="paid")
-    trial = subscription(checkout)
-    checkout.panel.pages = [
-        Page[SubscriptionSummary](items=(paid,), next_cursor="1"),
-        Page[SubscriptionSummary](items=(trial,), next_cursor=None),
-    ]
-    assert (await proposal(checkout)).trial == trial
-    assert checkout.panel.list_calls == 2
-
-
-@pytest.mark.parametrize("problem", ["foreign_owner", "duplicate", "multiple_trials", "loop"])
-async def test_ambiguous_or_malformed_owned_subscription_directory_fails_closed(checkout, problem):
-    trial = subscription(checkout)
-    if problem == "foreign_owner":
-        items = (subscription(checkout, owner="someone-else"),)
-    elif problem == "duplicate":
-        items = (trial, trial)
-    elif problem == "multiple_trials":
-        items = (trial, subscription(checkout, identifier="trial-two"))
-    else:
-        items = ()
-    cursor = "1" if problem == "loop" else None
-    checkout.panel.pages = [Page[SubscriptionSummary](items=items, next_cursor=cursor)]
+async def test_another_customers_new_trial_cannot_select_a_conversion_target(checkout):
+    checkout.admission.trial = trial(checkout, owner="other-customer")
     with pytest.raises(PurchaseUnavailable):
         await proposal(checkout)
     assert await checkout.ledger.active(checkout.customer.reference) is None
 
 
-@pytest.mark.parametrize("trial", [False, True])
-async def test_unimplemented_entitlement_command_cannot_authorize_taking_a_new_payment(
-    checkout, trial
-):
-    checkout.panel.commands = ()
-    if trial:
-        checkout.panel.pages = [
-            Page[SubscriptionSummary](items=(subscription(checkout),), next_cursor=None)
-        ]
+async def test_another_local_panel_key_cannot_supply_a_native_trial_client(checkout):
+    checkout.admission.trial = trial(checkout).model_copy(update={"panel_key": "another"})
+    with pytest.raises(PurchaseUnavailable):
+        await proposal(checkout)
+    assert await checkout.ledger.active(checkout.customer.reference) is None
+
+
+async def test_copied_boolean_discount_is_not_serialized_into_an_integer_charge(checkout):
+    async def invalid(customer, base):
+        return Charge(base_minor=base).model_copy(update={"discount_minor": True})
+
+    from pydantic import ValidationError
+
+    checkout.pricing.charge = invalid
+    with pytest.raises(ValidationError):
+        await proposal(checkout)
+    assert await checkout.ledger.active(checkout.customer.reference) is None
+
+
+@pytest.mark.parametrize("has_trial", [False, True])
+async def test_unavailable_application_policy_cannot_authorize_new_money(checkout, has_trial):
+    checkout.admission.available = False
+    if has_trial:
+        checkout.admission.trial = trial(checkout)
     with pytest.raises(PurchaseUnavailable):
         await proposal(checkout)
     assert checkout.pricing.calls == 0
@@ -189,7 +172,7 @@ async def test_changed_discount_after_preview_requires_another_review(checkout):
 
 async def test_changed_group_or_trial_after_preview_cannot_silently_change_the_order(checkout):
     reviewed = await proposal(checkout)
-    checkout.panel.profile = checkout.panel.profile.model_copy(update={"revision": 2})
+    checkout.panel.group = checkout.panel.group.model_copy(update={"node_ids": (2,)})
     with pytest.raises(PurchaseUnavailable):
         await checkout.service.confirm(checkout.origin, reviewed)
     assert await checkout.ledger.active(checkout.customer.reference) is None
@@ -199,9 +182,7 @@ async def test_new_trial_between_preview_and_confirmation_does_not_create_new_cl
     checkout,
 ):
     reviewed = await proposal(checkout)
-    checkout.panel.pages = [
-        Page[SubscriptionSummary](items=(subscription(checkout),), next_cursor=None)
-    ]
+    checkout.admission.trial = trial(checkout)
     with pytest.raises(PurchaseUnavailable):
         await checkout.service.confirm(checkout.origin, reviewed)
     assert await checkout.ledger.active(checkout.customer.reference) is None
@@ -328,22 +309,19 @@ async def test_unknown_actor_or_foreign_source_cannot_borrow_purchase_preview(ch
 
 
 async def test_trial_converted_elsewhere_is_not_reused_as_a_trial_target(checkout):
-    checkout.panel.pages = [
-        Page[SubscriptionSummary](items=(subscription(checkout),), next_cursor=None)
-    ]
+    checkout.admission.trial = trial(checkout)
     reviewed = await proposal(checkout)
-    converted = subscription(checkout, kind="paid", revision=2)
-    checkout.panel.pages = [Page[SubscriptionSummary](items=(converted,), next_cursor=None)]
+    checkout.admission.trial = None
     with pytest.raises(PurchaseUnavailable):
         await checkout.service.confirm(checkout.origin, reviewed)
     assert await checkout.ledger.active(checkout.customer.reference) is None
 
 
-async def test_unavailable_read_capability_never_uses_an_alternative_endpoint(checkout):
-    checkout.panel.reads = ("access_profiles.get",)
-    with pytest.raises(PanelError, match="read_not_supported"):
+async def test_failed_native_read_never_uses_an_alternative_endpoint(checkout):
+    checkout.panel.failure = PanelError("group_unavailable", status=200)
+    with pytest.raises(PanelError):
         await proposal(checkout)
-    assert checkout.panel.list_calls == 0
+    assert checkout.admission.calls == 0
     assert await checkout.ledger.active(checkout.customer.reference) is None
 
 

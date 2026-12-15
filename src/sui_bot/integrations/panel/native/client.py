@@ -42,6 +42,7 @@ class NativePanelClient:
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         settings = NativePanelSettings.model_validate(settings)
+        self.settings = settings
         self._connection = PanelTransport(settings, limit=MAX_RESPONSE_BYTES, transport=transport)
 
     async def __aenter__(self) -> NativePanelClient:

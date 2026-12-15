@@ -93,7 +93,7 @@ class GroupController:
         if action.name.startswith("group_"):
             selected = SelectionParams.model_validate(action.params)
             form = await self.bindings.begin(
-                view, params.key, params.revision, selected.profile_id, update_id(action)
+                view, params.key, params.revision, selected.group_name, update_id(action)
             )
             origin, source_message = await administrative_origin(
                 self.publisher, form.actor_id, form.origin_token, self.administrator

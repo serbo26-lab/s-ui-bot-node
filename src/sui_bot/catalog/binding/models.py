@@ -4,13 +4,11 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Literal, Protocol
 
-from sui_bot.integrations.panel.models import AccessProfile, Capabilities
+from sui_bot.integrations.panel.native.groups import NativeGroupFacts
 
 
 class GroupReader(Protocol):
-    async def capabilities(self) -> Capabilities: ...
-
-    async def access_profile(self, profile_id: str) -> AccessProfile: ...
+    async def group_facts(self, name: str) -> NativeGroupFacts: ...
 
 
 class GroupUnavailable(RuntimeError):
@@ -26,9 +24,9 @@ class GroupChanged(RuntimeError):
 @dataclass(frozen=True)
 class GroupBinding:
     offer_key: str
-    panel_id: str
-    profile_id: str
-    profile_revision: int
+    panel_key: str
+    group_name: str
+    group_fingerprint: str
     verified_at: datetime
 
 
@@ -39,8 +37,8 @@ class BindingForm:
     origin_token: str = field(repr=False)
     offer_key: str
     base_revision: int
-    panel_id: str
-    profile: AccessProfile
+    panel_key: str
+    group: NativeGroupFacts
     revision: int
     phase: Literal["preview", "saved", "cancelled"]
     expires_at: datetime

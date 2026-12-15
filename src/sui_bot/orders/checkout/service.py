@@ -4,20 +4,21 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from sui_bot.catalog.binding.models import GroupUnavailable
+from sui_bot.catalog.binding.models import GroupReader, GroupUnavailable
 from sui_bot.catalog.group_facts import REFERENCE, verified_group
 from sui_bot.catalog.models import CatalogUnavailable
 from sui_bot.integrations.panel.errors import PanelError
-from sui_bot.integrations.panel.models import AccessProfile, SubscriptionSummary
+from sui_bot.integrations.panel.native.groups import NativeGroupFacts
 from sui_bot.navigation.models import NavigationUnavailable, View
 from sui_bot.orders import store as orders
 from sui_bot.orders.checkout import local, remote
 from sui_bot.orders.checkout.models import (
+    PurchaseAdmission,
     PurchasePricing,
     PurchaseProposal,
-    PurchaseReader,
     PurchaseSelection,
     PurchaseUnavailable,
+    RetainedTrial,
 )
 from sui_bot.orders.models import ActiveOrderConflict, Charge, Order, OrderDisabled
 from sui_bot.storage.database import Database
@@ -31,33 +32,35 @@ class PurchaseCheckout:
     def __init__(
         self,
         database: Database,
-        reader: PurchaseReader,
-        panel_id: str,
+        reader: GroupReader,
+        panel_key: str,
         pricing: PurchasePricing,
         allowed: Callable[[int], bool],
         *,
+        admission: PurchaseAdmission,
         clock: Callable[[], datetime] = utc_now,
     ) -> None:
         self.database, self.reader, self.pricing = database, reader, pricing
-        self.panel_id, self.allowed, self.clock = (
-            REFERENCE.validate_python(panel_id),
+        self.admission = admission
+        self.panel_key, self.allowed, self.clock = (
+            REFERENCE.validate_python(panel_key),
             allowed,
             clock,
         )
 
     async def facts(
         self, selected: PurchaseSelection
-    ) -> tuple[AccessProfile, SubscriptionSummary | None, Charge]:
-        if selected.binding.panel_id != self.panel_id:
+    ) -> tuple[NativeGroupFacts, RetainedTrial | None, Charge]:
+        if selected.binding.panel_key != self.panel_key:
             raise PurchaseUnavailable()
-        profile = await verified_group(self.reader, self.panel_id, selected.binding.profile_id)
-        trial = await remote.retained_trial(self.reader, selected.customer_ref, self.panel_id)
-        await remote.require_command(self.reader, self.panel_id, trial is not None)
+        group = await verified_group(self.reader, self.panel_key, selected.binding.group_name)
+        trial = await remote.retained_trial(self.admission, selected.customer_ref, self.panel_key)
+        await self.admission.require_available(self.panel_key, convert_trial=trial is not None)
         quoted = await self.pricing.charge(selected.customer_ref, selected.period.terms.price_minor)
-        charge = Charge.model_validate_json(quoted.model_dump_json())
+        charge = Charge.model_validate(quoted.model_dump(mode="python"))
         if charge.base_minor != selected.period.terms.price_minor:
             raise PurchaseUnavailable()
-        return profile, trial, charge
+        return group, trial, charge
 
     async def preview(self, origin: View, offer_key: str, period_key: str) -> PurchaseProposal:
         if not self.allowed(origin.actor_id):
@@ -65,7 +68,7 @@ class PurchaseCheckout:
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
             selected = await local.select(connection, origin, offer_key, period_key, self.clock())
-        profile, trial, charge = await self.facts(selected)
+        group, trial, charge = await self.facts(selected)
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
             checked = await local.select(connection, origin, offer_key, period_key, self.clock())
@@ -76,7 +79,7 @@ class PurchaseCheckout:
             origin_token=origin.token,
             expires_at=origin.expires_at,
             selection=selected,
-            profile=profile,
+            group=group,
             trial=trial,
             charge=charge,
         )
@@ -120,7 +123,7 @@ class PurchaseCheckout:
         customer = proposal.selection.customer_ref
         await self.check_selection(origin, proposal)
         current = await self.facts(proposal.selection)
-        if current != (proposal.profile, proposal.trial, proposal.charge):
+        if current != (proposal.group, proposal.trial, proposal.charge):
             raise PurchaseUnavailable()
         async with self.database.transaction() as connection:
             saved = await orders.replay(connection, customer, proposal.request_key, purchased)
