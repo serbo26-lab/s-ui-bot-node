@@ -34,7 +34,9 @@ async def test_new_trial_shares_owned_card_and_actual_native_enable_expiry(issua
     reads = reader(issuance)
     service = CustomerSubscriptions(issuance.panel, CatalogMarkers(issuance.database), reads)
     card = await service.read(100)
-    assert card.is_trial and card.access.client.id == grant.client_id and card.total == 1
+    assert card.is_trial
+    assert card.access.client.id == grant.client_id
+    assert card.total == 1
     assert (await reads.get(100, 20)).offer_title == "Synthetic example"
     assert await reads.active_ids(now=NOW) == (100,)
     issuance.panel.cards[0]["enable"] = False
@@ -55,7 +57,8 @@ async def test_current_owner_name_and_trial_type_are_rechecked_before_card(issua
     await issuance.service.issue(100)
     issuance.panel.cards[0][field] = value
     reads = reader(issuance)
-    assert await reads.list(100) == () and await reads.active_ids(now=NOW) == ()
+    assert await reads.list(100) == ()
+    assert await reads.active_ids(now=NOW) == ()
     with pytest.raises(SubscriptionUnavailable):
         await reads.get(100, 20)
 
@@ -81,4 +84,5 @@ async def test_no_current_native_card_is_not_an_active_trial(issuance):
     await issuance.service.issue(100)
     issuance.panel.cards = []
     reads = reader(issuance)
-    assert await reads.list(100) == () and await reads.active_ids(now=NOW) == ()
+    assert await reads.list(100) == ()
+    assert await reads.active_ids(now=NOW) == ()

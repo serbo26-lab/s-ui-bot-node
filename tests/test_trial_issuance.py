@@ -16,11 +16,14 @@ from tests.trial_fixtures import issuance as issuance
 
 async def test_first_trial_uses_own_duration_and_native_group_period_terms(issuance):
     grant = await issuance.service.issue(100)
-    assert grant.phase == Phase.ISSUED and grant.client_id == 20
+    assert grant.phase == Phase.ISSUED
+    assert grant.client_id == 20
     assert grant.target.expiry == int(NOW.timestamp()) + 10 * 86400
-    assert grant.target.volume == 1000 and grant.target.reset_days == 30
+    assert grant.target.volume == 1000
+    assert grant.target.reset_days == 30
     assert grant.target.next_reset == int(NOW.timestamp()) + 30 * 86400
-    assert grant.target.name.startswith("sub_") and len(grant.target.name) == 36
+    assert grant.target.name.startswith("sub_")
+    assert len(grant.target.name) == 36
     assert len(issuance.panel.writes) == 1
     assert await issuance.service.issue(100) == grant
 
@@ -40,7 +43,8 @@ async def test_any_existing_native_tgid_blocks_even_expired_disabled_or_old_tria
     issuance.panel.cards = [detail(desc=desc, enable=False, expiry=1)]
     with pytest.raises(TrialUnavailable):
         await issuance.service.issue(100)
-    assert issuance.panel.writes == [] and await issuance.service.existing(100) is None
+    assert issuance.panel.writes == []
+    assert await issuance.service.existing(100) is None
 
 
 @pytest.mark.parametrize("desc", ["", "TGID=1000", "NOT_TGID=100", "TGID=foo", "TGID=١٠٠"])
@@ -52,7 +56,8 @@ async def test_unavailable_native_observation_cannot_prove_absence(issuance):
     issuance.panel.failure = PanelError("transport_error")
     with pytest.raises(PanelError):
         await issuance.service.issue(100)
-    assert issuance.panel.writes == [] and await issuance.service.existing(100) is None
+    assert issuance.panel.writes == []
+    assert await issuance.service.existing(100) is None
 
 
 async def test_two_parallel_clicks_reserve_and_create_only_once(issuance):
@@ -116,7 +121,8 @@ async def test_missing_native_card_does_not_erase_issuance_history_or_grant_agai
 
 async def test_reserved_intent_survives_restart_without_sending_until_explicit_issue(issuance):
     prepared = await issuance.service.prepare(100)
-    assert prepared.phase == Phase.RESERVED and issuance.panel.writes == []
+    assert prepared.phase == Phase.RESERVED
+    assert issuance.panel.writes == []
     restarted = TrialIssuance(
         issuance.database, issuance.panel, "primary", lambda actor: actor == 100, clock=lambda: NOW
     )
@@ -158,7 +164,8 @@ async def test_basis_compares_absolute_price_then_catalog_order_not_price_per_da
     await offer(issuance.database, "first_tie", price=5000, position=1)
     async with issuance.database.connect() as connection:
         selected = await basis.select(connection, "primary")
-    assert selected.offer.key == "first_tie" and selected.period.terms.price_minor == 5000
+    assert selected.offer.key == "first_tie"
+    assert selected.period.terms.price_minor == 5000
 
 
 async def test_invalid_cheapest_mapping_does_not_silently_issue_another_tariff(issuance):

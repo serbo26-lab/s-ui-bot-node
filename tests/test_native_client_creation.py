@@ -42,15 +42,21 @@ async def test_normal_save_form_with_empty_credentials_and_separate_readback(nat
         assert await panel.create_client(request_value()) is None
     assert len(requests) == 1
     sent = requests[0]
-    assert sent.method == "POST" and sent.url.path == "/example/apiv2/save"
+    assert sent.method == "POST"
+    assert sent.url.path == "/example/apiv2/save"
     assert sent.headers["content-type"] == "application/x-www-form-urlencoded"
     form = parse_qs(sent.content.decode())
-    assert form["object"] == ["clients"] and form["action"] == ["new"]
+    assert form["object"] == ["clients"]
+    assert form["action"] == ["new"]
     payload = json.loads(form["data"][0])
-    assert payload["config"] == {} and payload["inbounds"] == []
-    assert payload["enable"] and not payload["delayStart"]
-    assert "nodes" not in payload and "id" not in payload
-    assert "password" not in payload and "uuid" not in payload
+    assert payload["config"] == {}
+    assert payload["inbounds"] == []
+    assert payload["enable"]
+    assert not payload["delayStart"]
+    assert "nodes" not in payload
+    assert "id" not in payload
+    assert "password" not in payload
+    assert "uuid" not in payload
     assert "TGID" not in repr(request_value())
 
 
@@ -66,7 +72,8 @@ async def test_failed_write_is_not_retried_or_redirected(native_settings, status
         value = request_value()
         with pytest.raises(PanelError) as caught:
             await panel.create_client(value)
-    assert len(calls) == 1 and "synthetic-secret-error" not in str(caught.value)
+    assert len(calls) == 1
+    assert "synthetic-secret-error" not in str(caught.value)
 
 
 @pytest.mark.parametrize(

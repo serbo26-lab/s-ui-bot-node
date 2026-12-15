@@ -56,7 +56,8 @@ async def test_preview_is_readonly_and_confirmation_opens_shared_new_trial_card(
     app = await create_harness(tmp_path, panel=native)
     await offer(app.database, "example")
     await app.text("/trial")
-    assert (await app.view()).state.route == TRIAL and native.writes == []
+    assert (await app.view()).state.route == TRIAL
+    assert native.writes == []
     assert "Срок теста: 10" in app.card_text()
     await app.click("issue")
     view = await app.view()
@@ -77,7 +78,8 @@ async def test_old_native_test_blocks_preview_without_becoming_new_bot_access(tm
     app = await create_harness(tmp_path, panel=native)
     await offer(app.database, "example")
     await app.text("/trial")
-    assert "Сейчас тест недоступен" in app.card_text() and native.writes == []
+    assert "Сейчас тест недоступен" in app.card_text()
+    assert native.writes == []
     await app.text("/subscriptions")
     assert "issue" not in (await app.view()).state.actions
     assert "Тест ·" not in app.card_text()
