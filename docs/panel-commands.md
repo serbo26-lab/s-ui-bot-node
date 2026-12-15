@@ -1,5 +1,11 @@
 # Panel command adapter
 
+Status: stopped proposal, 2026-12-15. This document records the adapter built for
+the rejected storage-backed panel command stack. It is not an accepted native
+API contract. Panel PRs #41–#45 and dependent bot PR #76 must not proceed under
+these assumptions. See [the reassessment](panel-api-reassessment.md) and
+[current boundary](panel-contract.md). No runtime or production command is enabled.
+
 The bot adapter implements the proposed native `renew` and `access_control`
 boundary. It does not expose a customer handler, start a worker, apply an order,
 collect money or change runtime configuration. Panel PR #45 is ready for review

@@ -1,5 +1,18 @@
 # Historical implementation ledger
 
+Latest user clarification, 2026-12-15: matching TGID/commercial desc markers
+admit manually created panel clients as normal managed access. No historical
+origin/payment gate or provenance registry is required. Old trial accesses and
+old trial eligibility history are not imported into the new trial system;
+existing panel records are left for the administrator's expiry cleanup. This
+supersedes the origin-proof investigation recorded below.
+
+Current-state override, 2026-12-15: the panel-storage integration proposal in
+PRs #41–#45 and dependent bot PR #76 is stopped. Earlier passing checks and
+completion statements below are historical component evidence, not acceptance
+of that architecture. Current verified progress is 60%; see
+[the reassessment](panel-api-reassessment.md) and [status](status.md).
+
 This is the preserved revision-specific record through PR #66's local checks.
 Statements such as "pending" describe their original checkpoint, not today's
 status. Later evidence in this ledger may supersede them. Use
@@ -1812,3 +1825,58 @@ invented vectors matched the actual Go coordinator byte for byte. The initial
 No migration, runtime change, real payment or panel command was enabled.
 Durable application and complete commercial acceptance remain pending, so
 overall verified progress stays at 64%. See [panel commands](panel-commands.md).
+
+## 2026-12-15: unchanged-panel architecture reassessment
+
+The user required preserving the copied native panel database without bot
+tables, fields, indexes, views, triggers, client rewrites or mandatory enrollment.
+Source review of the actual stacked PR heads #41–#45 found that the proposal
+violates this boundary. It adds 13 tables and related startup, backup, revision,
+access-control and worker behavior. Existing native client APIs already expose
+many of the required actions. The full disposition and source evidence are in
+[panel-api-reassessment.md](panel-api-reassessment.md).
+
+Current TGID ownership and historical bot origin are distinct. Existing bot
+history can supply per-subscription provenance through automatic import without
+registering clients in the panel. Panel-only data cannot universally distinguish
+indistinguishable manually copied origin metadata. This limit and cross-store
+exactly-once/concurrency limits are explicit; no schema or behavior exception is
+adopted to hide them.
+
+The current contract, migration requirements and repository rules now prohibit
+the rejected architecture. The original contract is retained under docs/history.
+The stacked panel PRs remain open, unmerged and undeployed; their remote state
+was not changed. Dependent bot draft #76 and its local reviewed-attempt work are
+stopped. No implementation or production changes were made for this review.
+
+No tests, native startup or actual-copy rehearsal were run in this
+architecture-only step. Earlier check results remain historical component
+evidence. The progress calculation withdraws two architecture and two contract
+points: current verified progress is 60%. Next acceptance is the native adapter,
+private source-provenance inventory and unchanged-schema copy rehearsal, not
+continuation of the old enrollment stack.
+
+## 2026-12-15: clarified membership and native read replacement
+
+The user's later instruction accepts manually created clients when their current
+TGID and commercial desc markers match the bot convention. Creation provenance
+and old payment/trial evidence are not membership requirements. Empty or unmatched
+descriptions are excluded. Old trial accesses and issuance history do not enter
+the new trial system; migration deletes no panel clients. This supersedes the
+earlier source-provenance investigation, not the unchanged-schema requirement.
+
+The candidate reads existing native clients, exact full cards and group names
+through normal authenticated GET routes. Shared bounded HTTPS transport avoids
+copying connection/error handling. Native envelope and field validation retain
+the list/detail distinction, exact identity and counter semantics; unused raw
+credentials are discarded. The current-owner use case re-reads desc on detail
+instead of trusting an old list or Telegram card. It requires no registration,
+panel schema or payment store.
+
+The first 145 native/marker/direct transport cases and subsequent 17 current-owner
+cases passed locally. Strict mypy passed ten source files and changed Ruff checks
+passed. Full regression is assigned to existing GitHub Actions on the final PR
+head; it is not duplicated locally. All examples are invented. The root runtime,
+catalog consumers and complete UI are not switched by this increment. Panel and
+production remain unchanged. Current verified progress stays at 60% pending
+complete native/runtime/commercial acceptance.

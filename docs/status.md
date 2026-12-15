@@ -1,7 +1,14 @@
 # Implementation status
 
-Updated: 2026-12-15. Overall verified progress: **64%**. The project remains in
+Updated: 2026-12-15. Overall verified progress: **60%**. The project remains in
 development and is not ready to replace the legacy production service.
+
+Architecture correction: the storage-backed panel proposal in PRs #41–#45
+conflicts with the unchanged-database migration requirement. Those proposals
+and dependent bot PR #76 are stopped for reassessment; they are not an accepted
+integration target. See [the review](panel-api-reassessment.md) and
+[current contract](panel-contract.md). No panel merge, deployment or production
+change occurred. Architecture-only work starts no tests.
 
 This document describes the current state. Earlier revision-specific notes and
 validation evidence are preserved in the [implementation ledger](implementation-ledger.md).
@@ -14,8 +21,8 @@ and merged code do not count as complete commercial or runtime acceptance.
 
 | Deliverable | Weight | Verified | Remaining acceptance |
 | --- | ---: | ---: | --- |
-| Architecture and migration constraints | 10% | 10% | Retain these boundaries throughout implementation |
-| Versioned panel contract and gap register | 10% | 9% | Installed API conformance, including scoped ownership and commands |
+| Architecture and migration constraints | 10% | 8% | Replace the incompatible integration assumptions and prove unchanged-panel migration |
+| Versioned panel contract and gap register | 10% | 7% | Native adapter, marker-based ownership and installed API conformance |
 | Modular foundation, SQL content and validated configuration | 10% | 10% | Preserve existing SQL edits, empty content and tombstones |
 | CI, coverage and Sonar quality gate | 10% | 10% | Exact-head checks remain mandatory for every PR |
 | Live Telegram prototype | 15% | 13% | Mobile and remaining client/display variants |
@@ -23,7 +30,12 @@ and merged code do not count as complete commercial or runtime acceptance.
 | Payment, entitlement and referral scenarios | 15% | 0% | Complete durable financial lifecycle and scoped panel application |
 | Support, content and administration | 10% | 9% | Remaining customer/payment administration, bans, direct messages, broadcasts and broader acceptance |
 | Migration rehearsal and complete test-host acceptance | 10% | 0% | Rehearsed import, reconciliation, recovery and operational cutover evidence |
-| **Total** | **100%** | **64%** | **36 percentage points remain** |
+| **Total** | **100%** | **60%** | **40 percentage points remain** |
+
+The four-point correction withdraws two previously credited architecture points
+and two contract points because their integration assumptions did not satisfy
+the required end state. Shared foundation, CI and live prototype evidence remain
+valid. Earlier percentages in the ledger are historical, not current progress.
 
 ## Verified runtime
 
@@ -51,11 +63,11 @@ acceptance records remain outside Git.
 | --- | --- | --- |
 | Content and support | SQL copy/entities, FAQ management, media/albums, shared input/navigation, support messages/history/notices, cleanup and closure | Remaining administrative variants and broader client acceptance |
 | Menu and information | Independent feature controls, confirmation, native links, durable keyboard refresh and active-input deferral | Commercial admission remains independently enforced |
-| Customer identity | Stable customer references and current Telegram identity updates | Controlled legacy binding, complete access/profile and registry screens |
+| Customer identity | Stable customer references and current Telegram identity updates | Current TGID/PLAN recognition including manual access, complete access/profile and registry screens |
 | Catalog | Draft metadata, independent periods, selected native groups, confirmed publication domain | Full publication and sales UI, live panel conformance and usage guards |
 | Commercial orders | Immutable purchased snapshots, exact change pricing, qualified purchase admission and a global customer hold | Qualified renewal/change/trial flows, closure and application |
 | Provider integration | Strict bounded GET/POST, exact arithmetic, buyer-fee rule, frozen one-send creation, durable callback inbox and independent reconciliation | Runtime acceptance and full financial lifecycle |
-| Panel command adapter | Typed immutable intentions/attempts, native byte/hash vectors, one-send transport, owner-scoped lookup and receipt validation | Durable bot application coordinator, installed API and full commercial acceptance |
+| Panel adapter | Native GET and marker/current-owner candidate; shared bounded transport; the old proposed integration is stopped | Runtime/config/catalog replacement without panel storage/enrollment, installed API and full commercial acceptance |
 | Payment evidence and recovery | Immutable references/receipts, explicit administrator recovery, strict independent verification and atomic persistence | Runtime controls, terminal/late-payment transitions, reversals and referrals |
 
 Recovery never resends a claimed create request, fabricates a checkout URL or
@@ -91,6 +103,7 @@ verified on each final head before the following bot PRs merged.
 | #71 | Native runtime, upgrade and privacy evidence | `d28f53c` | `51e4706` | 2,160 | 95% |
 | #72 | Atomic closure of never-requested orders | `290eae7` | `ddad991` | 2,198 | 95% |
 | #73 | Fenced cancellation, late money and paid obligations | `664bfe3` | `39ede66` | 2,241 | 95% |
+| #75 | Old proposed command adapter; architecture now stopped | `d5131d1` | `a50d0da` | 2,302 | 95% |
 
 The focused 19-case read suite passed after the final test-assertion clarification.
 The earlier combined read/order/recovery/evidence set passed 122 cases. Final
@@ -163,8 +176,17 @@ before merge. Full commercial acceptance remains required. See
 
 ## Panel dependency
 
-The reference panel main remains `1104c59`, rechecked on 2026-12-14. The proposed
-integration API is not the installed legacy administrator API.
+The native replacement candidate now reads existing clients, full cards and
+group names. Recognized manual access needs no history/enrollment; current
+owner is rechecked on exact detail reads. Its initial 145 native/marker/shared
+transport cases and 17 subsequent owner-read cases passed locally, with strict
+mypy on ten source files. Full latest-head CI/Sonar and live/runtime acceptance
+remain required. See [native-panel-reads.md](native-panel-reads.md).
+
+The reference panel main is `1104c59`, source-rechecked on 2026-12-15. Native
+client list/detail, edits, groups, IP and statistics already have API exposure.
+They must be used first, with their actual limitations. The old proposed
+integration API is not the installed native administrator API.
 
 - [Panel PR #41](https://github.com/serbo26-lab/s-ui-node/pull/41) contains the
   versioned read-contract proposal and acceptance boundaries.
@@ -177,23 +199,33 @@ integration API is not the installed legacy administrator API.
   including native SQLite, race, backup and CLI cases; Sonar has zero unresolved
   findings and an OK gate. It adds no subscription route or entitlement command.
 
-Both PRs remain open for panel-owner review. Neither has been merged or deployed.
-Owner-scoped subscription reads, controlled legacy bindings and atomic idempotent
-paid commands still require panel implementation. The bot must not substitute
-SSH, direct panel-database access, administrator tokens or legacy full client
-saves. See [panel-contract.md](panel-contract.md).
+- [Panel PR #44](https://github.com/serbo26-lab/s-ui-node/pull/44), head `549d103`,
+  adds binding-dependent reads and persistent client revision machinery.
+- [Panel PR #45](https://github.com/serbo26-lab/s-ui-node/pull/45), head `2f3ec3c`,
+  adds a bot-specific native command journal, restriction policy and worker.
+
+All five PRs remain open and unmerged; their remote states were not changed by
+this review. Their storage/enrollment architecture is rejected for the current
+migration. Passing checks prove component behavior, not architectural compliance.
+No panel deployment occurred. Bot PR #76 remains a stopped draft. See the
+[per-PR inventory and correction](panel-api-reassessment.md). Do not implement
+missing guarantees by quietly adding panel state or changing its native jobs.
 
 ## Remaining work
 
 1. Complete upstream TLS/provider callback registration and process-restart
    acceptance of enabled reconciliation in an authorized test integration.
    Default-off upgrade and isolated native HTTP-to-money composition are verified.
-2. Complete the terminal/late-payment interface, proven fulfilment and hold
-   release, serialized panel application, reversals and referrals. Implement
-   Telegram Stars and qualified free-order paths alongside Platega. Every effect
-   must retain purchased terms and a stable operation identity.
-3. Propose the missing owner-scoped panel reads, bindings and atomic commands in
-   panel PRs. Verify actual API conformance before exposing dependent sales.
+2. Complete the terminal/late-payment interface, confirmed application and hold
+   release, serialized native API writes, reversals, referrals and approved free
+   changes. Preserve paid terms and honestly retain ambiguous outcomes. Stars is
+   excluded from the agreed new commercial scope; preserve its source archive
+   as required rather than reintroducing a payment feature.
+3. Implement native API reads and current TGID/PLAN recognition without changing
+   the panel schema or registering clients. The user's clarified rule accepts
+   matching manually created access; no origin evidence is needed. Old trials
+   and old trial eligibility are not imported into the new trial system. Verify
+   native API conformance and add only missing exposure of native functionality.
 4. Finish publication, purchase, renewal, tariff change, trial, subscription,
    shared profile and payment/user administration scenarios. Retain the current
    source/page on Back and recheck identity, role and state at action boundaries.

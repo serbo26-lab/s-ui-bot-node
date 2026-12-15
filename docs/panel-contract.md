@@ -1,257 +1,105 @@
-# Panel integration contract
+# Panel integration boundary
 
-Status: proposed v1, with source implementations in open panel PRs #42–#45.
-Installed integration API acceptance remains pending. Legacy API evidence is
-pinned to S-UI Node commit `5aceb1610d0f6bca046bdb979c07fdcb5b5ff604`.
-Refresh that baseline before implementing a panel PR.
+Status: compatibility correction, 2026-12-15. The native API inventory has been
+reviewed in source. The replacement adapter and actual-copy migration are not
+implemented or accepted.
 
-The reference was refreshed on 2026-12-13 to `1104c59`. Its intervening change
-updates documentation only; the inspected API code remains source-identical to
-the pinned evidence above. The bot
-read adapter is built against the proposed fixtures in
-`tests/fixtures/panel/v1.json`. The command adapter adds native coordinator
-vectors in `tests/fixtures/panel/commands-v1.json`. Neither is connected to the existing test panel.
-It does not use administrator tokens or legacy client endpoints.
+The earlier storage-backed proposal is rejected as the integration baseline.
+See the [PR-by-PR reassessment](panel-api-reassessment.md) and its explicit
+guarantee limits. The [old contract](history/panel-contract-rejected-proposal.md)
+is retained as historical design evidence only. Panel PRs #41–#45 are unmerged
+and undeployed; bot PR #76 is stopped because it depends on that design.
 
-Panel [PR #41](https://github.com/serbo26-lab/s-ui-node/pull/41) contains a
-reviewable read OpenAPI proposal, synthetic examples, static checks and the
-required entitlement acceptance boundary. It remains open and does not
-implement endpoints or authorize a panel deployment. The minimum read schema
-matches this adapter. The coordinated proposal now includes assigned-location
-count and effective group IP policy plus a direct selected-profile read.
-Lifetime traffic, current effective IP statistics and history still require
-read-model additions before complete subscription screens are accepted.
+## Native database and responsibility
 
-## Existing capabilities and limitations
+Use the existing panel database without bot-specific schema changes, including
+tables, columns, indexes, views or triggers. Do not enroll clients, rewrite
+descriptions, regenerate credentials or require a binding CLI during import.
+Preserve native client ID, exact Name, current access and subscription URLs.
 
-The panel serves `<webPath>/apiv2` with a `Token` header and a common
-`success/msg/obj` envelope. HTTP 200 alone does not mean success. Tokens have
-administrator-level access. Client lists are not paginated; a full read by ID
-and the reduced all-client list have different field completeness.
+The bot database owns customers, catalog, orders, financial and source evidence,
+attempts, scheduling, referrals, support and notification state. The panel owns
+its native clients, credentials, rendering, assignments, enforcement and
+technical reconciliation. Do not introduce a second ownership, revision,
+integration, order or restriction registry in the panel.
 
-`POST /save` client edits are full saves. Omitted counters can request a traffic
-reset. There is no client revision, caller operation key or durable
-operation-result lookup. Consequently, these endpoints must not implement
-the new bot's paid write path. Node-level desired/applied revisions are not a
-substitute for a per-order operation result.
+## Existing authenticated API
 
-The panel already owns group inheritance, native subscriptions and IP-limit
-enforcement. Keep these functions there. Do not fetch complete credentials
-merely to show a customer's subscription card.
+Use the configured native API base with the existing `Token` authentication and
+`success/msg/obj` envelope. HTTP 200 alone does not establish success. Current
+native tokens have administrator scope; this proposal does not claim independent
+least-privilege integration credentials. Keep credentials and full cards on the
+backend and enforce the Telegram actor and current owner at every action.
 
-## Proposed integration namespace
+The source inventory in [the reassessment](panel-api-reassessment.md#existing-api-first)
+covers client list/detail, groups, assignments, native IP configuration/status,
+traffic history, settings, create/edit/delete and reset operations. Use those
+operations first. A reduced client list does not contain all full-card fields.
+Unknown or unavailable data is not zero.
 
-Use `<webPath>/apiv2/bot/v1`. A dedicated integration token is restricted to
-the bot namespace and its own customer bindings. HTTP status and a stable
-error code describe failures; human-readable error messages are not parsed.
+The adapter must bound transport and response size, preserve exact numeric and
+time semantics, reject invalid envelopes, redact secrets and revalidate the
+actual target. Current native API has no general paid-operation lookup,
+per-client monotonic revision or atomic conditional client write. Do not expose
+the old proposed capabilities as if the installed panel implemented them.
 
-| Method and path | Contract |
-| --- | --- |
-| `GET /capabilities` | Contract version, supported commands, link formats and limits |
-| `GET /access-profiles` | Paginated panel-managed technical profile references |
-| `GET /access-profiles/{id}` | Fresh selected group projection for selection/publication checks |
-| `GET /customers/{customer_ref}/subscriptions` | Owner-filtered cursor pagination |
-| `GET /subscriptions/{id}` | Revision, access state, totals, reset state and URLs |
-| `POST /commands` | Atomic, idempotent entitlement command with a separate execution attempt |
-| `GET /commands/{operation_id}` | Owner-scoped durable outcome; optional historical attempt |
-| `GET /subscriptions/{id}/entitlement-context` | Fresh owner, native revision, profile revision and access-review state |
+## Membership and current ownership
 
-`customer_ref` is a stable bot-owned customer ID. A controlled import can bind
-legacy clients after confirming TGID ownership; a displayed description is not
-long-term authorization. Binding namespace and ownership are enforced server-side.
+Current ownership comes from the existing unambiguous numeric `TGID` marker in
+`desc`. Usernames and a known-customer directory entry are insufficient. Keep the
+agreed `PLAN`, `PERIOD`, `PERIOD_DAYS` and `TEST` conventions; not every older
+record is required to contain every optional/newer marker.
 
-## Entitlement commands
+The user's clarified rule deliberately accepts manually created clients whose
+TGID and commercial markers match the bot's catalog. Such access is managed on
+the same terms as bought access; there is no creation-origin classification or
+payment-history gate. A TGID without recognized commercial markers, an empty
+description or a malformed/contradictory identity is excluded. Check current
+metadata again before disclosure or action. Normal paid-access participation
+does not manufacture a receipt or a referral-qualifying payment.
 
-The immutable `command` contains the installation, operation, customer,
-subscription and profile references, kind and typed arguments. Renew requires an
-immutable order reference; access control has none. The separate `execution`
-contains its attempt identity and current native/profile fences. Use the same
-business identity and conditions for recovery. An exact attempt replays its
-stored decision. A new reviewed attempt can follow only a known rejection,
-references that rejection, and preserves the business hash. Different conditions
-under the same operation or order conflict. The attempt hash also covers its
-execution arguments. See [panel commands](panel-commands.md).
+Old trial accesses and old trial issuance history are not imported into the new
+trial system. They do not consume its eligibility. Do not delete the old panel
+records during migration. The new trial flow owns only its new issuance facts.
 
-The source candidate supports only `renew` and `access_control`, with explicit
-per-credential grants. Existing and rotated credentials are read-only by default.
-Required future kinds are `provision`, `convert_trial`, `change_plan` and
-`revoke_payment_effect`; none is advertised by the current candidate.
-Profile migration is a separate administrative command.
-Provisioning generates all necessary credentials in the panel, including
-local-only profiles. Existing clients retain their technical identity and URLs.
+## Writes and recovery
 
-Renewal adds the purchased period to `max(current_expiry, server_time)` under
-the panel transaction. Plan changes preserve expiry and apply explicit quota
-and reset rules. A reset is never inferred from omitted counters. Commands
-against an existing subscription include `expected_revision`; stale revisions
-return `revision_conflict` before mutation. The bot must re-evaluate the
-commercial context rather than silently overwrite the administrator's edit.
+Use normal native operations for approved client field changes. Commercial
+period/price selection and financial evidence remain in the bot. A full client
+save is not a partial update: preserve unrelated identity, links, assignments,
+traffic and reset fields, and use only the correct native reset semantics.
+Existing `editbulk` intentionally restores stored Config/Links, while zero
+current counters participate in a native reset. Follow the actual operation,
+not an assumed generic JSON patch.
 
-The panel's operation record contains original entitlement effect, client ID,
-before/after revision and result. Revocation references the original operation,
-never blindly subtracts from the current expiry. Ambiguous reversals require
-manual review and must not remove rights bought by another payment.
+The bot can serialize its own writes and durably retain request, before/target
+state and observed result. It cannot turn a panel write and a bot receipt into
+one transaction. A lost reply can remain ambiguous, especially with concurrent
+panel edits or unmatched restores. Readback proves current state, not the cause
+or unique historical application of a paid order. Keep such money/work visible
+for reconciliation rather than silently granting another period.
 
-## Operation result
+No universal exactly-once, ABA detection, independent authorization scope,
+disable-reason or complete physical-delivery guarantee is inferred from the
+native client fields. The [guarantee table](panel-api-reassessment.md#guarantees-under-an-unchanged-panel)
+states the exact limits. They are not exceptions authorizing new panel state.
 
-The current result separates the business aggregate, immutable selected attempt
-and effect from current propagation:
+## API extension rule
 
-- `operation_state`: `committed` or `rejected`;
-- selected `attempt`: identity, request hash, sequence, decision and revisions;
-- immutable `effect`: before/after desired access and commit timestamp;
-- current `propagation`: local/remote delivery, observed revision and bounded code;
-- business hash and exact installation, owner, operation, order and subscription references.
+For each missing exposure, identify the existing native functionality and the
+specific service call first. A minimal method may expose that capability while
+preserving normal behavior. Do not add a new paid command engine, registry,
+worker, reset policy or enforcement feature under the label of an API wrapper.
+Changes to the panel remain PR-only and require panel-owner handling; this work
+does not merge or deploy them.
 
-A historical rejected attempt can belong to an aggregate that later committed.
-A pending physical delivery does not undo a committed purchased period. Unknown
-transport outcome requires the saved operation/attempt lookup, not a new order.
+## Acceptance
 
-Panel workers reuse native reconciliation. The bot reads this status; it does
-not inspect every node or reconstruct server configuration.
-
-## Read projection
-
-Return owner identity, subscription ID, display name, technical profile,
-revision, enable/expiry, current and cumulative traffic, quota and reset state,
-effective IP-limit status and data freshness. Unknown statistics are null with
-availability information. Return authoritative HAPP, Clash and ordinary URLs
-only for the bound owner. Never include full credentials in a list response.
-
-Opaque cursors must have deterministic ordering and a documented maximum page
-size. The bot treats the panel's full current counters separately from
-downsampled history; incomplete history must not be presented as complete usage.
-
-### Read wire format
-
-Successful reads use HTTP 200 and a direct JSON object, without the legacy
-`success/msg/obj` envelope. Errors use their HTTP status and
-`{"error":{"code":"stable_code","retryable":false}}`. Do not put credentials,
-URLs or client records into error messages. Integration authentication uses
-the `Token` header with the dedicated, scoped integration credential.
-
-Capabilities include `contract_version: "1"`, a stable `panel_id`, supported
-`commands`, `link_formats`, required `supported_reads` and `max_page_size` in the
-range 1..100. Read names are bounded, unique identifiers. Current operations are
-`access_profiles.list`, `access_profiles.get`, `subscriptions.list` and
-`subscriptions.get`. A group-only release advertises only the first two; an
-unknown future name does not authorize an existing operation. Missing
-advertisement is a protocol failure, not implicit compatibility. The bot checks
-the configured panel identity before further reads. An unsupported contract
-fails before any customer request.
-
-Each adapter operation checks its advertised permission before issuing its
-resource request. Explicit capabilities refresh replaces prior cached
-advertisement; server authorization must still validate every request so cached
-discovery never grants revoked access. Group directory and confirmation use
-cases also check their read ports after a fresh identity/capability read. No
-unsupported resource request, owner scan or legacy fallback is used to infer
-availability. The proposed wire contract remains version 1 while undeployed;
-this required field must be coordinated with the panel proposal before use.
-
-Paginated reads accept `limit` and an opaque `cursor`, returning `items` and
-nullable `next_cursor`. Lists contain safe summaries only. A detail request to
-`GET /subscriptions/{id}` must also specify `customer_ref` in the query. The
-server must verify that binding; the bot independently verifies both returned
-IDs before exposing the result. List responses must contain only that owner.
-
-`access_state` is panel-authoritative: `active`, `expired`, `disabled`,
-`restricted` or `pending`. It must account for the complete access profile,
-including the actual trial-quota semantics. A bot must not infer the end of
-all access from an exhausted individual traffic quota. `kind` distinguishes
-paid and trial access. Timestamps require an explicit timezone. Unknown usage
-is null with `availability: "unavailable"`, never a fabricated zero. Available
-usage includes both nonnegative integer counters and its measurement time.
-Subscription URLs appear only in the owner-filtered detail, and are redacted
-in object representations.
-
-The adapter verifies TLS, ignores proxy environment variables, refuses redirects,
-limits connections and response bodies, and performs one HTTP attempt per call.
-Scheduling owns retry decisions; authentication/ownership failures are not
-transient. Cancellation propagates. No entitlement-writing method is exposed
-until atomic operation semantics are implemented and accepted in the panel PR.
-
-### Configured group facts
-
-`AccessProfile.name` is the exact native group name, preserving spelling and
-case. Its opaque stable reference and revision come from the panel. The bot's
-offer title is independent. A profile is a projection of actual configured
-group access, not an additional bot-owned group registry. The bot neither
-creates native groups nor infers one from an arbitrary client description.
-The native model currently uses string group names rather than a versioned
-group entity; stable references, revisions and authoritative local-only
-selection still need panel implementation.
-
-Required `locations` has `count` and `availability`. Count is the number of
-distinct existing nodes assigned through native group membership, without a
-health probe or a client's direct override. Available zero is valid for a
-local-only group. An unavailable source has a null count, never zero. Native
-group assignments, including assignments without existing clients, are actual
-configuration; an empty legacy client list is not proof that a group is absent.
-
-Required `ip_limit` has `mode` (`limited`, `unlimited`, `unavailable`) and `limit`.
-Only limited mode contains a positive native unsigned-32-bit value. The other
-modes require null. Compute group/default inheritance without any client
-override. Native explicit zero means unlimited and does not inherit a finite
-default. With global enforcement disabled, effective access is unlimited even
-when a finite rule is configured. A failed/missing policy read is unavailable.
-Do not silently substitute an advertised finite limit when it is not enforced.
-
-The direct detail read has the same integration permissions as the directory.
-Unknown and inaccessible references are indistinguishable. It performs a fresh
-read on every call; the adapter rejects a response carrying a different profile
-ID and does not scan all directory pages or retain a group-fact cache. Revision
-must change with relevant assignments or effective group policy. Publication
-and checkout must read current facts; this addition does not authorize either
-operation ahead of a verified live panel API.
-
-Panel [PR #43](https://github.com/serbo26-lab/s-ui-node/pull/43) adds an explicit
-local ownership-enrollment candidate on top of the group-only implementation.
-It binds one exact native client to a confirmed integration/customer and an
-already-granted technical profile. Identical replay retains the same opaque
-subscription reference; changed ownership or classification conflicts. Native
-deletion retires the binding without losing history, and later numeric client-ID
-reuse cannot inherit it. Revocation affects integration access only. The table
-and integrity guards participate in native backup/restore. Mutable descriptions
-and usernames never establish ownership.
-
-The binding candidate exposes an internal owner-scoped lookup, not public
-subscription endpoints or commands. Current credentials and exact grants are
-checked on every lookup; a native group changed outside this enrollment requires
-explicit resolution. Its original profile evidence is not a per-client
-entitlement revision. Head `bc2fbd5` passed all nine CI checks and Sonar with zero
-unresolved findings and an OK gate. The PR remains open; neither it nor its
-dependencies have been installed by this work. Owner projections, atomic
-commands and installed API conformance remain separate acceptance requirements.
-
-Subsequent source candidates add the owner projections and command boundary:
-PR #44 head `549d103` and PR #45 head `2f3ec3c` passed their own nine native CI
-checks, an OK Sonar gate and zero unresolved findings. Both remain open and
-undeployed. PR #45 also verifies the real local core and native reset jobs;
-existing bulk edits/resets use explicit UPDATE so identity guards do not reject
-legitimate updates or permit replacement. This is source-level evidence, not
-installed-panel or commercial acceptance.
-
-Source evidence is at `database/model/model.go`, `database/model/nodes.go`,
-`database/node_access.go`, `antiabuse/model/model.go`,
-`antiabuse/engine/policy.go` and `antiabuse/panel/plan.go` in the refreshed panel
-reference. These are native data/enforcement facts, not implemented bot routes.
-
-The fixture-backed panel suite passed 61 cases after this extension. It covers
-zero/unavailable locations, unlimited/unknown/finite IP policy, strict numeric
-validation, required facts, direct-read identity, refreshed revisions and path
-validation. Panel OpenAPI examples are coordinated from the same models; its
-conditional schemas independently reject contradictory availability/limit
-states. No live panel acceptance is claimed.
-
-## Contract acceptance
-
-Panel PRs must prove concurrent duplicate commands apply once, changed-payload
-replay conflicts, client revisions prevent lost updates, and operation lookup
-recovers a response lost after commit. Cover traffic-counter races, disabled
-clients, trial conversion, quota resets, stable URLs, owner isolation, partial
-node outage and restart recovery. Test the bot adapter against pinned fixtures
-and the deployed test-panel version before enabling any paid scenario.
-
-External-source ownership requires its own panel-owned catalog or narrow
-source-scoped update API. A raw replacement of `Client.Links` is not accepted.
+The next evidence must come from an untouched isolated copy of the current panel
+database with the existing bot data imported automatically. First startup and
+reads must create no panel schema objects, need no per-client registration and
+preserve client metadata. Verify marker-based visibility and unmatched-desc
+exclusion with reconciliation counts. A later permitted renewal may change only its approved
+native fields through the normal API. Verify preservation and ambiguous recovery
+without replacing the panel's native behavior. No such rehearsal is claimed by
+the source-only architecture review.

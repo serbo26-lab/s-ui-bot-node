@@ -10,6 +10,19 @@
   access, generated VPN credentials or infrastructure installers to this bot.
 - Treat the panel contract as proposed until its capabilities are verified.
   Missing API operations require a panel PR, not a local workaround.
+- Preserve the existing panel database schema and clients during migration.
+  Add no bot tables, columns, indexes, views, triggers, mandatory enrollment or
+  client-registration CLI. Use existing native API operations first. An API
+  extension may expose existing panel functionality through its normal service
+  logic; it must not introduce bot registries, workers, enforcement or reset
+  behavior. Financial/attempt state belongs in the bot database.
+- Accept a native client with a valid TGID and recognized commercial desc
+  markers as managed access, including manually created clients. Do not require
+  creation/payment provenance or distinguish manual origin. Empty or unmatched
+  desc is excluded. Managed access alone does not fabricate a payment/referral.
+- Do not migrate old trial accesses or old trial issuance history into the new
+  trial system. Preserve panel records; the administrator handles old expiry
+  cleanup. New trial eligibility starts with its own new implementation.
 - Production is read-only and its bot token must not be used. Runtime work uses
   the dedicated test bot and explicitly designated test host only.
 - Keep tokens, personal data and runtime databases outside Git, logs and docs.
@@ -25,3 +38,7 @@
   operation instructions and the implementation ledger with relevant changes.
 - Do not use sub-agents for this goal. Report progress percentages based on
   completed acceptance items in docs/status.md.
+- For implementation changes, run only the changed module and directly affected
+  cases locally. Use existing GitHub Actions for the full latest-PR-head suite;
+  do not duplicate a full suite already confirmed by CI. Diagnose failed checks
+  with bounded output. Architecture-only work starts no tests.
