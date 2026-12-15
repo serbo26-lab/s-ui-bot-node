@@ -49,8 +49,13 @@ Initialize the new bot database using its normal maintenance command, then run:
 
 ```sh
 sui-bot import-commercial-markers --config /etc/example-bot/config.toml \
-  --source /srv/private-migration/commercial-markers.json
+  --source /etc/example-bot/commercial-markers.json
 ```
+
+The source must be a regular file inside the validated configuration file's
+directory. Resolved path checks reject parent traversal and symlinks to files
+outside it. Keep this directory administrator-controlled, like the configuration
+itself.
 
 This command does not read the Telegram token, open a panel database, call an
 API, run services, change the panel schema or rewrite clients. All offers and

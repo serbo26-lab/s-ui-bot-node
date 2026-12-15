@@ -27,8 +27,8 @@ async def initialize(config_path: Path) -> None:
 
 
 async def import_commercial_markers(config_path: Path, source_path: Path) -> None:
-    source = MarkerSource.read(source_path)
     settings = load_settings(config_path)
+    source = MarkerSource.read(source_path, directory=config_path.resolve(strict=True).parent)
     result = await import_markers(Database(settings.database), source, now=datetime.now(UTC))
     print(json.dumps({"created": result.created, "existing": result.existing}))
 

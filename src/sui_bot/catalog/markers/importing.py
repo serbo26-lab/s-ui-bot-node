@@ -50,8 +50,12 @@ class MarkerSource(Value):
         return self
 
     @classmethod
-    def read(cls, path: Path) -> MarkerSource:
-        with path.open("rb") as stream:
+    def read(cls, path: Path, *, directory: Path) -> MarkerSource:
+        root = directory.resolve(strict=True)
+        resolved = path.resolve(strict=True)
+        if not resolved.is_relative_to(root) or not resolved.is_file():
+            raise ValueError("The commercial marker source is outside the trusted directory")
+        with resolved.open("rb") as stream:
             value = stream.read(MAX_SOURCE_BYTES + 1)
         if len(value) > MAX_SOURCE_BYTES:
             raise ValueError("The commercial marker source exceeds the size limit")

@@ -57,7 +57,8 @@ async def test_batch_is_draft_only_and_repeated_restart_import_is_exact_noop(dat
     assert (result.created, result.existing) == (0, 2)
     assert await snapshot(database) == saved
     card = await CatalogEntries(database).get("sample")
-    assert card.state == SaleState.DRAFT and card.periods == ()
+    assert card.state == SaleState.DRAFT
+    assert card.periods == ()
     assert {row.marker: row.offer_key for row in await CatalogMarkers(database).read()} == {
         "sample": "sample",
         "sample_LAB": "sample",
@@ -78,15 +79,17 @@ async def test_existing_hidden_offer_keeps_prices_entities_revision_and_visibili
         await connection.execute("UPDATE catalog_offers SET state='hidden'")
     before = await CatalogEntries(database).get("sample")
     counts = await import_markers(database, source(offer()), now=NOW)
-    assert counts.existing == 1 and counts.created == 0
+    assert counts.existing == 1
+    assert counts.created == 0
     assert await CatalogEntries(database).get("sample") == before
 
 
 async def test_changed_existing_title_aborts_every_new_offer(database):
     await CatalogDrafts(database).create("sample", OfferMetadata(title="Newer title"), now=NOW)
     before = await snapshot(database)
+    batch = source(offer("first"), offer())
     with pytest.raises(CatalogConflict):
-        await import_markers(database, source(offer("first"), offer()), now=NOW)
+        await import_markers(database, batch, now=NOW)
     assert await snapshot(database) == before
 
 
@@ -94,8 +97,9 @@ async def test_alias_collision_rolls_back_whole_batch(database):
     await CatalogDrafts(database).create("owner", OfferMetadata(title="Existing owner"), now=NOW)
     await CatalogMarkers(database).add("sample_LAB", "owner")
     before = await snapshot(database)
+    batch = source(offer("first"), offer())
     with pytest.raises(MarkerConflict):
-        await import_markers(database, source(offer("first"), offer()), now=NOW)
+        await import_markers(database, batch, now=NOW)
     assert await snapshot(database) == before
 
 
@@ -143,7 +147,9 @@ async def test_import_makes_existing_manual_and_paid_desc_readable_without_ident
     )
     service = CustomerSubscriptions(panel, CatalogMarkers(database))
     card = await service.read(100)
-    assert card.access.client.id == 10 and card.total == 2 and card.next_id == 11
+    assert card.access.client.id == 10
+    assert card.total == 2
+    assert card.next_id == 11
     panel.selected = panel.selected.model_validate(detail(id=11, desc=descriptions[1]))
     assert (await service.read(100, 11)).access.client.id == 11
     async with database.connect() as connection:
@@ -176,10 +182,10 @@ def test_invalid_ambiguous_or_trial_source_is_rejected_without_including_input(d
 def test_bounded_source_read(tmp_path):
     path = tmp_path / "source.json"
     path.write_text(json.dumps({"format_version": 1, "server_code": "LAB", "offers": [offer()]}))
-    assert MarkerSource.read(path) == source(offer())
+    assert MarkerSource.read(path, directory=tmp_path) == source(offer())
     path.write_bytes(b" " * (importing.MAX_SOURCE_BYTES + 1))
     with pytest.raises(ValueError, match="size limit"):
-        MarkerSource.read(path)
+        MarkerSource.read(path, directory=tmp_path)
 
 
 async def test_exact_historical_aliases_are_imported_without_suffix_guessing(database):
@@ -191,5 +197,22 @@ async def test_exact_historical_aliases_are_imported_without_suffix_guessing(dat
         "Old-PLAN",
         "sample_PREVIOUS",
     }
+    ambiguous = {
+        "format_version": 1,
+        "server_code": "LAB",
+        "offers": [offer() | {"aliases": ["other"]}, offer("other")],
+    }
     with pytest.raises(ValidationError, match="ambiguous"):
-        source(offer() | {"aliases": ["other"]}, offer("other"))
+        MarkerSource.model_validate(ambiguous)
+
+
+def test_source_path_cannot_escape_trusted_directory(tmp_path):
+    trusted = tmp_path / "trusted"
+    trusted.mkdir()
+    outside = tmp_path / "outside.json"
+    outside.write_text("{}")
+    traversal = trusted / ".." / outside.name
+    with pytest.raises(ValueError, match="outside the trusted"):
+        MarkerSource.read(traversal, directory=trusted)
+    with pytest.raises(ValueError, match="outside the trusted"):
+        MarkerSource.read(trusted, directory=trusted)
