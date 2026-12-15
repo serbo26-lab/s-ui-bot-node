@@ -1,5 +1,6 @@
 """Read existing S-UI clients/groups through native routes; no mutation methods."""
 
+import asyncio
 from types import TracebackType
 
 import httpx
@@ -7,6 +8,13 @@ from pydantic import TypeAdapter, ValidationError
 
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.codec import envelope
+from sui_bot.integrations.panel.native.groups import (
+    GroupName,
+    IPConfiguration,
+    NativeGroupFacts,
+    NodeMembership,
+    project_group,
+)
 from sui_bot.integrations.panel.native.models import ClientID, NativeClient, NativeClientSummary
 from sui_bot.integrations.panel.native.settings import NativePanelSettings
 from sui_bot.integrations.panel.transport import PanelTransport
@@ -16,6 +24,8 @@ IDENTIFIER = TypeAdapter(ClientID)
 SUMMARIES = TypeAdapter(list[NativeClientSummary])
 CLIENTS = TypeAdapter(list[NativeClient])
 GROUPS = TypeAdapter(list[str])
+GROUP_NAME = TypeAdapter(GroupName)
+NODES = TypeAdapter(list[NodeMembership])
 
 
 def client_rows(value: object) -> object:
@@ -89,3 +99,27 @@ class NativePanelClient:
         if any(not value for value in values) or len(set(values)) != len(values):
             raise PanelError("protocol_error", status=200)
         return tuple(values)
+
+    async def group_facts(self, name: str) -> NativeGroupFacts:
+        name = GROUP_NAME.validate_python(name)
+        if name not in await self.group_names():
+            raise PanelError("group_unavailable", status=200)
+        observations = await asyncio.gather(
+            self._get("nodes", {}),
+            self._get("antiabuse/settings", {}),
+            return_exceptions=True,
+        )
+        for observation in observations:
+            if isinstance(observation, BaseException):
+                raise observation
+        node_data, ip_data = observations
+        if not isinstance(node_data, dict) or "nodes" not in node_data:
+            raise PanelError("protocol_error", status=200)
+        try:
+            nodes = NODES.validate_python(node_data["nodes"])
+            policy = IPConfiguration.model_validate(ip_data)
+        except ValidationError:
+            raise PanelError("protocol_error", status=200) from None
+        if len({node.id for node in nodes}) != len(nodes):
+            raise PanelError("node_identity_conflict", status=200)
+        return project_group(name, nodes, policy)

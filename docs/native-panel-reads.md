@@ -26,6 +26,7 @@ The adapter exposes only these native reads:
 | `clients()` | `GET /clients` | Immutable reduced native client projections |
 | `client(id)` | `GET /clients?id=…` | One exact full-card projection |
 | `group_names()` | `GET /antiabuse/groups` | Exact existing group names |
+| `group_facts(name)` | Existing group names, `GET /nodes`, `GET /antiabuse/settings` | Current configured node membership and displayed native group/default IP policy |
 
 HTTP 200 is not success by itself. The decoder requires the native
 `success/msg/obj` envelope. False success, missing facts, duplicate JSON members,
@@ -91,3 +92,34 @@ native group facts and URLs, compatible bot-side target representation,
 ordinary native write/recovery, fresh trial logic and unchanged-copy rehearsal.
 The old proposed adapter will be removed as its consumers move; it is not an
 alternative supported production integration.
+
+## Native group observations
+
+The next group-selection component uses the group's exact native name, assigned
+node IDs and native IP configuration. It introduces no opaque panel profile ID,
+panel enrollment or monotonic client/group revision. Configured node membership
+is independent of live node health and whether a node is enabled; zero nodes is
+a known local-only configuration. Missing/invalid membership is an error, not
+zero. The existing group override wins over the default, explicit zero means
+unlimited and disabled native enforcement is displayed as unlimited. The bot
+only presents these existing configuration facts; it does not enforce limits or
+replace per-client override logic.
+
+The selected observation has a canonical content fingerprint. It detects a
+changed observation, including reassignment to different nodes when the count
+is unchanged. It does not provide a native monotonic epoch, atomic cross-request
+snapshot, compare-and-write lock or historical ABA proof. Reconfirmation must
+read again and compare the actual reviewed facts without claiming those missing
+guarantees.
+
+Group membership and IP configuration are independent read requests. They run
+together with bounded transport, and both are awaited even if one fails. A
+failed request cannot leave an unowned background task or silently produce a
+publishable group with guessed defaults. Native response credentials and other
+bundle fields are discarded by the narrow projections.
+
+The focused group-fact and directly affected native-client set passed 87 cases;
+strict mypy passed the two changed source files and their Ruff checks passed.
+No native schema, worker, token scope, client metadata or enforcement behavior
+changed. Catalog form storage, runtime/configuration and actual Telegram
+selection still need the native replacement described above.

@@ -104,6 +104,7 @@ verified on each final head before the following bot PRs merged.
 | #72 | Atomic closure of never-requested orders | `290eae7` | `ddad991` | 2,198 | 95% |
 | #73 | Fenced cancellation, late money and paid obligations | `664bfe3` | `39ede66` | 2,241 | 95% |
 | #75 | Old proposed command adapter; architecture now stopped | `d5131d1` | `a50d0da` | 2,302 | 95% |
+| #77 | Native API reads and marker-based customer access | `193b1d3` | `a08f6f6` | 2,409 | 95% |
 
 The focused 19-case read suite passed after the final test-assertion clarification.
 The earlier combined read/order/recovery/evidence set passed 122 cases. Final
@@ -180,8 +181,10 @@ The native replacement candidate now reads existing clients, full cards and
 group names. Recognized manual access needs no history/enrollment; current
 owner is rechecked on exact detail reads. Its initial 145 native/marker/shared
 transport cases and 17 subsequent owner-read cases passed locally, with strict
-mypy on ten source files. Full latest-head CI/Sonar and live/runtime acceptance
-remain required. See [native-panel-reads.md](native-panel-reads.md).
+mypy on ten source files. PR #77 passed its final 2,409-case Linux suite at 95%
+coverage and both exact-head checks, with zero unresolved Sonar findings and an
+OK gate before merge. Live/runtime acceptance remains required. See
+[native-panel-reads.md](native-panel-reads.md).
 
 The reference panel main is `1104c59`, source-rechecked on 2026-12-15. Native
 client list/detail, edits, groups, IP and statistics already have API exposure.

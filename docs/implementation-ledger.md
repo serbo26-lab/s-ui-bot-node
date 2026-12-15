@@ -1880,3 +1880,18 @@ head; it is not duplicated locally. All examples are invented. The root runtime,
 catalog consumers and complete UI are not switched by this increment. Panel and
 production remain unchanged. Current verified progress stays at 60% pending
 complete native/runtime/commercial acceptance.
+
+## 2026-12-15: accepted native read boundary and group observations
+
+Bot PR #77 final head `193b1d3` passed the 2,409-case Linux Actions suite at 95%
+coverage, both required checks, zero unresolved Sonar findings and an OK gate.
+It merged as `a08f6f6`. No duplicate full local suite or deployment occurred.
+
+The next native group observation uses existing group, node and IP settings
+GET routes. It keeps exact group names, configured membership, explicit zero,
+default inheritance and disabled-enforcement presentation. A content hash
+compares observations without inventing a native epoch or cross-request atomic
+snapshot. Narrow projections discard unused sensitive bundle fields. Both
+parallel reads are awaited on failure. The initial focused 87 cases and changed
+mypy/Ruff checks passed. Catalog storage/runtime/UI replacement remains pending;
+no schema or behavior changes were made to the panel. Progress remains 60%.
