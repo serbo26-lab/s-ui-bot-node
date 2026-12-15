@@ -3,7 +3,6 @@
 import secrets
 from collections.abc import Callable
 from contextlib import suppress
-from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Protocol
 from uuid import uuid4
@@ -217,7 +216,15 @@ class TrialIssuance:
             refreshed = await store.refresh_reserved(connection, grant, target, selected_source)
             if refreshed is None or not await store.claim(connection, refreshed):
                 return None
-        return replace(refreshed, phase=Phase.STARTED)
+        return Grant(
+            id=refreshed.id,
+            telegram_id=refreshed.telegram_id,
+            phase=Phase.STARTED,
+            target=refreshed.target,
+            source=refreshed.source,
+            client_id=refreshed.client_id,
+            created_at=refreshed.created_at,
+        )
 
     async def reconcile(self, telegram_id: int) -> Grant:
         grant = await self.existing(telegram_id)
