@@ -7,7 +7,7 @@ import aiosqlite
 import pytest
 
 from sui_bot.storage.database import Database
-from sui_bot.storage.migrations import migrate
+from sui_bot.storage.migrations import MIGRATIONS, migrate
 from sui_bot.storage.wal import enable_wal
 
 
@@ -81,7 +81,9 @@ async def test_many_initializers_converge_without_duplicate_versions(tmp_path):
     await asyncio.gather(*(migrate(database) for _ in range(10)))
     async with (
         database.connect() as connection,
-        connection.execute("SELECT version FROM schema_migrations ORDER BY version") as cursor,
+        connection.execute(
+            "SELECT version,checksum FROM schema_migrations ORDER BY version"
+        ) as cursor,
     ):
-        versions = [row[0] for row in await cursor.fetchall()]
-    assert versions == list(range(1, 35))
+        versions = [tuple(row) for row in await cursor.fetchall()]
+    assert versions == [(item.version, item.checksum) for item in MIGRATIONS]

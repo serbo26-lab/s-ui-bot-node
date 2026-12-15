@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from sui_bot.content.models import Entity, RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.storage.database import Database
-from sui_bot.storage.migrations import CONTENT_SCHEMA, migrate
+from sui_bot.storage.migrations import CONTENT_SCHEMA, MIGRATIONS, migrate
 from sui_bot.storage.timestamps import from_timestamp, to_timestamp
 from sui_bot.users.models import TelegramIdentity
 from sui_bot.users.repository import CustomerRepository
@@ -155,10 +155,10 @@ async def test_upgrade_v1_preserves_formatted_empty_and_deleted_content(tmp_path
     assert (await directory.directory()).total == 0
     async with (
         database.connect() as connection,
-        connection.execute("SELECT version FROM schema_migrations ORDER BY version") as c,
+        connection.execute("SELECT version,checksum FROM schema_migrations ORDER BY version") as c,
     ):
-        versions = [row[0] for row in await c.fetchall()]
-    assert versions == list(range(1, 35))
+        versions = [tuple(row) for row in await c.fetchall()]
+    assert versions == [(item.version, item.checksum) for item in MIGRATIONS]
 
 
 @pytest.mark.parametrize("invalid_history", ["gap", "future"])
