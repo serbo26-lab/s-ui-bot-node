@@ -31,7 +31,9 @@ PUBLIC_REFERENCES = frozenset(
         "docs.platega.com",
     }
 )
-SYNTHETIC_IDENTIFIERS = frozenset({"123456789", "987654321"})
+# Fixed invented identifiers and the exact 2**53 + 1 JSON precision fixture.
+# This permits no numeric range and no additional operational identity.
+SYNTHETIC_NUMERIC_VALUES = frozenset({"123456789", "987654321", str(2**53 + 1)})
 IPV4 = re.compile(r"(?<![\w.])(?:\d{1,3}\.){3}\d{1,3}(?![\w.])")
 IPV6 = re.compile(r"(?<![\w:])[0-9a-fA-F]*:[0-9a-fA-F:]+(?![\w:])")
 HOST = re.compile(
@@ -110,7 +112,7 @@ def line_findings(line: str) -> list[str]:
         ),
         "non-example URL host": non_example_url(line),
         "non-fixture long numeric identifier": any(
-            match.group() not in SYNTHETIC_IDENTIFIERS and set(match.group()) != {"0"}
+            match.group() not in SYNTHETIC_NUMERIC_VALUES and set(match.group()) != {"0"}
             for match in LONG_ID.finditer(line)
         ),
     }

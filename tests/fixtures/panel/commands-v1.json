@@ -1,0 +1,263 @@
+{
+  "native_contract": "1",
+  "native_revision": "2f3ec3cbf0a1c1236a4de67d7729c465315c86e1",
+  "vectors": [
+    {
+      "name": "unlimited",
+      "input": {
+        "command": {
+          "contract_version": "1",
+          "panel_id": "panel-example",
+          "operation_id": "operation-example",
+          "order_ref": "order-example",
+          "customer_ref": "customer-example",
+          "subscription_id": "subscription-example",
+          "access_profile_id": "profile-example",
+          "kind": "renew",
+          "renew": {
+            "days": 30,
+            "quota_bytes": null,
+            "auto_reset": false,
+            "reset_days": null,
+            "traffic_action": "unlimited"
+          }
+        },
+        "execution": {
+          "attempt_id": "attempt-example",
+          "expected_revision": 7,
+          "profile_revision": 4
+        }
+      },
+      "native": {
+        "command_bytes": "{\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"renew\",\"operation_id\":\"operation-example\",\"order_ref\":\"order-example\",\"panel_id\":\"panel-example\",\"renew\":{\"auto_reset\":false,\"days\":30,\"quota_bytes\":null,\"reset_days\":null,\"traffic_action\":\"unlimited\"},\"subscription_id\":\"subscription-example\"}",
+        "command_hash": "c2515eedfa504129b09abff8384e69876c4a4b6e3350ca2fe22308c0e5ff2462",
+        "request_bytes": "{\"command\":{\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"renew\",\"operation_id\":\"operation-example\",\"order_ref\":\"order-example\",\"panel_id\":\"panel-example\",\"renew\":{\"auto_reset\":false,\"days\":30,\"quota_bytes\":null,\"reset_days\":null,\"traffic_action\":\"unlimited\"},\"subscription_id\":\"subscription-example\"},\"execution\":{\"attempt_id\":\"attempt-example\",\"expected_revision\":7,\"profile_revision\":4}}",
+        "request_hash": "f57fa7abe43ee5596bff4e8edff344da7a87f5b010bbbee46c3afc8e2e2ae123"
+      }
+    },
+    {
+      "name": "exact-large-quota",
+      "input": {
+        "command": {
+          "contract_version": "1",
+          "panel_id": "panel-example",
+          "operation_id": "operation-example",
+          "order_ref": "order-example",
+          "customer_ref": "customer-example",
+          "subscription_id": "subscription-example",
+          "access_profile_id": "profile-example",
+          "kind": "renew",
+          "renew": {
+            "days": 30,
+            "quota_bytes": 9007199254740993,
+            "auto_reset": false,
+            "reset_days": null,
+            "traffic_action": "add_quota"
+          }
+        },
+        "execution": {
+          "attempt_id": "attempt-example",
+          "expected_revision": 7,
+          "profile_revision": 4
+        }
+      },
+      "native": {
+        "command_bytes": "{\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"renew\",\"operation_id\":\"operation-example\",\"order_ref\":\"order-example\",\"panel_id\":\"panel-example\",\"renew\":{\"auto_reset\":false,\"days\":30,\"quota_bytes\":9007199254740993,\"reset_days\":null,\"traffic_action\":\"add_quota\"},\"subscription_id\":\"subscription-example\"}",
+        "command_hash": "480b8daa95c05bc4f69961649e5c6801406a26125695dcdc83c232db456b235e",
+        "request_bytes": "{\"command\":{\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"renew\",\"operation_id\":\"operation-example\",\"order_ref\":\"order-example\",\"panel_id\":\"panel-example\",\"renew\":{\"auto_reset\":false,\"days\":30,\"quota_bytes\":9007199254740993,\"reset_days\":null,\"traffic_action\":\"add_quota\"},\"subscription_id\":\"subscription-example\"},\"execution\":{\"attempt_id\":\"attempt-example\",\"expected_revision\":7,\"profile_revision\":4}}",
+        "request_hash": "e70643cc9dcac76ec74c09635a5548d353ebf0cfe92a63546fb9a67b1ae91c29"
+      }
+    },
+    {
+      "name": "restart-cycle",
+      "input": {
+        "command": {
+          "contract_version": "1",
+          "panel_id": "panel-example",
+          "operation_id": "operation-example",
+          "order_ref": "order-example",
+          "customer_ref": "customer-example",
+          "subscription_id": "subscription-example",
+          "access_profile_id": "profile-example",
+          "kind": "renew",
+          "renew": {
+            "days": 30,
+            "quota_bytes": 9007199254740993,
+            "auto_reset": true,
+            "reset_days": 30,
+            "traffic_action": "restart_cycle"
+          }
+        },
+        "execution": {
+          "attempt_id": "attempt-example",
+          "expected_revision": 7,
+          "profile_revision": 4
+        }
+      },
+      "native": {
+        "command_bytes": "{\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"renew\",\"operation_id\":\"operation-example\",\"order_ref\":\"order-example\",\"panel_id\":\"panel-example\",\"renew\":{\"auto_reset\":true,\"days\":30,\"quota_bytes\":9007199254740993,\"reset_days\":30,\"traffic_action\":\"restart_cycle\"},\"subscription_id\":\"subscription-example\"}",
+        "command_hash": "92e88e851af495c24b040dad72aaec003a79edf5cc27a5e5dc3fa195dde3b783",
+        "request_bytes": "{\"command\":{\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"renew\",\"operation_id\":\"operation-example\",\"order_ref\":\"order-example\",\"panel_id\":\"panel-example\",\"renew\":{\"auto_reset\":true,\"days\":30,\"quota_bytes\":9007199254740993,\"reset_days\":30,\"traffic_action\":\"restart_cycle\"},\"subscription_id\":\"subscription-example\"},\"execution\":{\"attempt_id\":\"attempt-example\",\"expected_revision\":7,\"profile_revision\":4}}",
+        "request_hash": "d483187151d15318efbbad07f8dddfc7da77c04b4e7b940ca4bf3c76999d2ab2"
+      }
+    },
+    {
+      "name": "reviewed-retry",
+      "input": {
+        "command": {
+          "contract_version": "1",
+          "panel_id": "panel-example",
+          "operation_id": "operation-example",
+          "order_ref": "order-example",
+          "customer_ref": "customer-example",
+          "subscription_id": "subscription-example",
+          "access_profile_id": "profile-example",
+          "kind": "renew",
+          "renew": {
+            "days": 30,
+            "quota_bytes": 9007199254740993,
+            "auto_reset": true,
+            "reset_days": 30,
+            "traffic_action": "restart_cycle"
+          }
+        },
+        "execution": {
+          "attempt_id": "reviewed-attempt",
+          "expected_revision": 9,
+          "profile_revision": 4,
+          "previous_attempt_id": "attempt-example"
+        }
+      },
+      "native": {
+        "command_bytes": "{\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"renew\",\"operation_id\":\"operation-example\",\"order_ref\":\"order-example\",\"panel_id\":\"panel-example\",\"renew\":{\"auto_reset\":true,\"days\":30,\"quota_bytes\":9007199254740993,\"reset_days\":30,\"traffic_action\":\"restart_cycle\"},\"subscription_id\":\"subscription-example\"}",
+        "command_hash": "92e88e851af495c24b040dad72aaec003a79edf5cc27a5e5dc3fa195dde3b783",
+        "request_bytes": "{\"command\":{\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"renew\",\"operation_id\":\"operation-example\",\"order_ref\":\"order-example\",\"panel_id\":\"panel-example\",\"renew\":{\"auto_reset\":true,\"days\":30,\"quota_bytes\":9007199254740993,\"reset_days\":30,\"traffic_action\":\"restart_cycle\"},\"subscription_id\":\"subscription-example\"},\"execution\":{\"attempt_id\":\"reviewed-attempt\",\"expected_revision\":9,\"previous_attempt_id\":\"attempt-example\",\"profile_revision\":4}}",
+        "request_hash": "85bfe4e1fba2ae50cb98f177b1d59b2e6d656ffd54ddfd594635ff36f59b911f"
+      }
+    },
+    {
+      "name": "control-True-None-False",
+      "input": {
+        "command": {
+          "contract_version": "1",
+          "panel_id": "panel-example",
+          "operation_id": "operation-example",
+          "customer_ref": "customer-example",
+          "subscription_id": "subscription-example",
+          "access_profile_id": "profile-example",
+          "kind": "access_control",
+          "access_control": {
+            "blocked": true,
+            "blocked_until": null,
+            "reason": "antiabuse",
+            "restore_enabled": false
+          }
+        },
+        "execution": {
+          "attempt_id": "attempt-example",
+          "expected_revision": 7,
+          "profile_revision": null
+        }
+      },
+      "native": {
+        "command_bytes": "{\"access_control\":{\"blocked\":true,\"blocked_until\":null,\"reason\":\"antiabuse\",\"restore_enabled\":false},\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"access_control\",\"operation_id\":\"operation-example\",\"panel_id\":\"panel-example\",\"subscription_id\":\"subscription-example\"}",
+        "command_hash": "f5993e7c181d82529b1647d181395b6c48b172cdf7dc5c81338cf7b6c94f3746",
+        "request_bytes": "{\"command\":{\"access_control\":{\"blocked\":true,\"blocked_until\":null,\"reason\":\"antiabuse\",\"restore_enabled\":false},\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"access_control\",\"operation_id\":\"operation-example\",\"panel_id\":\"panel-example\",\"subscription_id\":\"subscription-example\"},\"execution\":{\"attempt_id\":\"attempt-example\",\"expected_revision\":7,\"profile_revision\":null}}",
+        "request_hash": "53541df19b692ec5671c5cb15542455fe5bcb8bde4333e3afc10d645e202ff85"
+      }
+    },
+    {
+      "name": "control-True-987654321-False",
+      "input": {
+        "command": {
+          "contract_version": "1",
+          "panel_id": "panel-example",
+          "operation_id": "operation-example",
+          "customer_ref": "customer-example",
+          "subscription_id": "subscription-example",
+          "access_profile_id": "profile-example",
+          "kind": "access_control",
+          "access_control": {
+            "blocked": true,
+            "blocked_until": 987654321,
+            "reason": "antiabuse",
+            "restore_enabled": false
+          }
+        },
+        "execution": {
+          "attempt_id": "attempt-example",
+          "expected_revision": 7,
+          "profile_revision": null
+        }
+      },
+      "native": {
+        "command_bytes": "{\"access_control\":{\"blocked\":true,\"blocked_until\":987654321,\"reason\":\"antiabuse\",\"restore_enabled\":false},\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"access_control\",\"operation_id\":\"operation-example\",\"panel_id\":\"panel-example\",\"subscription_id\":\"subscription-example\"}",
+        "command_hash": "2d93a6e74556b13ff3e529624f1e16e58865e92feb7a971bd10c3210f053dfcb",
+        "request_bytes": "{\"command\":{\"access_control\":{\"blocked\":true,\"blocked_until\":987654321,\"reason\":\"antiabuse\",\"restore_enabled\":false},\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"access_control\",\"operation_id\":\"operation-example\",\"panel_id\":\"panel-example\",\"subscription_id\":\"subscription-example\"},\"execution\":{\"attempt_id\":\"attempt-example\",\"expected_revision\":7,\"profile_revision\":null}}",
+        "request_hash": "4a743f3cb4852010965ad5c6081ed39b6d98c06a383ff727b5d274c54f94afed"
+      }
+    },
+    {
+      "name": "control-False-None-False",
+      "input": {
+        "command": {
+          "contract_version": "1",
+          "panel_id": "panel-example",
+          "operation_id": "operation-example",
+          "customer_ref": "customer-example",
+          "subscription_id": "subscription-example",
+          "access_profile_id": "profile-example",
+          "kind": "access_control",
+          "access_control": {
+            "blocked": false,
+            "blocked_until": null,
+            "reason": "",
+            "restore_enabled": false
+          }
+        },
+        "execution": {
+          "attempt_id": "attempt-example",
+          "expected_revision": 7,
+          "profile_revision": null
+        }
+      },
+      "native": {
+        "command_bytes": "{\"access_control\":{\"blocked\":false,\"blocked_until\":null,\"reason\":\"\",\"restore_enabled\":false},\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"access_control\",\"operation_id\":\"operation-example\",\"panel_id\":\"panel-example\",\"subscription_id\":\"subscription-example\"}",
+        "command_hash": "1d83905c9c18908e9a4234ccfaff1bb275b7ee2231037b76c4b702c4960aaf2c",
+        "request_bytes": "{\"command\":{\"access_control\":{\"blocked\":false,\"blocked_until\":null,\"reason\":\"\",\"restore_enabled\":false},\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"access_control\",\"operation_id\":\"operation-example\",\"panel_id\":\"panel-example\",\"subscription_id\":\"subscription-example\"},\"execution\":{\"attempt_id\":\"attempt-example\",\"expected_revision\":7,\"profile_revision\":null}}",
+        "request_hash": "ac00d9d450955024c9d8123e8f0aa0745ded706cdfb69a0f65da801e8ddf17e4"
+      }
+    },
+    {
+      "name": "control-False-None-True",
+      "input": {
+        "command": {
+          "contract_version": "1",
+          "panel_id": "panel-example",
+          "operation_id": "operation-example",
+          "customer_ref": "customer-example",
+          "subscription_id": "subscription-example",
+          "access_profile_id": "profile-example",
+          "kind": "access_control",
+          "access_control": {
+            "blocked": false,
+            "blocked_until": null,
+            "reason": "",
+            "restore_enabled": true
+          }
+        },
+        "execution": {
+          "attempt_id": "attempt-example",
+          "expected_revision": 7,
+          "profile_revision": null
+        }
+      },
+      "native": {
+        "command_bytes": "{\"access_control\":{\"blocked\":false,\"blocked_until\":null,\"reason\":\"\",\"restore_enabled\":true},\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"access_control\",\"operation_id\":\"operation-example\",\"panel_id\":\"panel-example\",\"subscription_id\":\"subscription-example\"}",
+        "command_hash": "488bf05939659bcd7f05bfa0d7fc4ec0bef0a746e1ba52e32ef4f40b37f5223e",
+        "request_bytes": "{\"command\":{\"access_control\":{\"blocked\":false,\"blocked_until\":null,\"reason\":\"\",\"restore_enabled\":true},\"access_profile_id\":\"profile-example\",\"contract_version\":\"1\",\"customer_ref\":\"customer-example\",\"kind\":\"access_control\",\"operation_id\":\"operation-example\",\"panel_id\":\"panel-example\",\"subscription_id\":\"subscription-example\"},\"execution\":{\"attempt_id\":\"attempt-example\",\"expected_revision\":7,\"profile_revision\":null}}",
+        "request_hash": "c482c3424a2bd8c5c8abc4e9b02bb8a8cbe3eaed28323d6ff5ab995cc1dbcc4f"
+      }
+    }
+  ]
+}

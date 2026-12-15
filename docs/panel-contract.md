@@ -1,6 +1,7 @@
 # Panel integration contract
 
-Status: proposed v1, not implemented in the panel. Existing API evidence is
+Status: proposed v1, with source implementations in open panel PRs #42–#45.
+Installed integration API acceptance remains pending. Legacy API evidence is
 pinned to S-UI Node commit `5aceb1610d0f6bca046bdb979c07fdcb5b5ff604`.
 Refresh that baseline before implementing a panel PR.
 
@@ -8,7 +9,8 @@ The reference was refreshed on 2026-12-13 to `1104c59`. Its intervening change
 updates documentation only; the inspected API code remains source-identical to
 the pinned evidence above. The bot
 read adapter is built against the proposed fixtures in
-`tests/fixtures/panel/v1.json`; it is not connected to the existing test panel.
+`tests/fixtures/panel/v1.json`. The command adapter adds native coordinator
+vectors in `tests/fixtures/panel/commands-v1.json`. Neither is connected to the existing test panel.
 It does not use administrator tokens or legacy client endpoints.
 
 Panel [PR #41](https://github.com/serbo26-lab/s-ui-node/pull/41) contains a
@@ -50,8 +52,9 @@ error code describe failures; human-readable error messages are not parsed.
 | `GET /access-profiles/{id}` | Fresh selected group projection for selection/publication checks |
 | `GET /customers/{customer_ref}/subscriptions` | Owner-filtered cursor pagination |
 | `GET /subscriptions/{id}` | Revision, access state, totals, reset state and URLs |
-| `POST /operations` | Atomic, idempotent entitlement command |
-| `GET /operations/{operation_id}` | Durable outcome after timeout or restart |
+| `POST /commands` | Atomic, idempotent entitlement command with a separate execution attempt |
+| `GET /commands/{operation_id}` | Owner-scoped durable outcome; optional historical attempt |
+| `GET /subscriptions/{id}/entitlement-context` | Fresh owner, native revision, profile revision and access-review state |
 
 `customer_ref` is a stable bot-owned customer ID. A controlled import can bind
 legacy clients after confirming TGID ownership; a displayed description is not
@@ -59,14 +62,21 @@ long-term authorization. Binding namespace and ownership are enforced server-sid
 
 ## Entitlement commands
 
-Each command includes `operation_id`, `customer_ref`, `kind`, an immutable
-external order reference and typed arguments. Use the same `operation_id` for
-every retry. The server stores its canonical request hash and committed result
-in the same transaction as the client change. Identical replay returns that
-result. Reusing the ID with different arguments returns `operation_conflict`.
+The immutable `command` contains the installation, operation, customer,
+subscription and profile references, kind and typed arguments. Renew requires an
+immutable order reference; access control has none. The separate `execution`
+contains its attempt identity and current native/profile fences. Use the same
+business identity and conditions for recovery. An exact attempt replays its
+stored decision. A new reviewed attempt can follow only a known rejection,
+references that rejection, and preserves the business hash. Different conditions
+under the same operation or order conflict. The attempt hash also covers its
+execution arguments. See [panel commands](panel-commands.md).
 
-Supported kinds are `provision`, `convert_trial`, `renew`, `change_plan` and
-`revoke_payment_effect`. Profile migration is a separate administrative command.
+The source candidate supports only `renew` and `access_control`, with explicit
+per-credential grants. Existing and rotated credentials are read-only by default.
+Required future kinds are `provision`, `convert_trial`, `change_plan` and
+`revoke_payment_effect`; none is advertised by the current candidate.
+Profile migration is a separate administrative command.
 Provisioning generates all necessary credentials in the panel, including
 local-only profiles. Existing clients retain their technical identity and URLs.
 
@@ -84,13 +94,18 @@ manual review and must not remove rights bought by another payment.
 
 ## Operation result
 
-The result separates `committed` from technical propagation:
+The current result separates the business aggregate, immutable selected attempt
+and effect from current propagation:
 
-- `operation_state`: `pending`, `committed`, `rejected`;
-- `access_state`: `pending`, `applied`, `degraded`;
-- `subscription_id`, `revision`, `applied_at` and safe subscription projection;
-- stable error code and retryability when rejected;
-- correlated reconciliation target when access is not fully propagated.
+- `operation_state`: `committed` or `rejected`;
+- selected `attempt`: identity, request hash, sequence, decision and revisions;
+- immutable `effect`: before/after desired access and commit timestamp;
+- current `propagation`: local/remote delivery, observed revision and bounded code;
+- business hash and exact installation, owner, operation, order and subscription references.
+
+A historical rejected attempt can belong to an aggregate that later committed.
+A pending physical delivery does not undo a committed purchased period. Unknown
+transport outcome requires the saved operation/attempt lookup, not a new order.
 
 Panel workers reuse native reconciliation. The bot reads this status; it does
 not inspect every node or reconstruct server configuration.
@@ -208,6 +223,14 @@ entitlement revision. Head `bc2fbd5` passed all nine CI checks and Sonar with ze
 unresolved findings and an OK gate. The PR remains open; neither it nor its
 dependencies have been installed by this work. Owner projections, atomic
 commands and installed API conformance remain separate acceptance requirements.
+
+Subsequent source candidates add the owner projections and command boundary:
+PR #44 head `549d103` and PR #45 head `2f3ec3c` passed their own nine native CI
+checks, an OK Sonar gate and zero unresolved findings. Both remain open and
+undeployed. PR #45 also verifies the real local core and native reset jobs;
+existing bulk edits/resets use explicit UPDATE so identity guards do not reject
+legitimate updates or permit replacement. This is source-level evidence, not
+installed-panel or commercial acceptance.
 
 Source evidence is at `database/model/model.go`, `database/model/nodes.go`,
 `database/node_access.go`, `antiabuse/model/model.go`,

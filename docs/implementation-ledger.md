@@ -1787,3 +1787,28 @@ were unchanged. The original bundle and unpublished exact-ref plan were
 verified. There was no force push, protection change or support message. Refresh
 the frozen refs before any approved publication. Progress remains 64% until
 complete commercial, installed-panel, UI and migration acceptance.
+
+## 2026-12-15: native command boundary and bot protocol adapter
+
+Panel PR #44 final head `549d103` adds owner-filtered subscription reads, stable
+native client revisions and explicit URL projection. PR #45 final head `2f3ec3c`
+adds per-credential commands, immutable business/attempt decisions and committed
+effects, durable postcommit work, restriction review, owner-scoped recovery and
+native backup integrity. Each passed all nine exact-head checks and Sonar with
+zero findings and an OK gate. Both remain open, unmerged and undeployed.
+
+Actual native reset tests found the slice-upsert conflict with binding guards.
+Bulk edit and periodic reset now update existing identities explicitly; missing
+rows cannot trigger insertion, partial batches roll back, and direct REPLACE
+remains rejected. Local-core delivery, periodic/global resets, unknown access
+values, complete remote credential evidence, concurrent renewals, lost replies
+and postcommit failure recovery passed in the final native suite.
+
+The bot protocol candidate separates immutable business terms from execution
+attempts, preserves native canonical bytes and exact integers, performs one-send
+command requests, and verifies owner/order/attempt/hash correlation. Eight
+invented vectors matched the actual Go coordinator byte for byte. The initial
+110 composed local command/read cases passed; final full CI/Sonar remain required.
+No migration, runtime change, real payment or panel command was enabled.
+Durable application and complete commercial acceptance remain pending, so
+overall verified progress stays at 64%. See [panel commands](panel-commands.md).
