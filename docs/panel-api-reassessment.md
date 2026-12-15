@@ -8,8 +8,8 @@ depends on that proposal and must not proceed to acceptance or deployment.
 Passing code checks do not establish compliance with this requirement.
 
 This review changes no panel source, PR state, database or running service.
-It does not claim that migration has been rehearsed. No tests were started for
-this architecture review. Source findings and future acceptance are separated.
+It does not claim that migration has been rehearsed. No new tests were started
+in this documentation-only step. Source findings and future acceptance are separated.
 
 ## Required boundary
 
