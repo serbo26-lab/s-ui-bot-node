@@ -1978,3 +1978,23 @@ was run; latest-head Actions/Sonar will provide full regression. Native IP/URL,
 commercial actions, new trials and live acceptance remain separate work. The
 read-only slice does not claim complete subscription workflow acceptance.
 No deployment occurred. Verified overall progress remains 60%.
+
+## 2026-12-15: native integration disposition and acceptance accounting
+
+The revised goal retires weighted progress percentages in favor of the fixed
+function register and complete live-scenario acceptance. Existing foundation
+work is reused; green component checks alone do not complete a function.
+
+Panel main `1104c59` and each rejected PR head were rechecked. Panel PRs #41–#45
+and dependent bot PR #76 were closed without merge, with explicit explanations
+and links to native read replacements and the current contract. No formal new
+panel PR is created: the currently identified operations already have native
+API exposure. Future demonstrated gaps require minimal existing-service API
+wrappers. No panel code/schema, native behavior or running service changed.
+Architecture-only review and PR disposition ran no tests.
+
+Bot PR #79 final head `69102e9` passed 2,517 Linux CI cases at 95% coverage,
+both required checks and an OK Sonar gate with zero unresolved findings before
+merge `13cffa3`. It remains undeployed. The next acceptance is unchanged-panel
+migration and real marker-based access reads, not continuation of the rejected
+storage/command architecture. The function register records remaining work.

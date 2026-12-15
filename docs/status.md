@@ -1,41 +1,38 @@
 # Implementation status
 
-Updated: 2026-12-15. Overall verified progress: **60%**. The project remains in
-development and is not ready to replace the legacy production service.
+Updated: 2026-12-15. The project remains in development and is not ready to
+replace the legacy production service. The weighted progress percentage is
+withdrawn; it did not describe completed customer functions.
 
-Architecture correction: the storage-backed panel proposal in PRs #41–#45
-conflicts with the unchanged-database migration requirement. Those proposals
-and dependent bot PR #76 are stopped for reassessment; they are not an accepted
-integration target. See [the review](panel-api-reassessment.md) and
-[current contract](panel-contract.md). No panel merge, deployment or production
-change occurred. Architecture-only work starts no tests.
+The authoritative function states are in [the acceptance register](acceptance.md).
+The current counts are 9 functions verified on the stand, 3 connected, 5 with
+implementation and 15 not started. Each row states its actual boundary. Code
+and green checks alone do not count as complete user acceptance.
 
-This document describes the current state. Earlier revision-specific notes and
-validation evidence are preserved in the [implementation ledger](implementation-ledger.md).
-An old pending statement in that ledger does not override the status here.
+## Current stage
 
-## Acceptance accounting
+Finish the panel PR disposition before the unchanged-database rehearsal. Panel
+PRs #41–#45 and dependent bot draft #76 are rejected as integration targets.
+Existing native API operations must be used first. No additional panel method is
+justified merely to replace an obsolete PR. A demonstrated missing exposure may
+receive a minimal wrapper around existing native logic, without schema or
+behavior changes. Panel merge/deployment remain prohibited for this work.
 
-Progress is measured against the original weighted deliverables. Component tests
-and merged code do not count as complete commercial or runtime acceptance.
+The current bot main includes native reads, marker recognition, catalog/runtime
+replacement and the read-only subscription-card component from PRs #77–#79.
+PR #79 final head `69102e9` passed 2,517 Linux CI cases at 95% coverage and both
+required checks, with zero unresolved Sonar findings and an OK gate; it merged
+as `13cffa3`. It has not been deployed. Native paid application, new trials,
+complete commercial UI and actual-copy migration are not accepted yet.
 
-| Deliverable | Weight | Verified | Remaining acceptance |
-| --- | ---: | ---: | --- |
-| Architecture and migration constraints | 10% | 8% | Replace the incompatible integration assumptions and prove unchanged-panel migration |
-| Versioned panel contract and gap register | 10% | 7% | Native adapter, marker-based ownership and installed API conformance |
-| Modular foundation, SQL content and validated configuration | 10% | 10% | Preserve existing SQL edits, empty content and tombstones |
-| CI, coverage and Sonar quality gate | 10% | 10% | Exact-head checks remain mandatory for every PR |
-| Live Telegram prototype | 15% | 13% | Mobile and remaining client/display variants |
-| Customer, catalog and subscription scenarios | 10% | 3% | Publication UI, purchase/renewal/change/trial and complete subscription flows |
-| Payment, entitlement and referral scenarios | 15% | 0% | Complete durable financial lifecycle and scoped panel application |
-| Support, content and administration | 10% | 9% | Remaining customer/payment administration, bans, direct messages, broadcasts and broader acceptance |
-| Migration rehearsal and complete test-host acceptance | 10% | 0% | Rehearsed import, reconciliation, recovery and operational cutover evidence |
-| **Total** | **100%** | **60%** | **40 percentage points remain** |
-
-The four-point correction withdraws two previously credited architecture points
-and two contract points because their integration assumptions did not satisfy
-the required end state. Shared foundation, CI and live prototype evidence remain
-valid. Earlier percentages in the ledger are historical, not current progress.
+[The panel reassessment](panel-api-reassessment.md) and
+[current contract](panel-contract.md) define the corrected boundary.
+Earlier revision-specific results remain in the
+[implementation ledger](implementation-ledger.md). Historical percentages in
+that ledger are withdrawn accounting, not current progress or authorization.
+The [final PR disposition](panel-pr-disposition.md) records the verified closed,
+unmerged state of the rejected proposals. No replacement panel API is currently
+justified for their identified operations. Native scenario acceptance is next.
 
 ## Verified runtime
 

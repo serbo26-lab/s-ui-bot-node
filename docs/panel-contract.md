@@ -1,14 +1,16 @@
 # Panel integration boundary
 
-Status: compatibility correction, 2026-12-15. The native API inventory has been
-reviewed in source. The replacement adapter and actual-copy migration are not
-implemented or accepted.
+Status: native integration, 2026-12-15. The native API inventory and read adapter
+are implemented in bot main. Installed conformance, actual-copy migration and
+complete native application remain required; source/CI evidence does not replace
+those scenario checks.
 
 The earlier storage-backed proposal is rejected as the integration baseline.
 See the [PR-by-PR reassessment](panel-api-reassessment.md) and its explicit
 guarantee limits. The [old contract](history/panel-contract-rejected-proposal.md)
-is retained as historical design evidence only. Panel PRs #41–#45 are unmerged
-and undeployed; bot PR #76 is stopped because it depends on that design.
+is retained as historical design evidence only. Panel PRs #41–#45 and dependent
+bot PR #76 are closed without merge or deployment. Their
+[final disposition](panel-pr-disposition.md) identifies the native replacements.
 
 ## Native database and responsibility
 

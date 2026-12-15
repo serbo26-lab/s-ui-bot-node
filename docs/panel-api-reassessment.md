@@ -1,13 +1,14 @@
 # Panel API compatibility reassessment
 
-Date: 2026-12-15. Status: old integration stopped; native replacement in progress.
+Date: 2026-12-15. Status: rejected PR stack closed; native scenario acceptance in progress.
 
 The previous integration proposal does not satisfy the migration requirement.
-Panel PRs #41–#45 must not be merged as the integration baseline. Bot PR #76
-depends on that proposal and must not proceed to acceptance or deployment.
+Panel PRs #41–#45 and dependent bot PR #76 are now closed without merge.
+They must not be used as the integration baseline. The
+[final disposition](panel-pr-disposition.md) records each closure and replacement.
 Passing code checks do not establish compliance with this requirement.
 
-This review changes no panel source, PR state, database or running service.
+The initial source review changed no panel source, PR state, database or running service.
 It does not claim that migration has been rehearsed. The initial documentation-only
 review started no tests. The subsequent native read implementation and its
 focused verification are documented in [native-panel-reads.md](native-panel-reads.md).

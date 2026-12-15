@@ -36,9 +36,19 @@
   Never waive analysis findings by excluding application code or weakening tests.
 - Write technical documentation in English. Update architecture, contracts,
   operation instructions and the implementation ledger with relevant changes.
-- Do not use sub-agents for this goal. Report progress percentages based on
-  completed acceptance items in docs/status.md.
+- Do not use sub-agents for this goal. Work toward one nearest complete user
+  scenario, reusing existing components. Do not build future subsystems first.
+- Track the fixed function list in docs/acceptance.md using Not started, Code
+  implemented, Connected and Verified on the stand. Do not reuse weighted
+  percentages or count green CI alone as a completed user function. Verification
+  requires actual Telegram and test-panel API behavior, relevant errors,
+  repeated actions and restart recovery.
 - For implementation changes, run only the changed module and directly affected
   cases locally. Use existing GitHub Actions for the full latest-PR-head suite;
   do not duplicate a full suite already confirmed by CI. Diagnose failed checks
   with bounded output. Architecture-only work starts no tests.
+- While Actions checks a head, take one independent agreed function on a
+  separate branch. If it depends on that head, inspect its requirements and
+  prepare implementation steps without code edits. Check CI at a natural pause;
+  do not idle-poll every few seconds. Keep later changes separate when returning
+  to a failed check.
