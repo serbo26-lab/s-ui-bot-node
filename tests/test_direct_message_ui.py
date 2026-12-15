@@ -298,7 +298,7 @@ async def test_worker_starts_explicitly_retains_failures_and_stops_cleanly():
             completed.set()
         await sleep(0.001)
 
-    with patch("sui_bot.telegram.direct_messages.worker.asyncio.sleep", pause):
+    with patch("sui_bot.jobs.periodic.asyncio.sleep", pause):
         await worker.start()
         with pytest.raises(RuntimeError, match="already running"):
             await worker.start()

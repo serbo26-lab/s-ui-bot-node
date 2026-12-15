@@ -39,6 +39,7 @@ class Grant:
     source: str = field(repr=False)
     client_id: int | None
     created_at: int
+    sequence: int
 
 
 def has_owner(desc: str, telegram_id: int) -> bool:

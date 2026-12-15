@@ -41,6 +41,8 @@ restart, and merged in PR #84 at `3b1a7f5`. F22 remains Connected until complete
 Active acceptance. The new-trial candidate supplies a real grant-backed reader,
 explicit first issuance and read-only uncertain recovery. Full trial lifecycle
 and live acceptance remain outstanding; see [new trials](new-trials.md).
+Its follow-on candidate adds bot-only completion/repeat history in migration
+39; it has not yet been deployed or accepted as a complete live trial lifecycle.
 
 [The panel reassessment](panel-api-reassessment.md) and
 [current contract](panel-contract.md) define the corrected boundary.
@@ -53,8 +55,13 @@ justified for their identified operations. Native scenario acceptance continues.
 
 ## Verified runtime
 
-The dedicated test runtime is PR #84 code revision `93668c9`, schema 37, using
-an isolated bot database/configuration. PR #82's original schema-36 database and
+The dedicated test runtime is PR #85 code revision `beb6593`, schema 38, using
+an isolated clone of the previous profile. Its previous schema-37 database and
+configuration remain unchanged. Candidate code passed 2,680 full Linux CI cases
+at 95% coverage and both required checks with Sonar zero unresolved findings/gate OK.
+Partial actual Active/profile-return/unavailable-trial acceptance is recorded
+in [new trials](new-trials.md#checked-candidate-and-partial-stand-evidence).
+PR #82's original schema-36 database and
 configuration remain intact for its pending panel conformance rehearsal.
 Earlier FAQ, support,
 welcome, catalog draft/period, information/link and menu rehearsals are recorded
@@ -63,8 +70,7 @@ confirmation-only changes, service restarts, saved receipts and restoration of
 the original test settings and copy. Previous rehearsal fixtures are finished;
 they must not be reseeded or restored as if still pending.
 
-Migrations 1–37 have been applied and are immutable. The new-trial candidate
-appends bot migration 38; it is not deployed. Future changes append new
+Migrations 1–38 have been applied on the stand and are immutable. Future changes append new
 migrations. The latest guarded online snapshot/upgrade preserved all 62 earlier
 tables and migration checksums. F26's isolated profile added bot migration 37
 without changing the original subscription rehearsal database. The optional

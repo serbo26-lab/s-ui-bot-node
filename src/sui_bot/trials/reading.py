@@ -54,7 +54,8 @@ class TrialReads:
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
             async with connection.execute(
-                "SELECT telegram_id FROM trial_grants WHERE panel_key=? AND phase='issued'",
+                "SELECT DISTINCT telegram_id FROM trial_grants "
+                "WHERE panel_key=? AND phase='issued'",
                 (self.panel_key,),
             ) as cursor:
                 identifiers = tuple(row[0] for row in await cursor.fetchall())

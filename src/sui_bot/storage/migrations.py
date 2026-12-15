@@ -42,6 +42,7 @@ from sui_bot.telegram.support.cleanup.schema import SCHEMA as SUPPORT_CLEANUP_SC
 from sui_bot.telegram.support.forms.schema import SCHEMA as SUPPORT_FORM_UI_SCHEMA
 from sui_bot.telegram.support.notices.schema import SCHEMA as SUPPORT_NOTICE_SCHEMA
 from sui_bot.telegram.support.publication.schema import SCHEMA as SUPPORT_PRESENTATION_SCHEMA
+from sui_bot.trials.history_schema import SCHEMA as TRIAL_HISTORY_SCHEMA
 from sui_bot.trials.schema import SCHEMA as TRIAL_SCHEMA
 
 CONTENT_SCHEMA = """
@@ -158,6 +159,7 @@ MIGRATIONS = (
     Migration(36, CATALOG_MARKER_SCHEMA),
     Migration(37, DIRECT_MESSAGE_SCHEMA),
     Migration(38, TRIAL_SCHEMA),
+    Migration(39, TRIAL_HISTORY_SCHEMA),
 )
 
 

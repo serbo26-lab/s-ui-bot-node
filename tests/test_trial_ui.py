@@ -1,16 +1,44 @@
 """Real composed first-trial routes, shared subscription card and restart recovery."""
 
+from datetime import UTC, datetime
+
 from sui_bot.features.models import Feature
 from sui_bot.features.repository import FeatureRepository
 from sui_bot.prototype.composition import compose
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS
 from sui_bot.telegram.trials.views import TRIAL
 from sui_bot.trials import store
+from sui_bot.trials.history import TrialHistory
 from sui_bot.trials.issuance import TrialIssuance
 from sui_bot.trials.models import Phase
 from tests.native_panel_fixtures import detail
 from tests.support.telegram_app import create_harness
 from tests.trial_fixtures import Panel, offer
+
+
+async def test_repeat_preview_and_issue_reuse_shared_card_after_observed_end(tmp_path):
+    native = Panel()
+    app = await create_harness(tmp_path, panel=native)
+    await offer(app.database, "example")
+    await app.text("/trial")
+    await app.click("issue")
+    assert (await app.view()).state.route == SUBSCRIPTIONS
+    native.cards = []
+    await TrialHistory(app.database, native, "primary").observe(now=datetime.now(UTC))
+    async with app.database.transaction() as connection:
+        await connection.execute(
+            "UPDATE trial_settings SET repeat_enabled=1,cooldown_days=0,revision=revision+1"
+        )
+    await app.text("/trial")
+    assert (await app.view()).state.route == TRIAL
+    assert "issue" in (await app.view()).state.actions
+    assert len(native.writes) == 1
+    await app.click("issue")
+    assert (await app.view()).state.route == SUBSCRIPTIONS
+    assert len(native.writes) == 2
+    await app.click("refresh")
+    assert len(native.writes) == 2
+    await app.bot.session.close()
 
 
 async def test_no_panel_shows_unavailable_and_cannot_create_through_old_demo_entry(tmp_path):

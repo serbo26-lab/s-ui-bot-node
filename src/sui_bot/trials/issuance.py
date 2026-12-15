@@ -111,11 +111,16 @@ class TrialIssuance:
             return await store.latest(connection, telegram_id, self.panel_key)
 
     async def preview(self, telegram_id: int) -> tuple[TrialSettings, basis.Basis]:
-        if await self.existing(telegram_id) is not None:
-            raise TrialUnavailable()
+        self.authorize(telegram_id)
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
+            if await reference_for_actor(connection, telegram_id) is None:
+                raise TrialUnavailable()
             config, selected = await store.source(connection, self.panel_key)
+            if not await store.history_allows(
+                connection, telegram_id, self.panel_key, config, to_timestamp(self.clock())
+            ):
+                raise TrialUnavailable()
         require_absent(await observation(self.panel), telegram_id)
         await self.require_group(selected.binding.group_name)
         self.authorize(telegram_id)
@@ -136,7 +141,7 @@ class TrialIssuance:
 
     async def prepare(self, telegram_id: int) -> Grant:
         existing = await self.existing(telegram_id)
-        if existing is not None:
+        if existing is not None and existing.phase != Phase.ISSUED:
             return existing
         try:
             config, selected = await self.preview(telegram_id)
@@ -152,10 +157,16 @@ class TrialIssuance:
             self.authorize(telegram_id)
             # A sibling may have reserved while native reads were in flight.
             existing = await store.latest(connection, telegram_id, self.panel_key)
-            if existing is not None:
+            if existing is not None and existing.phase != Phase.ISSUED:
                 return existing
             if source != store.source_json(*(await store.source(connection, self.panel_key))):
                 raise TrialUnavailable()
+            if not await store.history_allows(
+                connection, telegram_id, self.panel_key, config, to_timestamp(now)
+            ):
+                if existing is None:
+                    raise TrialUnavailable()
+                return existing
             return await store.reserve(
                 connection,
                 telegram_id,
@@ -213,6 +224,15 @@ class TrialIssuance:
                 *(await store.source(connection, self.panel_key))
             ):
                 raise TrialUnavailable()
+            if not await store.history_allows(
+                connection,
+                telegram_id,
+                self.panel_key,
+                config,
+                to_timestamp(now),
+                excluding=grant.id,
+            ):
+                raise TrialUnavailable()
             refreshed = await store.refresh_reserved(connection, grant, target, selected_source)
             if refreshed is None or not await store.claim(connection, refreshed):
                 return None
@@ -224,6 +244,7 @@ class TrialIssuance:
             source=refreshed.source,
             client_id=refreshed.client_id,
             created_at=refreshed.created_at,
+            sequence=refreshed.sequence,
         )
 
     async def reconcile(self, telegram_id: int) -> Grant:

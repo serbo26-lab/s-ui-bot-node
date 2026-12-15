@@ -11,7 +11,9 @@ from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.subscriptions.controller import SubscriptionController
 from sui_bot.telegram.trials.controller import TrialController
 from sui_bot.telegram.trials.views import TrialViews
+from sui_bot.trials.history import TrialHistory
 from sui_bot.trials.issuance import TrialIssuance
+from sui_bot.trials.worker import TrialHistoryWorker
 
 
 def compose_trials(
@@ -32,4 +34,14 @@ def compose_trials(
         subscriptions,
         locks,
         allowed,
+    )
+
+
+def trial_history_worker(
+    database: Database, panel: NativePanelClient | None
+) -> TrialHistoryWorker | None:
+    return (
+        TrialHistoryWorker(TrialHistory(database, panel, panel.settings.key))
+        if panel is not None
+        else None
     )

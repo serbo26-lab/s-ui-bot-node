@@ -12,7 +12,7 @@ from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction
 from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.locks import ActorLocks
-from sui_bot.telegram.screens import ScreenPublisher
+from sui_bot.telegram.screens import Screen, ScreenPublisher
 from sui_bot.telegram.subscriptions.controller import SubscriptionController
 from sui_bot.telegram.subscriptions.params import SubscriptionParams
 from sui_bot.telegram.trials.views import TRIAL, TrialViews
@@ -41,23 +41,29 @@ class TrialController:
     async def show(self, telegram_id: int, message_id: int | None = None) -> None:
         if not self.allowed(telegram_id):
             raise NavigationUnavailable()
-        screen = await self.views.unavailable()
-        if self.service is not None:
-            try:
-                grant = await self.service.existing(telegram_id)
-                if grant is not None and grant.phase == Phase.ISSUED:
-                    await self.subscriptions.show(
-                        telegram_id, SubscriptionParams(client_id=grant.client_id), message_id
-                    )
-                    return
-                screen = (
-                    await self.views.pending(grant)
-                    if grant is not None
-                    else await self.views.preview(self.service, telegram_id)
-                )
-            except ERRORS:
-                pass
+        try:
+            screen = await self.current_screen(telegram_id, message_id)
+        except ERRORS:
+            screen = await self.views.unavailable()
+        if screen is None:
+            return
         await self.publisher.show(telegram_id, screen, now=datetime.now(UTC), message_id=message_id)
+
+    async def current_screen(self, telegram_id: int, message_id: int | None) -> Screen | None:
+        if self.service is None:
+            return await self.views.unavailable()
+        try:
+            return await self.views.preview(self.service, telegram_id)
+        except TrialUnavailable:
+            grant = await self.service.existing(telegram_id)
+            if grant is None:
+                return await self.views.unavailable()
+            if grant.phase != Phase.ISSUED:
+                return await self.views.pending(grant)
+            await self.subscriptions.show(
+                telegram_id, SubscriptionParams(client_id=grant.client_id), message_id
+            )
+            return None
 
     async def open_message(self, message: Message) -> None:
         actor = private_actor(message)

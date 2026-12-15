@@ -1,5 +1,21 @@
 # Historical implementation ledger
 
+## New trial completion and repeat candidate
+
+Bot migration 39 appends stable grant ordering and durable first completion
+observations without editing applied migration 38. A bounded worker observes
+only issued new grants; old trials and uncertain creates are not adopted.
+Expiry, observed absence and recognized paid conversion remain distinct facts.
+Unknown external deletion uses its observation time, never an assumed expiry.
+
+Current repeat/cooldown policy and absence of any native TGID gate a new grant.
+Reservation/final claim share the existing atomic attempt path; parallel repeat
+requests create one access. A withdrawn repeat policy stops an unstarted claim.
+Focused history, migration, shared UI and restart/concurrency checks passed.
+Full latest-head Actions/Sonar remain required. The actual stand still runs
+`beb6593`/schema 38. No panel or production changes or complete F19 acceptance
+are claimed. See [the boundary](new-trials.md#completion-and-repeat-eligibility).
+
 ## New trial first-issuance candidate
 
 The candidate connects read-only preview, explicit first issuance, durable
@@ -7,6 +23,13 @@ bot attempts, one native Save, read-only recovery, shared subscription cards
 and actual new-trial observations for the directory. It adds bot migration 38
 and no panel changes. The complete trial lifecycle and actual dedicated-bot
 acceptance are outstanding; see [the boundary](new-trials.md).
+
+Code `beb6593` passed 2,680 full Linux CI cases, 95% coverage, both required
+checks and Sonar zero unresolved findings/gate OK. A fresh dedicated-bot profile
+clone applied migration 38 while preserving prior data and the earlier profile.
+Actual Active/profile-return and unavailable-trial reads passed without a new
+grant or panel-client/schema changes. Positive issuance awaits installed group
+conformance; F19 and F22 remain Connected. Migration 38 is now immutable.
 
 ## Administrative user directory candidate
 

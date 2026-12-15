@@ -3,6 +3,20 @@
 Status: first issuance and read routing are connected in the candidate.
 The complete F19 lifecycle and live acceptance remain outstanding.
 
+## Checked candidate and partial stand evidence
+
+Code revision `beb6593` passed 2,680 Linux CI cases at 95% coverage, both
+required checks and Sonar with zero unresolved findings and an OK gate.
+It was installed on an isolated clone of the dedicated bot profile. Bot
+migration 38 preserved all previous tables, data and content; the prior profile
+remained available unchanged. Panel code, schema and client values were preserved.
+
+Actual Telegram acceptance verified Active with an existing paid owner and an
+empty new-trial history, exact return from the shared profile, the unavailable
+trial entry and repeated refresh without a grant. This is partial F22/F19
+evidence. Installed native group endpoints remain unavailable, so no successful
+first-issuance or complete trial-lifecycle acceptance is claimed.
+
 ## First issuance
 
 Opening the entry is read-only. Only **Get trial** on a current screen creates
@@ -46,7 +60,8 @@ sibling cannot send an earlier payload. Started requests remain immutable.
 Readback correlates exact Name, ID, desc and target fields. Traffic can advance
 before observation; recovery does not reset it. Missing/conflicting evidence
 remains `recovery`. Its button performs native reads and saves the bot receipt
-only. History survives native deletion and does not authorize another grant.
+only. History survives native deletion; it authorizes another grant only under
+the completion and current-policy checks below.
 
 There is no native conditional create against a prior TGID observation, durable
 operation ID or transaction spanning both databases. The bot serializes its own
@@ -68,12 +83,40 @@ current access; native depletion/reset remain panel responsibilities. SQL owns
 all copy and preserves existing, empty or deleted values. Keyboard rebuilding
 uses current eligibility; old entries are checked again before issuance.
 
+## Completion and repeat eligibility
+
+Bot migration 39 appends completion observations and a stable grant sequence.
+Applied migration 38 remains unchanged. Only issued new grants are observed;
+old TEST clients, reserved attempts and uncertain requests never become imported
+history. The first recorded completion survives native removal and restart.
+
+A current matching trial's elapsed expiry supplies the finish time. Disabling
+it before expiry does not invent an ending. A matching recognized paid marker
+records an observed conversion without manufacturing a payment. If the native
+client disappeared before its completion was observed, the bot conservatively
+uses the observation time: the API cannot prove when an external deletion
+happened. Native errors or conflicting identity do not prove completion.
+
+Repeated issuance requires the current repeat switch, the current cooldown
+elapsed since recorded completion, and confirmed absence of every native TGID
+client. Reservation and final claim recheck history atomically. Changing the
+repeat policy before an unstarted request is claimed can stop it; unknown
+started requests remain read-only recovery. Simultaneous repeats share one
+reservation, including a zero cooldown and equal creation timestamps.
+
+An explicitly started worker observes at most 32 issued grants per cycle and
+never edits or deletes a panel client. It shares the existing direct-message
+worker's lifecycle utility; failures retain pending work and log only their
+exception class. This component is locally checked, not live lifecycle
+acceptance; the installed dedicated-bot profile remains revision `beb6593`,
+schema 38 until the new candidate passes final-head checks and is deployed.
+
 ## Remaining work
 
-F19 still needs administrator settings/editor, repeat eligibility using actual
-finish history, retention/protected-order cleanup, in-place paid conversion and
-immediate basis updates. The initial path never grants a repeat merely because
-the native client disappeared. Stored settings do not establish lifecycle wiring.
+F19 still needs administrator settings/editor, retention/protected-order
+cleanup, in-place paid conversion and immediate basis updates. Repeat history
+and eligibility now have a candidate implementation; their complete actual
+Telegram/API lifecycle acceptance is outstanding.
 
 Installed group routes and credential generation must pass native conformance.
 Actual dedicated Telegram/API tests must cover first grant, repeated/concurrent

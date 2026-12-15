@@ -7,8 +7,11 @@ import aiosqlite
 
 from sui_bot.features import store as features
 from sui_bot.features.models import Feature
+from sui_bot.identifiers import SQLITE_INTEGER_MAX
 from sui_bot.integrations.panel.native.creation import NewClient
+from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.trials import basis
+from sui_bot.trials.history_store import ending
 from sui_bot.trials.models import Grant, Phase, TrialSettings, TrialUnavailable
 
 
@@ -55,24 +58,53 @@ async def latest(
     connection: aiosqlite.Connection,
     telegram_id: int,
     panel_key: str,
+    *,
+    excluding: str | None = None,
 ) -> Grant | None:
     async with connection.execute(
-        "SELECT * FROM trial_grants WHERE telegram_id=? ORDER BY created_at DESC,id LIMIT 1",
-        (telegram_id,),
+        "SELECT * FROM trial_grants WHERE telegram_id=? AND (? IS NULL OR id<>?) "
+        "ORDER BY sequence DESC LIMIT 1",
+        (telegram_id, excluding, excluding),
     ) as cursor:
         row = await cursor.fetchone()
     if row is None:
         return None
     if row["panel_key"] != panel_key:
         raise TrialUnavailable()
+    return decode(row)
+
+
+def decode(row: aiosqlite.Row) -> Grant:
     return Grant(
         row["id"],
-        telegram_id,
+        row["telegram_id"],
         Phase(row["phase"]),
         NewClient.model_validate_json(row["target_json"]),
         row["source_json"],
         row["client_id"],
         row["created_at"],
+        row["sequence"],
+    )
+
+
+async def history_allows(
+    connection: aiosqlite.Connection,
+    telegram_id: int,
+    panel_key: str,
+    config: TrialSettings,
+    now: int,
+    *,
+    excluding: str | None = None,
+) -> bool:
+    previous = await latest(connection, telegram_id, panel_key, excluding=excluding)
+    if previous is None:
+        return True
+    if previous.phase != Phase.ISSUED or not config.repeat_enabled:
+        return False
+    finished = await ending(connection, previous.id)
+    return (
+        finished is not None
+        and now - to_timestamp(finished.finished_at) >= config.cooldown_days * 86_400_000_000
     )
 
 
@@ -85,14 +117,21 @@ async def reserve(
     selected_source: str,
     created_at: int,
 ) -> Grant:
-    # Caller holds BEGIN IMMEDIATE. History survives native deletion; repeat
-    # issuance needs actual lifecycle completion and is not inferred here.
-    if await latest(connection, telegram_id, panel_key) is not None:
+    # Caller holds BEGIN IMMEDIATE. Completion, current repeat policy and the
+    # new reservation are checked atomically; native absence is checked outside.
+    if not await history_allows(
+        connection, telegram_id, panel_key, await settings(connection), created_at
+    ):
         raise TrialUnavailable()
+    async with connection.execute("SELECT COALESCE(MAX(sequence),0) FROM trial_grants") as cursor:
+        row = await cursor.fetchone()
+    if row is None or row[0] == SQLITE_INTEGER_MAX:
+        raise TrialUnavailable()
+    sequence = row[0] + 1
     await connection.execute(
         "INSERT INTO trial_grants(id,telegram_id,panel_key,phase,target_json,"
-        "source_json,created_at) "
-        "VALUES(?,?,?,'reserved',?,?,?)",
+        "source_json,created_at,sequence) "
+        "VALUES(?,?,?,'reserved',?,?,?,?)",
         (
             grant_id,
             telegram_id,
@@ -100,9 +139,27 @@ async def reserve(
             target.model_dump_json(by_alias=True),
             selected_source,
             created_at,
+            sequence,
         ),
     )
-    return Grant(grant_id, telegram_id, Phase.RESERVED, target, selected_source, None, created_at)
+    return Grant(
+        grant_id, telegram_id, Phase.RESERVED, target, selected_source, None, created_at, sequence
+    )
+
+
+async def awaiting_endings(
+    connection: aiosqlite.Connection,
+    panel_key: str,
+    after: int,
+    limit: int = 32,
+) -> tuple[Grant, ...]:
+    async with connection.execute(
+        "SELECT g.* FROM trial_grants g LEFT JOIN trial_endings e ON e.grant_id=g.id "
+        "WHERE g.panel_key=? AND g.phase='issued' AND e.grant_id IS NULL AND g.sequence>? "
+        "ORDER BY g.sequence LIMIT ?",
+        (panel_key, after, limit),
+    ) as cursor:
+        return tuple(decode(row) for row in await cursor.fetchall())
 
 
 async def claim(connection: aiosqlite.Connection, grant: Grant) -> bool:

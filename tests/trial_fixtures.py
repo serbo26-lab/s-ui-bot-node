@@ -46,7 +46,7 @@ class Panel:
 
     async def create_client(self, value):
         self.writes.append(value)
-        self.cards.append(detail(id=20, **value.wire()))
+        self.cards.append(detail(id=19 + len(self.writes), **value.wire()))
         if self.after_write:
             await self.after_write()
 

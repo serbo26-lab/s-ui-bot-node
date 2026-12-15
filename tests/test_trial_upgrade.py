@@ -17,8 +17,10 @@ async def test_schema37_upgrade_preserves_prior_definitions_rows_and_checksums(
     content = ContentRepository(database)
     await content.seed({"welcome": RichText("Existing welcome"), "trial.title": RichText("")})
     before = await snapshot(database)
-    await migrations.migrate(database)
-    await migrations.migrate(database)
+    with monkeypatch.context() as target:
+        target.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:38])
+        await migrations.migrate(database)
+        await migrations.migrate(database)
     after = await snapshot(database)
     for name in before.keys() - {"schema_migrations"}:
         assert after[name] == before[name]
