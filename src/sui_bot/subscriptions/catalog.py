@@ -43,7 +43,9 @@ class CustomerSubscriptions:
         listed = sorted(await service.list(actor_id), key=lambda item: item.client.id)
         # Recheck the exact card after listing; an old view/list is not current
         # owner proof. A stale requested ID never selects another subscription.
-        identifier = client_id if client_id is not None else listed[0].client.id if listed else None
+        identifier = client_id
+        if identifier is None and listed:
+            identifier = listed[0].client.id
         selected = await service.get(actor_id, identifier) if identifier is not None else None
         if await self.plans.read() != plans:
             raise CatalogChanged()

@@ -72,8 +72,9 @@ async def test_unmatched_old_trial_or_other_owner_does_not_become_a_managed_card
 async def test_current_owner_change_after_list_is_denied_instead_of_disclosing_old_card(catalog):
     markers, _ = catalog
     panel = Panel([summary(desc="TGID=100 PLAN=sample")], detail(desc="TGID=200 PLAN=sample"))
+    service = CustomerSubscriptions(panel, markers)
     with pytest.raises(SubscriptionUnavailable):
-        await CustomerSubscriptions(panel, markers).read(100)
+        await service.read(100)
     assert panel.calls == ["list", 10]
 
 
@@ -82,16 +83,18 @@ async def test_stale_explicit_client_never_falls_back_to_first_owned_access(cata
     panel = Panel(
         [summary(desc="TGID=100 PLAN=sample")], detail(id=20, desc="TGID=200 PLAN=sample")
     )
+    service = CustomerSubscriptions(panel, markers)
     with pytest.raises(SubscriptionUnavailable):
-        await CustomerSubscriptions(panel, markers).read(100, 20)
+        await service.read(100, 20)
     assert panel.calls == ["list", 20]
 
 
 async def test_list_detail_disagreement_requires_refresh_without_guessing_an_adjacent_card(catalog):
     markers, _ = catalog
     panel = Panel([], detail(desc="TGID=100 PLAN=sample"))
+    service = CustomerSubscriptions(panel, markers)
     with pytest.raises(CatalogChanged):
-        await CustomerSubscriptions(panel, markers).read(100, 10)
+        await service.read(100, 10)
 
 
 async def test_alias_or_title_change_during_native_read_requires_a_fresh_card(catalog):
@@ -106,8 +109,9 @@ async def test_alias_or_title_change_during_native_read_requires_a_fresh_card(ca
         return await original(identifier)
 
     panel.client = changed
+    service = CustomerSubscriptions(panel, markers)
     with pytest.raises(CatalogChanged):
-        await CustomerSubscriptions(panel, markers).read(100)
+        await service.read(100)
     assert await count_customers(drafts.database) == 0
 
 
@@ -115,6 +119,7 @@ async def test_alias_or_title_change_during_native_read_requires_a_fresh_card(ca
 async def test_invalid_actor_or_client_is_rejected_before_native_requests(catalog, actor, client):
     markers, _ = catalog
     panel = Panel()
+    service = CustomerSubscriptions(panel, markers)
     with pytest.raises((ValueError, ValidationError)):
-        await CustomerSubscriptions(panel, markers).read(actor, client)
+        await service.read(actor, client)
     assert panel.calls == []
