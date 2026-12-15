@@ -1,5 +1,26 @@
 # Historical implementation ledger
 
+## Native subscription card stand acceptance and link candidate
+
+PR #81 head `278829f` passed 2,540 Linux CI cases at 95% coverage, both required
+checks, an OK Sonar gate and zero unresolved findings; merge `035daeb`. The exact
+head was deployed only to the dedicated test bot, applying bot migrations 33–36
+while preserving previous migration checksums, tables and content edits.
+
+Actual native API and Telegram Desktop acceptance confirmed seven matching
+cards, including manual markers, and five excluded records. In-place arrows,
+expiry/enable/delayed states, finite/unlimited traffic, long Unicode text pages,
+refresh after restart, owner-change denial/restoration, API failure/recovery and
+close revocation passed. The native schema and client values were unchanged by
+reads; panel code/process were unchanged. Payments remained disabled. This does
+not claim an unchanged legacy database startup or complete migration.
+
+The following candidate connects panel-published HAPP/Clash URLs and independent
+native reveal/copy controls to the same reader and card. It also exposes native
+reset interval/date only for finite cyclic quotas. No panel endpoint, schema,
+client write or payment operation is added. Candidate stand acceptance remains
+pending; see [the URL boundary](subscription-links.md).
+
 ## Commercial marker recognition bootstrap
 
 Added a bot-only, explicit maintenance import for the previous catalog's stable

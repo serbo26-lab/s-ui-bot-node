@@ -22,7 +22,9 @@ def compose_subscriptions(
     allowed: Callable[[int], bool],
     panel: NativePanelClient | None,
 ) -> SubscriptionController:
-    reads = CustomerSubscriptions(panel, CatalogMarkers(database)) if panel is not None else None
+    reads = (
+        CustomerSubscriptions(panel, CatalogMarkers(database), panel) if panel is not None else None
+    )
     return SubscriptionController(
         SubscriptionViews(SqlCopy(content), reads), publisher, locks, allowed
     )

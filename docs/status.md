@@ -5,14 +5,14 @@ replace the legacy production service. The weighted progress percentage is
 withdrawn; it did not describe completed customer functions.
 
 The authoritative function states are in [the acceptance register](acceptance.md).
-The current counts are 9 functions verified on the stand, 3 connected, 5 with
-implementation and 15 not started. Each row states its actual boundary. Code
+The current counts are 9 functions verified on the stand, 4 connected, 5 with
+implementation and 14 not started. Each row states its actual boundary. Code
 and green checks alone do not count as complete user acceptance.
 
 ## Current stage
 
-Finish the panel PR disposition before the unchanged-database rehearsal. Panel
-PRs #41–#45 and dependent bot draft #76 are rejected as integration targets.
+Panel PR disposition is complete: panel PRs #41–#45 and dependent bot draft #76
+are closed without merging and rejected as integration targets.
 Existing native API operations must be used first. No additional panel method is
 justified merely to replace an obsolete PR. A demonstrated missing exposure may
 receive a minimal wrapper around existing native logic, without schema or
@@ -22,7 +22,10 @@ The current bot main includes native reads, marker recognition, catalog/runtime
 replacement and the read-only subscription-card component from PRs #77–#79.
 PR #79 final head `69102e9` passed 2,517 Linux CI cases at 95% coverage and both
 required checks, with zero unresolved Sonar findings and an OK gate; it merged
-as `13cffa3`. It has not been deployed. Native paid application, new trials,
+as `13cffa3`. The read component has now been deployed and rehearsed through PR
+#81, whose head `278829f` passed 2,540 Linux CI cases at 95% coverage and both
+required checks with zero unresolved Sonar findings and an OK gate; it merged as
+`035daeb`. Native paid application, new trials,
 complete commercial UI and actual-copy migration are not accepted yet.
 
 [The panel reassessment](panel-api-reassessment.md) and
@@ -32,22 +35,40 @@ Earlier revision-specific results remain in the
 that ledger are withdrawn accounting, not current progress or authorization.
 The [final PR disposition](panel-pr-disposition.md) records the verified closed,
 unmerged state of the rejected proposals. No replacement panel API is currently
-justified for their identified operations. Native scenario acceptance is next.
+justified for their identified operations. Subscription links and the remaining
+card facts are the nearest connected scenario under acceptance.
 
 ## Verified runtime
 
-The accepted dedicated test runtime is revision `1443494`, schema 32. Earlier FAQ, support,
+The accepted dedicated test runtime is revision `278829f`, schema 36. Earlier FAQ, support,
 welcome, catalog draft/period, information/link and menu rehearsals are recorded
 in their feature documents. They include actual Telegram API/Desktop actions,
 confirmation-only changes, service restarts, saved receipts and restoration of
 the original test settings and copy. Previous rehearsal fixtures are finished;
 they must not be reseeded or restored as if still pending.
 
-Migrations 1–32 have been applied and are immutable. Future changes append new
-migrations. A guarded online schema-25 snapshot preceded the direct upgrade;
-all 48 earlier tables and migration checksums were preserved. The optional
+Migrations 1–36 have been applied and are immutable. Future changes append new
+migrations. A guarded online schema-32 snapshot preceded the latest direct
+upgrade; all 57 earlier tables, existing content rows and migration checksums
+were preserved. The optional
 payment adapter is installed but disabled in the test service configuration.
-The installed panel and production service have not been changed by this work.
+The installed panel code/process and production service have not been changed
+by this work. Synthetic native clients were created through the normal lab API.
+Read acceptance preserved the complete native schema and all client values.
+
+Actual Telegram/Desktop evidence covers seven matching accesses (including
+manual markers), five excluded records, in-place arrows, expiry/enable/delayed
+states, finite/unlimited traffic, long Unicode text pages, restart refresh,
+owner-change denial/restoration, API failure/recovery and close revocation.
+The new link controls and cyclic-reset rows still need their own candidate
+acceptance; the preceding evidence does not establish those new behaviors.
+
+The existing panel load API returns its computed public subscription URI; no
+new endpoint is needed for URLs. Installed group/IP routes still redirect and
+are not treated as verified capabilities. The old panel database and the native
+fork's schema differ independently of bot integration. Whether the panel's own
+normal legacy-import migrations are allowed remains an explicit compatibility
+decision; no unchanged-copy startup or cutover readiness is claimed.
 
 Runtime initialization and deployment remain explicit. Importing modules does
 not initialize databases, connect to Telegram, start jobs or change the panel.
@@ -60,11 +81,11 @@ acceptance records remain outside Git.
 | --- | --- | --- |
 | Content and support | SQL copy/entities, FAQ management, media/albums, shared input/navigation, support messages/history/notices, cleanup and closure | Remaining administrative variants and broader client acceptance |
 | Menu and information | Independent feature controls, confirmation, native links, durable keyboard refresh and active-input deferral | Commercial admission remains independently enforced |
-| Customer identity | Stable customer references and current Telegram identity updates | Current TGID/PLAN recognition including manual access, complete access/profile and registry screens |
+| Customer identity | Stable customer references, current Telegram identity and TGID/PLAN recognition including manual access | Complete commercial profile and directory screens |
 | Catalog | Draft metadata, independent periods, selected native groups, confirmed publication domain | Full publication and sales UI, live panel conformance and usage guards |
 | Commercial orders | Immutable purchased snapshots, exact change pricing, qualified purchase admission and a global customer hold | Qualified renewal/change/trial flows, closure and application |
 | Provider integration | Strict bounded GET/POST, exact arithmetic, buyer-fee rule, frozen one-send creation, durable callback inbox and independent reconciliation | Runtime acceptance and full financial lifecycle |
-| Panel adapter | Native GET and marker/current-owner candidate; shared bounded transport; the old proposed integration is stopped | Runtime/config/catalog replacement without panel storage/enrollment, installed API and full commercial acceptance |
+| Panel adapter | Native GET, marker/current-owner reads and runtime/catalog configuration without panel storage/enrollment | URL/IP acceptance, installed group-route conformance and full commercial application |
 | Payment evidence and recovery | Immutable references/receipts, explicit administrator recovery, strict independent verification and atomic persistence | Runtime controls, terminal/late-payment transitions, reversals and referrals |
 
 Recovery never resends a claimed create request, fabricates a checkout URL or

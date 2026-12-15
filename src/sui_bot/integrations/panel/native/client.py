@@ -17,6 +17,7 @@ from sui_bot.integrations.panel.native.groups import (
 )
 from sui_bot.integrations.panel.native.models import ClientID, NativeClient, NativeClientSummary
 from sui_bot.integrations.panel.native.settings import NativePanelSettings
+from sui_bot.integrations.panel.native.subscriptions import subscription_base
 from sui_bot.integrations.panel.transport import PanelTransport
 
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
@@ -77,6 +78,11 @@ class NativePanelClient:
         if len({value.id for value in values}) != len(values):
             raise PanelError("client_identity_conflict", status=200)
         return tuple(values)
+
+    async def subscription_base(self) -> str:
+        # Native load already computes GetFinalSubURI. Its other fields are
+        # discarded; no settings, credentials or subscription body are copied.
+        return subscription_base(await self._get("load", {}))
 
     async def client(self, client_id: int) -> NativeClient:
         identifier = IDENTIFIER.validate_python(client_id)

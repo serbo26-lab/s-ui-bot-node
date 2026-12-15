@@ -34,8 +34,8 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F10 | Tariff drafts and independent periods | Verified on the stand | Metadata, price, days, quota and reset parameters; no live sale claim |
 | F11 | Native group selection | Code implemented | Native replacement merged; installed group/IP-route conformance remains unresolved |
 | F12 | Tariff publication and withdrawal | Code implemented | Domain boundary exists; complete administrative entry remains required |
-| F13 | Owned subscription cards | Connected | Native marker-based cards/arrows merged, not deployed; complete live acceptance required |
-| F14 | HAPP/Clash reveal and copy | Not started | Real native URL adapter and customer controls required |
+| F13 | Owned subscription cards | Connected | Native card/arrows, owner checks, failures and restart verified; cyclic-reset display acceptance remains |
+| F14 | HAPP/Clash reveal and copy | Connected | Native published URL context and independent controls implemented; current candidate stand acceptance remains |
 | F15 | Subscription IP limit and active IP count | Not started | Native per-client projection and presentation required |
 | F16 | Purchase | Code implemented | Order/payment components exist; complete paid native application and UI required |
 | F17 | Renewal | Not started | End-to-end native renewal and recovery required |
@@ -55,8 +55,8 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F31 | Administrative monitoring | Not started | Agreed business/technical observations and actual UI required |
 | F32 | Legacy import and cutover rehearsal | Not started | Source-preserving import, unchanged-panel proof, reconciliation, recovery and rollback required |
 
-Current recorded distribution: 9 verified on the stand, 3 connected, 5 code
-implemented and 15 not started. These are counts of the defined functions, not
+Current recorded distribution: 9 verified on the stand, 4 connected, 5 code
+implemented and 14 not started. These are counts of the defined functions, not
 an effort estimate or a production-readiness percentage. A green check does not
 advance a row without its corresponding scenario evidence.
 

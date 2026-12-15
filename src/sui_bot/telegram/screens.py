@@ -5,7 +5,7 @@ from datetime import datetime
 
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
+from aiogram.types import CopyTextButton, InlineKeyboardButton, InlineKeyboardMarkup
 
 from sui_bot.content.models import RichText, utf16_length
 from sui_bot.navigation.callbacks import callback_data
@@ -13,6 +13,7 @@ from sui_bot.navigation.models import View, ViewState
 from sui_bot.navigation.repository import NavigationRepository
 from sui_bot.telegram.confirmations import require_message
 from sui_bot.telegram.content import document_text, edit_document, send_document
+from sui_bot.telegram.links import can_copy
 from sui_bot.telegram.screen_receipts import ScreenReceipts
 
 
@@ -21,10 +22,14 @@ class ScreenButton:
     label: str
     action: str | None = None
     url: str | None = field(default=None, repr=False)
+    copy_text: str | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
-        if not self.label or (self.action is None) == (self.url is None):
-            raise ValueError("A screen button needs one action or URL and a nonempty label")
+        targets = (self.action, self.url, self.copy_text)
+        if not self.label or sum(target is not None for target in targets) != 1:
+            raise ValueError("A screen button needs one target and a nonempty label")
+        if self.copy_text is not None and not can_copy(self.copy_text):
+            raise ValueError("A native copy button must fit Telegram's text limit")
 
 
 @dataclass(frozen=True)
@@ -118,6 +123,9 @@ class ScreenPublisher:
                     InlineKeyboardButton(
                         text=button.label,
                         url=button.url,
+                        copy_text=CopyTextButton(text=button.copy_text)
+                        if button.copy_text is not None
+                        else None,
                         callback_data=callback_data(token, button.action)
                         if button.action
                         else None,
