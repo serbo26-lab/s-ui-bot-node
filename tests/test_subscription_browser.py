@@ -1,0 +1,244 @@
+"""Composed Telegram cards use native GETs, real SQL, current ownership and bounded state."""
+
+from datetime import timedelta
+
+import httpx
+import pytest
+from aiogram.types import User
+
+from sui_bot.catalog.markers.repository import CatalogMarkers
+from sui_bot.catalog.models import OfferMetadata
+from sui_bot.catalog.repository import CatalogDrafts
+from sui_bot.content.models import Entity, RichText
+from sui_bot.content.repository import ContentRepository
+from sui_bot.features.models import Feature
+from sui_bot.features.repository import FeatureRepository
+from sui_bot.integrations.panel.native.client import NativePanelClient
+from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS
+from tests.native_panel_fixtures import detail, envelope, summary
+from tests.native_panel_fixtures import native_settings as native_settings
+from tests.support.telegram_app import NOW, Harness, create_harness
+
+
+class AccessServer:
+    def __init__(self):
+        self.cards = {
+            key: detail(
+                id=key,
+                name="Exact name " + str(key),
+                desc="TGID=1 PLAN=sample",
+                expiry=int((NOW + timedelta(days=10)).timestamp()),
+                volume=0,
+            )
+            for key in range(10, 17)
+        }
+        self.calls, self.failed = [], False
+
+    def __call__(self, request):
+        self.calls.append(request)
+        assert request.method == "GET"
+        assert request.headers["Token"] == "synthetic-native-token"
+        assert request.url.path.endswith("/apiv2/clients")
+        if self.failed:
+            return httpx.Response(503)
+        identifier = request.url.params.get("id")
+        if identifier is not None:
+            cards = [self.cards[int(identifier)]] if int(identifier) in self.cards else []
+        else:
+            cards = [
+                summary(**{k: v for k, v in card.items() if k in summary()})
+                for card in self.cards.values()
+            ]
+        return httpx.Response(200, json=envelope({"clients": cards}))
+
+
+@pytest.fixture
+async def app(tmp_path, native_settings):
+    server = AccessServer()
+    async with NativePanelClient(native_settings, transport=httpx.MockTransport(server)) as panel:
+        app = await create_harness(tmp_path, panel=panel)
+        await CatalogDrafts(app.database).create(
+            "sample", OfferMetadata(title="Configured tariff"), now=NOW
+        )
+        yield app, server, panel
+
+
+async def open_card(app):
+    await app.text("/subscriptions")
+    assert (await app.view()).state.route == SUBSCRIPTIONS
+
+
+async def test_first_card_and_arrows_handle_seven_accesses_in_the_same_message(app):
+    bot, server, _ = app
+    await open_card(bot)
+    first = bot.session.card_id
+    assert "1 из 7" in bot.card_text()
+    assert "Exact name 10" in bot.card_text()
+    assert "Тариф: Configured tariff" in bot.card_text()
+    assert "Статус: Активна" in bot.card_text()
+    assert "Трафик: безлимит" in bot.card_text()
+    assert "Лимит IP: нет данных" in bot.card_text()
+    assert set((await bot.view()).state.actions) == {"refresh", "next"}
+    await bot.click("next")
+    assert bot.session.card_id == first
+    assert "2 из 7" in bot.card_text()
+    assert "Exact name 11" in bot.card_text()
+    await bot.click("previous")
+    assert "Exact name 10" in bot.card_text()
+    assert all(call.method == "GET" for call in server.calls)
+
+
+async def test_one_manual_subscription_has_no_arrows_and_no_payment_history_gate(app):
+    bot, server, _ = app
+    server.cards = {10: server.cards[10] | {"desc": "TGID=1 PLAN=sample MANUAL=1"}}
+    await open_card(bot)
+    assert "1 из 1" in bot.card_text()
+    assert set((await bot.view()).state.actions) == {"refresh"}
+
+
+async def test_alias_is_read_from_sql_and_hidden_tariff_does_not_hide_existing_access(app):
+    bot, server, _ = app
+    await CatalogMarkers(bot.database).add("old_name", "sample")
+    server.cards = {10: server.cards[10] | {"desc": "TGID=1 PLAN=old_name"}}
+    async with bot.database.transaction() as connection:
+        await connection.execute("UPDATE catalog_offers SET state='hidden'")
+    await open_card(bot)
+    assert "Exact name 10" in bot.card_text()
+
+
+async def test_old_trials_and_unmatched_descriptions_have_empty_state_without_detail_requests(app):
+    bot, server, _ = app
+    server.cards = {10: server.cards[10] | {"desc": "TEST TGID=1 PLAN=sample"}}
+    await open_card(bot)
+    assert "пока нет подписок" in bot.card_text()
+    assert all(not call.url.params for call in server.calls)
+
+
+@pytest.mark.parametrize(
+    "change", [{"desc": "TGID=200 PLAN=sample"}, {"desc": ""}, {"desc": "TGID=1 PLAN=unknown"}]
+)
+async def test_current_owner_or_marker_change_cannot_disclose_the_old_target(app, change):
+    bot, server, _ = app
+    await open_card(bot)
+    server.cards[10].update(change)
+    await bot.click("refresh")
+    assert "Не удалось получить актуальные данные" in bot.card_text()
+    assert "Exact name" not in bot.card_text()
+    assert (await bot.view()).state.params["client_id"] == 10
+
+
+async def test_removed_selected_client_never_falls_back_to_another_owned_access(app):
+    bot, server, _ = app
+    await open_card(bot)
+    server.cards.pop(10)
+    await bot.click("refresh")
+    assert "Не удалось получить актуальные данные" in bot.card_text()
+    assert "Exact name 11" not in bot.card_text()
+
+
+async def test_native_failure_is_unavailable_not_an_empty_list_and_refresh_recovers(app):
+    bot, server, _ = app
+    server.failed = True
+    await open_card(bot)
+    assert "Не удалось получить актуальные данные" in bot.card_text()
+    assert "пока нет подписок" not in bot.card_text()
+    server.failed = False
+    await bot.click("refresh")
+    assert "Exact name 10" in bot.card_text()
+
+
+async def test_restart_retains_exact_selected_client_and_authorizes_again(app):
+    bot, server, panel = app
+    await open_card(bot)
+    await bot.click("next")
+    restored = Harness(bot.bot, bot.database, bot.settings, bot.session, panel=panel)
+    restored.updates = bot.updates
+    await restored.click("refresh")
+    assert "Exact name 11" in restored.card_text()
+    assert (await restored.view()).state.params["client_id"] == 11
+    assert server.calls[-1].url.params["id"] == "11"
+
+
+async def test_foreign_actor_and_lost_test_permission_issue_no_native_requests(app):
+    bot, server, panel = app
+    await open_card(bot)
+    original = bot.button_data("refresh")
+    before = len(server.calls)
+    await bot.click("refresh", data=original, actor=User(id=200, is_bot=False, first_name="Other"))
+    denied = Harness(
+        bot.bot,
+        bot.database,
+        bot.settings.model_copy(update={"administrators": (900,)}),
+        bot.session,
+        panel=panel,
+    )
+    denied.updates = bot.updates
+    await denied.click("refresh", data=original)
+    assert len(server.calls) == before
+
+
+async def test_full_unicode_name_and_native_sql_entities_survive_text_pagination(app):
+    bot, server, _ = app
+    name = "Exact Ω 🌐 " + "name" * 800
+    server.cards = {10: server.cards[10] | {"name": name}}
+    copy = ContentRepository(bot.database)
+    await copy.update("access.body", RichText("{name}", (Entity("bold", 0, 6),)), 1)
+    await open_card(bot)
+    first = bot.session.contents[bot.session.card_id]
+    assert any(entity.type == "bold" for entity in first.entities)
+    before = first.text.split("\n\n", 1)[1]
+    assert len(bot.button_data("text_next").encode()) <= 64
+    await bot.click("text_next")
+    after = bot.session.contents[bot.session.card_id].text.split("\n\n", 1)[1]
+    assert before + after == name
+    assert "name" not in (await bot.view()).state.params
+
+
+async def test_withdrawn_menu_blocks_root_but_durable_owned_refresh_remains_available(app):
+    bot, server, _ = app
+    await open_card(bot)
+    data = bot.button_data("refresh")
+    message_id = bot.session.card_id
+    features = FeatureRepository(bot.database)
+    flags = await features.get()
+    await features.configure(Feature.SUBSCRIPTIONS, False, expected_revision=flags.revision)
+    before = len(server.calls)
+    await bot.text("/subscriptions")
+    assert len(server.calls) == before
+    await bot.click("refresh", data=data, message_id=message_id)
+    assert "Exact name 10" in bot.card_text()
+    assert len(server.calls) > before
+
+
+async def test_missing_panel_config_is_explicit_and_never_uses_demo_values(tmp_path):
+    bot = await create_harness(tmp_path)
+    await open_card(bot)
+    assert "Не удалось получить актуальные данные" in bot.card_text()
+    await bot.click("refresh")
+    await bot.click("close")
+
+
+async def test_close_ends_the_view_without_a_panel_request(app):
+    bot, server, _ = app
+    await open_card(bot)
+    before = list(server.calls)
+    await bot.click("close")
+    assert server.calls == before
+
+
+@pytest.mark.parametrize("callback", ["demo:subscription", "demo:text:subscription", "demo:links"])
+async def test_old_prototype_entries_open_native_cards_instead_of_synthetic_secrets(app, callback):
+    bot, _, _ = app
+    await bot.text("/menu")
+    await bot.click("ignored", data=callback, message_id=bot.session.counter)
+    assert (await bot.view()).state.route == SUBSCRIPTIONS
+    assert "Exact name 10" in bot.card_text()
+    assert "synthetic-secret" not in bot.card_text()
+
+
+async def test_sql_menu_label_opens_real_subscription_data(app):
+    bot, _, _ = app
+    content = ContentRepository(bot.database)
+    await content.update("menu.subscriptions", RichText("Owned access"), 1)
+    await bot.text("Owned access")
+    assert "Exact name 10" in bot.card_text()

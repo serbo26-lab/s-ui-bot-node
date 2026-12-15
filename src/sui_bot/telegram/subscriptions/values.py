@@ -1,0 +1,58 @@
+"""Native seconds and lifetime counters retain their existing panel meaning."""
+
+from datetime import UTC, datetime
+
+from sui_bot.content.models import RichText
+from sui_bot.integrations.panel.native.models import NativeClient
+from sui_bot.quantities import GIB, decimal_ratio
+from sui_bot.telegram.copy import SqlCopy
+
+
+def status_key(client: NativeClient, observed: datetime) -> str:
+    if client.expiry > 0 and client.expiry <= int(observed.timestamp()):
+        return "expired"
+    if not client.enable:
+        return "disabled"
+    if client.delay_start or client.expiry < 0:
+        return "waiting"
+    return "active"
+
+
+async def expiry_fields(copy: SqlCopy, client: NativeClient, observed: datetime) -> tuple[str, str]:
+    if client.expiry < 0 or (client.delay_start and client.expiry == 0):
+        pending = await copy.text("access.waiting_start")
+        return pending, pending
+    if client.expiry == 0:
+        unlimited = await copy.text("access.no_expiry")
+        return unlimited, unlimited
+    try:
+        expiry = datetime.fromtimestamp(client.expiry, UTC)
+    except ValueError, OverflowError, OSError:
+        unknown = await copy.text("access.unknown")
+        return unknown, unknown
+    days = max(0, (client.expiry - int(observed.timestamp()) + 86399) // 86400)
+    return (
+        await copy.format_time(expiry, "access.date_format"),
+        (await copy.fill("access.days", days=str(days))).text,
+    )
+
+
+async def traffic(copy: SqlCopy, client: NativeClient) -> RichText:
+    if client.volume == 0:
+        return await copy.content.get("access.traffic.unlimited")
+    used = client.up + client.down
+    filled = min(10, used * 10 // client.volume)
+    graph = (await copy.text("access.traffic.filled")) * filled
+    graph += (await copy.text("access.traffic.empty")) * (10 - filled)
+    return await copy.fill(
+        "access.traffic.finite",
+        used=decimal_ratio(used, GIB, 2),
+        limit=decimal_ratio(client.volume, GIB, 2),
+        graph=graph,
+    )
+
+
+def lifetime(client: NativeClient) -> str:
+    # Native TotalUp/Down accumulate completed periods; current Up/Down must
+    # be added once. A reset moves current counters to totals, preserving this sum.
+    return decimal_ratio(client.total_up + client.total_down + client.up + client.down, GIB, 2)

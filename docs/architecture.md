@@ -53,7 +53,8 @@ use case and present its result. Business rules do not import aiogram.
 | `users` | Telegram identity and customer directory |
 | `profiles` | Read-only assembly of actual customer and support facts |
 | `support` | Private tickets, immutable messages, lifecycle rules and delivery intent |
-| `catalog` | Offers, equal period choices and technical profile references |
+| `catalog` | Offers, equal period choices, native group selections and commercial PLAN aliases |
+| `subscriptions` | Current marker-based access reads without panel enrollment or payment provenance |
 | `orders` | Immutable order terms and entitlement operation ledger |
 | `payments` | Money events, reconciliation and refunds |
 | `referrals` | Qualification, rewards and reversals |

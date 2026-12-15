@@ -1,0 +1,92 @@
+"""First real card and in-place arrows; unknown integrations never become fabricated facts."""
+
+from pydantic import JsonValue
+
+from sui_bot.content.models import RichText
+from sui_bot.content.splitting import split
+from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.navigation.models import ViewState
+from sui_bot.subscriptions.catalog import CatalogChanged, CustomerSubscriptions, SubscriptionCard
+from sui_bot.subscriptions.reading import SubscriptionUnavailable
+from sui_bot.telegram import controls
+from sui_bot.telegram.copy import SqlCopy
+from sui_bot.telegram.screens import Screen, ScreenButton
+from sui_bot.telegram.subscriptions import values
+from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionParams
+
+
+class SubscriptionViews:
+    def __init__(self, copy: SqlCopy, subscriptions: CustomerSubscriptions | None) -> None:
+        self.copy, self.subscriptions = copy, subscriptions
+
+    async def build(self, actor_id: int, params: SubscriptionParams) -> Screen:
+        if self.subscriptions is None:
+            return await self.notice(params, "access.unavailable")
+        try:
+            card = await self.subscriptions.read(actor_id, params.client_id)
+        except PanelError, SubscriptionUnavailable, CatalogChanged:
+            return await self.notice(params, "access.unavailable")
+        if card is None:
+            return await self.notice(params, "access.none")
+        return await self.card(card, params.text_page)
+
+    async def notice(self, params: SubscriptionParams, key: str) -> Screen:
+        rows: list[tuple[ScreenButton, ...]] = [
+            (await controls.button(self.copy, "access.refresh", "refresh"),)
+        ]
+        await controls.tail(self.copy, rows, back=False)
+        return Screen(
+            await self.copy.content.get("access.title"),
+            await self.copy.content.get(key),
+            ViewState(route=SUBSCRIPTIONS, params=params.model_dump(), actions={"refresh": {}}),
+            tuple(rows),
+        )
+
+    async def body(self, card: SubscriptionCard) -> RichText:
+        client = card.access.client
+        expiry, remaining = await values.expiry_fields(self.copy, client, card.observed_at)
+        return await self.copy.fill(
+            "access.body",
+            name=client.name,
+            offer=card.offer_title,
+            status=await self.copy.text(
+                "access.status." + values.status_key(client, card.observed_at)
+            ),
+            expiry=expiry,
+            remaining=remaining,
+            traffic=await values.traffic(self.copy, client),
+            lifetime=values.lifetime(client),
+            ip_limit=await self.copy.text("access.unknown"),
+            active_ips=await self.copy.text("access.unknown"),
+            pending=await self.copy.content.get("access.actions_pending"),
+        )
+
+    async def card(self, card: SubscriptionCard, text_page: int) -> Screen:
+        parts = split(await self.body(card), 3000) or (RichText(""),)
+        page = min(text_page, len(parts) - 1)
+        actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
+        rows: list[tuple[ScreenButton, ...]] = []
+        if card.total > 1:
+            arrows = []
+            for name, identifier in (("previous", card.previous_id), ("next", card.next_id)):
+                if identifier is not None:
+                    actions[name] = {"client_id": identifier, "text_page": 0}
+                    arrows.append(await controls.button(self.copy, "access." + name, name))
+            rows.append(tuple(arrows))
+        await controls.text_pages(self.copy, page, len(parts), actions, rows, prefix="catalog")
+        rows.append((await controls.button(self.copy, "access.refresh", "refresh"),))
+        await controls.tail(self.copy, rows, back=False)
+        return Screen(
+            await self.copy.fill(
+                "access.position", position=str(card.position), total=str(card.total)
+            ),
+            parts[page],
+            ViewState(
+                route=SUBSCRIPTIONS,
+                params=SubscriptionParams(
+                    client_id=card.access.client.id, text_page=page
+                ).model_dump(),
+                actions=actions,
+            ),
+            tuple(rows),
+        )

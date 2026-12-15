@@ -1,15 +1,8 @@
 """SQL-backed period labels use integer display arithmetic and explicit unknown values."""
 
 from sui_bot.catalog.periods.values import GIB, PeriodValues
+from sui_bot.quantities import decimal_ratio as decimal_ratio
 from sui_bot.telegram.copy import SqlCopy
-
-
-def decimal_ratio(value: int, divisor: int, places: int) -> str:
-    scale: int = 10**places
-    rounded = (value * scale + divisor // 2) // divisor
-    whole, fraction = divmod(rounded, scale)
-    suffix = str(fraction).zfill(places).rstrip("0")
-    return str(whole) + ("," + suffix if suffix else "")
 
 
 async def period_fields(copy: SqlCopy, values: PeriodValues) -> dict[str, str]:

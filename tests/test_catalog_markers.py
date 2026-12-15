@@ -48,7 +48,7 @@ async def test_historical_marker_import_is_idempotent_and_does_not_change_offer(
     assert await CatalogMarkers(Database(drafts.database.path)).read() == await aliases.read()
 
 
-@pytest.mark.parametrize("marker", ["", "invalid marker", "a=b", "[sample]", True, 1])
+@pytest.mark.parametrize("marker", ["", "invalid marker", "a=b", "[sample]", "sample\n", True, 1])
 async def test_invalid_marker_cannot_be_imported(catalog, marker):
     aliases, _ = catalog
     with pytest.raises(ValidationError):

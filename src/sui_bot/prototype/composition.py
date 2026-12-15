@@ -8,6 +8,7 @@ from sui_bot.catalog.binding.interaction import FEATURE as GROUP_INPUT
 from sui_bot.catalog.binding.store import cancel_context as cancel_group
 from sui_bot.catalog.editing.interaction import FEATURE as CATALOG_INPUT
 from sui_bot.catalog.editing.store import cancel_context as cancel_catalog
+from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.catalog.periods.interaction import FEATURE as PERIOD_INPUT
 from sui_bot.catalog.periods.store import cancel_context as cancel_period
 from sui_bot.config import TelegramSettings
@@ -33,6 +34,7 @@ from sui_bot.prototype.presenter import MENU, Presenter
 from sui_bot.prototype.support import compose_support
 from sui_bot.prototype.texts import compose_texts
 from sui_bot.storage.database import Database
+from sui_bot.subscriptions.catalog import CustomerSubscriptions
 from sui_bot.support.albums import SupportAlbums
 from sui_bot.support.forms.store import FEATURE as SUPPORT_INPUT
 from sui_bot.support.forms.store import cancel_context as cancel_support
@@ -75,6 +77,10 @@ from sui_bot.telegram.profiles.controller import ProfileController
 from sui_bot.telegram.profiles.views import PROFILE, ProfileViews
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.serialization import ActorIntake
+from sui_bot.telegram.subscriptions.controller import SubscriptionController
+from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS
+from sui_bot.telegram.subscriptions.router import router as subscriptions_router
+from sui_bot.telegram.subscriptions.views import SubscriptionViews
 from sui_bot.telegram.support.forms.albums import router as album_router
 from sui_bot.telegram.support.forms.views import ADMIN_FORM, FORM
 from sui_bot.telegram.support.lifecycle import ADMIN_CONFIRM
@@ -188,6 +194,15 @@ def compose(
     )
     support, worker = support_feature.browser, support_feature.worker
     catalog = compose_catalog(database, publisher, settings, locks, inputs, panel)
+    subscriptions = SubscriptionController(
+        SubscriptionViews(
+            SqlCopy(copy.repository),
+            CustomerSubscriptions(panel, CatalogMarkers(database)) if panel is not None else None,
+        ),
+        publisher,
+        locks,
+        settings.is_administrator,
+    )
 
     async def restore_information(origin: View, message_id: int) -> None:
         await information.admin.restore(origin, message_id)
@@ -242,6 +257,7 @@ def compose(
         INFORMATION_LINK_FORM, information.forms.act, requires_admin=True, preserves_input=True
     )
     navigation.register(PROFILE, profiles.act, requires_admin=True)
+    navigation.register(SUBSCRIPTIONS, subscriptions.act)
     for selected in (CATALOG_SALES, CATALOG_DIRECTORY, CATALOG_OFFER):
         navigation.register(
             selected,
@@ -326,6 +342,7 @@ def compose(
     dispatcher.include_router(navigation_router(navigation))
     dispatcher.include_router(admin_router(home))
     dispatcher.include_router(information_router(information.browser))
+    dispatcher.include_router(subscriptions_router(subscriptions))
     dispatcher.include_router(support_router(support))
     dispatcher.include_router(faq_router(faq))
     dispatcher.include_router(
