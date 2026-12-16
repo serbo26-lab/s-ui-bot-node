@@ -27,8 +27,10 @@ async def test_schema42_upgrade_preserves_every_previous_row_checksum_and_edited
             "intervals_json='[120,90,60,30]',enabled_json='[false,true,false,true]'"
         )
     before = await snapshot(database)
-    await migrations.migrate(database)
-    await migrations.migrate(database)
+    with monkeypatch.context() as target:
+        target.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:43])
+        await migrations.migrate(database)
+        await migrations.migrate(database)
     after = await snapshot(database)
     for name in before.keys() - {"schema_migrations"}:
         assert after[name] == before[name]

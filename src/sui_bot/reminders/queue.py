@@ -39,4 +39,13 @@ class ReminderQueue:
                     (SCOPE, json.dumps(references)),
                 ) as cursor:
                     held.update(row[0] for row in await cursor.fetchall())
+                async with connection.execute(
+                    "SELECT g.reference FROM reminder_generations g "
+                    "WHERE g.reference IN (SELECT value FROM json_each(?)) "
+                    "AND g.invalidated_at IS NULL AND EXISTS ("
+                    "SELECT 1 FROM telegram_delivery_steps s WHERE s.job_id=g.send_job "
+                    "AND s.phase<>'ready')",
+                    (json.dumps(references),),
+                ) as cursor:
+                    held.update(row[0] for row in await cursor.fetchall())
         return QueueSnapshot(now, tuple(row for row in candidates if row.reference not in held))
