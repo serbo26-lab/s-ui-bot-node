@@ -17,6 +17,8 @@ from sui_bot.telegram.profiles.controller import ProfileController
 from sui_bot.telegram.profiles.views import PROFILE, ProfileParams
 from sui_bot.telegram.restrictions.views import TargetParams, form_screen
 
+UNAVAILABLE = "restriction.unavailable"
+
 
 class RestrictionForms:
     def __init__(
@@ -36,7 +38,7 @@ class RestrictionForms:
             TextFormRuntime(self.publisher, copy, edits.inputs, locks, profiles.administrator),
             capture,
             self.show,
-            InputCopy("restriction.invalid", "restriction.use_review", "restriction.unavailable"),
+            InputCopy("restriction.invalid", "restriction.use_review", UNAVAILABLE),
             (RestrictionUnavailable, RestrictionConflict),
         )
 
@@ -57,7 +59,7 @@ class RestrictionForms:
             )
             await self.show(form)
         except RestrictionConflict, RestrictionUnavailable:
-            await self.input._notice(action.view.actor_id, "restriction.unavailable")
+            await self.input._notice(action.view.actor_id, UNAVAILABLE)
 
     async def show(self, form: Form) -> None:
         origin, message_id = await administrative_origin(
@@ -116,5 +118,5 @@ class RestrictionForms:
         except RestrictionConflict:
             return await self.copy.text("restriction.conflict")
         except RestrictionUnavailable, InputUnavailable:
-            return await self.copy.text("restriction.unavailable")
+            return await self.copy.text(UNAVAILABLE)
         return None

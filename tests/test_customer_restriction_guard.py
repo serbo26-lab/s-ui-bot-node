@@ -69,6 +69,7 @@ async def test_unblocked_customer_reaches_existing_handler(guard):
 async def test_failed_restriction_read_does_not_fabricate_permission(guard):
     guard.restrictions.read.side_effect = OperationalError("Database unavailable")
     handler = AsyncMock()
+    event = message(text="/start")
     with pytest.raises(OperationalError):
-        await guard(handler, message(text="/start"), {})
+        await guard(handler, event, {})
     handler.assert_not_awaited()
