@@ -5,6 +5,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
+from sui_bot.content.labels import validate_button_label
 from sui_bot.content.models import utf16_length
 from sui_bot.content.urls import validate_button_url
 
@@ -13,13 +14,7 @@ LinkId = Annotated[str, StringConstraints(strict=True, pattern=r"^[0-9a-f]{32}$"
 
 
 def validate_link_label(value: str) -> str:
-    if (
-        not value.strip()
-        or utf16_length(value) > 64
-        or any(ord(char) < 32 or ord(char) == 127 for char in value)
-    ):
-        raise ValueError("An information button needs a short single-line label")
-    return value
+    return validate_button_label(value)
 
 
 def validate_link_url(value: str) -> str:
