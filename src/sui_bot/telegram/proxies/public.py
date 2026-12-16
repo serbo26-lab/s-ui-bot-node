@@ -21,6 +21,8 @@ from sui_bot.telegram.templates import bot_template
 from sui_bot.telegram_proxies.models import ProxyConflict, ProxyUnavailable
 from sui_bot.telegram_proxies.reading import CustomerProxies
 
+MENU_COPY = "menu.proxy"
+
 
 class PublicProxies:
     def __init__(
@@ -62,7 +64,7 @@ class PublicProxies:
             notice_key = "proxy.public.unreliable"
         notice = await self.copy.content.get(notice_key)
         return Screen(
-            await self.copy.content.get("menu.proxy"),
+            await self.copy.content.get(MENU_COPY),
             await self.copy.fill(
                 "proxy.public.body",
                 description=parts[text_page],
@@ -79,7 +81,7 @@ class PublicProxies:
             frame = await self.screen(actor, params)
         except ProxyConflict, ProxyUnavailable:
             frame = Screen(
-                await self.copy.content.get("menu.proxy"),
+                await self.copy.content.get(MENU_COPY),
                 await self.copy.content.get("proxy.public.unavailable"),
                 ViewState(route=PUBLIC, actions={"refresh": {}}),
                 (
@@ -128,7 +130,7 @@ class ProxyLabel(BaseFilter):
         self.copy = copy
 
     async def __call__(self, message: Message) -> bool:
-        return message.text is not None and message.text == await self.copy.text("menu.proxy")
+        return message.text is not None and message.text == await self.copy.text(MENU_COPY)
 
 
 def router(controller: PublicProxies) -> Router:

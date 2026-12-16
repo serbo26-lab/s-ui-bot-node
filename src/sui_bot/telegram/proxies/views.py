@@ -21,6 +21,10 @@ from sui_bot.telegram_proxies.edit_models import GLOBAL_ACTIONS, INPUT_ACTIONS, 
 from sui_bot.telegram_proxies.models import Mode, Settings
 from sui_bot.telegram_proxies.repository import ProxyCatalog
 
+PREFIX = "proxy."
+STATUS = "proxy.status."
+MODE = "proxy.mode."
+
 
 def code(value: str) -> RichText:
     return RichText(value, (Entity("code", 0, utf16_length(value)),))
@@ -37,7 +41,7 @@ async def pages(
     for action, target in (("previous", page - 1), ("next", page + 1)):
         if 0 <= target < count:
             actions[action] = {"page": target}
-            buttons.append(await controls.button(copy, "proxy." + action, action))
+            buttons.append(await controls.button(copy, PREFIX + action, action))
     if buttons:
         rows.append(tuple(buttons))
 
@@ -49,8 +53,8 @@ class ProxyViews:
     async def setting_text(self, value: Settings) -> RichText:
         return await self.copy.fill(
             "proxy.settings",
-            status=await self.copy.content.get("proxy.status." + str(int(value.enabled))),
-            audience=await self.copy.content.get("proxy.mode." + value.audience),
+            status=await self.copy.content.get(STATUS + str(int(value.enabled))),
+            audience=await self.copy.content.get(MODE + value.audience),
         )
 
     async def directory(self, params: PageParams, *, back: bool) -> Screen:
@@ -69,7 +73,7 @@ class ProxyViews:
             label = await self.copy.fill(
                 "proxy.row",
                 title=item.value.title,
-                status=await self.copy.content.get("proxy.status." + str(int(item.value.enabled))),
+                status=await self.copy.content.get(STATUS + str(int(item.value.enabled))),
             )
             rows.append((ScreenButton(label.text, action),))
         await pages(self.copy, page, count, actions, rows)
@@ -101,16 +105,16 @@ class ProxyViews:
         rows: list[tuple[ScreenButton, ...]] = []
         for action in ("title", "url", "enabled", "remove"):
             actions[action] = {}
-            rows.append((await controls.button(self.copy, "proxy." + action, action),))
+            rows.append((await controls.button(self.copy, PREFIX + action, action),))
         for mode in Mode:
             action = "mode_" + mode.value
             actions[action] = {"mode": mode.value}
-            rows.append((await controls.button(self.copy, "proxy.mode." + mode.value, action),))
+            rows.append((await controls.button(self.copy, MODE + mode.value, action),))
         index = current.entries.index(item)
         for action, available in (("up", index > 0), ("down", index < len(current.entries) - 1)):
             if available:
                 actions[action] = {}
-                rows.append((await controls.button(self.copy, "proxy." + action, action),))
+                rows.append((await controls.button(self.copy, PREFIX + action, action),))
         rows.append((await controls.button(self.copy, "texts.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=back)
         return Screen(
@@ -119,8 +123,8 @@ class ProxyViews:
                 "proxy.detail",
                 title=item.value.title,
                 url=code(item.value.url),
-                status=await self.copy.content.get("proxy.status." + str(int(item.value.enabled))),
-                mode=await self.copy.content.get("proxy.mode." + item.value.mode),
+                status=await self.copy.content.get(STATUS + str(int(item.value.enabled))),
+                mode=await self.copy.content.get(MODE + item.value.mode),
                 settings=await self.setting_text(current.settings),
             ),
             ViewState(
@@ -145,8 +149,8 @@ class ProxyViews:
                     "proxy.preview.value",
                     title=item.title,
                     url=code(item.url),
-                    status=await self.copy.content.get("proxy.status." + str(int(item.enabled))),
-                    mode=await self.copy.content.get("proxy.mode." + item.mode),
+                    status=await self.copy.content.get(STATUS + str(int(item.enabled))),
+                    mode=await self.copy.content.get(MODE + item.mode),
                 )
             body = await self.copy.fill(
                 "proxy.preview",

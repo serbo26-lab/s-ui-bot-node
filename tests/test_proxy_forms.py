@@ -169,6 +169,7 @@ async def test_foreign_actor_revoked_administrator_and_expiry_fail_before_write(
     with pytest.raises(NavigationUnavailable):
         await edits.save(form.id, 100, form.revision, 4, now=NOW)
     administrators.add(100)
+    expired = NOW + timedelta(hours=2)
     with pytest.raises(EditUnavailable):
-        await edits.save(form.id, 100, form.revision, 5, now=NOW + timedelta(hours=2))
+        await edits.save(form.id, 100, form.revision, 5, now=expired)
     assert not (await catalog.read()).entries
