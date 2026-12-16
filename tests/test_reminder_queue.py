@@ -118,7 +118,8 @@ async def test_successful_send_remains_deduplicated_after_renewal_and_schedule_e
         frozenset({100}),
     )
     renewed = (await queue.queue.read(Policy(), now=NOW)).rows
-    assert len(renewed) == 1 and renewed[0].reference != item.reference
+    assert len(renewed) == 1
+    assert renewed[0].reference != item.reference
     assert (await queue.delivery.get(job.id)).phase == "done"
     assert bot.await_count == 1
 
@@ -154,7 +155,8 @@ async def test_more_than_one_sql_batch_has_no_missing_or_duplicate_candidates(qu
         claim = await queue.delivery.claim(job.id, now=NOW)
         await queue.delivery.finish(claim, "done", "confirmed", message_id=10, not_before=NOW)
     current = (await queue.queue.read(Policy(), now=NOW)).rows
-    assert len(current) == 255 and len({row.reference for row in current}) == 255
+    assert len(current) == 255
+    assert len({row.reference for row in current}) == 255
 
 
 async def test_missed_stages_are_never_reconstructed_from_delivery_history(queue):
@@ -163,4 +165,5 @@ async def test_missed_stages_are_never_reconstructed_from_delivery_history(queue
         NOW + timedelta(seconds=20), observation.targets, observation.paid_owners
     )
     rows = (await queue.queue.read(Policy(), now=NOW + timedelta(seconds=20))).rows
-    assert len(rows) == 1 and rows[0].stage == Stage.EXPIRED
+    assert len(rows) == 1
+    assert rows[0].stage == Stage.EXPIRED

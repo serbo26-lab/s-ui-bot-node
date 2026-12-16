@@ -83,7 +83,8 @@ async def test_disabled_unlimited_or_unexpired_paid_suppresses_trial_regardless_
     assert not any(row.target.kind == Kind.TRIAL for row in observation.candidates(Policy()))
     observation = await observer.observe(now=NOW + timedelta(days=10))
     trial = next(row for row in observation.candidates(Policy()) if row.target.kind == Kind.TRIAL)
-    assert trial.informational and trial.stage == Stage.EXPIRED
+    assert trial.informational
+    assert trial.stage == Stage.EXPIRED
 
 
 async def test_expired_or_unrecognized_paid_does_not_suppress_new_trial(issuance):
@@ -106,21 +107,24 @@ async def test_real_empty_history_does_not_adopt_old_test(issuance):
 
 async def test_panel_failure_is_not_an_empty_queue_and_no_native_write_occurs(issuance):
     issuance.panel.failure = PanelError("transport_error")
+    observer = source(issuance)
     with pytest.raises(PanelError):
-        await source(issuance).observe(now=NOW)
+        await observer.observe(now=NOW)
     assert issuance.panel.writes == []
 
 
 async def test_duplicate_native_identity_is_a_failed_observation(issuance):
     issuance.panel.cards = [detail(), detail()]
+    observer = source(issuance)
     with pytest.raises(PanelError, match="client_identity_conflict"):
-        await source(issuance).observe(now=NOW)
+        await observer.observe(now=NOW)
 
 
 async def test_invalid_native_fact_is_not_guessed_as_unlimited(issuance):
     issuance.panel.cards = [detail(expiry="invalid")]
+    observer = source(issuance)
     with pytest.raises(ValidationError):
-        await source(issuance).observe(now=NOW)
+        await observer.observe(now=NOW)
 
 
 @pytest.mark.parametrize("changed", ["catalog", "grant"])

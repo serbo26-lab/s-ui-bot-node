@@ -107,7 +107,9 @@ def test_type_switches_and_paid_trial_suppression_are_independent():
     assert observation.candidates(Policy(paid=False)) == ()
     expiry_observation = replace(observation, observed_at=NOW + timedelta(seconds=10))
     rows = expiry_observation.candidates(Policy(paid=False))
-    assert len(rows) == 1 and rows[0].informational and rows[0].stage == Stage.EXPIRED
+    assert len(rows) == 1
+    assert rows[0].informational
+    assert rows[0].stage == Stage.EXPIRED
     assert expiry_observation.candidates(Policy(paid=False, trial=False)) == ()
 
 
