@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 
 from aiogram import Bot, Dispatcher
 
+from sui_bot.broadcasts.store import FEATURE as BROADCAST_INPUT
 from sui_bot.catalog.binding.interaction import FEATURE as GROUP_INPUT
 from sui_bot.catalog.binding.store import cancel_context as cancel_group
 from sui_bot.catalog.editing.interaction import FEATURE as CATALOG_INPUT
@@ -25,6 +26,7 @@ from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.navigation.repository import NavigationRepository
 from sui_bot.profiles.repository import ProfileRepository
+from sui_bot.prototype.broadcasts import compose_broadcasts
 from sui_bot.prototype.catalog import compose_catalog
 from sui_bot.prototype.copy import Copy
 from sui_bot.prototype.direct_messages import compose_direct_messages
@@ -59,6 +61,7 @@ from sui_bot.support.models import Actor
 from sui_bot.support.repository import SupportRepository
 from sui_bot.telegram.admin.home import HOME, AdminHome
 from sui_bot.telegram.admin.home import router as admin_router
+from sui_bot.telegram.broadcasts.params import FORM as BROADCAST_FORM
 from sui_bot.telegram.catalog.groups.params import GROUP_FORM, GROUPS
 from sui_bot.telegram.catalog.params import DIRECTORY as CATALOG_DIRECTORY
 from sui_bot.telegram.catalog.params import FORM as CATALOG_FORM
@@ -78,6 +81,7 @@ from sui_bot.telegram.faq.editing.tree_views import TreeViews
 from sui_bot.telegram.faq.editing.views import ManagementViews
 from sui_bot.telegram.faq.router import router as faq_router
 from sui_bot.telegram.faq.views import FAQ_VIEW, FaqViews
+from sui_bot.telegram.form_input import TextFormRuntime
 from sui_bot.telegram.information.controller import router as information_router
 from sui_bot.telegram.information.link_params import DETAIL as INFORMATION_LINK
 from sui_bot.telegram.information.link_params import DIRECTORY as INFORMATION_LINKS
@@ -304,6 +308,15 @@ def compose(
     )
     menu = compose_menu(database, publisher, settings, locks, inputs, trials.available)
     direct_messages = compose_direct_messages(bot, database, settings, publisher, locks, inputs)
+    broadcasts = compose_broadcasts(
+        database,
+        panel,
+        settings,
+        TextFormRuntime(
+            publisher, SqlCopy(copy.repository), inputs, locks, settings.is_administrator
+        ),
+        restrictions,
+    )
     home = AdminHome(
         publisher,
         copy.repository,
@@ -316,6 +329,7 @@ def compose(
             "information": information.admin.from_admin,
             "menu": menu.admin.from_admin,
             "direct_message": direct_messages.controller.from_admin,
+            "broadcast": broadcasts.controller.from_admin,
             "users": users.browser.from_admin,
         },
         locks,
@@ -326,18 +340,26 @@ def compose(
     dispatcher.shutdown.register(menu.worker.stop)
     dispatcher.startup.register(direct_messages.worker.start)
     dispatcher.shutdown.register(direct_messages.worker.stop)
+    dispatcher.startup.register(broadcasts.worker.start)
+    dispatcher.shutdown.register(broadcasts.worker.stop)
     register_trial_history(dispatcher, database, panel)
     register_reminder_worker(dispatcher, reminders)
     tree = TreeActions(screens)
     navigation.register(FAQ_VIEW, faq.act)
     navigation.register(
-        HOME, home.act, requires_admin=True, input_actions=frozenset({"direct_message"})
+        HOME,
+        home.act,
+        requires_admin=True,
+        input_actions=frozenset({"direct_message", "broadcast"}),
     )
     navigation.register(
         DIRECT_MESSAGE_FORM,
         direct_messages.controller.act,
         requires_admin=True,
         preserves_input=True,
+    )
+    navigation.register(
+        BROADCAST_FORM, broadcasts.controller.act, requires_admin=True, preserves_input=True
     )
     menu.register(navigation)
     for selected in (INFORMATION_PUBLIC, INFORMATION_FEEDBACK):
@@ -468,6 +490,7 @@ def compose(
             settings.is_allowed_test_actor,
             {
                 FEATURE: admin.capture,
+                BROADCAST_INPUT: broadcasts.controller.capture,
                 SUPPORT_INPUT: support.forms.capture,
                 SUPPORT_SEARCH: support_feature.search.capture,
                 CATALOG_INPUT: catalog.forms.capture,

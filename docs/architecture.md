@@ -211,3 +211,10 @@ references without callbacks. It commits a fenced claim before GET, uses the
 frozen expected order, and atomically records money, provider provenance and
 work progress. Human recovery authorization remains a separate boundary.
 See [provider-reconciliation.md](provider-reconciliation.md).
+
+
+Administrative [broadcasts](broadcasts.md) reuse the same native message plans,
+input coordinator, form receipts, customer registry and Telegram delivery leases.
+An immutable confirmed recipient list and per-part delivery receipts drive the
+result card. Current sender/recipient permissions guard API entry; audience
+observations never alter native access or create another panel identity registry.

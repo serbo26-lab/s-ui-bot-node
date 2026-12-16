@@ -2309,3 +2309,24 @@ both required checks and an OK Sonar gate with zero unresolved findings before
 merge `13cffa3`. It remains undeployed. The next acceptance is unchanged-panel
 migration and real marker-based access reads, not continuation of the rejected
 storage/command architecture. The function register records remaining work.
+
+
+## 2026-12-16: assembled reminders accepted; broadcasts connected
+
+The assembled reminder revision `de663c6` passed both required checks, full
+Actions and strict Sonar with zero unresolved findings. One combined dedicated
+Telegram/stand rehearsal accepted the administrative and paid-delivery boundary,
+including native formatting, restart, duplicate prevention, unavailable native
+reads and recovery. Original bot/profile/native facts were preserved. Applied
+bot migrations 1–44 are immutable; full F28 still requires its documented
+commercial, new-trial and legacy-cutover dependencies.
+
+The next agreed functional block connects administrative broadcasts. Four
+populations share current access observations and the existing customer registry.
+Pending bot migrations 45–46 add messaging availability facts and draft/recipient
+receipts only. Native text/photo previews, URL-button editing, expected revisions,
+audience revalidation, atomic confirmation, shared delivery recovery and factual
+results use existing services. No panel write, schema or API is introduced.
+Focused changed/direct cases passed; assembled-head full CI/Sonar and combined
+actual acceptance remain pending. A separate nonadministrator test account is
+required for real successful delivery because administrators are excluded.

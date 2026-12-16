@@ -46,7 +46,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F22 | Administrative user directory | Connected | All/search/pages/profile return and restart exercised on the dedicated bot; candidate integrates actual new-grant reads for Active, whose complete stand acceptance remains required |
 | F23 | Administrative payment directory/actions | Code implemented | Financial reads/recovery components exist; complete administrative UI required |
 | F24 | Customer restrictions | Verified on the stand | Actual reason/cancel/confirm/unblock, exact directory return, administrator protection, ordinary message/callback restriction, restart, rejected old admin callback, owned-card read after unblock and original-role restoration exercised; native clients/schema preserved |
-| F25 | Broadcasts | Not started | Agreed audiences, preview, delivery and result handling required |
+| F25 | Broadcasts | Connected | Four audiences, native text/photo/URL preview, frozen confirmation and receipt-backed worker/results connected; full CI/Sonar and combined actual Telegram/stand acceptance pending |
 | F26 | Direct customer message | Verified on the stand | Actual numeric/exact/ambiguous-name search, explicit choice/cancel, native bold preview/edit, restart/refresh, confirmed delivery and terminal Telegram rejection; repeated refresh creates no new send |
 | F27 | Referrals | Not started | Qualification, rewards, discounts, reversals and UI required |
 | F28 | Expiry reminders | Connected | Combined administration/paid-delivery block passed CI/Sonar and actual template/manual/automatic/history/restart/error acceptance; real commercial CTA, genuine new-trial lifecycle acceptance and legacy-history cutover remain outstanding |
@@ -55,8 +55,8 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F31 | Administrative monitoring | Not started | Agreed business/technical observations and actual UI required |
 | F32 | Legacy import and cutover rehearsal | Not started | Source-preserving import, unchanged-panel proof, reconciliation, recovery and rollback required |
 
-Current recorded distribution: 12 verified on the stand, 6 connected, 5 code
-implemented and 9 not started. These are counts of the defined functions, not
+Current recorded distribution: 12 verified on the stand, 7 connected, 5 code
+implemented and 8 not started. These are counts of the defined functions, not
 an effort estimate or a production-readiness percentage. A green check does not
 advance a row without its corresponding scenario evidence.
 

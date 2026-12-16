@@ -50,8 +50,44 @@ and user delivery call the same planner with different recipient IDs. Shared
 text/caption splitting preserves long content and places URL buttons on its last
 part; no media is downloaded to local storage.
 
-Persistent draft/preview coordination, confirmation, delivery/result flow and composed Telegram routes are not
-yet implemented. No broadcast sender is active and no live acceptance is claimed.
-F25 remains Not started until the actual function is assembled. This block uses
-small commits and focused local checks; full CI/Sonar and one combined live
-acceptance apply to its completed candidate.
+## Connected draft and delivery flow
+
+The composed administrator menu now opens one owner-bound draft. The shared input
+coordinator and form sessions handle capture, field replacement, audience changes,
+cancellation, update ordering, expected revisions and saved-operation replay.
+Returning from a field edit can retain its original value. Changing another
+feature cancels unconfirmed input through the existing lifecycle.
+
+Pending bot migration 46 appends draft and recipient-receipt tables. Native
+previews use the shared delivery runner, frozen payload and bound draft revision.
+The separate control card enables confirmation only after every preview part has
+a verified receipt. An uncertain preview is not retried automatically. An
+explicitly refreshed or changed draft receives a new preview revision; old
+controls cannot confirm the replacement.
+
+Confirmation rereads the selected audience and requires equality with the shown
+selection. Changes require another review; read failure prevents confirmation.
+The shared form transaction freezes recipient jobs and stores the save receipt
+together. Repeated confirmation cannot enqueue another operation. The background
+worker uses existing shared leases, attempt limits, known rate-limit backoff and
+unknown-result handling. It checks sender authorization, current administrator
+exclusion, test-recipient permissions and restrictions before API entry. Newly
+known-unreachable users are skipped in all-known, while access-audience warnings
+retain their agreed meaning. It never silently adds recipients after confirmation.
+
+Each worker pass advances at most sixteen recipient requests. Long messages keep
+their per-part receipts; an uncertain later part cannot cause the complete plan
+to restart. Result counts derive from those receipts, distinguishing pending,
+fully sent, rejected, skipped and uncertain recipients. Refresh reads saved results
+without sending again; a result-card edit failure cannot undo confirmed work.
+
+Native and Telegram state cannot commit atomically. The final external mutation
+window is not an exactly-once or recipient-read guarantee. All durable operation
+state belongs to the bot; the panel schema and behavior are unchanged.
+
+F25 is Connected in this candidate. Focused composed checks cover text/photo/URL
+flow, repeated/stale confirmation, changed and failed audiences, cancellation,
+restart, role loss, allowed-recipient boundaries, known rate limits, partial and
+uncertain sends, concurrent workers and migration preservation. Full Actions/Sonar
+and actual combined Telegram/stand acceptance are still required. No broadcast
+candidate has been activated on the stand or production.

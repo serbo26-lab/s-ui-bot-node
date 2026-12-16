@@ -105,8 +105,10 @@ async def test_schema44_upgrade_preserves_every_previous_value_and_applied_check
         await migrations.migrate(database)
     await known_customer(database)
     before = await snapshot(database)
-    await migrations.migrate(database)
-    await migrations.migrate(database)
+    with monkeypatch.context() as checked:
+        checked.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:45])
+        await migrations.migrate(database)
+        await migrations.migrate(database)
     after = await snapshot(database)
     assert set(after) == set(before)
     for name in before.keys() - {"customers", "schema_migrations"}:

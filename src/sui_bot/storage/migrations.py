@@ -3,6 +3,7 @@
 import hashlib
 from dataclasses import dataclass
 
+from sui_bot.broadcasts.schema import SCHEMA as BROADCAST_SCHEMA
 from sui_bot.catalog.binding.native_schema import SCHEMA as CATALOG_NATIVE_BINDING_SCHEMA
 from sui_bot.catalog.binding.schema import SCHEMA as CATALOG_BINDING_SCHEMA
 from sui_bot.catalog.editing.schema import SCHEMA as CATALOG_EDIT_SCHEMA
@@ -173,6 +174,7 @@ MIGRATIONS = (
     Migration(43, REMINDER_POLICY_FORM_SCHEMA),
     Migration(44, REMINDER_DELIVERY_SCHEMA),
     Migration(45, CUSTOMER_AVAILABILITY_SCHEMA),
+    Migration(46, BROADCAST_SCHEMA),
 )
 
 
