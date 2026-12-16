@@ -26,7 +26,14 @@ and grant bases after one native client observation. A missing source fails
 explicitly and cannot produce reliable false rights. Button-label validation is
 shared with the existing information-link editor rather than duplicated.
 
-Persistence, confirmed administration, customer
-navigation and the legacy import are not yet connected or accepted. F29 remains
+The independent catalog repository now provides revisioned configuration and
+add/edit/remove/move operations. Numeric IDs are stable and never reused;
+duplicate titles and URLs remain valid. Explicit ordering handles equal legacy
+sort values without changing identities. Competing stale revisions fail rather
+than overwriting another administrator. These URL-only operations call no remote
+service. Its schema has not been registered as a candidate migration or applied
+to the stand; final numbering follows assembled-branch integration.
+
+Confirmed administration, customer navigation and the legacy import are not yet connected or accepted. F29 remains
 Not started. Full CI/Sonar and one combined live acceptance apply to the assembled
 functional candidate, not each internal helper.
