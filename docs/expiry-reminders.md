@@ -2,10 +2,10 @@
 
 ## Current implementation boundary
 
-The candidate connects an administrative entry inside Texts, with a read-only
-overview and separate paid/new-trial queues, plus confirmed schedule editing.
-It does not start a worker, send a
-reminder, modify native access or introduce a panel API. F28 is Connected, not
+The assembled candidate connects the administrative queues, confirmed schedule
+editing, eleven notice templates, a confirmed manual pass, the automatic worker,
+delivery/error histories and statistics. It does not modify native access or
+introduce a panel API. F28 is Connected, not
 Verified on the stand. This is not a production-ready reminder replacement.
 
 `ReminderSource` reads native clients once for each observation. It shares the
@@ -146,17 +146,60 @@ visible. Bounded SQL batches use parameterized JSON references and the existing
 scope/reference index. Reading the queue never claims, retries, resets or deletes
 an existing delivery. A reference alone does not assert delivery or reading.
 
+## Assembled delivery candidate
+
+Bot migration 44 appends frozen notice generations, leased run records and their
+associations. It changes no earlier definition or native schema. Each generation
+references the shared send/control jobs; their receipts determine delivery state.
+There is no second mutable success flag. A fixed-reference receipt from earlier
+work also blocks generation admission rather than being bypassed.
+
+Manual confirmation requests one durable run; repeated confirmation preserves
+that request. Scheduled observations use five-minute slots. Both enter one leased
+pass, with at most 32 admitted recipients per pass and current allowed-actor and
+bot-restriction checks. A revoked administrator cannot start its queued manual
+pass. Failed observations record failure without invented zero counts. Run lease
+expiry is recorded as interruption; a stale owner cannot publish its completion.
+
+Native owner, expiry, nearest stage, kind, current policy, paid-trial suppression,
+template revision and actor permissions are checked again before each API entry.
+Frozen text derives remaining time from its preparation observation. A wholly
+unattempted plan older than one minute is invalidated and recomputed rather than
+sent with an old countdown. Native reads and Telegram sends cannot commit
+atomically: a native edit immediately after the final observation is an explicit
+remaining external race, not an exactly-once guarantee.
+
+An invalidated generation can be replaced only with affirmative unsent evidence:
+no confirmed step, inflight claim or unknown result. Known rate-limit attempt
+counts and deadlines carry forward. Shared preflight failures return the unused
+attempt through exact lease CAS; recovered or finished work cannot be rewritten.
+After preflight, the runner rechecks its lease before entering Telegram. Unknown
+new-send outcomes and partial sends retain their receipts and never create a new
+generation. Missed stages are not reconstructed.
+
+Owner-bound controls are installed only after every text step has a verified
+message receipt. Support notices reuse the same extracted binding helper.
+Expired control contexts are retired without repeating confirmed text. The
+current candidate opens the exact owned subscription and offers Close; real
+purchase/renewal CTA integration remains a commercial-block dependency and is
+not represented by a fabricated callback.
+
+Read-only history/statistics derive from the same shared receipts and run facts.
+Counts distinguish confirmed text, pending work, errors/ambiguity, invalidated
+unsent decisions and unsuccessful observations. A run's completion does not mean
+all its delivery attempts succeeded, and confirmed delivery does not prove reading.
+
 ## Remaining agreed scenario
 
 The policy editor is accepted. The next candidate connects all eleven notice
 slots through the existing SQL editor and the [shared reminder renderer](reminder-rendering.md).
 Its grouped chooser, native input/preview and exact source return have focused
 dispatcher coverage; complete latest-head checks and actual acceptance remain.
-Sent/error histories and statistics are still outstanding. Add the explicitly confirmed Check and send
-action and automatic pass through one shared delivery admission path. Refresh
-must remain read-only. Recheck current owner, expiry, stage, switches and paid
-suppression immediately before delivery, and defer failed observations rather
-than sending cached facts. Preserve ambiguous outcomes without blind resend.
+The assembled candidate includes sent/error histories, statistics, confirmed
+Check and send and the shared automatic pass. It still requires final latest-head
+Actions/Sonar and combined actual Telegram/stand acceptance, including failure,
+restart and concurrent manual/automatic behavior. Refresh remains read-only.
+The real commercial CTA routes and legacy-history cutover remain outstanding.
 
 The future admission path must distinguish an unsent invalidated decision from
 a confirmed or ambiguous send; it must not permanently consume a stage merely

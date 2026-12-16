@@ -1,5 +1,27 @@
 # Historical implementation ledger
 
+## 2026-12-16: assembled reminder delivery candidate
+
+The shared template candidate now includes confirmed manual passes, scheduled
+observations, receipt-backed generation admission, histories/statistics and
+owner-bound subscription controls. Bot migration 44 appends only the implemented
+decision/run responsibilities; applied 1–43 and native clients/schema are unchanged.
+No panel registry, writer, API or enforcement behavior is introduced.
+
+The shared delivery runner returns unused attempts after failed/cancelled or
+revoked preflight and rechecks lease ownership before API entry. Notice generations
+can replace only proven-unsent work, carrying forward known rate-limit budgets
+and deadlines. Confirmed, uncertain and partial receipts are never reopened.
+Support and reminders share confirmed-message control binding. Current native
+facts and the dedicated actor policy guard both manual and automatic sending.
+
+Focused checks passed for preflight release/fencing, existing support controls,
+concurrent passes, native/source changes, unknown/partial results, rate limits,
+run leases, manual confirmation, owned callbacks, history, stats and preserving
+prior data. Full assembled-head Actions/Sonar and combined actual acceptance are
+still required. The stand remains the accepted schema-43 release; no deployment
+or whole-function completion is asserted. Commercial CTA and F32 import remain.
+
 ## 2026-12-16: shared reminder text editor candidate
 
 All eleven type/stage notices are registered with the existing SQL editor and

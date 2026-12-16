@@ -33,7 +33,13 @@ from sui_bot.prototype.information import compose_information
 from sui_bot.prototype.menu import compose_menu
 from sui_bot.prototype.presenter import MENU, Presenter
 from sui_bot.prototype.profile_returns import restore_profile_source
-from sui_bot.prototype.reminders import compose_reminders, register_reminders, reminder_previews
+from sui_bot.prototype.reminders import (
+    ReminderContext,
+    compose_reminders,
+    register_reminder_worker,
+    register_reminders,
+    reminder_previews,
+)
 from sui_bot.prototype.subscriptions import compose_subscriptions
 from sui_bot.prototype.support import compose_support
 from sui_bot.prototype.texts import compose_texts, restore_text_source
@@ -266,13 +272,17 @@ def compose(
     )
     reminders = compose_reminders(
         database,
-        publisher,
-        settings.is_administrator,
         panel,
-        texts.browser.restore,
-        inputs,
-        locks,
-        texts.browser.open_slot,
+        ReminderContext(
+            publisher,
+            settings,
+            inputs,
+            locks,
+            texts.browser.restore,
+            texts.browser.open_slot,
+            subscriptions,
+            restrictions,
+        ),
     )
     information = compose_information(
         database,
@@ -317,6 +327,7 @@ def compose(
     dispatcher.startup.register(direct_messages.worker.start)
     dispatcher.shutdown.register(direct_messages.worker.stop)
     register_trial_history(dispatcher, database, panel)
+    register_reminder_worker(dispatcher, reminders)
     tree = TreeActions(screens)
     navigation.register(FAQ_VIEW, faq.act)
     navigation.register(

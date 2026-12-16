@@ -24,7 +24,12 @@ round-trip, repeated-refresh and exact-return acceptance. Original policy values
 were restored. The follow-on candidate connects all eleven templates to the shared
 SQL editor with grouped selection, exact preview and contextual return. Its focused
 checks passed; latest-head Actions/Sonar and actual acceptance remain required.
-No worker or send action is connected; F28 remains incomplete.
+The assembled follow-on also connects confirmed manual and automatic passes,
+shared delivery receipts, histories/statistics and owned subscription controls.
+Bot migration 44 is pending and undeployed; applied 1–43 remain immutable.
+Final Actions/Sonar and combined actual acceptance remain required. Real
+commercial CTA integration and legacy-history cutover are outstanding; F28 remains
+incomplete. The current stand still runs the accepted schema-43 editor release.
 The read-only administrative boundary passed actual dedicated-bot overview/type
 queues, repeated refresh, restart, controlled API failure/recovery and exact
 source return. The isolated schema-42 profile preserves its previous schema-41
