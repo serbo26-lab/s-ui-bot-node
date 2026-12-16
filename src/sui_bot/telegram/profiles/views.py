@@ -1,11 +1,13 @@
 """Show actual local profile facts; missing commercial projections are explicit."""
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, JsonValue
 
 from sui_bot.navigation.models import ViewState
 from sui_bot.profiles.repository import ProfileRepository
+from sui_bot.restrictions.repository import Restrictions
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.links import user_reference
+from sui_bot.telegram.restrictions.profile import details
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.users.models import TelegramId
 
@@ -19,8 +21,11 @@ class ProfileParams(BaseModel):
 
 
 class ProfileViews:
-    def __init__(self, profiles: ProfileRepository, copy: SqlCopy) -> None:
+    def __init__(
+        self, profiles: ProfileRepository, copy: SqlCopy, restrictions: Restrictions | None = None
+    ) -> None:
         self.profiles, self.copy = profiles, copy
+        self.restrictions = restrictions
 
     async def build(self, params: ProfileParams, *, back: bool) -> Screen:
         profile = await self.profiles.read(params.telegram_id)
@@ -48,14 +53,19 @@ class ProfileViews:
             (ScreenButton(await self.copy.text("admin.profile.tickets"), "tickets"),),
             (ScreenButton(await self.copy.text("admin.profile.refresh"), "refresh"),),
         ]
+        actions: dict[str, dict[str, JsonValue]] = {"tickets": {}, "refresh": {}}
+        body, extra, restriction_button = await details(
+            self.copy, self.restrictions, profile.telegram_id, customer is not None, body, unknown
+        )
+        actions.update(extra)
+        if restriction_button is not None:
+            rows.insert(1, (restriction_button,))
         if back:
             rows.append((ScreenButton(await self.copy.text("button.back"), "back"),))
         rows.append((ScreenButton(await self.copy.text("button.close"), "close"),))
         return Screen(
             await self.copy.content.get("admin.profile.title"),
             body,
-            ViewState(
-                route=PROFILE, params=params.model_dump(), actions={"tickets": {}, "refresh": {}}
-            ),
+            ViewState(route=PROFILE, params=params.model_dump(), actions=actions),
             tuple(rows),
         )

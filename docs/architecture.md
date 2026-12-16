@@ -53,6 +53,7 @@ use case and present its result. Business rules do not import aiogram.
 | `integrations.platega` | Authenticated payment verification and provider events |
 | `users` | One Telegram identity registry, keyset directory and complete paid/new-trial access observations |
 | `profiles` | Read-only assembly of actual customer and support facts |
+| `restrictions` | Revisioned bot-only block/unblock commands, reason history and shared-profile confirmation; no native enforcement or money gate |
 | `support` | Private tickets, immutable messages, lifecycle rules and delivery intent |
 | `catalog` | Offers, equal period choices, native group selections and commercial PLAN aliases |
 | `subscriptions` | Current marker-based access reads without panel enrollment or payment provenance |

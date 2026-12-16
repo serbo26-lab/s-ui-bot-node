@@ -5,11 +5,17 @@ replace the legacy production service. The weighted progress percentage is
 withdrawn; it did not describe completed customer functions.
 
 The authoritative function states are in [the acceptance register](acceptance.md).
-The current counts are 11 functions verified on the stand, 5 connected, 5 with
-implementation and 11 not started. Each row states its actual boundary. Code
+The current counts are 11 functions verified on the stand, 6 connected, 5 with
+implementation and 10 not started. Each row states its actual boundary. Code
 and green checks alone do not count as complete user acceptance.
 
 ## Current stage
+
+The [bot-restriction candidate](customer-restrictions.md) connects block/unblock
+to the existing administrative profile, shared input and confirmation. Durable
+reason/history and private-action checks change no VPN access or money handling.
+It appends bot migration 40 after the new-trial candidate and has not been
+deployed or accepted as a complete actual ordinary-customer scenario.
 
 Panel PR disposition is complete: panel PRs #41–#45 and dependent bot draft #76
 are closed unmerged and rejected as integration targets.

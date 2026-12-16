@@ -19,9 +19,11 @@ class ProfileController:
         administrator: Callable[[int], bool],
         restore: Restore,
         open_tickets: OpenTickets,
+        begin_restriction: Callable[[ResolvedAction], Awaitable[None]] | None = None,
     ) -> None:
         self.views, self.publisher, self.administrator = views, publisher, administrator
         self.restore_source, self.open_tickets = restore, open_tickets
+        self.begin_restriction = begin_restriction
 
     def require(self, actor_id: int) -> None:
         if not self.administrator(actor_id):
@@ -74,6 +76,8 @@ class ProfileController:
             await self.open_tickets(
                 action.view.actor_id, params.telegram_id, action.view.token, message_id
             )
+        elif action.name == "restriction" and self.begin_restriction is not None:
+            await self.begin_restriction(action)
         elif action.name == "refresh":
             await self.show(
                 action.view.actor_id, params, parent=action.view.parent_token, message_id=message_id

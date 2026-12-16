@@ -1,5 +1,21 @@
 # Historical implementation ledger
 
+## Customer bot-restriction candidate
+
+The existing administrative profile now stages a reason, previews and confirms
+block/unblock, restoring the same source context. Its action shares the input
+coordinator and saved-form lifecycle. Bot migration 40 appends immutable events
+and administrative forms without changing applied migrations, panel schema or
+client values. Revision/command checks prevent stale overwrite or replay after
+a later unblock. Administrator protection is checked again at confirmation.
+
+The private-action guard preserves successful-payment ingress and leaves all
+provider callbacks, money/application workers, native access and outgoing
+audiences unchanged. Focused composed UI/domain/upgrade/ingress checks passed;
+latest-head full Actions/Sonar and actual dedicated-bot acceptance remain
+required. See [the boundary](customer-restrictions.md). F24 is Connected,
+not Verified on the stand. Production and panel were not changed.
+
 ## New trial completion and repeat candidate
 
 Bot migration 39 appends stable grant ordering and durable first completion

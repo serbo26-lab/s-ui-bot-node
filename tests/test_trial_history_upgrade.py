@@ -35,8 +35,10 @@ async def test_schema38_upgrade_retains_prior_grant_and_all_other_data(tmp_path,
             ("a" * 32, target.model_dump_json(by_alias=True), "{}", to_timestamp(NOW)),
         )
     before = await snapshot(database)
-    await migrations.migrate(database)
-    await migrations.migrate(database)
+    with monkeypatch.context() as current:
+        current.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:39])
+        await migrations.migrate(database)
+        await migrations.migrate(database)
     after = await snapshot(database)
     for name in before.keys() - {"schema_migrations", "trial_grants"}:
         assert after[name] == before[name]

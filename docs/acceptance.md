@@ -45,7 +45,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F21 | Shared administrative profile | Connected | Identity/support/directory entry works; full commercial and restriction projections required |
 | F22 | Administrative user directory | Connected | All/search/pages/profile return and restart exercised on the dedicated bot; candidate integrates actual new-grant reads for Active, whose complete stand acceptance remains required |
 | F23 | Administrative payment directory/actions | Code implemented | Financial reads/recovery components exist; complete administrative UI required |
-| F24 | Customer restrictions | Not started | Agreed bot restriction controls and semantics required |
+| F24 | Customer restrictions | Connected | Existing-profile reason/confirmation/unblock and private-action guard connected; history, restart and concurrent commands checked locally; actual dedicated-bot/customer-role acceptance required |
 | F25 | Broadcasts | Not started | Agreed audiences, preview, delivery and result handling required |
 | F26 | Direct customer message | Verified on the stand | Actual numeric/exact/ambiguous-name search, explicit choice/cancel, native bold preview/edit, restart/refresh, confirmed delivery and terminal Telegram rejection; repeated refresh creates no new send |
 | F27 | Referrals | Not started | Qualification, rewards, discounts, reversals and UI required |
@@ -55,8 +55,8 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F31 | Administrative monitoring | Not started | Agreed business/technical observations and actual UI required |
 | F32 | Legacy import and cutover rehearsal | Not started | Source-preserving import, unchanged-panel proof, reconciliation, recovery and rollback required |
 
-Current recorded distribution: 11 verified on the stand, 5 connected, 5 code
-implemented and 11 not started. These are counts of the defined functions, not
+Current recorded distribution: 11 verified on the stand, 6 connected, 5 code
+implemented and 10 not started. These are counts of the defined functions, not
 an effort estimate or a production-readiness percentage. A green check does not
 advance a row without its corresponding scenario evidence.
 

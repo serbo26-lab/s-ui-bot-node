@@ -123,7 +123,7 @@ async def test_an_existing_block_cannot_restrict_a_new_administrator(restriction
     assert state.last == original
 
 
-@pytest.mark.parametrize("reason", ["", "  \n ", "x" * 2049])
+@pytest.mark.parametrize("reason", ["", "  \n ", "x" * 2049, "🎈" * 1025])
 async def test_block_without_usable_reason_does_not_change_history(restrictions, reason):
     with pytest.raises(ValueError):
         await restrictions.change(

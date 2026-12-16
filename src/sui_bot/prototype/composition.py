@@ -38,6 +38,10 @@ from sui_bot.prototype.support import compose_support
 from sui_bot.prototype.texts import compose_texts
 from sui_bot.prototype.trials import compose_trials, register_trial_history
 from sui_bot.prototype.users import compose_users
+from sui_bot.restrictions.editing import RestrictionEdits
+from sui_bot.restrictions.form_store import FEATURE as RESTRICTION_INPUT
+from sui_bot.restrictions.form_store import cancel_context as cancel_restriction
+from sui_bot.restrictions.repository import Restrictions
 from sui_bot.storage.database import Database
 from sui_bot.support.albums import SupportAlbums
 from sui_bot.support.forms.store import FEATURE as SUPPORT_INPUT
@@ -80,6 +84,9 @@ from sui_bot.telegram.navigation import NavigationController
 from sui_bot.telegram.navigation import router as navigation_router
 from sui_bot.telegram.profiles.controller import ProfileController
 from sui_bot.telegram.profiles.views import PROFILE, ProfileViews
+from sui_bot.telegram.restrictions.forms import RestrictionForms
+from sui_bot.telegram.restrictions.guard import RestrictionGuard
+from sui_bot.telegram.restrictions.views import FORM as RESTRICTION_FORM
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.serialization import ActorIntake
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS
@@ -128,6 +135,10 @@ def compose(
     customers = CustomerMiddleware(CustomerRepository(database), settings.is_administrator)
     dispatcher.message.outer_middleware(customers)
     dispatcher.callback_query.outer_middleware(customers)
+    restrictions = Restrictions(database, settings.is_administrator)
+    restriction_guard = RestrictionGuard(restrictions, copy.repository, bot)
+    dispatcher.message.outer_middleware(restriction_guard)
+    dispatcher.callback_query.outer_middleware(restriction_guard)
     publisher = ScreenPublisher(bot, NavigationRepository(database))
     inputs = InputCoordinator(database)
     inputs.register(FEATURE, cancel_context)
@@ -138,6 +149,7 @@ def compose(
     inputs.register(GROUP_INPUT, cancel_group)
     inputs.register(TEXT_INPUT, cancel_text)
     inputs.register(INFORMATION_INPUT, cancel_information)
+    inputs.register(RESTRICTION_INPUT, cancel_restriction)
     edits = FaqInputs(inputs)
 
     async def cancel_input(actor_id: int, update_id: int) -> None:
@@ -183,12 +195,19 @@ def compose(
             message_id=message_id,
         )
 
+    async def begin_restriction(action: ResolvedAction) -> None:
+        await restriction_forms.begin(action)
+
     profiles = ProfileController(
-        ProfileViews(ProfileRepository(database), SqlCopy(copy.repository)),
+        ProfileViews(ProfileRepository(database), SqlCopy(copy.repository), restrictions),
         publisher,
         settings.is_administrator,
         restore_profile,
         open_profile_tickets,
+        begin_restriction,
+    )
+    restriction_forms = RestrictionForms(
+        RestrictionEdits(inputs, restrictions), profiles, SqlCopy(copy.repository), locks
     )
     support_feature = compose_support(
         bot,
@@ -276,7 +295,10 @@ def compose(
     navigation.register(
         INFORMATION_LINK_FORM, information.forms.act, requires_admin=True, preserves_input=True
     )
-    navigation.register(PROFILE, profiles.act, requires_admin=True)
+    navigation.register(PROFILE, profiles.act, requires_admin=True, input_actions={"restriction"})
+    navigation.register(
+        RESTRICTION_FORM, restriction_forms.act, requires_admin=True, preserves_input=True
+    )
     navigation.register(
         USER_DIRECTORY, users.browser.act, requires_admin=True, input_actions=frozenset({"search"})
     )
@@ -391,6 +413,7 @@ def compose(
                 INFORMATION_INPUT: information.forms.capture,
                 DIRECT_MESSAGE_INPUT: direct_messages.controller.capture,
                 USER_SEARCH_INPUT: users.search.capture,
+                RESTRICTION_INPUT: restriction_forms.input.capture,
             },
         )
     )
