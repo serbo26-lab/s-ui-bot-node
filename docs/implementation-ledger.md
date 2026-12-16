@@ -1,5 +1,20 @@
 # Historical implementation ledger
 
+## 2026-12-16: administrator trial settings acceptance completed
+
+Actual Telegram covered the remaining retention/cooldown zero-value edits,
+explicit confirmation and restoration of their original values. A real restart
+and actual refresh retained the restored policy; navigation returned through the
+same sales source to the administrator menu. The private settings rehearsal is
+finished. Original description and roles, the previous bot profile, native clients,
+full schema and panel service were preserved; no grant was issued.
+
+The preceding documentation heads `54df60e` and `4be7cfc` passed both required
+checks and strict Sonar with zero unresolved findings and an OK gate. No local
+full-suite rerun or deployment was needed. This completes the administrative
+settings component, not F19's lifecycle: positive native group/issuance conformance,
+protected cleanup, paid conversion and basis propagation remain outstanding.
+
 ## 2026-12-16: customer restriction stand acceptance completed
 
 The checked runtime `5daca72` includes this restriction component. Actual
@@ -27,8 +42,8 @@ Revision `5daca72` subsequently passed 2,774 full Linux CI cases at 95% coverage
 both required checks and strict Sonar with zero unresolved findings/gate OK.
 Its isolated schema-40-to-41 deployment preserved 68 prior tables/data, checksums,
 existing SQL copy, previous profiles and native clients/full schema/service.
-Actual Telegram settings acceptance remains outstanding; no new native grant
-was issued. This is deployment evidence, not complete F19 acceptance.
+No new native grant was issued. Deployment and the actual settings evidence above
+do not establish complete F19 acceptance.
 
 Sales now reaches the trial policy editor. Shared forms stage one confirmed
 change, reject stale concurrent decisions and retain an immutable save receipt

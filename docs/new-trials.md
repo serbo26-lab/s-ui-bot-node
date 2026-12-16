@@ -187,8 +187,13 @@ same settings/sales source message. Temporary policy values were restored.
 Native clients/schema/service and the earlier bot profile remained unchanged.
 The unavailable inherited-conditions preview and refresh issued no access.
 
-This evidence does not complete F19. Retention/cooldown have focused composed
-coverage; their remaining real numeric editor cases, protected cleanup, paid
-conversion and immediate basis updates remain tracked separately. Installed
+Actual retention and cooldown editors also accepted zero only after confirmation.
+Both values were restored through Telegram, survived a real restart and refresh,
+and returned through the same sales source to the administrator menu. The private
+settings rehearsal is finished with original policy values, description and roles
+restored, no issued grant and unchanged native clients/schema/service.
+
+This evidence does not complete F19. Protected cleanup, paid conversion and
+immediate basis updates remain tracked separately. Installed
 group API conformance is still an external prerequisite for a positive native
 issuance and inherited-condition scenario. No local fixture proves that API.
