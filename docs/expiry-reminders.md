@@ -1,5 +1,34 @@
 # Expiry reminders
 
+## Accepted assembled boundary
+
+Revision `de663c6` passed the full existing Actions workflow, both required checks
+and strict Sonar with zero unresolved findings and an OK gate. One isolated
+schema-43-to-44 activation preserved all 71 earlier bot tables and their data,
+migration checksums, SQL content and the previous profile. Native clients, full
+schema and panel service were unchanged. Applied migrations 1–44 are immutable.
+
+One combined actual Telegram and stand pass covered an automatic paid notice,
+confirmed text and bound-control receipts, sent history/statistics, repeated
+manual confirmation without a duplicate, grouped paid/trial templates, invalid
+variable rejection and all five variables with native bold formatting. A draft
+and its callbacks survived a real restart; cancellation restored the unchanged
+source and exact template group. The informational trial-expiry variant rendered
+without issuing or adopting a trial.
+
+A bounded unavailable native-API fixture produced an explicit unavailable queue
+and a failed manual run with unknown candidates, never a successful zero. Its
+exact configuration was automatically restored; normal controls recovered the
+queue, run/error histories and statistics. The finished rehearsal retained the
+original policy and every notice text, had one confirmed notice generation with
+no duplicate after restarts, contacted only the allowed test recipient and
+returned to the same administrator menu. There was no separate deployment or
+live acceptance of each internal helper.
+
+This evidence accepts the assembled administrative and paid-delivery boundary.
+It does not accept complete F28: real commercial CTA integration, genuine new-trial
+lifecycle acceptance and legacy reminder-history cutover remain outstanding.
+
 ## Current implementation boundary
 
 The assembled candidate connects the administrative queues, confirmed schedule
