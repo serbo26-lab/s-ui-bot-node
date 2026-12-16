@@ -34,6 +34,11 @@ than overwriting another administrator. These URL-only operations call no remote
 service. Its schema has not been registered as a candidate migration or applied
 to the stand; final numbering follows assembled-branch integration.
 
+The customer read service rechecks the catalog after native observations. A
+concurrent global switch or entry change invalidates the response. Public-only
+catalogs avoid native reads; an unavailable private-right source retains public
+entries with an explicit unreliable-rights status and reveals no private URLs.
+
 Confirmed administration, customer navigation and the legacy import are not yet connected or accepted. F29 remains
 Not started. Full CI/Sonar and one combined live acceptance apply to the assembled
 functional candidate, not each internal helper.
