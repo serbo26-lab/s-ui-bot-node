@@ -42,8 +42,15 @@ customer unreachable. Receipt and availability updates commit together through
 the existing delivery lease check. An unknown numeric recipient is not inserted
 as a known user by an outbound attempt. Applied migrations 1–44 are unchanged.
 
-Single-photo input, native preview,
-buttons, confirmation, delivery/result flow and composed Telegram routes are not
+Input extraction and the shared native outgoing message plan are implemented.
+They accept text or one ordinary photo, retain the largest existing Telegram
+photo reference and all native text entities, reject albums/other media, and
+validate up to eight labelled URL buttons without fetching destinations. Preview
+and user delivery call the same planner with different recipient IDs. Shared
+text/caption splitting preserves long content and places URL buttons on its last
+part; no media is downloaded to local storage.
+
+Persistent draft/preview coordination, confirmation, delivery/result flow and composed Telegram routes are not
 yet implemented. No broadcast sender is active and no live acceptance is claimed.
 F25 remains Not started until the actual function is assembled. This block uses
 small commits and focused local checks; full CI/Sonar and one combined live
