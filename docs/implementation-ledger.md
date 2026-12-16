@@ -16,6 +16,13 @@ or panel change occurred; complete replacement remains unfinished.
 
 ## 2026-12-16: confirmed administrator trial settings candidate
 
+Actual Telegram acceptance then covered invalid duration input, cancellation,
+confirmation after a real restart, both switch round trips, native bold SQL
+description save/restart/refresh, original-value restoration and exact source
+return. Native clients/full schema/service and the earlier bot profile stayed
+unchanged. An unavailable inherited preview/refresh created no access. This
+does not establish positive native group/issuance conformance or complete F19.
+
 Revision `5daca72` subsequently passed 2,774 full Linux CI cases at 95% coverage,
 both required checks and strict Sonar with zero unresolved findings/gate OK.
 Its isolated schema-40-to-41 deployment preserved 68 prior tables/data, checksums,

@@ -179,7 +179,16 @@ and existing SQL content. Previous profile/configuration and native panel
 clients, full schema and service remained unchanged. The bot is active without
 automatic restarts; no native trial was issued during this upgrade.
 
-The settings scenario still requires actual Telegram confirmation, cancellation,
-restart and source-return acceptance. This deployment check does not complete
-F19. Installed group API conformance remains an external prerequisite for a
-positive native issuance scenario.
+Actual Telegram acceptance subsequently exercised invalid duration input,
+cancel without publication, confirmation after a real restart, issuance and
+repeat switch confirmation in both directions, native bold description preview/
+save/restart/refresh, restoration of the original SQL text, and return to the
+same settings/sales source message. Temporary policy values were restored.
+Native clients/schema/service and the earlier bot profile remained unchanged.
+The unavailable inherited-conditions preview and refresh issued no access.
+
+This evidence does not complete F19. Retention/cooldown have focused composed
+coverage; their remaining real numeric editor cases, protected cleanup, paid
+conversion and immediate basis updates remain tracked separately. Installed
+group API conformance is still an external prerequisite for a positive native
+issuance and inherited-condition scenario. No local fixture proves that API.

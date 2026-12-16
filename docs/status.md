@@ -14,8 +14,10 @@ and green checks alone do not count as complete user acceptance.
 The trial-settings follow-on candidate connects confirmed one-field edits for
 duration, retention, repeats and cooldown, reuses the shared menu issuance flag
 and SQL description editor, and provides a read-only inherited-conditions
-preview. It appends bot migration 41 only. Existing native access is preserved;
-cleanup/conversion and complete actual trial acceptance remain outstanding.
+preview. It appends bot migration 41 only. Actual duration/cancel/confirmation/
+restart, switch round trips and formatted description/source-return acceptance
+is recorded. Existing native access is preserved; cleanup/conversion and
+complete actual trial acceptance remain outstanding.
 See [the settings boundary](new-trials.md#administrator-settings-candidate).
 
 The [bot-restriction candidate](customer-restrictions.md) connects block/unblock
