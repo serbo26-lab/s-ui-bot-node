@@ -10,8 +10,9 @@ from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.telegram.delivery import store
 from sui_bot.telegram.delivery.models import Claim, Job, KnownResult, Phase
-from sui_bot.telegram.delivery.requests import freeze
+from sui_bot.telegram.delivery.requests import FIXED_TARGET, freeze
 from sui_bot.telegram.delivery.scheduling import RUNNABLE, WORK_JOIN
+from sui_bot.users.availability import record
 
 
 class DeliveryRepository:
@@ -66,6 +67,13 @@ class DeliveryRepository:
             await store.finish(
                 connection, claim, phase, code, message_id=message_id, not_before=not_before
             )
+            if claim.request_name not in FIXED_TARGET and (
+                (phase == "done" and code == "confirmed")
+                or (phase == "failed" and code == "recipient_unreachable")
+            ):
+                await record(
+                    connection, claim.recipient_id, reachable=phase == "done", at=not_before
+                )
 
     async def known(self, job_id: str) -> tuple[KnownResult, ...]:
         async with self.database.connect() as connection:

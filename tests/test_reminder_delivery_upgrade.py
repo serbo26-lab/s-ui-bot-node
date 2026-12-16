@@ -15,8 +15,10 @@ async def test_schema43_upgrade_preserves_prior_tables_values_and_checksums(tmp_
     content = ContentRepository(database)
     await content.seed({"reminders.notice.paid.before_1": RichText("")})
     before = await snapshot(database)
-    await migrations.migrate(database)
-    await migrations.migrate(database)
+    with monkeypatch.context() as checked:
+        checked.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:44])
+        await migrations.migrate(database)
+        await migrations.migrate(database)
     after = await snapshot(database)
     for name in before.keys() - {"schema_migrations"}:
         assert after[name] == before[name]

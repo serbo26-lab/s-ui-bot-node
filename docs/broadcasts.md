@@ -33,7 +33,16 @@ selection does not require the panel. It introduces no panel storage or API.
 ## Implementation status
 
 The audience rules and shared access observation are internal implementation
-work. The known-user availability integration, single-photo input, native preview,
+work. Known-user availability extends the existing bot customer registry with two
+nullable timestamps in pending bot migration 45. A confirmed forbidden new send
+records unreachability; a confirmed new send or later real private interaction
+restores availability. Older observations cannot overwrite newer facts. Generic
+bad requests, uncertain network results and fixed-message edits do not mark a
+customer unreachable. Receipt and availability updates commit together through
+the existing delivery lease check. An unknown numeric recipient is not inserted
+as a known user by an outbound attempt. Applied migrations 1–44 are unchanged.
+
+Single-photo input, native preview,
 buttons, confirmation, delivery/result flow and composed Telegram routes are not
 yet implemented. No broadcast sender is active and no live acceptance is claimed.
 F25 remains Not started until the actual function is assembled. This block uses

@@ -7,7 +7,7 @@ from enum import StrEnum
 from typing import Protocol
 
 from sui_bot.users.access import ActiveAccessSource
-from sui_bot.users.repository import TGID
+from sui_bot.users.availability import KnownRecipient
 
 
 class Audience(StrEnum):
@@ -15,17 +15,6 @@ class Audience(StrEnum):
     TRIAL = "trial_only"
     ACCESS = "paid_or_trial"
     KNOWN = "all_known"
-
-
-@dataclass(frozen=True)
-class KnownRecipient:
-    telegram_id: int
-    unreachable: bool = False
-
-    def __post_init__(self) -> None:
-        TGID.validate_python(self.telegram_id)
-        if type(self.unreachable) is not bool:
-            raise ValueError("Messaging availability must be explicit")
 
 
 class KnownRecipients(Protocol):

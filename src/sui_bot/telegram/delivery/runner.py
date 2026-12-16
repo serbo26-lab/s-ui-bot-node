@@ -10,6 +10,7 @@ from aiogram.exceptions import (
     ClientDecodeError,
     TelegramAPIError,
     TelegramBadRequest,
+    TelegramForbiddenError,
     TelegramNetworkError,
     TelegramRetryAfter,
     TelegramServerError,
@@ -76,6 +77,10 @@ class DeliveryRunner:
             )
         except TelegramBadRequest as error:
             await self._rejected(claim, error.message)
+        except TelegramForbiddenError:
+            await self.repository.finish(
+                claim, "failed", "recipient_unreachable", not_before=self.clock()
+            )
         except TelegramNetworkError, TelegramServerError, ClientDecodeError, OSError:
             await self._uncertain(claim)
         except asyncio.CancelledError:

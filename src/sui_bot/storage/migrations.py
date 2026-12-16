@@ -50,6 +50,7 @@ from sui_bot.telegram.support.publication.schema import SCHEMA as SUPPORT_PRESEN
 from sui_bot.trials.history_schema import SCHEMA as TRIAL_HISTORY_SCHEMA
 from sui_bot.trials.schema import SCHEMA as TRIAL_SCHEMA
 from sui_bot.trials.settings_store import SCHEMA as TRIAL_SETTINGS_FORM_SCHEMA
+from sui_bot.users.availability import SCHEMA as CUSTOMER_AVAILABILITY_SCHEMA
 
 CONTENT_SCHEMA = """
 CREATE TABLE content (
@@ -171,6 +172,7 @@ MIGRATIONS = (
     Migration(42, REMINDER_SETTINGS_SCHEMA),
     Migration(43, REMINDER_POLICY_FORM_SCHEMA),
     Migration(44, REMINDER_DELIVERY_SCHEMA),
+    Migration(45, CUSTOMER_AVAILABILITY_SCHEMA),
 )
 
 

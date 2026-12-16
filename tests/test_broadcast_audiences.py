@@ -6,10 +6,11 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from sui_bot.broadcasts.audiences import Audience, BroadcastAudience, KnownRecipient
+from sui_bot.broadcasts.audiences import Audience, BroadcastAudience
 from sui_bot.catalog.markers.models import Plan
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.users.access import AccessUnavailable, ActiveAccessSource
+from sui_bot.users.availability import KnownRecipient
 from tests.native_panel_fixtures import summary
 from tests.test_native_subscription_reads import Panel
 
