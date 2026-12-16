@@ -162,6 +162,7 @@ async def admit(
     job = await store.enqueue(
         connection, SCOPE, item.reference + ":" + str(number), view.actor_id, requests, now
     )
+    outcome_code = "rate_limited" if budget.attempts else None
     if budget.attempts or budget.not_before > to_timestamp(now):
         await connection.execute(
             "UPDATE telegram_delivery_steps SET attempts=?,not_before=?,outcome_code=? "
@@ -169,7 +170,7 @@ async def admit(
             (
                 budget.attempts,
                 max(budget.not_before, to_timestamp(now)),
-                "rate_limited" if budget.attempts else None,
+                outcome_code,
                 job.id,
             ),
         )
