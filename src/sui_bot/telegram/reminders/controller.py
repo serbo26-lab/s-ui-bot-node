@@ -18,9 +18,11 @@ class ReminderController(AdminScreens):
         publisher: ScreenPublisher,
         administrator: Callable[[int], bool],
         restore_origin: Callable[[View, int], Awaitable[None]],
+        open_settings: Callable[[ResolvedAction, int], Awaitable[str | None]],
     ) -> None:
         super().__init__(publisher, administrator)
         self.views, self.restore_origin = views, restore_origin
+        self.open_settings = open_settings
 
     async def from_texts(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
         self.require(action.view)
@@ -68,6 +70,8 @@ class ReminderController(AdminScreens):
                 administrator=True,
             )
             await self.restore(origin, message_id)
+        elif view.state.route == HOME and action.name == "settings":
+            return await self.open_settings(action, message_id)
         elif view.state.route == HOME and action.name in {"queue_paid", "queue_trial"}:
             params = QueueParams.model_validate(action.params)
             await self.show(

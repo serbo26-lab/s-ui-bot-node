@@ -9,9 +9,9 @@ from sui_bot.interaction.models import InputContext, InputUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.telegram.admin.screens import AdminScreens
 from sui_bot.telegram.catalog.params import SALES
+from sui_bot.telegram.confirmed_forms import ConfirmedFormActions
 from sui_bot.telegram.form_input import Captured, InputCopy, TextFormInput, TextFormRuntime
-from sui_bot.telegram.form_navigation import administrative_origin, leave_form, update_id
-from sui_bot.telegram.form_params import InputFormParams
+from sui_bot.telegram.form_navigation import administrative_origin, update_id
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.trials.basis_views import PREVIEW, PreviewParams, TrialBasisViews
@@ -38,6 +38,14 @@ class TrialSettingsController(AdminScreens):
         self.views, self.edits, self.copy = views, views.edits, views.copy
         self.restore_origin, self.open_text = restore_origin, open_text
         self.basis = basis
+        self.forms = ConfirmedFormActions[SettingsForm](
+            publisher,
+            self.edits,
+            administrator,
+            self.restore,
+            self.show_form,
+            (SettingsUnavailable, InputUnavailable),
+        )
 
         async def capture(
             context: InputContext, value: RichText | None, source_update: int, now: datetime
@@ -106,7 +114,7 @@ class TrialSettingsController(AdminScreens):
             elif action.view.state.route == PREVIEW:
                 await self._preview(action, data, message_id)
             else:
-                await self._form(action, data, message_id)
+                await self.forms.act(action, data, message_id)
         except SettingsConflict, FeatureConflict:
             return await self.copy.text("trial.admin.conflict")
         except SettingsUnavailable, TrialUnavailable, FeatureUnavailable, InputUnavailable:
@@ -164,41 +172,6 @@ class TrialSettingsController(AdminScreens):
                 await self.basis.frame(params),
                 parent=action.view.parent_token,
                 message_id=message_id,
-            )
-        else:
-            raise NavigationUnavailable()
-
-    async def _form(self, action: ResolvedAction, data: str, message_id: int) -> None:
-        params = InputFormParams.model_validate(action.view.state.params)
-        actor_id, now = action.view.actor_id, datetime.now(UTC)
-        if action.name in {"back", "close"}:
-
-            async def cancel() -> None:
-                await self.edits.cancel(
-                    params.form_id, actor_id, params.revision, update_id(action), now=now
-                )
-
-            await leave_form(
-                self.publisher,
-                action,
-                data,
-                message_id,
-                cancel,
-                self.restore,
-                (SettingsUnavailable, InputUnavailable),
-            )
-        elif action.name == "save":
-            form = await self.edits.get(params.form_id, actor_id, now=now)
-            await self.edits.save(form.id, actor_id, params.revision, update_id(action), now=now)
-            origin, _ = await administrative_origin(
-                self.publisher, actor_id, form.origin_token, self.administrator
-            )
-            await self.restore(origin, message_id)
-        elif action.name == "edit":
-            await self.show_form(
-                await self.edits.input_again(
-                    params.form_id, actor_id, params.revision, update_id(action), now=now
-                )
             )
         else:
             raise NavigationUnavailable()

@@ -49,7 +49,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F25 | Broadcasts | Not started | Agreed audiences, preview, delivery and result handling required |
 | F26 | Direct customer message | Verified on the stand | Actual numeric/exact/ambiguous-name search, explicit choice/cancel, native bold preview/edit, restart/refresh, confirmed delivery and terminal Telegram rejection; repeated refresh creates no new send |
 | F27 | Referrals | Not started | Qualification, rewards, discounts, reversals and UI required |
-| F28 | Expiry reminders | Connected | Read-only overview/type queues, eight-row/text pages and current bot policy connected; settings editor/templates, shared send admission, history/statistics and complete stand acceptance remain required |
+| F28 | Expiry reminders | Connected | Read-only overview/type queues exercised; confirmed policy editor candidate connected but awaiting checks/live acceptance; templates, shared send admission, history/statistics and complete stand acceptance remain required |
 | F29 | Telegram proxy catalog | Not started | Existing metadata/access policy and administrative/customer UI required; no installers |
 | F30 | External subscription sources | Not started | Source administration and tariff/trial assignment through panel capabilities required |
 | F31 | Administrative monitoring | Not started | Agreed business/technical observations and actual UI required |

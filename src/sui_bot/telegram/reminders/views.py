@@ -59,6 +59,8 @@ class ReminderViews:
             else:
                 body, selected = await self.queue_body(queue, params, actions, rows)
         if params is None:
+            actions["settings"] = {}
+            rows.append((await controls.button(self.copy, "reminders.policy.open", "settings"),))
             for kind in Kind:
                 action = "queue_" + kind.value
                 actions[action] = {"kind": kind.value}

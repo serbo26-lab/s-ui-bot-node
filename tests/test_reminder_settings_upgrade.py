@@ -21,8 +21,10 @@ async def test_schema41_upgrade_preserves_every_previous_definition_row_and_chec
     content = ContentRepository(database)
     await content.seed({"reminders.title": RichText(""), "welcome": RichText("Edited copy")})
     before = await snapshot(database)
-    await migrations.migrate(database)
-    await migrations.migrate(database)
+    with monkeypatch.context() as target:
+        target.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:42])
+        await migrations.migrate(database)
+        await migrations.migrate(database)
     after = await snapshot(database)
     for name in before.keys() - {"schema_migrations"}:
         assert after[name] == before[name]

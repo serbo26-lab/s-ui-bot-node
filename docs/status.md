@@ -17,7 +17,9 @@ Its shared schedule selects one current stage; the read-only queue preserves
 shared delivery receipts and excludes uncertain sends. The text directory now
 opens overview/type queues with eight-row and long-text pages, refresh and exact
 return. Migration 42 appends one bot-owned policy; applied 1–41 remain unchanged.
-No worker, send action or policy editor is connected yet; F28 remains incomplete.
+The follow-on candidate connects confirmed policy editing with shared input/forms
+and append-only bot migration 43. It awaits latest-head checks and actual Telegram
+acceptance. No worker or send action is connected; F28 remains incomplete.
 The read-only administrative boundary passed actual dedicated-bot overview/type
 queues, repeated refresh, restart, controlled API failure/recovery and exact
 source return. The isolated schema-42 profile preserves its previous schema-41

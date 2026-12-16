@@ -2,8 +2,9 @@
 
 ## Current implementation boundary
 
-The candidate connects a read-only administrative entry inside Texts, with an
-overview and separate paid/new-trial queues. It does not start a worker, send a
+The candidate connects an administrative entry inside Texts, with a read-only
+overview and separate paid/new-trial queues, plus confirmed schedule editing.
+It does not start a worker, send a
 reminder, modify native access or introduce a panel API. F28 is Connected, not
 Verified on the stand. This is not a production-ready reminder replacement.
 
@@ -45,7 +46,7 @@ claims work. Full names use shared text pages; TGIDs use the shared native user
 link. No separate user profile or inline raw-identifier callback is introduced.
 
 The policy is read from the single bot-owned settings row, without recreating
-missing or invalid data. Its editor remains outstanding. New SQL copy uses normal
+missing or invalid data. New SQL copy uses normal
 preserve-existing seeding. The schema-40-to-41 regression is explicitly bounded
 to its historical target; the new 41-to-42 case verifies every prior table, row,
 definition and checksum independently. Local dispatcher cases exercise paging,
@@ -68,6 +69,33 @@ and configuration, zero new grants/reminder jobs, and native/previous-profile
 preservation. This accepts the read-only administrative boundary. Eight-row and
 long-name branches have composed coverage; their full live acceptance and the
 complete reminder lifecycle remain outstanding. F28 stays Connected.
+
+## Confirmed policy editor candidate
+
+Settings opens from the reminder overview even when native observations are
+unavailable. The two type switches apply to their complete reminder lifecycle.
+Four separately selectable pre-expiry cards retain stable identities and expose
+an enabled switch and explicit day/hour interval input. The expiry event cannot
+be edited. Stored intervals that are not whole days or hours display exact
+seconds; the interface does not round them into a different schedule.
+
+Each decision captures the exact source, expected policy revision, full prior
+policy and validated draft. Input, preview, edit again, cancel and confirmation
+reuse the existing input coordinator and durable form sessions. Shared confirmed
+form navigation also serves trial settings; no parallel save/cancel mechanism is
+introduced. Confirmation checks the original policy and revision, updates the
+single settings row, records the save receipt and ends input in one immediate
+bot transaction. A concurrent administrator invalidates a stale preview. A saved
+receipt cannot reapply an earlier switch after a later edit.
+
+Migration 43 appends pending forms and receipts only. Applied migrations 1–42,
+the existing policy values, SQL content and delivery history are preserved. No
+native client, expiry, trial grant or money record is edited. Local application
+checks cover both units, stage/type switches, strict ordering with disabled
+stages, confirmation/cancel/edit, restart, repeated/concurrent saves, stale
+administrators, role loss, input ordering, transactional rollback, exact source
+return and preservation on upgrade. Latest-head Actions/Sonar and actual test-bot
+acceptance are still required; this candidate does not complete F28.
 
 ## Schedule and eligibility
 
@@ -105,8 +133,8 @@ an existing delivery. A reference alone does not assert delivery or reading.
 
 ## Remaining agreed scenario
 
-Connect SQL policy editing and shared confirmation forms; exact formatted SQL
-templates and preview; sent/error histories and statistics. Add the explicitly confirmed Check and send
+Finish actual policy-editor acceptance, exact formatted SQL templates and preview,
+sent/error histories and statistics. Add the explicitly confirmed Check and send
 action and automatic pass through one shared delivery admission path. Refresh
 must remain read-only. Recheck current owner, expiry, stage, switches and paid
 suppression immediately before delivery, and defer failed observations rather

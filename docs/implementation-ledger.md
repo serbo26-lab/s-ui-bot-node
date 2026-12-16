@@ -1,5 +1,21 @@
 # Historical implementation ledger
 
+## 2026-12-16: confirmed reminder schedule candidate
+
+The existing administrative overview now opens type switches and four stable
+stage cards with confirmed interval/switch edits. The editor reuses shared input,
+form sessions and SQL copy; trial settings and reminders now share confirmed
+save/edit/cancel navigation. A policy update, immutable saved decision and input
+completion use one bot transaction with expected-revision and prior-policy checks.
+No native rights, grants, expiry, money or delivery history is changed.
+
+Bot migration 43 appends form state without modifying applied 1–42. Focused
+application checks cover confirmation, explicit units/order, cancellation,
+restart/replay, concurrent administrators, role/input rejection, transaction
+rollback, source return and preservation. Full latest-head Actions/Sonar and
+actual dedicated-bot acceptance remain required. Fixed function states do not
+advance; complete F28 still needs templates, sender, histories and statistics.
+
 ## 2026-12-16: administrative reminder read acceptance
 
 PR #89 revision `f97a2bb` passed full Actions, both required checks and strict

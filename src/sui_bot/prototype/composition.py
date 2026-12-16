@@ -40,6 +40,7 @@ from sui_bot.prototype.texts import compose_texts, restore_text_source
 from sui_bot.prototype.trial_settings import compose_trial_settings, register_trial_settings
 from sui_bot.prototype.trials import compose_trials, register_trial_history
 from sui_bot.prototype.users import compose_users
+from sui_bot.reminders.form_store import FEATURE as REMINDER_INPUT
 from sui_bot.restrictions.editing import RestrictionEdits
 from sui_bot.restrictions.form_store import FEATURE as RESTRICTION_INPUT
 from sui_bot.restrictions.form_store import cancel_context as cancel_restriction
@@ -244,7 +245,7 @@ def compose(
         await restore_text_source(information.admin, trial_settings, origin, message_id)
 
     async def open_reminders(action: ResolvedAction, data: str, message_id: int) -> str | None:
-        return await reminders.from_texts(action, data, message_id)
+        return await reminders.browser.from_texts(action, data, message_id)
 
     texts = compose_texts(
         database,
@@ -256,7 +257,7 @@ def compose(
         entries={"reminders": ("reminders.open", open_reminders)},
     )
     reminders = compose_reminders(
-        database, publisher, settings.is_administrator, panel, texts.browser.restore
+        database, publisher, settings.is_administrator, panel, texts.browser.restore, inputs, locks
     )
     information = compose_information(
         database,
@@ -452,6 +453,7 @@ def compose(
                 USER_SEARCH_INPUT: users.search.capture,
                 RESTRICTION_INPUT: restriction_forms.input.capture,
                 TRIAL_SETTINGS_INPUT: trial_settings.input.capture,
+                REMINDER_INPUT: reminders.policy.input.capture,
             },
         )
     )
