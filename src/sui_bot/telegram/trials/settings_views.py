@@ -42,9 +42,13 @@ class TrialSettingsViews:
             labels[name] = await setting_value(self.copy, selected, current.value(selected))
             actions[name] = {}
             rows.append((await controls.button(self.copy, "trial.admin.edit." + name, name),))
-        rows.append((await controls.button(self.copy, "trial.admin.description", "description"),))
-        rows.append((await controls.button(self.copy, "trial.admin.preview_title", "preview"),))
-        rows.append((await controls.button(self.copy, "trial.refresh", "refresh"),))
+        rows.extend(
+            [
+                (await controls.button(self.copy, "trial.admin.description", "description"),),
+                (await controls.button(self.copy, "trial.admin.preview_title", "preview"),),
+                (await controls.button(self.copy, "trial.refresh", "refresh"),),
+            ]
+        )
         await controls.tail(self.copy, rows, back=back)
         return Screen(
             await self.copy.content.get("trial.admin.title"),

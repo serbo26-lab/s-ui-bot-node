@@ -35,8 +35,8 @@ from sui_bot.prototype.presenter import MENU, Presenter
 from sui_bot.prototype.profile_returns import restore_profile_source
 from sui_bot.prototype.subscriptions import compose_subscriptions
 from sui_bot.prototype.support import compose_support
-from sui_bot.prototype.texts import compose_texts
-from sui_bot.prototype.trial_settings import compose_trial_settings
+from sui_bot.prototype.texts import compose_texts, restore_text_source
+from sui_bot.prototype.trial_settings import compose_trial_settings, register_trial_settings
 from sui_bot.prototype.trials import compose_trials, register_trial_history
 from sui_bot.prototype.users import compose_users
 from sui_bot.restrictions.editing import RestrictionEdits
@@ -111,15 +111,11 @@ from sui_bot.telegram.support.search import FEATURE as SUPPORT_SEARCH
 from sui_bot.telegram.texts.params import DIRECTORY as TEXT_DIRECTORY
 from sui_bot.telegram.texts.params import FORM as TEXT_FORM
 from sui_bot.telegram.texts.params import SLOT as TEXT_SLOT
-from sui_bot.telegram.trials.basis_views import PREVIEW as TRIAL_BASIS_PREVIEW
 from sui_bot.telegram.trials.router import router as trials_router
-from sui_bot.telegram.trials.settings_views import FORM as TRIAL_SETTINGS_FORM
-from sui_bot.telegram.trials.settings_views import SETTINGS as TRIAL_SETTINGS
 from sui_bot.telegram.trials.views import TRIAL
 from sui_bot.telegram.users.params import DIRECTORY as USER_DIRECTORY
 from sui_bot.telegram.users.params import FEATURE as USER_SEARCH_INPUT
 from sui_bot.telegram.users.params import SEARCH as USER_SEARCH
-from sui_bot.trials.settings import SettingField
 from sui_bot.trials.settings_store import FEATURE as TRIAL_SETTINGS_INPUT
 from sui_bot.trials.settings_store import cancel_context as cancel_trial_settings
 from sui_bot.users.repository import CustomerRepository
@@ -244,10 +240,7 @@ def compose(
     )
 
     async def restore_text_origin(origin: View, message_id: int) -> None:
-        if origin.state.route == TRIAL_SETTINGS:
-            await trial_settings.restore(origin, message_id)
-        else:
-            await information.admin.restore(origin, message_id)
+        await restore_text_source(information.admin, trial_settings, origin, message_id)
 
     texts = compose_texts(
         database, publisher, settings, locks, inputs, restore_origin=restore_text_origin
@@ -331,16 +324,7 @@ def compose(
     navigation.register(USER_SEARCH, users.search.cancel, requires_admin=True, preserves_input=True)
     navigation.register(SUBSCRIPTIONS, subscriptions.act)
     navigation.register(TRIAL, trials.act)
-    navigation.register(
-        TRIAL_SETTINGS,
-        trial_settings.act,
-        requires_admin=True,
-        input_actions=frozenset(item.value for item in SettingField),
-    )
-    navigation.register(
-        TRIAL_SETTINGS_FORM, trial_settings.act, requires_admin=True, preserves_input=True
-    )
-    navigation.register(TRIAL_BASIS_PREVIEW, trial_settings.act, requires_admin=True)
+    register_trial_settings(navigation, trial_settings)
     for selected in (CATALOG_SALES, CATALOG_DIRECTORY, CATALOG_OFFER):
         navigation.register(
             selected,

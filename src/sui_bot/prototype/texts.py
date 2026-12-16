@@ -10,18 +10,30 @@ from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import ResolvedAction, View
 from sui_bot.storage.database import Database
 from sui_bot.telegram.copy import SqlCopy
+from sui_bot.telegram.information.admin import InformationAdmin
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.texts.controller import TextController
 from sui_bot.telegram.texts.form_views import TextFormViews
 from sui_bot.telegram.texts.forms import TextForms
 from sui_bot.telegram.texts.views import TextViews
+from sui_bot.telegram.trials.settings_controller import TrialSettingsController
+from sui_bot.telegram.trials.settings_views import SETTINGS as TRIAL_SETTINGS
 
 
 @dataclass(frozen=True)
 class TextFeature:
     browser: TextController
     forms: TextForms
+
+
+async def restore_text_source(
+    information: InformationAdmin, trials: TrialSettingsController, origin: View, message_id: int
+) -> None:
+    if origin.state.route == TRIAL_SETTINGS:
+        await trials.restore(origin, message_id)
+    else:
+        await information.restore(origin, message_id)
 
 
 def compose_texts(

@@ -53,7 +53,7 @@ async def snapshot(connection: aiosqlite.Connection) -> SettingsSnapshot:
 
 def numeric_value(field: SettingField, text: str | None, now: datetime) -> int:
     value = text.strip() if text is not None else ""
-    if field.toggle or re.fullmatch(r"[0-9]{1,19}", value) is None:
+    if field.toggle or re.fullmatch(r"\d{1,19}", value, re.ASCII) is None:
         raise ValueError("An integer day count is required")
     number = int(value)
     # Use the same strict policy model; duration also needs a renderable UTC

@@ -9,11 +9,26 @@ from sui_bot.prototype.catalog import CatalogFeature
 from sui_bot.prototype.texts import TextFeature
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.locks import ActorLocks
+from sui_bot.telegram.navigation import NavigationController
 from sui_bot.telegram.screens import ScreenPublisher
-from sui_bot.telegram.trials.basis_views import TrialBasisViews
+from sui_bot.telegram.trials.basis_views import PREVIEW, TrialBasisViews
 from sui_bot.telegram.trials.settings_controller import TrialSettingsController
-from sui_bot.telegram.trials.settings_views import TrialSettingsViews
+from sui_bot.telegram.trials.settings_views import FORM, SETTINGS, TrialSettingsViews
+from sui_bot.trials.settings import SettingField
 from sui_bot.trials.settings_editing import TrialSettingsEdits
+
+
+def register_trial_settings(
+    navigation: NavigationController, settings: TrialSettingsController
+) -> None:
+    navigation.register(
+        SETTINGS,
+        settings.act,
+        requires_admin=True,
+        input_actions=frozenset(item.value for item in SettingField),
+    )
+    navigation.register(FORM, settings.act, requires_admin=True, preserves_input=True)
+    navigation.register(PREVIEW, settings.act, requires_admin=True)
 
 
 def compose_trial_settings(
