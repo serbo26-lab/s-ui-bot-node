@@ -329,7 +329,85 @@ async def test_access_lookup_failure_before_io_does_not_turn_an_unsent_request_a
     with pytest.raises(RuntimeError):
         await delivery.runner.next(job.id)
     assert (await delivery.repository.get(job.id)).phase == "ready"
+    assert (await step(delivery, job.id))[0]["attempts"] == 0
     delivery.bot.assert_not_awaited()
+
+
+async def test_repeated_preflight_errors_never_exhaust_unused_telegram_attempts(delivery):
+    job = await enqueue(delivery)
+    for _ in range(MAX_ATTEMPTS + 2):
+        delivery.eligible.side_effect = [True, RuntimeError("Synthetic lookup failure")]
+        with pytest.raises(RuntimeError, match="Synthetic lookup failure"):
+            await delivery.runner.next(job.id)
+    assert (await step(delivery, job.id))[0]["attempts"] == 0
+    delivery.bot.assert_not_awaited()
+    delivery.eligible.side_effect = None
+    assert (await delivery.runner.next(job.id)).phase == "done"
+    assert (await step(delivery, job.id))[0]["attempts"] == 1
+
+
+async def test_revoked_preflight_refunds_only_the_unused_claim(delivery):
+    job = await enqueue(delivery)
+    delivery.eligible.side_effect = [True, False]
+    assert (await delivery.runner.next(job.id)).phase == "failed"
+    assert (await step(delivery, job.id))[0]["attempts"] == 0
+    delivery.bot.assert_not_awaited()
+
+
+async def test_cancelled_preflight_releases_without_marking_an_unattempted_send_ambiguous(delivery):
+    job = await enqueue(delivery)
+    entered = asyncio.Event()
+    count = 0
+
+    async def check(_job):
+        nonlocal count
+        count += 1
+        if count == 2:
+            entered.set()
+            await asyncio.Event().wait()
+        return True
+
+    delivery.eligible.side_effect = check
+    task = asyncio.create_task(delivery.runner.next(job.id))
+    await entered.wait()
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+    assert (await delivery.repository.get(job.id)).phase == "ready"
+    assert (await step(delivery, job.id))[0]["attempts"] == 0
+    delivery.bot.assert_not_awaited()
+
+
+async def test_preflight_refund_cannot_overwrite_a_recovered_or_completed_claim(delivery):
+    job = await enqueue(delivery)
+    old = await delivery.repository.claim(job.id, now=NOW)
+    await delivery.repository.recover(job.id, now=NOW + LEASE_TIME)
+    with pytest.raises(DeliveryUnavailable):
+        await delivery.repository.release_before_send(old, revoked=False, now=NOW)
+    assert (await delivery.repository.get(job.id)).phase == "ambiguous"
+    other = await enqueue(delivery, reference="another")
+    claim = await delivery.repository.claim(other.id, now=NOW)
+    await delivery.repository.finish(claim, "done", "confirmed", message_id=10, not_before=NOW)
+    with pytest.raises(DeliveryUnavailable):
+        await delivery.repository.release_before_send(claim, revoked=True, now=NOW)
+    assert (await delivery.repository.get(other.id)).phase == "done"
+
+
+async def test_preflight_refund_preserves_an_earlier_known_rate_limit_attempt(delivery):
+    job = await enqueue(delivery)
+    retry = TelegramRetryAfter(
+        method=SendMessage(chat_id=42, text="Example"),
+        retry_after=10,
+        message="Synthetic rate limit",
+    )
+    delivery.bot.side_effect = retry
+    await delivery.runner.next(job.id)
+    delivery.clock.now += timedelta(seconds=10)
+    delivery.eligible.side_effect = [True, RuntimeError("Synthetic lookup failure")]
+    with pytest.raises(RuntimeError, match="Synthetic lookup failure"):
+        await delivery.runner.next(job.id)
+    assert (await step(delivery, job.id))[0]["attempts"] == 1
+    assert delivery.bot.await_count == 1
 
 
 async def test_task_cancellation_during_a_new_send_retains_ambiguity_and_originals(delivery):

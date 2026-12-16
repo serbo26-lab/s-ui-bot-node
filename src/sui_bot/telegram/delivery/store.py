@@ -188,3 +188,31 @@ async def finish(
     ) as cursor:
         if cursor.rowcount != 1:
             raise DeliveryUnavailable()
+
+
+async def release_before_send(
+    connection: aiosqlite.Connection,
+    claim: Claim,
+    code: str,
+    *,
+    revoked: bool,
+    now: datetime,
+) -> None:
+    """Refund only the owned claim whose caller has not entered Telegram I/O."""
+    async with connection.execute(
+        "UPDATE telegram_delivery_steps SET phase=?,lease=NULL,lease_until=NULL,"
+        "attempts=attempts-1,outcome_code=?,not_before=? "
+        "WHERE job_id=? AND ordinal=? AND phase='inflight' AND lease=? "
+        "AND attempts=? AND result_message_id IS NULL",
+        (
+            "failed" if revoked else "ready",
+            code,
+            to_timestamp(now),
+            claim.job_id,
+            claim.ordinal,
+            claim.lease,
+            claim.attempt,
+        ),
+    ) as cursor:
+        if cursor.rowcount != 1:
+            raise DeliveryUnavailable()

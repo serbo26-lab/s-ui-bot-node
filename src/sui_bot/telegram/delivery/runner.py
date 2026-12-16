@@ -47,13 +47,11 @@ class DeliveryRunner:
             allowed = await self.eligible(await self.repository.get(job_id))
         except BaseException:
             await asyncio.shield(
-                self.repository.finish(
-                    claim, "ready", "access_check_error", not_before=self.clock()
-                )
+                self.repository.release_before_send(claim, revoked=False, now=self.clock())
             )
             raise
         if not allowed:
-            await self.repository.finish(claim, "failed", "access_revoked", not_before=self.clock())
+            await self.repository.release_before_send(claim, revoked=True, now=self.clock())
             return await self.repository.get(job_id)
         await self._attempt(claim)
         return await self.repository.get(job_id)

@@ -77,6 +77,16 @@ class DeliveryRepository:
             ) as cursor:
                 return tuple(KnownResult(*row) for row in await cursor.fetchall())
 
+    async def release_before_send(self, claim: Claim, *, revoked: bool, now: datetime) -> None:
+        async with self.database.transaction() as connection:
+            await store.release_before_send(
+                connection,
+                claim,
+                "access_revoked" if revoked else "access_check_error",
+                revoked=revoked,
+                now=now,
+            )
+
     async def due(self, scope: str, *, now: datetime, limit: int = 32) -> tuple[str, ...]:
         if type(limit) is not int or not 1 <= limit <= 128:
             raise ValueError("Invalid delivery batch size")
