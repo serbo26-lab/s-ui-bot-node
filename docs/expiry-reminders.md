@@ -148,8 +148,11 @@ an existing delivery. A reference alone does not assert delivery or reading.
 
 ## Remaining agreed scenario
 
-Finish actual policy-editor acceptance, exact formatted SQL templates and preview,
-sent/error histories and statistics. Add the explicitly confirmed Check and send
+The policy editor is accepted. The next candidate connects all eleven notice
+slots through the existing SQL editor and the [shared reminder renderer](reminder-rendering.md).
+Its grouped chooser, native input/preview and exact source return have focused
+dispatcher coverage; complete latest-head checks and actual acceptance remain.
+Sent/error histories and statistics are still outstanding. Add the explicitly confirmed Check and send
 action and automatic pass through one shared delivery admission path. Refresh
 must remain read-only. Recheck current owner, expiry, stage, switches and paid
 suppression immediately before delivery, and defer failed observations rather

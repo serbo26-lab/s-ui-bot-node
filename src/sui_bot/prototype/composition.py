@@ -33,7 +33,7 @@ from sui_bot.prototype.information import compose_information
 from sui_bot.prototype.menu import compose_menu
 from sui_bot.prototype.presenter import MENU, Presenter
 from sui_bot.prototype.profile_returns import restore_profile_source
-from sui_bot.prototype.reminders import compose_reminders, register_reminders
+from sui_bot.prototype.reminders import compose_reminders, register_reminders, reminder_previews
 from sui_bot.prototype.subscriptions import compose_subscriptions
 from sui_bot.prototype.support import compose_support
 from sui_bot.prototype.texts import compose_texts, restore_text_source
@@ -87,6 +87,7 @@ from sui_bot.telegram.navigation import NavigationController
 from sui_bot.telegram.navigation import router as navigation_router
 from sui_bot.telegram.profiles.controller import ProfileController
 from sui_bot.telegram.profiles.views import PROFILE, ProfileViews
+from sui_bot.telegram.reminders.template_views import DIRECTORY as REMINDER_TEMPLATE_DIRECTORY
 from sui_bot.telegram.restrictions.forms import RestrictionForms
 from sui_bot.telegram.restrictions.guard import RestrictionGuard
 from sui_bot.telegram.restrictions.views import FORM as RESTRICTION_FORM
@@ -242,7 +243,13 @@ def compose(
     )
 
     async def restore_text_origin(origin: View, message_id: int) -> None:
-        await restore_text_source(information.admin, trial_settings, origin, message_id)
+        await restore_text_source(
+            information.admin,
+            trial_settings,
+            origin,
+            message_id,
+            extra={REMINDER_TEMPLATE_DIRECTORY: reminders.templates.restore},
+        )
 
     async def open_reminders(action: ResolvedAction, data: str, message_id: int) -> str | None:
         return await reminders.browser.from_texts(action, data, message_id)
@@ -255,9 +262,17 @@ def compose(
         inputs,
         restore_origin=restore_text_origin,
         entries={"reminders": ("reminders.open", open_reminders)},
+        previews=reminder_previews(database, bot),
     )
     reminders = compose_reminders(
-        database, publisher, settings.is_administrator, panel, texts.browser.restore, inputs, locks
+        database,
+        publisher,
+        settings.is_administrator,
+        panel,
+        texts.browser.restore,
+        inputs,
+        locks,
+        texts.browser.open_slot,
     )
     information = compose_information(
         database,

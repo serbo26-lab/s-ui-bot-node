@@ -1,5 +1,21 @@
 # Historical implementation ledger
 
+## 2026-12-16: shared reminder text editor candidate
+
+All eleven type/stage notices are registered with the existing SQL editor and
+kept in a feature-owned chooser instead of duplicating global directory buttons.
+Input validation and result preview share the real notice renderer, declared
+variables and native entities. Contextual help, staged publication, expected
+revisions, saved receipts and exact return reuse existing components. Unavailable
+preview facts preserve valid input and original SQL copy. Existing empty/deleted
+data is retained; new notice input requires text, with disabling left to policy.
+
+Focused reminder/old-editor/trial/settings dispatcher cases passed in batches,
+including all eleven slots, confirmation after restart, replay, cancel, invalid
+input, preview error/recovery, actor rejection and unchanged seeding semantics.
+No panel operation or schema migration is added. Latest-head Actions/Sonar and
+actual dedicated-bot acceptance remain required; F28 remains Connected.
+
 ## 2026-12-16: confirmed reminder schedule acceptance
 
 PR #90 `c30e1f0` passed the full existing Actions workflow, both required checks

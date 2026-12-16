@@ -51,8 +51,17 @@ expire within one hour and cannot outlive their navigation source.
 
 The original content stays published during input and preview. Invalid input
 retains the prompt; valid text stores all native entities and stages a preview.
-Explicit empty staging is supported. Input-again and cancellation reuse the
+Explicit empty staging is supported where the registered slot permits it.
+Reminder notices require nonempty input; existing empty SQL values are still
+preserved. Input-again and cancellation reuse the
 shared `FormSessions` ordering and saved-receipt rules.
+
+Feature-owned reminder templates use this same editor with their declared
+variables and preview renderer. Their chooser preserves the selected kind on
+return without adding duplicate global-directory entries. Input validation and
+result preview share the registered renderer, while unavailable preview facts
+leave the stored template intact. Contextual validation help follows the slot's
+copy namespace. See [reminder rendering](reminder-rendering.md).
 
 Save validates the staged value again and conditionally updates the original
 content revision. The new text, entities, saved receipt, input completion and

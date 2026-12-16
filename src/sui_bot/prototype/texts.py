@@ -14,6 +14,7 @@ from sui_bot.telegram.information.admin import InformationAdmin
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.navigation import ActionHandler
 from sui_bot.telegram.screens import ScreenPublisher
+from sui_bot.telegram.templates import TemplatePreview
 from sui_bot.telegram.texts.controller import TextController
 from sui_bot.telegram.texts.form_views import TextFormViews
 from sui_bot.telegram.texts.forms import TextForms
@@ -29,12 +30,15 @@ class TextFeature:
 
 
 async def restore_text_source(
-    information: InformationAdmin, trials: TrialSettingsController, origin: View, message_id: int
+    information: InformationAdmin,
+    trials: TrialSettingsController,
+    origin: View,
+    message_id: int,
+    *,
+    extra: Mapping[str, Callable[[View, int], Awaitable[None]]] | None = None,
 ) -> None:
-    if origin.state.route == TRIAL_SETTINGS:
-        await trials.restore(origin, message_id)
-    else:
-        await information.restore(origin, message_id)
+    restorers = {TRIAL_SETTINGS: trials.restore, **dict(extra or {})}
+    await restorers.get(origin.state.route, information.restore)(origin, message_id)
 
 
 def compose_texts(
@@ -46,6 +50,7 @@ def compose_texts(
     *,
     restore_origin: Callable[[View, int], Awaitable[None]] | None = None,
     entries: Mapping[str, tuple[str, ActionHandler]] | None = None,
+    previews: Mapping[str, TemplatePreview] | None = None,
 ) -> TextFeature:
     content = ContentRepository(database)
     extra = dict(entries or {})
@@ -54,6 +59,7 @@ def compose_texts(
         content,
         SqlCopy(content),
         entries={name: value[0] for name, value in extra.items()},
+        previews=previews,
     )
 
     async def begin(action: ResolvedAction) -> None:

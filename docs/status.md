@@ -21,7 +21,10 @@ The follow-on candidate connects confirmed policy editing with shared input/form
 and append-only bot migration 43. PR #90 `c30e1f0` passed full Actions/strict Sonar
 and actual Telegram day/hour, invalid-order, cancel, restart, confirmation, switch
 round-trip, repeated-refresh and exact-return acceptance. Original policy values
-were restored. No worker or send action is connected; F28 remains incomplete.
+were restored. The follow-on candidate connects all eleven templates to the shared
+SQL editor with grouped selection, exact preview and contextual return. Its focused
+checks passed; latest-head Actions/Sonar and actual acceptance remain required.
+No worker or send action is connected; F28 remains incomplete.
 The read-only administrative boundary passed actual dedicated-bot overview/type
 queues, repeated refresh, restart, controlled API failure/recovery and exact
 source return. The isolated schema-42 profile preserves its previous schema-41

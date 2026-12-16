@@ -4,14 +4,15 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 
 from aiogram import Bot
+from aiogram.exceptions import TelegramAPIError
 
 from sui_bot.content.models import RichText
 from sui_bot.reminders.models import PRE_EXPIRY, Kind, QueueItem, Target
-from sui_bot.reminders.settings import ReminderSettings
+from sui_bot.reminders.settings import ReminderSettings, SettingsUnavailable
 from sui_bot.reminders.templates import NoticeTemplate, notice_template
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.telegram.copy import SqlCopy
-from sui_bot.telegram.templates import bot_template
+from sui_bot.telegram.templates import PreviewUnavailable, bot_template
 
 
 async def remaining(copy: SqlCopy, expiry: int, now: datetime) -> str:
@@ -58,13 +59,23 @@ class ReminderRenderer:
         )
 
     async def preview(self, key: str, value: RichText) -> RichText:
+        try:
+            return await self._preview(key, value)
+        except SettingsUnavailable, TelegramAPIError:
+            raise PreviewUnavailable("Current preview facts could not be read") from None
+
+    async def _preview(self, key: str, value: RichText) -> RichText:
         selected = notice_template(key)
         now = self.clock()
-        to_timestamp(now)
+        observed = to_timestamp(now)
         offset = -1
         if selected.stage in PRE_EXPIRY:
             policy = (await self.settings.read()).policy
             offset = policy.intervals[PRE_EXPIRY.index(selected.stage)]
+        expiry = observed // 1_000_000 + offset
+        latest = to_timestamp(datetime.max.replace(tzinfo=UTC)) // 1_000_000
+        if not 0 < expiry <= latest:
+            raise PreviewUnavailable("The sample expiry exceeds the supported date range")
         item = QueueItem(
             Target(
                 "preview",
@@ -77,7 +88,7 @@ class ReminderRenderer:
                     if selected.kind == Kind.TRIAL
                     else "reminders.preview.tariff"
                 ),
-                int(now.timestamp()) + offset,
+                expiry,
             ),
             selected.stage,
             selected.informational,

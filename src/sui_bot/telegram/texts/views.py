@@ -14,7 +14,7 @@ from sui_bot.navigation.models import ViewState
 from sui_bot.telegram import controls
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.screens import Screen, ScreenButton
-from sui_bot.telegram.templates import bot_template
+from sui_bot.telegram.templates import PreviewUnavailable, TemplatePreview, bot_template
 from sui_bot.telegram.texts.params import DIRECTORY, SLOT, SlotParams
 
 
@@ -26,14 +26,18 @@ class TextViews:
         copy: SqlCopy,
         *,
         entries: Mapping[str, str] | None = None,
+        previews: Mapping[str, TemplatePreview] | None = None,
     ) -> None:
         self.bot, self.content, self.copy = bot, content, copy
         self.entries = dict(entries or {})
+        self.previews = dict(previews or {})
 
     async def directory(self, *, back: bool) -> Screen:
         actions: dict[str, dict[str, JsonValue]] = {}
         rows: list[tuple[ScreenButton, ...]] = []
         for index, key in enumerate(TEMPLATES):
+            if not TEMPLATES[key].directory_visible:
+                continue
             action = "slot_" + str(index)
             actions[action] = {"key": key}
             rows.append((await controls.button(self.copy, "texts.slot." + key, action),))
@@ -54,15 +58,22 @@ class TextViews:
         notice = await self.copy.content.get("texts.mode.template" if raw else "texts.mode.result")
         if not raw:
             try:
-                value = await bot_template(self.bot, value)
+                value = await self.render(value, slot)
             except ValueError:
                 raw = True
-                notice = await self.copy.content.get("texts.invalid_existing")
+                notice = await self.copy.content.get(self.slot_key("texts.invalid_existing", slot))
+            except PreviewUnavailable:
+                raw = True
+                notice = await self.copy.content.get("texts.preview_unavailable")
         parts = split(value, 2600) or (
             await self.copy.content.get(self.slot_key("texts.empty", slot)),
         )
         selected = min(page, len(parts) - 1)
         return parts[selected], selected, len(parts), raw, notice
+
+    async def render(self, value: RichText, slot: str) -> RichText:
+        preview = self.previews.get(slot)
+        return await preview(value) if preview is not None else await bot_template(self.bot, value)
 
     async def body(
         self, key: str, value: RichText, page: int, raw: bool, *, slot: str = "welcome"

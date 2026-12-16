@@ -1,11 +1,17 @@
 """Telegram template values come from the verified bot identity, never SQL guesses."""
 
-from collections.abc import Mapping
+from collections.abc import Awaitable, Callable, Mapping
 
 from aiogram import Bot
 
 from sui_bot.content.models import RichText, utf16_length
 from sui_bot.content.rendering import VARIABLE, render
+
+type TemplatePreview = Callable[[RichText], Awaitable[RichText]]
+
+
+class PreviewUnavailable(RuntimeError):
+    """The stored template remains valid while its preview facts are unavailable."""
 
 
 async def bot_template(

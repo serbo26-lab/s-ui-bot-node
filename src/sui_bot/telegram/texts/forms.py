@@ -13,7 +13,7 @@ from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction
 from sui_bot.telegram.form_input import Captured, InputCopy, TextFormInput, TextFormRuntime
 from sui_bot.telegram.form_navigation import administrative_origin, leave_form, update_id
 from sui_bot.telegram.locks import ActorLocks
-from sui_bot.telegram.templates import bot_template
+from sui_bot.telegram.templates import PreviewUnavailable
 from sui_bot.telegram.texts.controller import TextController
 from sui_bot.telegram.texts.form_views import TextFormViews
 from sui_bot.telegram.texts.params import SLOT, SlotParams, TextFormParams
@@ -30,11 +30,18 @@ class TextForms:
             context: InputContext, value: RichText | None, update: int, now: datetime
         ) -> Captured[TextForm]:
             if value is not None:
+                form = await edits.get(context.reference, context.actor_id, now=now)
                 try:
-                    await bot_template(self.publisher.bot, value)
+                    await self.views.views.render(value, form.content_key)
                 except ValueError:
                     value = None
+                except PreviewUnavailable:
+                    pass
             return await edits.capture(context, value, update, now=now)
+
+        async def invalid_key(context: InputContext) -> str:
+            form = await edits.get(context.reference, context.actor_id, now=datetime.now(UTC))
+            return self.views.views.slot_key("texts.invalid.input", form.content_key)
 
         self.input = TextFormInput[TextForm](
             TextFormRuntime(self.publisher, self.copy, edits.inputs, locks, browser.administrator),
@@ -42,6 +49,7 @@ class TextForms:
             self.show,
             InputCopy("texts.invalid.input", "texts.use_preview.input", "texts.unavailable"),
             (TextEditUnavailable,),
+            invalid_key=invalid_key,
         )
 
     async def begin(self, action: ResolvedAction) -> None:

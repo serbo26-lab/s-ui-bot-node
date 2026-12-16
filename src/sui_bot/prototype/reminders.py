@@ -2,6 +2,9 @@
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from functools import partial
+
+from aiogram import Bot
 
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.content.repository import ContentRepository
@@ -13,6 +16,7 @@ from sui_bot.reminders.form_store import FEATURE, cancel_context
 from sui_bot.reminders.queue import ReminderQueue
 from sui_bot.reminders.reading import ReminderSource
 from sui_bot.reminders.settings import ReminderSettings
+from sui_bot.reminders.templates import TEMPLATES
 from sui_bot.storage.database import Database
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.locks import ActorLocks
@@ -21,8 +25,13 @@ from sui_bot.telegram.reminders.controller import ReminderController
 from sui_bot.telegram.reminders.params import HOME, QUEUE
 from sui_bot.telegram.reminders.policy_controller import ReminderPolicyController
 from sui_bot.telegram.reminders.policy_views import FORM, SETTINGS, STAGE, ReminderPolicyViews
+from sui_bot.telegram.reminders.rendering import ReminderRenderer
+from sui_bot.telegram.reminders.template_controller import ReminderTemplateController
+from sui_bot.telegram.reminders.template_views import DIRECTORY as TEMPLATE_DIRECTORY
+from sui_bot.telegram.reminders.template_views import ReminderTemplateViews
 from sui_bot.telegram.reminders.views import ReminderViews
 from sui_bot.telegram.screens import ScreenPublisher
+from sui_bot.telegram.templates import TemplatePreview
 from sui_bot.trials.reading import TrialReads
 
 
@@ -30,6 +39,14 @@ from sui_bot.trials.reading import TrialReads
 class ReminderFeature:
     browser: ReminderController
     policy: ReminderPolicyController
+    templates: ReminderTemplateController
+
+
+def reminder_previews(database: Database, bot: Bot) -> dict[str, TemplatePreview]:
+    renderer = ReminderRenderer(
+        SqlCopy(ContentRepository(database)), bot, ReminderSettings(database)
+    )
+    return {key: partial(renderer.preview, key) for key in TEMPLATES}
 
 
 def compose_reminders(
@@ -40,6 +57,7 @@ def compose_reminders(
     restore_origin: Callable[[View, int], Awaitable[None]],
     inputs: InputCoordinator,
     locks: ActorLocks,
+    open_text: Callable[[View, str, int], Awaitable[None]],
 ) -> ReminderFeature:
     inputs.register(FEATURE, cancel_context)
     queue = (
@@ -57,12 +75,15 @@ def compose_reminders(
     async def open_settings(action: ResolvedAction, message: int) -> str | None:
         return await policy.open(action, message)
 
+    async def open_templates(action: ResolvedAction, message: int) -> str | None:
+        return await templates.open(action, message)
+
     browser = ReminderController(
         ReminderViews(copy, ReminderSettings(database), queue),
         publisher,
         administrator,
         restore_origin,
-        open_settings,
+        {"settings": open_settings, "templates": open_templates},
     )
     policy = ReminderPolicyController(
         ReminderPolicyViews(copy, ReminderPolicyEdits(inputs, administrator)),
@@ -71,7 +92,10 @@ def compose_reminders(
         locks,
         browser.restore,
     )
-    return ReminderFeature(browser, policy)
+    templates = ReminderTemplateController(
+        ReminderTemplateViews(copy), publisher, administrator, browser.restore, open_text
+    )
+    return ReminderFeature(browser, policy, templates)
 
 
 def register_reminders(navigation: NavigationController, feature: ReminderFeature) -> None:
@@ -90,3 +114,4 @@ def register_reminders(navigation: NavigationController, feature: ReminderFeatur
         input_actions=frozenset({"toggle", "days", "hours"}),
     )
     navigation.register(FORM, feature.policy.act, requires_admin=True, preserves_input=True)
+    navigation.register(TEMPLATE_DIRECTORY, feature.templates.act, requires_admin=True)

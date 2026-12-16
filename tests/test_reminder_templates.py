@@ -2,8 +2,11 @@
 
 from dataclasses import replace
 from datetime import timedelta
+from unittest.mock import AsyncMock
 
 import pytest
+from aiogram.exceptions import TelegramNetworkError
+from aiogram.methods import GetMe
 
 from sui_bot.content.models import Entity, RichText, utf16_length
 from sui_bot.content.repository import ContentRepository
@@ -12,7 +15,7 @@ from sui_bot.reminders.settings import ReminderSettings
 from sui_bot.reminders.templates import TEMPLATES, VARIABLES, NoticeTemplate, notice_template
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.reminders.rendering import ReminderRenderer, remaining
-from sui_bot.telegram.templates import bot_template
+from sui_bot.telegram.templates import PreviewUnavailable, bot_template
 from tests.support.telegram_app import create_harness
 from tests.test_direct_message_upgrade import snapshot
 from tests.test_reminder_policy import target
@@ -76,8 +79,9 @@ async def test_subsecond_remaining_does_not_report_premature_expiry(renderer):
     service, _ = renderer
     observed = NOW + timedelta(microseconds=900000)
     assert await remaining(service.copy, int(NOW.timestamp()) + 1, observed) == "1 сек."
+    naive = NOW.replace(tzinfo=None)
     with pytest.raises(ValueError, match="timezone"):
-        await remaining(service.copy, 1, NOW.replace(tzinfo=None))
+        await remaining(service.copy, 1, naive)
 
 
 async def test_all_previews_are_readonly_and_use_the_same_real_renderer(renderer):
@@ -125,8 +129,9 @@ async def test_render_rejects_unknown_variables_entity_splits_and_invalid_expiry
 ):
     service, _ = renderer
     row = QueueItem(target(expiry=int(NOW.timestamp()) + 60), Stage.FOURTH)
+    unknown = RichText("{unsupported}")
     with pytest.raises(ValueError, match="Missing content variable"):
-        await service.render(RichText("{unsupported}"), row, now=NOW)
+        await service.render(unknown, row, now=NOW)
     broken = RichText("{subscription_name}", (Entity("bold", 0, 3),))
     with pytest.raises(ValueError, match="boundary"):
         await service.render(broken, row, now=NOW)
@@ -149,3 +154,28 @@ async def test_custom_sql_units_and_sample_values_are_used_without_reset(rendere
         "reminders.notice.paid.before_4", RichText("{subscription_name}: {remaining}")
     )
     assert result.text == "Edited sample: 12 example hours"
+
+
+async def test_identity_read_failure_is_unavailable_instead_of_a_fabricated_bot_name(
+    renderer, monkeypatch
+):
+    service, app = renderer
+    failure = TelegramNetworkError(method=GetMe(), message="Synthetic identity read failure")
+    monkeypatch.setattr(app.bot, "me", AsyncMock(side_effect=failure))
+    value = RichText("{bot_name}")
+    with pytest.raises(PreviewUnavailable):
+        await service.preview("reminders.notice.paid.before_1", value)
+
+
+async def test_unrenderable_sample_does_not_make_a_valid_template_invalid(renderer):
+    service, app = renderer
+    async with app.database.transaction() as connection:
+        await connection.execute(
+            "UPDATE reminder_settings SET intervals_json=?",
+            ("[9223372036854775807,172800,86400,43200]",),
+        )
+    value = RichText("{subscription_name}")
+    with pytest.raises(PreviewUnavailable):
+        await service.preview("reminders.notice.paid.before_1", value)
+    item = QueueItem(target(expiry=int(NOW.timestamp()) + 60), Stage.FOURTH)
+    assert (await service.render(value, item, now=NOW)).text == item.target.name
