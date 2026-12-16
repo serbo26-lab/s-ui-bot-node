@@ -62,8 +62,11 @@ Pending bot migration 46 appends draft and recipient-receipt tables. Native
 previews use the shared delivery runner, frozen payload and bound draft revision.
 The separate control card enables confirmation only after every preview part has
 a verified receipt. An uncertain preview is not retried automatically. An
-explicitly refreshed or changed draft receives a new preview revision; old
-controls cannot confirm the replacement.
+changed message or URL-button set receives a new preview revision. Audience-only
+changes and refresh revalidate recipients while retaining the same content
+preview receipt, so they do not append duplicate samples or retry an uncertain
+preview. Control revisions still change and old controls cannot confirm the
+replacement audience.
 
 Confirmation rereads the selected audience and requires equality with the shown
 selection. Changes require another review; read failure prevents confirmation.

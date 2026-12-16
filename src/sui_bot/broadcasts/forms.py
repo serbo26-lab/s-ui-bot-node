@@ -148,8 +148,9 @@ class BroadcastForms:
                 raise BroadcastUnavailable()
             await connection.execute(
                 "UPDATE broadcast_forms SET phase=?,revision=revision+1,"
-                "selection_json=NULL,preview_job=NULL WHERE id=?",
-                (phase, form.id),
+                "selection_json=NULL,preview_job=CASE WHEN ? THEN preview_job ELSE NULL END "
+                "WHERE id=?",
+                (phase, action in {"audience", "refresh"}, form.id),
             )
             return Change(
                 await store.find(connection, form.id, actor, to_timestamp(now)), phase != "preview"
@@ -174,21 +175,24 @@ class BroadcastForms:
                     raise BroadcastUnavailable()
             if current.revision != form.revision or current.phase != "preview":
                 raise BroadcastUnavailable()
-            if current.preview_job is not None:
+            if current.preview_job is not None and current.selection is not None:
                 return current
             if not self.administrator(form.actor_id):
                 raise BroadcastUnavailable()
-            job = await deliveries.enqueue(
-                connection,
-                store.PREVIEW,
-                form.id + ":" + str(form.revision),
-                form.actor_id,
-                self.plan(form.actor_id, form.body, form.buttons),
-                now,
-            )
+            preview_job = current.preview_job
+            if preview_job is None:
+                job = await deliveries.enqueue(
+                    connection,
+                    store.PREVIEW,
+                    form.id + ":" + str(form.revision),
+                    form.actor_id,
+                    self.plan(form.actor_id, form.body, form.buttons),
+                    now,
+                )
+                preview_job = job.id
             await connection.execute(
                 "UPDATE broadcast_forms SET selection_json=?,preview_job=? WHERE id=?",
-                (codec.encode_selection(selected), job.id, form.id),
+                (codec.encode_selection(selected), preview_job, form.id),
             )
             return await store.find(connection, form.id, form.actor_id, to_timestamp(now))
 

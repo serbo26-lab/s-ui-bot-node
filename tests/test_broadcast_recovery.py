@@ -196,3 +196,47 @@ async def test_abandoning_a_field_edit_restores_existing_body_and_url_buttons(ap
     await delivery(app).tick()
     assert sent(app)[0].text == "Example bold"
     assert sent(app)[0].reply_markup.inline_keyboard[0][0].url == "https://example.test"
+
+
+async def test_audience_changes_and_refresh_reuse_content_preview_but_invalidate_old_controls(app):
+    await draft(app)
+    confirmation = app.button_data("confirm")
+    before = [method for method in sent(app, 1) if getattr(method, "text", None) == "Example bold"]
+    assert len(before) == 1
+    await app.click("audience_all_known")
+    await app.click("refresh")
+    await app.click("audience_all_known")
+    samples = [method for method in sent(app, 1) if getattr(method, "text", None) == "Example bold"]
+    assert len(samples) == 1
+    await app.click("confirm", data=confirmation)
+    assert not await rows(app)
+    await app.click("confirm")
+    await delivery(app).tick()
+    assert len(sent(app)) == 1
+
+
+async def test_refresh_retains_an_unknown_preview_instead_of_resending_the_same_content(app):
+    normal = app.session.make_request
+
+    async def transport(bot, method, timeout=None):
+        if (
+            method.__api_method__ == "sendMessage"
+            and method.chat_id == 1
+            and method.text == "Example bold"
+        ):
+            app.session.calls.append(method)
+            raise TelegramNetworkError(method=method, message="Synthetic uncertainty")
+        return await normal(bot, method, timeout)
+
+    with patch.object(app.session, "make_request", transport):
+        await draft(app)
+    before = len(
+        [method for method in sent(app, 1) if getattr(method, "text", None) == "Example bold"]
+    )
+    await app.click("refresh")
+    assert (
+        len([method for method in sent(app, 1) if getattr(method, "text", None) == "Example bold"])
+        == before
+    )
+    assert "confirm" not in (await app.view()).state.actions
+    assert not await rows(app)
