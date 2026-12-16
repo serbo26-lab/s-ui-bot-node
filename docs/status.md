@@ -5,11 +5,17 @@ replace the legacy production service. The weighted progress percentage is
 withdrawn; it did not describe completed customer functions.
 
 The authoritative function states are in [the acceptance register](acceptance.md).
-The current counts are 12 functions verified on the stand, 5 connected, 5 with
-implementation and 10 not started. Each row states its actual boundary. Code
+The current counts are 12 functions verified on the stand, 5 connected, 6 with
+implementation and 9 not started. Each row states its actual boundary. Code
 and green checks alone do not count as complete user acceptance.
 
 ## Current stage
+
+The [reminder candidate](expiry-reminders.md) calculates current recipients from
+one native observation, recognized commercial markers and genuine new grants.
+Its shared schedule selects one current stage; the read-only queue preserves
+shared delivery receipts and excludes uncertain sends. No Telegram entry, worker,
+send action or policy editor is connected yet; F28 is Code implemented only.
 
 The trial-settings follow-on candidate connects confirmed one-field edits for
 duration, retention, repeats and cooldown, reuses the shared menu issuance flag

@@ -17,7 +17,7 @@ from sui_bot.integrations.panel.native.creation import NewClient
 from sui_bot.integrations.panel.native.models import NativeClient, NativeClientSummary
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
-from sui_bot.subscriptions.reading import NativeSubscriptions
+from sui_bot.subscriptions.reading import observe_clients
 from sui_bot.trials import basis, store
 from sui_bot.trials.models import Grant, Phase, TrialSettings, TrialUnavailable, has_owner
 from sui_bot.users.store import reference_for_actor
@@ -53,13 +53,6 @@ def target_for(
         resetDays=terms.reset_days or 0,
         nextReset=int(now.timestamp()) + terms.reset_days * 86400 if terms.reset_days else 0,
     )
-
-
-async def observation(panel: NativeSubscriptions) -> tuple[NativeClientSummary, ...]:
-    values = tuple(NativeClientSummary.model_validate(value) for value in await panel.clients())
-    if len({value.id for value in values}) != len(values):
-        raise PanelError("client_identity_conflict")
-    return values
 
 
 def require_absent(values: tuple[NativeClientSummary, ...], telegram_id: int) -> None:
@@ -121,7 +114,7 @@ class TrialIssuance:
                 connection, telegram_id, self.panel_key, config, to_timestamp(self.clock())
             ):
                 raise TrialUnavailable()
-        require_absent(await observation(self.panel), telegram_id)
+        require_absent(await observe_clients(self.panel), telegram_id)
         await self.require_group(selected.binding.group_name)
         self.authorize(telegram_id)
         return config, selected
@@ -202,7 +195,7 @@ class TrialIssuance:
         return await self.reconcile(telegram_id)
 
     async def claim_reserved(self, telegram_id: int) -> Grant | None:
-        observed = await observation(self.panel)
+        observed = await observe_clients(self.panel)
         grant = await self.existing(telegram_id)
         if grant is None or grant.phase != Phase.RESERVED:
             return None
@@ -256,7 +249,9 @@ class TrialIssuance:
         client_id = None
         try:
             named = [
-                value for value in await observation(self.panel) if value.name == grant.target.name
+                value
+                for value in await observe_clients(self.panel)
+                if value.name == grant.target.name
             ]
             if len(named) == 1:
                 client = NativeClient.model_validate(await self.panel.client(named[0].id))

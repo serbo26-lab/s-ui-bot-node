@@ -8,6 +8,7 @@ from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.subscriptions.catalog import CustomerSubscriptions
 from sui_bot.subscriptions.reading import SubscriptionUnavailable
+from sui_bot.trials.models import TrialUnavailable
 from sui_bot.trials.reading import TrialReads
 from tests.native_panel_fixtures import detail
 from tests.trial_fixtures import NOW
@@ -86,3 +87,24 @@ async def test_no_current_native_card_is_not_an_active_trial(issuance):
     reads = reader(issuance)
     assert await reads.list(100) == ()
     assert await reads.active_ids(now=NOW) == ()
+
+
+@pytest.mark.parametrize("panel_key", ["primary", "another_panel"])
+async def test_latest_pending_attempt_does_not_resurrect_a_previous_issued_grant(
+    issuance, panel_key
+):
+    grant = await issuance.service.issue(100)
+    async with issuance.database.transaction() as connection:
+        await connection.execute(
+            "INSERT INTO trial_grants(id,telegram_id,panel_key,phase,target_json,source_json,"
+            "client_id,created_at,sequence) SELECT ?,telegram_id,?,'reserved',target_json,"
+            "source_json,NULL,created_at,sequence+1 FROM trial_grants WHERE id=?",
+            ("f" * 32, panel_key, grant.id),
+        )
+    reads = reader(issuance)
+    if panel_key == "primary":
+        assert await reads.current_grants() == ()
+        assert await reads.active_ids(now=NOW) == ()
+    else:
+        with pytest.raises(TrialUnavailable):
+            await reads.current_grants()

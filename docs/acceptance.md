@@ -49,14 +49,14 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F25 | Broadcasts | Not started | Agreed audiences, preview, delivery and result handling required |
 | F26 | Direct customer message | Verified on the stand | Actual numeric/exact/ambiguous-name search, explicit choice/cancel, native bold preview/edit, restart/refresh, confirmed delivery and terminal Telegram rejection; repeated refresh creates no new send |
 | F27 | Referrals | Not started | Qualification, rewards, discounts, reversals and UI required |
-| F28 | Expiry reminders | Not started | Agreed schedule, editable content and durable deduplication required |
+| F28 | Expiry reminders | Code implemented | Current native paid/new-grant recipient calculation, stable schedule and read-only delivery deduplication; settings/templates, Telegram UI, shared send admission and stand acceptance remain required |
 | F29 | Telegram proxy catalog | Not started | Existing metadata/access policy and administrative/customer UI required; no installers |
 | F30 | External subscription sources | Not started | Source administration and tariff/trial assignment through panel capabilities required |
 | F31 | Administrative monitoring | Not started | Agreed business/technical observations and actual UI required |
 | F32 | Legacy import and cutover rehearsal | Not started | Source-preserving import, unchanged-panel proof, reconciliation, recovery and rollback required |
 
-Current recorded distribution: 12 verified on the stand, 5 connected, 5 code
-implemented and 10 not started. These are counts of the defined functions, not
+Current recorded distribution: 12 verified on the stand, 5 connected, 6 code
+implemented and 9 not started. These are counts of the defined functions, not
 an effort estimate or a production-readiness percentage. A green check does not
 advance a row without its corresponding scenario evidence.
 

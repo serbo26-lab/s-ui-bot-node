@@ -1,5 +1,24 @@
 # Historical implementation ledger
 
+## 2026-12-16: current reminder-recipient calculation
+
+An independent candidate begins F28 with a current read-only queue. Paid and
+genuine new-trial recipients share one validated native observation; old TEST
+records and unknown commercial markers are excluded. Disabled/unlimited paid
+rights retain the agreed trial suppression rule. Four stable editable stage
+identities and fixed expiry select only the nearest applicable stage. No missed
+stage catch-up or implicit interval reordering occurs. Existing shared delivery
+receipts suppress confirmed, uncertain or claimed work without another mutable
+sent flag. Source expiry is not persisted as an access registry.
+
+Native observation validation is shared with the existing paid/trial reads.
+The existing trial reader exposes its latest issued grants for both Active and
+reminder observations. Focused new and directly affected native/trial scenarios
+passed 122 cases. No migration, runtime delivery, panel write or production
+change occurred. Full latest-head CI/Sonar remain required. Settings/templates,
+Telegram screens and shared send admission are the next scenario; F28 is Code
+implemented, not Connected or Verified on the stand.
+
 ## 2026-12-16: administrator trial settings acceptance completed
 
 Actual Telegram covered the remaining retention/cooldown zero-value edits,

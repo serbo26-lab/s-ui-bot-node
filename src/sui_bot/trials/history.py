@@ -9,10 +9,9 @@ from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import from_timestamp, to_timestamp
 from sui_bot.subscriptions.catalog import CatalogChanged
 from sui_bot.subscriptions.markers import paid_markers
-from sui_bot.subscriptions.reading import NativeSubscriptions
+from sui_bot.subscriptions.reading import NativeSubscriptions, observe_clients
 from sui_bot.trials import store
 from sui_bot.trials.history_store import Ending, EndReason, record
-from sui_bot.trials.issuance import observation
 from sui_bot.trials.models import Grant
 from sui_bot.trials.reading import owned
 
@@ -54,7 +53,7 @@ class TrialHistory:
             return 0
         plans = await CatalogMarkers(self.database).read()
         aliases = {plan.marker: plan.offer_key for plan in plans}
-        clients = {client.id: client for client in await observation(self.panel)}
+        clients = {client.id: client for client in await observe_clients(self.panel)}
         endings = []
         for grant in grants:
             value = completion(grant, clients.get(grant.client_id or 0), aliases, now)
