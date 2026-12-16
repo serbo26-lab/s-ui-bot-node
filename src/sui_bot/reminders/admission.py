@@ -101,16 +101,15 @@ async def invalidate(
     return True
 
 
-async def admit(
+async def require_preparation(
     connection: aiosqlite.Connection,
     item: QueueItem,
     settings: SettingsSnapshot,
     template: ContentSnapshot,
     view: View,
-    markup: str,
     requests: list[tuple[str, str]],
     now: datetime,
-) -> Generation | None:
+) -> None:
     if (
         await snapshot(connection) != settings
         or await content.snapshot(connection, template.key) != template
@@ -127,6 +126,19 @@ async def admit(
     ) as cursor:
         if await cursor.fetchone() is None:
             raise NoticeUnavailable()
+
+
+async def admit(
+    connection: aiosqlite.Connection,
+    item: QueueItem,
+    settings: SettingsSnapshot,
+    template: ContentSnapshot,
+    view: View,
+    markup: str,
+    requests: list[tuple[str, str]],
+    now: datetime,
+) -> Generation | None:
+    await require_preparation(connection, item, settings, template, view, requests, now)
     old = await latest(connection, item.reference)
     number, budget = 1, UnsentBudget(0, to_timestamp(now))
     if old is not None:
@@ -137,7 +149,7 @@ async def admit(
         if prior_budget is None or prior_budget.attempts >= MAX_ATTEMPTS:
             return None
         budget = prior_budget
-        number = old.generation + 1
+        number = old.sequence + 1
     else:
         # Preserve any existing fixed-reference receipt, including imported v2
         # work; a new generation must not bypass a prior delivered/uncertain job.

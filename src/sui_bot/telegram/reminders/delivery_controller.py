@@ -19,6 +19,7 @@ from sui_bot.telegram.reminders.sending import ReminderDeliveries
 from sui_bot.telegram.screens import Screen, ScreenButton, ScreenPublisher
 
 SEND = "admin.reminders.send"
+UNAVAILABLE = "reminders.send.unavailable"
 
 
 class ReminderDeliveryController(AdminScreens):
@@ -39,7 +40,7 @@ class ReminderDeliveryController(AdminScreens):
             raise NavigationUnavailable()
         if action.name == "send_check":
             if self.sender is None:
-                return await self.views.copy.text("reminders.send.unavailable")
+                return await self.views.copy.text(UNAVAILABLE)
             frame = await self.confirmation()
         elif action.name == "statistics":
             frame = await self.views.statistics()
@@ -94,11 +95,11 @@ class ReminderDeliveryController(AdminScreens):
             await self.restore(parent, message)
         elif action.view.state.route == SEND and action.name == "send":
             if self.sender is None:
-                return await self.views.copy.text("reminders.send.unavailable")
+                return await self.views.copy.text(UNAVAILABLE)
             try:
                 await self.sender.runs.manual(action.view, now=now)
             except NoticeUnavailable:
-                return await self.views.copy.text("reminders.send.unavailable")
+                return await self.views.copy.text(UNAVAILABLE)
             await self.show(
                 action.view.actor_id,
                 await self.views.frame(HistoryParams(kind=HistoryKind.RUNS)),

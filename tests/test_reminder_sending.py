@@ -190,7 +190,7 @@ async def test_proven_unsent_policy_roundtrip_admits_new_generation_but_success_
         await connection.execute("UPDATE reminder_settings SET paid_enabled=1,revision=3")
     item = (await sending.service.observation())[1][0]
     replacement = await sending.service.prepare(item, claim)
-    assert replacement.generation == 2
+    assert replacement.sequence == 2
     await sending.service.advance(replacement)
     assert (await sending.service.repository.get(replacement.send_job)).phase == "done"
     assert await sending.service.prepare(item, claim) is None

@@ -22,7 +22,7 @@ def item_from(value: str) -> QueueItem:
 class Generation:
     id: int
     reference: str = field(repr=False)
-    generation: int
+    sequence: int
     item: QueueItem = field(repr=False)
     policy_json: str = field(repr=False)
     template_key: str
