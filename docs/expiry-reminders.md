@@ -50,8 +50,24 @@ preserve-existing seeding. The schema-40-to-41 regression is explicitly bounded
 to its historical target; the new 41-to-42 case verifies every prior table, row,
 definition and checksum independently. Local dispatcher cases exercise paging,
 errors/recovery, current SQL policy/copy, role rejection, restart/current-page
-clamping, long native text and exact return. Full latest-head Actions/Sonar and
-actual dedicated-bot acceptance remain required before this boundary is accepted.
+clamping, long native text and exact return.
+
+Revision `f97a2bb` passed both required checks, full Actions and strict Sonar with
+zero unresolved findings and an OK gate. Its isolated schema-41-to-42 deployment
+preserved all 69 earlier tables, rows, migration checksums, SQL content and the
+previous profile/configuration. Native clients, full schema and panel service were
+unchanged. Applied migrations 1–42 are now immutable.
+
+Actual Telegram covered overview, paid queue, empty new-trial queue, repeated
+read-only refresh, retained queue refresh after a real restart, and same-message
+return through the original text directory to the administrator menu. A bounded
+invalid API-path fixture produced an explicit unavailable notice, never a false
+zero; its exact configuration was automatically restored, and actual refresh
+recovered the current queue. The private rehearsal finished with original roles
+and configuration, zero new grants/reminder jobs, and native/previous-profile
+preservation. This accepts the read-only administrative boundary. Eight-row and
+long-name branches have composed coverage; their full live acceptance and the
+complete reminder lifecycle remain outstanding. F28 stays Connected.
 
 ## Schedule and eligibility
 

@@ -1,5 +1,20 @@
 # Historical implementation ledger
 
+## 2026-12-16: administrative reminder read acceptance
+
+PR #89 revision `f97a2bb` passed full Actions, both required checks and strict
+Sonar with zero findings and an OK gate. The isolated bot-schema-41-to-42 upgrade
+preserved all 69 prior tables/data, checksums and SQL content; previous profiles,
+native clients, full schema and panel service remained unchanged. No sender or
+new grant was involved. Applied migrations 1–42 are now immutable.
+
+Actual Telegram exercised overview/type queues, repeat refresh, retained queue
+refresh after restart, explicit native-read error without false zero, automatic
+exact-config restoration, recovery and same-message text/admin return. The private
+rehearsal finished with original roles/configuration and zero reminder jobs. This
+accepts the read-only component, not complete F28. Its policy editor, templates,
+sender, history/statistics and complete live lifecycle remain outstanding.
+
 ## 2026-12-16: administrative current-reminder queues
 
 The checked recipient component at `6bc6654` passed full Actions, both required

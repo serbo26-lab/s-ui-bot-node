@@ -18,6 +18,10 @@ shared delivery receipts and excludes uncertain sends. The text directory now
 opens overview/type queues with eight-row and long-text pages, refresh and exact
 return. Migration 42 appends one bot-owned policy; applied 1–41 remain unchanged.
 No worker, send action or policy editor is connected yet; F28 remains incomplete.
+The read-only administrative boundary passed actual dedicated-bot overview/type
+queues, repeated refresh, restart, controlled API failure/recovery and exact
+source return. The isolated schema-42 profile preserves its previous schema-41
+profile and native clients/full schema/service; no reminder was sent.
 
 The trial-settings follow-on candidate connects confirmed one-field edits for
 duration, retention, repeats and cooldown, reuses the shared menu issuance flag
@@ -84,10 +88,10 @@ justified for their identified operations. Native scenario acceptance continues.
 
 ## Verified runtime
 
-The dedicated test runtime is PR #87 code revision `5daca72`, schema 41, using
-an isolated clone of the previous profile. Its previous schema-40 database and
-configuration remain unchanged. Candidate code passed 2,774 full Linux CI cases
-at 95% coverage and both required checks with Sonar zero unresolved findings/gate OK.
+The dedicated test runtime is PR #89 code revision `f97a2bb`, schema 42, using
+an isolated clone of the previous profile. Its previous schema-41 database and
+configuration remain unchanged. Candidate code passed the full existing Actions
+workflow and both required checks with Sonar zero unresolved findings/gate OK.
 Partial actual Active/profile-return/unavailable-trial acceptance is recorded
 in [new trials](new-trials.md#checked-candidate-and-partial-stand-evidence).
 PR #82's original schema-36 database and
@@ -99,9 +103,9 @@ confirmation-only changes, service restarts, saved receipts and restoration of
 the original test settings and copy. Previous rehearsal fixtures are finished;
 they must not be reseeded or restored as if still pending.
 
-Migrations 1–41 have been applied on the stand and are immutable. Future changes
+Migrations 1–42 have been applied on the stand and are immutable. Future changes
 append new migrations. The latest guarded online snapshot/upgrade preserved all
-68 earlier tables and migration checksums. F26's isolated profile added bot migration 37
+69 earlier tables and migration checksums. F26's isolated profile added bot migration 37
 without changing the original subscription rehearsal database. The optional
 payment adapter is installed but disabled in the test service configuration.
 The installed panel and production service have not been changed by this work.
