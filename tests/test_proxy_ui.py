@@ -3,9 +3,11 @@
 from datetime import UTC, datetime
 
 import pytest
+from aiogram.types import MessageEntity
 
 from sui_bot.content.models import Entity, RichText
 from sui_bot.content.repository import ContentRepository
+from sui_bot.content.templates import TEMPLATES
 from sui_bot.features.models import Feature
 from sui_bot.features.repository import FeatureRepository
 from sui_bot.interaction.repository import InputCoordinator
@@ -282,3 +284,22 @@ async def test_unicode_url_exceeding_complete_preview_bound_retains_input(app):
     assert "Не принято" in app.card_text()
     assert not (await catalog(app).read()).entries
     assert (await input_context(app)).awaiting
+
+
+async def test_description_uses_existing_sql_text_editor_with_native_formatting_and_empty_save(app):
+    await app.text("/admin")
+    await app.click("texts")
+    await app.click("slot_" + str(tuple(TEMPLATES).index("proxy.body")))
+    assert (await app.view()).state.params["key"] == "proxy.body"
+    await app.click("edit")
+    await app.text(
+        "Edited proxy information", entities=[MessageEntity(type="bold", offset=0, length=6)]
+    )
+    await app.click("save")
+    current = await ContentRepository(app.database).get("proxy.body")
+    assert current.text == "Edited proxy information"
+    assert current.entities[0].type == "bold"
+    await app.click("edit")
+    await app.click("empty")
+    await app.click("save")
+    assert await ContentRepository(app.database).get("proxy.body") == RichText("")

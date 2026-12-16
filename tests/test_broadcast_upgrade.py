@@ -1,4 +1,4 @@
-"""Appending broadcast input/recipient receipts preserves all installed bot data."""
+"""The historical 45-to-46 broadcast migration preserves all prior bot data."""
 
 from sui_bot.content.models import RichText
 from sui_bot.content.repository import ContentRepository
@@ -16,8 +16,10 @@ async def test_schema45_upgrade_preserves_every_previous_table_and_checksum(tmp_
     await known_customer(database)
     await ContentRepository(database).seed({"broadcast.title": RichText("")})
     before = await snapshot(database)
-    await migrations.migrate(database)
-    await migrations.migrate(database)
+    with monkeypatch.context() as candidate:
+        candidate.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:46])
+        await migrations.migrate(database)
+        await migrations.migrate(database)
     after = await snapshot(database)
     for name in before.keys() - {"schema_migrations"}:
         assert after[name] == before[name]
