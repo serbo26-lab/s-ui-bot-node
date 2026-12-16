@@ -62,7 +62,7 @@ async def test_only_issued_current_new_trial_is_recognized_from_same_native_obse
     assert (await observer.observe(now=observed)).targets == ()
 
 
-@pytest.mark.parametrize("expiry", [0, -1, 2000000000])
+@pytest.mark.parametrize("expiry", [0, -1, int((NOW + timedelta(days=365)).timestamp())])
 async def test_disabled_unlimited_or_unexpired_paid_suppresses_trial_regardless_of_quota(
     issuance, expiry
 ):
