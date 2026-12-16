@@ -36,8 +36,12 @@
   Never waive analysis findings by excluding application code or weakening tests.
 - Write technical documentation in English. Update architecture, contracts,
   operation instructions and the implementation ledger with relevant changes.
-- Do not use sub-agents for this goal. Work toward one nearest complete user
-  scenario, reusing existing components. Do not build future subsystems first.
+- Do not use sub-agents for this goal. Develop the agreed functional blocks,
+  reusing existing components. Use small commits and focused local checks inside
+  a block; run full CI/Sonar on its assembled candidate, then combined stand and
+  Telegram acceptance. Verify native API capabilities before dependent work.
+  Do not perform separate full live acceptance for every internal helper or build
+  subsystems for later functions before the current block needs them.
 - Track the fixed function list in docs/acceptance.md using Not started, Code
   implemented, Connected and Verified on the stand. Do not reuse weighted
   percentages or count green CI alone as a completed user function. Verification

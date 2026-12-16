@@ -32,7 +32,7 @@ async def renderer(tmp_path):
 
 def test_exact_eleven_slots_keep_kind_stage_and_informational_identity():
     assert len(TEMPLATES) == 11
-    assert {"subscription_name", "tariff", "expires_at", "remaining", "bot_name"} == VARIABLES
+    assert VARIABLES == {"subscription_name", "tariff", "expires_at", "remaining", "bot_name"}
     for key, selected in TEMPLATES.items():
         assert notice_template(key) == selected
         row = QueueItem(target(kind=selected.kind), selected.stage, selected.informational)
