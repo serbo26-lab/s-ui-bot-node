@@ -1,5 +1,11 @@
 # Durable navigation
 
+Reminder observations open from the existing administrative text directory.
+`admin.reminders` contains the overview; `admin.reminders.queue` retains type,
+record page and long-text page. Shared owner/admin checks, publication and parent
+contexts keep refresh and return on the same message. These routes read current
+panel facts and bot policy only; they do not enqueue or send reminders.
+
 The Telegram application registers destinations with a shared callback
 dispatcher. It resolves ownership, private chat, current message, expiry and
 current role under the shared actor lock before entering a feature handler.

@@ -1,5 +1,7 @@
 """Registered SQL text cards retain native entities and honest template availability."""
 
+from collections.abc import Mapping
+
 from aiogram import Bot
 from pydantic import JsonValue
 
@@ -17,8 +19,16 @@ from sui_bot.telegram.texts.params import DIRECTORY, SLOT, SlotParams
 
 
 class TextViews:
-    def __init__(self, bot: Bot, content: ContentRepository, copy: SqlCopy) -> None:
+    def __init__(
+        self,
+        bot: Bot,
+        content: ContentRepository,
+        copy: SqlCopy,
+        *,
+        entries: Mapping[str, str] | None = None,
+    ) -> None:
         self.bot, self.content, self.copy = bot, content, copy
+        self.entries = dict(entries or {})
 
     async def directory(self, *, back: bool) -> Screen:
         actions: dict[str, dict[str, JsonValue]] = {}
@@ -27,6 +37,9 @@ class TextViews:
             action = "slot_" + str(index)
             actions[action] = {"key": key}
             rows.append((await controls.button(self.copy, "texts.slot." + key, action),))
+        for action, key in self.entries.items():
+            actions[action] = {}
+            rows.append((await controls.button(self.copy, key, action),))
         await controls.tail(self.copy, rows, back=back)
         return Screen(
             await self.copy.content.get("texts.title"),

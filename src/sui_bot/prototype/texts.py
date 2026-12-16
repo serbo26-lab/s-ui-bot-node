@@ -1,6 +1,6 @@
 """Compose registered text editing with explicit input, source and rendering services."""
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 
 from sui_bot.config import TelegramSettings
@@ -12,6 +12,7 @@ from sui_bot.storage.database import Database
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.information.admin import InformationAdmin
 from sui_bot.telegram.locks import ActorLocks
+from sui_bot.telegram.navigation import ActionHandler
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.texts.controller import TextController
 from sui_bot.telegram.texts.form_views import TextFormViews
@@ -44,15 +45,27 @@ def compose_texts(
     inputs: InputCoordinator,
     *,
     restore_origin: Callable[[View, int], Awaitable[None]] | None = None,
+    entries: Mapping[str, tuple[str, ActionHandler]] | None = None,
 ) -> TextFeature:
     content = ContentRepository(database)
-    views = TextViews(publisher.bot, content, SqlCopy(content))
+    extra = dict(entries or {})
+    views = TextViews(
+        publisher.bot,
+        content,
+        SqlCopy(content),
+        entries={name: value[0] for name, value in extra.items()},
+    )
 
     async def begin(action: ResolvedAction) -> None:
         await forms.begin(action)
 
     browser = TextController(
-        views, publisher, settings.is_administrator, begin, restore_origin=restore_origin
+        views,
+        publisher,
+        settings.is_administrator,
+        begin,
+        restore_origin=restore_origin,
+        entries={name: value[1] for name, value in extra.items()},
     )
     forms = TextForms(TextEdits(inputs), TextFormViews(views), browser, locks)
     return TextFeature(browser, forms)

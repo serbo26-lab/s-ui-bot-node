@@ -5,7 +5,7 @@ replace the legacy production service. The weighted progress percentage is
 withdrawn; it did not describe completed customer functions.
 
 The authoritative function states are in [the acceptance register](acceptance.md).
-The current counts are 12 functions verified on the stand, 5 connected, 6 with
+The current counts are 12 functions verified on the stand, 6 connected, 5 with
 implementation and 9 not started. Each row states its actual boundary. Code
 and green checks alone do not count as complete user acceptance.
 
@@ -14,8 +14,10 @@ and green checks alone do not count as complete user acceptance.
 The [reminder candidate](expiry-reminders.md) calculates current recipients from
 one native observation, recognized commercial markers and genuine new grants.
 Its shared schedule selects one current stage; the read-only queue preserves
-shared delivery receipts and excludes uncertain sends. No Telegram entry, worker,
-send action or policy editor is connected yet; F28 is Code implemented only.
+shared delivery receipts and excludes uncertain sends. The text directory now
+opens overview/type queues with eight-row and long-text pages, refresh and exact
+return. Migration 42 appends one bot-owned policy; applied 1–41 remain unchanged.
+No worker, send action or policy editor is connected yet; F28 remains incomplete.
 
 The trial-settings follow-on candidate connects confirmed one-field edits for
 duration, retention, repeats and cooldown, reuses the shared menu issuance flag

@@ -33,6 +33,7 @@ from sui_bot.prototype.information import compose_information
 from sui_bot.prototype.menu import compose_menu
 from sui_bot.prototype.presenter import MENU, Presenter
 from sui_bot.prototype.profile_returns import restore_profile_source
+from sui_bot.prototype.reminders import compose_reminders, register_reminders
 from sui_bot.prototype.subscriptions import compose_subscriptions
 from sui_bot.prototype.support import compose_support
 from sui_bot.prototype.texts import compose_texts, restore_text_source
@@ -242,8 +243,20 @@ def compose(
     async def restore_text_origin(origin: View, message_id: int) -> None:
         await restore_text_source(information.admin, trial_settings, origin, message_id)
 
+    async def open_reminders(action: ResolvedAction, data: str, message_id: int) -> str | None:
+        return await reminders.from_texts(action, data, message_id)
+
     texts = compose_texts(
-        database, publisher, settings, locks, inputs, restore_origin=restore_text_origin
+        database,
+        publisher,
+        settings,
+        locks,
+        inputs,
+        restore_origin=restore_text_origin,
+        entries={"reminders": ("reminders.open", open_reminders)},
+    )
+    reminders = compose_reminders(
+        database, publisher, settings.is_administrator, panel, texts.browser.restore
     )
     information = compose_information(
         database,
@@ -325,6 +338,7 @@ def compose(
     navigation.register(SUBSCRIPTIONS, subscriptions.act)
     navigation.register(TRIAL, trials.act)
     register_trial_settings(navigation, trial_settings)
+    register_reminders(navigation, reminders)
     for selected in (CATALOG_SALES, CATALOG_DIRECTORY, CATALOG_OFFER):
         navigation.register(
             selected,

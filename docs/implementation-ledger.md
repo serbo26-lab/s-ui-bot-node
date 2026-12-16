@@ -1,5 +1,24 @@
 # Historical implementation ledger
 
+## 2026-12-16: administrative current-reminder queues
+
+The checked recipient component at `6bc6654` passed full Actions, both required
+checks and strict Sonar with zero findings and an OK gate. An isolated checked-
+wheel process then exercised actual native GET observations, stable repeated
+queues and disabled-type exclusion with SQLite opened read-only. Native clients,
+full schema/service, previous profiles and running bot PID/code were preserved.
+No reminder sender or new grant was involved; this is read-component evidence.
+
+The follow-on candidate connects a reminder entry inside the existing text
+directory. Overview/type queues, eight-row pages, long names, native TGID links,
+refresh and exact return reuse shared navigation/publication. Failed/changed
+observations remain unavailable. Migration 42 appends one shared bot policy row;
+applied 1–41, earlier content and panel schema are preserved. Missing/invalid
+policy is not silently replaced. Focused UI/upgrade/shared-editor scenarios passed
+with only failed/direct cases rerun after fixture corrections. Latest-head full
+Actions/Sonar and real Telegram acceptance remain required. F28 is Connected;
+the editor, templates, sender, histories/statistics and full lifecycle remain open.
+
 ## 2026-12-16: current reminder-recipient calculation
 
 An independent candidate begins F28 with a current read-only queue. Paid and

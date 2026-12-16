@@ -2,9 +2,9 @@
 
 ## Current implementation boundary
 
-The candidate implements the read-only current-recipient calculation. It does
-not start a worker, register a Telegram screen, send a reminder, modify native
-access or introduce a panel API. F28 is Code implemented, not Connected or
+The candidate connects a read-only administrative entry inside Texts, with an
+overview and separate paid/new-trial queues. It does not start a worker, send a
+reminder, modify native access or introduce a panel API. F28 is Connected, not
 Verified on the stand. This is not a production-ready reminder replacement.
 
 `ReminderSource` reads native clients once for each observation. It shares the
@@ -19,7 +19,39 @@ The catalog and latest issued grants are checked again after the native read.
 A changed local basis, failed panel observation, duplicate native ID or invalid
 native fact is an explicit error. It cannot produce a successful empty queue.
 The panel observation is not cached, and native expiry is not copied into an
-authoritative access ledger. This component appends no migration.
+authoritative access ledger. Bot migration 42 appends one shared policy row;
+applied definitions 1–41 and the panel schema are unchanged.
+
+## Checked read component
+
+Revision `6bc6654` passed the full existing Actions workflow, both required
+checks and strict Sonar with zero unresolved findings and an OK gate. Its
+checked wheel was then imported in an isolated read-only process on the stand,
+using the test bot's existing dependencies without installing or activating it.
+Three actual native GET observations exercised stable repeated queue reads and
+disabled-type exclusion. SQLite was opened read-only; no sender was constructed.
+Native clients/full schema/service, previous profiles and the running bot's PID
+and code were preserved. No new trial was issued or adopted. This is native-read
+component evidence, not actual Telegram or complete F28 acceptance.
+
+## Administrative queue candidate
+
+The existing text directory delegates one additional entry through the shared
+administrative navigation. Overview, type queues, eight-row pages, refresh and
+back reuse the same bound message and source contexts. A failed native read,
+missing panel or changed policy produces an unavailable notice, never a zero
+queue. Counts and rows use the same observation. Refresh neither enqueues nor
+claims work. Full names use shared text pages; TGIDs use the shared native user
+link. No separate user profile or inline raw-identifier callback is introduced.
+
+The policy is read from the single bot-owned settings row, without recreating
+missing or invalid data. Its editor remains outstanding. New SQL copy uses normal
+preserve-existing seeding. The schema-40-to-41 regression is explicitly bounded
+to its historical target; the new 41-to-42 case verifies every prior table, row,
+definition and checksum independently. Local dispatcher cases exercise paging,
+errors/recovery, current SQL policy/copy, role rejection, restart/current-page
+clamping, long native text and exact return. Full latest-head Actions/Sonar and
+actual dedicated-bot acceptance remain required before this boundary is accepted.
 
 ## Schedule and eligibility
 
@@ -58,8 +90,7 @@ an existing delivery. A reference alone does not assert delivery or reading.
 ## Remaining agreed scenario
 
 Connect SQL policy editing and shared confirmation forms; exact formatted SQL
-templates and preview; the administrative overview, eight-row current queues,
-sent/error histories and statistics. Add the explicitly confirmed Check and send
+templates and preview; sent/error histories and statistics. Add the explicitly confirmed Check and send
 action and automatic pass through one shared delivery admission path. Refresh
 must remain read-only. Recheck current owner, expiry, stage, switches and paid
 suppression immediately before delivery, and defer failed observations rather
