@@ -34,13 +34,13 @@ selection does not require the panel. It introduces no panel storage or API.
 
 The audience rules and shared access observation are internal implementation
 work. Known-user availability extends the existing bot customer registry with two
-nullable timestamps in pending bot migration 45. A confirmed forbidden new send
+nullable timestamps in bot migration 45. A confirmed forbidden new send
 records unreachability; a confirmed new send or later real private interaction
 restores availability. Older observations cannot overwrite newer facts. Generic
 bad requests, uncertain network results and fixed-message edits do not mark a
 customer unreachable. Receipt and availability updates commit together through
 the existing delivery lease check. An unknown numeric recipient is not inserted
-as a known user by an outbound attempt. Applied migrations 1–44 are unchanged.
+as a known user by an outbound attempt. Applied migrations 1–46 are immutable.
 
 Input extraction and the shared native outgoing message plan are implemented.
 They accept text or one ordinary photo, retain the largest existing Telegram
@@ -58,10 +58,10 @@ cancellation, update ordering, expected revisions and saved-operation replay.
 Returning from a field edit can retain its original value. Changing another
 feature cancels unconfirmed input through the existing lifecycle.
 
-Pending bot migration 46 appends draft and recipient-receipt tables. Native
+Bot migration 46 appends draft and recipient-receipt tables. Native
 previews use the shared delivery runner, frozen payload and bound draft revision.
 The separate control card enables confirmation only after every preview part has
-a verified receipt. An uncertain preview is not retried automatically. An
+a verified receipt. An uncertain preview is not retried automatically. A
 changed message or URL-button set receives a new preview revision. Audience-only
 changes and refresh revalidate recipients while retaining the same content
 preview receipt, so they do not append duplicate samples or retry an uncertain
@@ -91,6 +91,11 @@ state belongs to the bot; the panel schema and behavior are unchanged.
 F25 is Connected in this candidate. Focused composed checks cover text/photo/URL
 flow, repeated/stale confirmation, changed and failed audiences, cancellation,
 restart, role loss, allowed-recipient boundaries, known rate limits, partial and
-uncertain sends, concurrent workers and migration preservation. Full Actions/Sonar
-and actual combined Telegram/stand acceptance are still required. No broadcast
-candidate has been activated on the stand or production.
+uncertain sends, concurrent workers and migration preservation. The assembled candidate and preview-reuse correction passed full Actions and
+strict Sonar with zero unresolved issues. Combined actual Telegram/stand checks
+accepted native formatting, audiences, administrator exclusion, URL input,
+restart and cancellation. The correction retained one preview across audience
+changes/refresh and created a new verified preview after a URL change. Original
+bot configuration/content and native clients/schema/service were preserved.
+Successful nonadministrator text/photo delivery still needs the second
+authorized test actor; F25 remains Connected. Production is unchanged.

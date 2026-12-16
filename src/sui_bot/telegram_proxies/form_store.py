@@ -6,7 +6,7 @@ from datetime import datetime
 import aiosqlite
 
 from sui_bot.content.labels import validate_button_label
-from sui_bot.content.urls import validate_button_url
+from sui_bot.content.urls import validate_displayed_url
 from sui_bot.identifiers import positive
 from sui_bot.interaction.models import InputContext
 from sui_bot.storage.timestamps import from_timestamp
@@ -99,7 +99,7 @@ async def stage(connection: aiosqlite.Connection, form: Form, text: str) -> bool
         draft = form.draft.model_copy(update={"title": title})
         phase = "url" if form.request.action == "add" else "preview"
     elif form.phase == "url":
-        validate_button_url(text)
+        validate_displayed_url(text)
         draft, phase = form.draft.model_copy(update={"url": text}), "preview"
     else:
         raise EditUnavailable()

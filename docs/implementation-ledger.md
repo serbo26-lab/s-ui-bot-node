@@ -2288,7 +2288,7 @@ policy and directly affected period-display checks passed. No full local suite
 was run; latest-head Actions/Sonar will provide full regression. Native IP/URL,
 commercial actions, new trials and live acceptance remain separate work. The
 read-only slice does not claim complete subscription workflow acceptance.
-No deployment occurred. Verified overall progress remains 60%.
+No deployment occurred. The historical estimate is withdrawn; use the fixed function register.
 
 ## 2026-12-15: native integration disposition and acceptance accounting
 
@@ -2330,3 +2330,23 @@ results use existing services. No panel write, schema or API is introduced.
 Focused changed/direct cases passed; assembled-head full CI/Sonar and combined
 actual acceptance remain pending. A separate nonadministrator test account is
 required for real successful delivery because administrators are excluded.
+
+
+## 2026-12-16: broadcast follow-up accepted; Telegram proxy block connected
+
+Broadcast revision `9c130f3` passed full Actions and strict Sonar with zero
+unresolved issues. Its code-only test update preserved schema 46 and all original
+configuration/content/native state. Actual Telegram retained one content preview
+across audience changes/refresh, generated a new verified preview for changed
+URL buttons and restored the source menu after cancellation. Real successful
+nonadministrator text/photo delivery still requires the pending second test actor.
+
+The next assembled block connects the Telegram proxy catalog through shared
+input/forms, native URL buttons, SQL copy and current subscription observations.
+Its one global switch is the existing menu flag. Confirmed edits retain numeric
+IDs, order and exact URLs; stale reviews cannot overwrite another administrator.
+Public entries remain available when private-right observations fail. There is
+no server management or panel write. Additive bot migration 47 preserves applied
+1–46. Focused composed, shared-policy and direct-upgrade checks passed; full
+latest-head CI/Sonar and combined actual acceptance remain outstanding. F29 is
+Connected, not live-accepted. Legacy catalog import remains part of F32.

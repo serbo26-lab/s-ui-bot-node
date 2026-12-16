@@ -5,35 +5,31 @@ replace the legacy production service. The weighted progress percentage is
 withdrawn; it did not describe completed customer functions.
 
 The authoritative function states are in [the acceptance register](acceptance.md).
-The current counts are 12 functions verified on the stand, 6 connected, 5 with
-implementation and 9 not started. Each row states its actual boundary. Code
+The current counts are 12 functions verified on the stand, 8 connected, 5 with
+implementation and 7 not started. Each row states its actual boundary. Code
 and green checks alone do not count as complete user acceptance.
 
 ## Current stage
 
-The [reminder candidate](expiry-reminders.md) calculates current recipients from
-one native observation, recognized commercial markers and genuine new grants.
-Its shared schedule selects one current stage; the read-only queue preserves
-shared delivery receipts and excludes uncertain sends. The text directory now
-opens overview/type queues with eight-row and long-text pages, refresh and exact
-return. Migration 42 appends one bot-owned policy; applied 1–41 remain unchanged.
-The follow-on candidate connects confirmed policy editing with shared input/forms
-and append-only bot migration 43. PR #90 `c30e1f0` passed full Actions/strict Sonar
-and actual Telegram day/hour, invalid-order, cancel, restart, confirmation, switch
-round-trip, repeated-refresh and exact-return acceptance. Original policy values
-were restored. The follow-on candidate connects all eleven templates to the shared
-SQL editor with grouped selection, exact preview and contextual return. Its focused
-checks passed; latest-head Actions/Sonar and actual acceptance remain required.
-The assembled follow-on also connects confirmed manual and automatic passes,
-shared delivery receipts, histories/statistics and owned subscription controls.
-Bot migration 44 is pending and undeployed; applied 1–43 remain immutable.
-Final Actions/Sonar and combined actual acceptance remain required. Real
-commercial CTA integration and legacy-history cutover are outstanding; F28 remains
-incomplete. The current stand still runs the accepted schema-43 editor release.
-The read-only administrative boundary passed actual dedicated-bot overview/type
-queues, repeated refresh, restart, controlled API failure/recovery and exact
-source return. The isolated schema-42 profile preserves its previous schema-41
-profile and native clients/full schema/service; no reminder was sent.
+The assembled [reminder candidate](expiry-reminders.md) passed full CI/Sonar and
+combined actual template, manual/automatic delivery, history, restart and native
+failure/recovery acceptance. Original settings, content and native access were
+preserved. Full F28 still needs real commercial controls, the genuine new-trial
+lifecycle and legacy-history cutover.
+
+The [broadcast candidate](broadcasts.md) and its preview-reuse correction passed
+full CI/strict Sonar and actual native formatting, four audiences, URL editing,
+restart and cancellation checks. Bot migrations 45–46 were applied only to the
+isolated test profile; applied 1–46 are immutable. F25 remains Connected until
+successful nonadministrator text/photo delivery is exercised with a second
+authorized test actor. No real recipient broadcast has been attempted.
+
+The [Telegram proxy candidate](telegram-proxies.md) now connects confirmed URL
+metadata administration and current-rights customer browsing. It shares the
+existing main-menu switch and adds bot migration 47 only. Focused composed,
+shared-policy and upgrade checks pass; assembled-head full CI/Sonar and one
+combined actual acceptance remain required. It has not been activated. Proxy
+server infrastructure and the native schema remain outside this bot.
 
 The trial-settings follow-on candidate connects confirmed one-field edits for
 duration, retention, repeats and cooldown, reuses the shared menu issuance flag

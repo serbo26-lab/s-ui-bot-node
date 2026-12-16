@@ -218,3 +218,10 @@ input coordinator, form receipts, customer registry and Telegram delivery leases
 An immutable confirmed recipient list and per-part delivery receipts drive the
 result card. Current sender/recipient permissions guard API entry; audience
 observations never alter native access or create another panel identity registry.
+
+
+The [Telegram proxy catalog](telegram-proxies.md) stores URL metadata in bot SQL.
+It shares the existing menu visibility flag and common confirmed forms. Current
+paid/new-trial rights use native client reads and expiry, independently of enable
+or traffic counters. Failed rights observations expose only public entries.
+Browsing and editing cause no proxy-server or native-client mutation.

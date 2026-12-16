@@ -25,6 +25,7 @@ ENTRIES = (
     "menu",
     "broadcast",
     "direct_message",
+    "proxies",
 )
 
 

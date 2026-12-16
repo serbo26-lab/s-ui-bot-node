@@ -43,9 +43,12 @@ class ConfirmedFormActions[F: BoundForm]:
         restore: Callable[[View, int], Awaitable[None]],
         show: Callable[[F], Awaitable[None]],
         errors: tuple[type[Exception], ...],
+        *,
+        saved: Callable[[F, str, int], Awaitable[None]] | None = None,
     ) -> None:
         self.publisher, self.edits, self.administrator = publisher, edits, administrator
         self.restore, self.show, self.errors = restore, show, errors
+        self.saved = saved
 
     async def act(self, action: ResolvedAction, data: str, message_id: int) -> None:
         params = InputFormParams.model_validate(action.view.state.params)
@@ -62,7 +65,12 @@ class ConfirmedFormActions[F: BoundForm]:
             )
         elif action.name == "save":
             form = await self.edits.get(params.form_id, actor, now=now)
-            await self.edits.save(form.id, actor, params.revision, update_id(action), now=now)
+            result = await self.edits.save(
+                form.id, actor, params.revision, update_id(action), now=now
+            )
+            if self.saved is not None:
+                await self.saved(form, result, message_id)
+                return
             origin, _ = await administrative_origin(
                 self.publisher, actor, form.origin_token, self.administrator
             )

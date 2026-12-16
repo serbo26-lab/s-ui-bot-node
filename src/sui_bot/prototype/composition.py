@@ -35,6 +35,7 @@ from sui_bot.prototype.information import compose_information
 from sui_bot.prototype.menu import compose_menu
 from sui_bot.prototype.presenter import MENU, Presenter
 from sui_bot.prototype.profile_returns import restore_profile_source
+from sui_bot.prototype.proxies import compose_proxies
 from sui_bot.prototype.reminders import (
     ReminderContext,
     compose_reminders,
@@ -97,6 +98,7 @@ from sui_bot.telegram.navigation import NavigationController
 from sui_bot.telegram.navigation import router as navigation_router
 from sui_bot.telegram.profiles.controller import ProfileController
 from sui_bot.telegram.profiles.views import PROFILE, ProfileViews
+from sui_bot.telegram.proxies.public import router as proxies_router
 from sui_bot.telegram.reminders.template_views import DIRECTORY as REMINDER_TEMPLATE_DIRECTORY
 from sui_bot.telegram.restrictions.forms import RestrictionForms
 from sui_bot.telegram.restrictions.guard import RestrictionGuard
@@ -129,6 +131,8 @@ from sui_bot.telegram.trials.views import TRIAL
 from sui_bot.telegram.users.params import DIRECTORY as USER_DIRECTORY
 from sui_bot.telegram.users.params import FEATURE as USER_SEARCH_INPUT
 from sui_bot.telegram.users.params import SEARCH as USER_SEARCH
+from sui_bot.telegram_proxies.form_store import FEATURE as PROXY_INPUT
+from sui_bot.telegram_proxies.form_store import cancel_context as cancel_proxy
 from sui_bot.trials.settings_store import FEATURE as TRIAL_SETTINGS_INPUT
 from sui_bot.trials.settings_store import cancel_context as cancel_trial_settings
 from sui_bot.users.repository import CustomerRepository
@@ -167,6 +171,7 @@ def compose(
     inputs.register(INFORMATION_INPUT, cancel_information)
     inputs.register(RESTRICTION_INPUT, cancel_restriction)
     inputs.register(TRIAL_SETTINGS_INPUT, cancel_trial_settings)
+    inputs.register(PROXY_INPUT, cancel_proxy)
     edits = FaqInputs(inputs)
 
     async def cancel_input(actor_id: int, update_id: int) -> None:
@@ -308,6 +313,7 @@ def compose(
     )
     menu = compose_menu(database, publisher, settings, locks, inputs, trials.available)
     direct_messages = compose_direct_messages(bot, database, settings, publisher, locks, inputs)
+    proxies = compose_proxies(database, publisher, settings, locks, inputs, panel)
     broadcasts = compose_broadcasts(
         database,
         panel,
@@ -331,6 +337,7 @@ def compose(
             "direct_message": direct_messages.controller.from_admin,
             "broadcast": broadcasts.controller.from_admin,
             "users": users.browser.from_admin,
+            "proxies": proxies.admin.from_admin,
         },
         locks,
     )
@@ -362,6 +369,7 @@ def compose(
         BROADCAST_FORM, broadcasts.controller.act, requires_admin=True, preserves_input=True
     )
     menu.register(navigation)
+    proxies.register(navigation)
     for selected in (INFORMATION_PUBLIC, INFORMATION_FEEDBACK):
         navigation.register(selected, information.browser.act)
     for selected in (INFORMATION_ADMIN, INFORMATION_CONFIRM):
@@ -472,6 +480,7 @@ def compose(
     dispatcher.include_router(navigation_router(navigation))
     dispatcher.include_router(admin_router(home))
     dispatcher.include_router(information_router(information.browser))
+    dispatcher.include_router(proxies_router(proxies.browser))
     dispatcher.include_router(subscriptions_router(subscriptions))
     dispatcher.include_router(trials_router(trials))
     dispatcher.include_router(support_router(support))
@@ -503,6 +512,7 @@ def compose(
                 RESTRICTION_INPUT: restriction_forms.input.capture,
                 TRIAL_SETTINGS_INPUT: trial_settings.input.capture,
                 REMINDER_INPUT: reminders.policy.input.capture,
+                PROXY_INPUT: proxies.forms.input.capture,
             },
         )
     )

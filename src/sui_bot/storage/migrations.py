@@ -48,6 +48,8 @@ from sui_bot.telegram.support.cleanup.schema import SCHEMA as SUPPORT_CLEANUP_SC
 from sui_bot.telegram.support.forms.schema import SCHEMA as SUPPORT_FORM_UI_SCHEMA
 from sui_bot.telegram.support.notices.schema import SCHEMA as SUPPORT_NOTICE_SCHEMA
 from sui_bot.telegram.support.publication.schema import SCHEMA as SUPPORT_PRESENTATION_SCHEMA
+from sui_bot.telegram_proxies.form_store import SCHEMA as PROXY_FORM_SCHEMA
+from sui_bot.telegram_proxies.schema import SCHEMA as PROXY_SCHEMA
 from sui_bot.trials.history_schema import SCHEMA as TRIAL_HISTORY_SCHEMA
 from sui_bot.trials.schema import SCHEMA as TRIAL_SCHEMA
 from sui_bot.trials.settings_store import SCHEMA as TRIAL_SETTINGS_FORM_SCHEMA
@@ -175,6 +177,7 @@ MIGRATIONS = (
     Migration(44, REMINDER_DELIVERY_SCHEMA),
     Migration(45, CUSTOMER_AVAILABILITY_SCHEMA),
     Migration(46, BROADCAST_SCHEMA),
+    Migration(47, PROXY_SCHEMA + PROXY_FORM_SCHEMA),
 )
 
 

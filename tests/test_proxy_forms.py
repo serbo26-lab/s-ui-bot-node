@@ -16,7 +16,6 @@ from sui_bot.telegram_proxies.edit_models import EditUnavailable, Request
 from sui_bot.telegram_proxies.editing import ProxyEdits
 from sui_bot.telegram_proxies.models import Audience, Mode, ProxyConflict, Settings
 from sui_bot.telegram_proxies.repository import ProxyCatalog
-from sui_bot.telegram_proxies.schema import SCHEMA
 from tests.test_catalog_editing import source
 from tests.test_proxy_catalog import NOW, value
 
@@ -25,9 +24,6 @@ from tests.test_proxy_catalog import NOW, value
 async def editor(tmp_path):
     database = Database(tmp_path / "proxy-forms.sqlite")
     await migrate(database)
-    async with database.transaction() as connection:
-        for statement in (*SCHEMA, *form_store.SCHEMA):
-            await connection.execute(statement)
     inputs = InputCoordinator(database)
     inputs.register(form_store.FEATURE, form_store.cancel_context)
     administrators = {100, 200}
@@ -109,7 +105,7 @@ async def test_global_confirmation_changes_no_entry_and_preserves_url(editor, ac
     options = {"audience": Audience.ACCESS} if action == "global_audience" else {}
     form = await edits.begin(origin, Request(action=action, revision=2, **options), 1, now=NOW)
     before = await catalog.read()
-    assert before.settings == Settings(enabled=False)
+    assert before.settings == Settings(enabled=True)
     assert await edits.save(form.id, 100, 1, 2, now=NOW) == "catalog"
     after = await catalog.read()
     assert after.settings == form.draft.settings()

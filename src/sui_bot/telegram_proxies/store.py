@@ -4,6 +4,8 @@ from datetime import datetime
 
 import aiosqlite
 
+from sui_bot.features import store as features
+from sui_bot.features.models import Feature, FeatureConflict, FeatureUnavailable
 from sui_bot.identifiers import SQLITE_INTEGER_MAX, positive
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.telegram_proxies.models import (
@@ -18,7 +20,8 @@ from sui_bot.telegram_proxies.models import (
 
 async def snapshot(connection: aiosqlite.Connection) -> Catalog:
     async with connection.execute(
-        "SELECT * FROM telegram_proxy_settings WHERE singleton=1"
+        "SELECT p.revision,p.audience,f.enabled FROM telegram_proxy_settings p "
+        "JOIN feature_flags f ON f.key='proxy' WHERE p.singleton=1"
     ) as cursor:
         settings = await cursor.fetchone()
     if settings is None:
@@ -68,11 +71,23 @@ def selected(catalog: Catalog, identifier: int) -> Entry:
 
 
 async def configure(connection: aiosqlite.Connection, value: Settings, revision: int) -> None:
-    await require(connection, revision)
+    current = await require(connection, revision)
+    changed = current.settings.enabled != value.enabled
+    if changed:
+        try:
+            await features.configure(
+                connection,
+                Feature.PROXY,
+                value.enabled,
+                expected_revision=(await features.snapshot(connection)).revision,
+            )
+        except FeatureConflict:
+            raise ProxyConflict() from None
+        except FeatureUnavailable:
+            raise ProxyUnavailable() from None
     await connection.execute(
-        "UPDATE telegram_proxy_settings SET enabled=?,audience=?,revision=revision+1 "
-        "WHERE singleton=1",
-        (value.enabled, value.audience),
+        "UPDATE telegram_proxy_settings SET audience=?,revision=revision+? WHERE singleton=1",
+        (value.audience, 0 if changed else 1),
     )
 
 

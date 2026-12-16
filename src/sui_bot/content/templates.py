@@ -43,6 +43,7 @@ TEMPLATES = MappingProxyType(
         item.key: item
         for item in (
             TextTemplate("welcome", frozenset({"bot_name"})),
+            TextTemplate("proxy.body", frozenset({"bot_name"})),
             TextTemplate("information.body", frozenset({"bot_name"}), "information"),
             TextTemplate("information.feedback.body", frozenset({"bot_name"}), "information"),
             TextTemplate("trial.description", frozenset(), "trial"),

@@ -4,10 +4,9 @@ SCHEMA = (
     """CREATE TABLE telegram_proxy_settings (
         singleton INTEGER PRIMARY KEY CHECK(singleton=1),
         revision INTEGER NOT NULL CHECK(revision>0),
-        enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),
         audience TEXT NOT NULL CHECK(audience IN ('paid_only','paid_or_trial'))
     ) STRICT""",
-    "INSERT INTO telegram_proxy_settings VALUES(1,1,0,'paid_only')",
+    "INSERT INTO telegram_proxy_settings VALUES(1,1,'paid_only')",
     """CREATE TABLE telegram_proxies (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         title TEXT NOT NULL,

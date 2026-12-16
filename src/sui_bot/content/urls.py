@@ -2,6 +2,15 @@
 
 from urllib.parse import urlsplit
 
+from sui_bot.content.models import utf16_length
+
+
+def validate_displayed_url(value: str) -> str:
+    if utf16_length(value) > 2048:
+        raise ValueError("A URL must fit its complete native preview")
+    validate_button_url(value)
+    return value
+
 
 def validate_button_url(value: str) -> None:
     error = "Invalid button URL"

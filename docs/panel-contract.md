@@ -45,6 +45,11 @@ actual target. Current native API has no general paid-operation lookup,
 per-client monotonic revision or atomic conditional client write. Do not expose
 the old proposed capabilities as if the installed panel implemented them.
 
+Telegram proxy metadata is bot-owned. Its visibility check uses the existing
+native client-list observation and recognized commercial/new-trial ownership.
+There is no identified native Telegram-proxy metadata operation to wrap, and this
+function introduces no panel API, proxy installer or infrastructure control.
+
 ## Membership and current ownership
 
 Current ownership comes from the existing unambiguous numeric `TGID` marker in

@@ -6,7 +6,7 @@ from enum import StrEnum
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from sui_bot.content.labels import validate_button_label
-from sui_bot.content.urls import validate_button_url
+from sui_bot.content.urls import validate_displayed_url
 
 
 class Audience(StrEnum):
@@ -52,8 +52,7 @@ class Value(BaseModel):
     @field_validator("url")
     @classmethod
     def destination(cls, value: str) -> str:
-        validate_button_url(value)
-        return value
+        return validate_displayed_url(value)
 
 
 @dataclass(frozen=True)

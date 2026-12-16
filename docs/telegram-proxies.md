@@ -26,13 +26,16 @@ and grant bases after one native client observation. A missing source fails
 explicitly and cannot produce reliable false rights. Button-label validation is
 shared with the existing information-link editor rather than duplicated.
 
-The independent catalog repository now provides revisioned configuration and
+The catalog repository provides revisioned configuration and
 add/edit/remove/move operations. Numeric IDs are stable and never reused;
 duplicate titles and URLs remain valid. Explicit ordering handles equal legacy
 sort values without changing identities. Competing stale revisions fail rather
 than overwriting another administrator. These URL-only operations call no remote
-service. Its schema has not been registered as a candidate migration or applied
-to the stand; final numbering follows assembled-branch integration.
+service. The global enabled value is the existing `Feature.PROXY` flag, shared
+with the main-menu editor. A change through either screen invalidates the other
+screen's pending review; there is no second visibility switch. Bot migration 47
+adds catalog settings, ordered entries and input receipts only. Applied bot
+migrations 1–46 remain unchanged. No native schema changes are involved.
 
 The customer read service rechecks the catalog after native observations. A
 concurrent global switch or entry change invalidates the response. Public-only
@@ -45,8 +48,25 @@ retain the original catalog revision until explicit save. The catalog mutation
 and saved receipt commit together. Restarted or concurrent saves replay that
 receipt; stale catalog revisions, expired forms, foreign actors and revoked
 administrators cannot publish. Replacing or cancelling an input never publishes.
-The form schema remains unregistered until functional assembly.
+The form schema belongs to that same additive bot migration.
 
-Administrative/customer navigation and the legacy import are not yet connected
-or accepted. F29 remains Not started. Full CI/Sonar and one combined live
-acceptance apply to the assembled functional candidate, not each internal helper.
+The last administrator-menu entry opens this catalog. Each mutation shows its
+exact staged value before confirmation; additions open the saved entry, deletion
+returns to the original page, and cancellation restores its source. A removed
+entry cannot trap an administrator in a cancelled form. Both lists paginate in
+eight rows. Customer entry, historical prototype callbacks, refresh and page
+changes use the same current rights/visibility projection. A disabled section
+replaces old controls with an unavailable card. Native description formatting
+and intentionally empty SQL content are preserved. The description is editable
+through the existing text editor, not another form system.
+
+URL and label validation are shared with information links. A complete URL must
+fit 2,048 UTF-16 units so native preview and detail cards never silently truncate
+credentials or fail after capture. Destination validation performs no HTTP, DNS
+or proxy connection request. Adding or removing a catalog entry cannot alter
+panel clients, subscriptions, nodes, proxy services or copied URLs.
+
+F29 is Connected in the assembled candidate. Full CI/Sonar and one combined live
+acceptance apply to the functional candidate, not each internal helper. It is
+not activated or live-accepted yet. Source-preserving legacy catalog import is
+part of F32; no old database is imported implicitly during migration or startup.

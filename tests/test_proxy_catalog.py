@@ -5,6 +5,8 @@ from datetime import UTC, datetime
 
 import pytest
 
+from sui_bot.features.models import Feature, FeatureConflict
+from sui_bot.features.repository import FeatureRepository
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
 from sui_bot.telegram_proxies.models import (
@@ -16,7 +18,6 @@ from sui_bot.telegram_proxies.models import (
     Value,
 )
 from sui_bot.telegram_proxies.repository import ProxyCatalog
-from sui_bot.telegram_proxies.schema import SCHEMA
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
@@ -25,10 +26,6 @@ NOW = datetime(2026, 1, 1, tzinfo=UTC)
 async def catalog(tmp_path):
     database = Database(tmp_path / "catalog.sqlite")
     await migrate(database)
-    # This independent component is not an assembled migration candidate yet.
-    async with database.transaction() as connection:
-        for statement in SCHEMA:
-            await connection.execute(statement)
     return ProxyCatalog(database)
 
 
@@ -39,7 +36,7 @@ def value(title="Example", mode=Mode.INHERIT):
 
 
 async def test_default_hidden_configuration_and_duplicate_urls_preserve_numeric_identities(catalog):
-    assert not (await catalog.read()).settings.enabled
+    assert (await catalog.read()).settings.enabled
     first = await catalog.add(value(), revision=1, now=NOW)
     second = await catalog.add(value(), revision=2, now=NOW)
     assert first != second
@@ -86,3 +83,30 @@ async def test_stale_missing_and_out_of_bounds_operations_leave_catalog_unchange
     with pytest.raises(ProxyUnavailable):
         await catalog.move(identifier, -1, revision=2)
     assert await catalog.read() == before
+
+
+async def test_catalog_and_menu_share_one_global_flag_and_invalidate_each_others_reviews(catalog):
+    features = FeatureRepository(catalog.database)
+    menu = await features.get()
+    await catalog.configure(Settings(enabled=False), revision=1)
+    assert not (await features.get()).enabled(Feature.PROXY)
+    assert (await catalog.read()).revision == 2
+    with pytest.raises(FeatureConflict):
+        await features.configure(Feature.PROXY, True, expected_revision=menu.revision)
+    current = await features.get()
+    await features.configure(Feature.PROXY, True, expected_revision=current.revision)
+    assert (await catalog.read()).settings.enabled
+    assert (await catalog.read()).revision == 3
+    with pytest.raises(ProxyConflict):
+        await catalog.configure(Settings(enabled=False), revision=2)
+
+
+async def test_shared_flag_revision_exhaustion_rolls_back_both_policy_sources(catalog):
+    async with catalog.database.transaction() as connection:
+        await connection.execute("UPDATE telegram_proxy_settings SET revision=?", (2**63 - 1,))
+    features = FeatureRepository(catalog.database)
+    menu = await features.get()
+    with pytest.raises(FeatureConflict):
+        await features.configure(Feature.PROXY, False, expected_revision=menu.revision)
+    assert await features.get() == menu
+    assert (await catalog.read()).settings.enabled

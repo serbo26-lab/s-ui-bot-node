@@ -59,7 +59,7 @@ class Handlers:
             await self.presenter.rich(chat_id, action)
         elif action == "faq:subscription":
             await self.presenter.rich(chat_id, "faq", "subscription")
-        elif action in {"profile", "proxy", "admin"}:
+        elif action in {"profile", "admin"}:
             await self.presenter.simple(chat_id, "demo." + action)
 
     async def callback(self, query: CallbackQuery, event_update: Update) -> None:
