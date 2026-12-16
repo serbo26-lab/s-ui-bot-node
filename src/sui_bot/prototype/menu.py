@@ -45,12 +45,13 @@ def compose_menu(
     content = ContentRepository(database)
     policy = FeatureRepository(database)
     administrator = settings.is_administrator
+    allowed = settings.is_allowed_test_actor
     keyboard = MenuKeyboard(content, policy, administrator, trial_available)
-    refresh = MenuRefresh(publisher.bot, content, keyboard, locks, inputs, administrator)
+    refresh = MenuRefresh(publisher.bot, content, keyboard, locks, inputs, allowed)
     return MenuFeature(
         keyboard,
         MenuAdmin(SqlCopy(content), policy, keyboard, publisher, administrator, refresh),
-        MenuEntryGuard(content, policy, keyboard, administrator, refresh),
+        MenuEntryGuard(content, policy, keyboard, allowed, refresh),
         refresh,
         MenuRefreshWorker(refresh),
         MenuRefreshMiddleware(refresh),

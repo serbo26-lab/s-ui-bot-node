@@ -1,9 +1,20 @@
 # Interface prototype
 
-The prototype uses the dedicated test bot only. It displays synthetic offers,
-subscriptions and invoice previews. It has no panel client, payment-provider
-credentials, commercial mutations or access issuance. Only configured
-administrators can interact with it during acceptance.
+The interface runtime is restricted to the designated test bot. It composes
+application feature modules against an isolated bot database and an optional
+native panel API. Connected scenarios and remaining demonstration entries are
+tracked in [the acceptance register](acceptance.md); a visible screen does not
+establish a complete commercial workflow.
+
+By default, only configured administrators can interact with this test runtime.
+The optional `telegram.test_users` allowlist admits explicit ordinary customers
+without administrative rights. It accepts positive numeric Telegram IDs only.
+For example, `administrators = [1001]` and `test_users = [1002]` keep the second
+participant out of administrative menus, callbacks and profile operations.
+Customer intake, navigation, support and menu delivery share this actor policy;
+administrative authorization continues to use `administrators` alone.
+This setting does not enable public unrestricted testing or bypass the expected
+test-bot identity and webhook checks. It does not configure production access.
 
 The same view model renders as a native Rich Message or an ordinary message.
 SQL supplies all visible text. Cards use native headings, paragraphs, formatted

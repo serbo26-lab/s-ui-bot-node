@@ -62,6 +62,10 @@ The upgrade checks earlier bot data and migration checksums.
 
 Full Actions and strict Sonar are required on the final PR head. No production
 or panel change, native VPN test, actual financial transaction or complete
-stand acceptance is claimed by these local tests. The dedicated prototype's
-allowed-actor policy still needs separation from administrator roles before a
-complete ordinary-customer restriction rehearsal.
+stand acceptance is claimed by these local tests. The dedicated prototype now
+has an explicit ordinary-test-participant allowlist, separate from administrator
+roles; see [test intake](interface-prototype.md). Focused composed checks cover
+default denial, nonparticipant denial, public FAQ/information/support, hidden
+private notes, rejected administrator callbacks, owned cards, block and
+unblock/restart without granting an administrative role. Actual ordinary-customer
+restriction acceptance remains outstanding.

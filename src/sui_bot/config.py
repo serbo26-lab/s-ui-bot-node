@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sui_bot.information.contacts import PublicContacts
 from sui_bot.integrations.panel.native.settings import NativePanelSettings
 from sui_bot.payments.runtime.settings import PaymentRuntimeSettings
+from sui_bot.users.models import TelegramId
 
 CONFIG_DIRECTORY = Path(os.environ.get("SUI_BOT_CONFIG_DIRECTORY", "/etc/s-ui-node-bot"))
 
@@ -19,6 +20,7 @@ class TelegramSettings(BaseModel):
     token_file: Path
     expected_bot_id: int = Field(gt=0)
     administrators: tuple[int, ...] = Field(min_length=1)
+    test_users: tuple[TelegramId, ...] = Field(default=(), repr=False)
 
     def token(self) -> SecretStr:
         value = self.token_file.read_text(encoding="utf-8").strip()
@@ -35,6 +37,9 @@ class TelegramSettings(BaseModel):
 
     def is_administrator(self, user_id: int) -> bool:
         return user_id in self.administrators
+
+    def is_allowed_test_actor(self, user_id: int) -> bool:
+        return self.is_administrator(user_id) or user_id in self.test_users
 
 
 class Settings(BaseModel):

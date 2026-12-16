@@ -16,6 +16,14 @@ latest-head full Actions/Sonar and actual dedicated-bot acceptance remain
 required. See [the boundary](customer-restrictions.md). F24 is Connected,
 not Verified on the stand. Production and panel were not changed.
 
+Dedicated test participants now have an explicit optional allowlist distinct
+from administrators. Its empty default preserves the previous intake boundary.
+Public routes share the allowed-actor predicate; administrative views, callbacks
+and menu visibility retain their true role predicate. Local checks exercise
+ordinary support and owned native reads, private-note filtering, forged admin
+callbacks and block/unblock across restart. The designated test-bot identity
+guard remains unchanged; actual role-safe Telegram acceptance is still required.
+
 ## New trial completion and repeat candidate
 
 Bot migration 39 appends stable grant ordering and durable first completion

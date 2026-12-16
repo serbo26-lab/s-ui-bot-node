@@ -129,10 +129,10 @@ def compose(
     copy = Copy(ContentRepository(database))
     dispatcher = Dispatcher()
     locks = ActorLocks()
-    intake = ActorIntake(locks, settings.is_administrator)
+    intake = ActorIntake(locks, settings.is_allowed_test_actor)
     dispatcher.message.outer_middleware(intake)
     dispatcher.callback_query.outer_middleware(intake)
-    customers = CustomerMiddleware(CustomerRepository(database), settings.is_administrator)
+    customers = CustomerMiddleware(CustomerRepository(database), settings.is_allowed_test_actor)
     dispatcher.message.outer_middleware(customers)
     dispatcher.callback_query.outer_middleware(customers)
     restrictions = Restrictions(database, settings.is_administrator)
@@ -164,7 +164,7 @@ def compose(
         publisher,
         copy.repository,
         locks,
-        settings.is_administrator,
+        settings.is_allowed_test_actor,
         settings.is_administrator,
         before_action=end_input,
     )
@@ -172,7 +172,7 @@ def compose(
         FaqViews(FaqRepository(database), copy.repository),
         publisher,
         locks,
-        settings.is_administrator,
+        settings.is_allowed_test_actor,
     )
     screens = AdminFaqScreens(
         ManagementViews(FaqRepository(database), copy.repository),
@@ -223,10 +223,10 @@ def compose(
     users = compose_users(database, profiles, locks, inputs, panel)
     catalog = compose_catalog(database, publisher, settings, locks, inputs, panel)
     subscriptions = compose_subscriptions(
-        database, copy.repository, publisher, locks, settings.is_administrator, panel
+        database, copy.repository, publisher, locks, settings.is_allowed_test_actor, panel
     )
     trials = compose_trials(
-        database, panel, publisher, subscriptions, locks, settings.is_administrator
+        database, panel, publisher, subscriptions, locks, settings.is_allowed_test_actor
     )
 
     async def restore_information(origin: View, message_id: int) -> None:
@@ -381,7 +381,7 @@ def compose(
             tuple("menu." + key for key in (*MENU, "admin")),
             locks,
             cancel_input,
-            settings.is_administrator,
+            settings.is_allowed_test_actor,
         )
     )
     dispatcher.message.outer_middleware(menu.guard)
@@ -395,13 +395,16 @@ def compose(
     dispatcher.include_router(faq_router(faq))
     dispatcher.include_router(
         album_router(
-            SupportAlbums(database), settings.is_administrator, settings.is_administrator, locks
+            SupportAlbums(database),
+            settings.is_allowed_test_actor,
+            settings.is_administrator,
+            locks,
         )
     )
     dispatcher.include_router(
         input_router(
             inputs,
-            settings.is_administrator,
+            settings.is_allowed_test_actor,
             {
                 FEATURE: admin.capture,
                 SUPPORT_INPUT: support.forms.capture,

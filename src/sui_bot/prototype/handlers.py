@@ -17,12 +17,12 @@ class Handlers:
 
     async def start(self, message: Message, event_update: Update) -> None:
         actor = private_actor(message)
-        if actor is not None and self.settings.is_administrator(actor.id):
+        if actor is not None and self.settings.is_allowed_test_actor(actor.id):
             await self.presenter.start(message.chat.id, update_id=event_update.update_id)
 
     async def menu(self, message: Message, event_update: Update) -> None:
         actor = private_actor(message)
-        if actor is None or not self.settings.is_administrator(actor.id):
+        if actor is None or not self.settings.is_allowed_test_actor(actor.id):
             return
         labels = await self.presenter.copy.values(*(f"menu.{key}" for key in MENU), "menu.admin")
         actions = [
@@ -40,6 +40,8 @@ class Handlers:
         await self.action(message.chat.id, action, update_id=event_update.update_id)
 
     async def action(self, chat_id: int, action: str, *, update_id: int | None = None) -> None:
+        if action == "admin" and not self.settings.is_administrator(chat_id):
+            return
         if action == "menu":
             await self.presenter.menu(chat_id, update_id=update_id)
         elif action in {"catalog", "subscription", "month", "year"}:
@@ -64,7 +66,7 @@ class Handlers:
         actor = private_actor(query)
         if (
             actor is None
-            or not self.settings.is_administrator(actor.id)
+            or not self.settings.is_allowed_test_actor(actor.id)
             or not isinstance(query.message, Message)
         ):
             await query.answer()
