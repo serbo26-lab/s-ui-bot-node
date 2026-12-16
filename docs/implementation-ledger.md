@@ -2350,3 +2350,25 @@ no server management or panel write. Additive bot migration 47 preserves applied
 1–46. Focused composed, shared-policy and direct-upgrade checks passed; full
 latest-head CI/Sonar and combined actual acceptance remain outstanding. F29 is
 Connected, not live-accepted. Legacy catalog import remains part of F32.
+
+## 2026-12-16: combined proxy boundary accepted; external input started
+
+Proxy revision `f417eba` passed both required checks, 3,098 Linux CI cases at 94%
+coverage and strict Sonar with zero unresolved issues. Its isolated bot 46-to-47
+activation preserved 76 previous tables/data, the old profile and native state.
+Combined actual Telegram/stand evidence covers confirmed metadata administration,
+paid/public projection, shared switch, both pagination paths, real restart,
+unavailable native reads and recovery, cancellation and contextual returns.
+Original settings were restored and synthetic fixtures removed. Genuine new-trial
+rights and final confirmed deletion through Telegram remain unaccepted; F29 stays
+Connected. Applied bot migrations 1–47 are immutable. Production is unchanged.
+
+The next agreed block begins external-source validation without network requests,
+storage migration or native mutation. UTF-8/BOM/Base64 and supported VPN/proxy
+keys retain exact source ownership boundaries, complete-input rejection, order,
+deduplication and existing feed URL policy. Current native list/detail reads were
+verified, but normal full-card save has a traffic/manual-link preservation gap.
+Its narrow-write API disposition is pending before synchronization. Eighty-three
+focused input cases and two added normalization/policy cases passed; changed
+source mypy/Ruff passed. No full component-only CI or live deployment was run.
+F30 remains Not started until the actual catalog/application is assembled.

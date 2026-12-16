@@ -50,6 +50,13 @@ native client-list observation and recognized commercial/new-trial ownership.
 There is no identified native Telegram-proxy metadata operation to wrap, and this
 function introduces no panel API, proxy installer or infrastructure control.
 
+External-source input does not imply permission to issue a full native edit for
+only links. Submitted zero counters can invoke normal reset behavior, and
+concurrent manual edits cannot be fenced by a bot-only lock. The exact
+[preservation limitation](external-sources.md#existing-native-api-and-preservation-limit)
+is unresolved before that mutation is connected; no workaround or panel registry
+is assumed.
+
 ## Membership and current ownership
 
 Current ownership comes from the existing unambiguous numeric `TGID` marker in

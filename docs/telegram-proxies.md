@@ -66,7 +66,22 @@ credentials or fail after capture. Destination validation performs no HTTP, DNS
 or proxy connection request. Adding or removing a catalog entry cannot alter
 panel clients, subscriptions, nodes, proxy services or copied URLs.
 
-F29 is Connected in the assembled candidate. Full CI/Sonar and one combined live
-acceptance apply to the functional candidate, not each internal helper. It is
-not activated or live-accepted yet. Source-preserving legacy catalog import is
-part of F32; no old database is imported implicitly during migration or startup.
+Revision `f417eba` passed both required checks, 3,098 full Linux CI cases at 94%
+coverage and strict Sonar with zero unresolved issues. One isolated bot 46-to-47
+activation preserved all 76 previous bot tables/data, the previous profile and
+native clients/schema/service. Applied bot migrations 1–47 are immutable.
+
+One combined actual Telegram/stand pass verified the last admin entry, invalid
+URL rejection, confirmed creation, explicit public mode, stable-ID rename,
+ordering, retained draft/buttons over a real restart, paid/public customer
+links, shared catalog/menu switch round trip, withdrawn old-card refresh, both
+pagination paths, deletion preview/cancel and source/page return. A bounded
+unavailable-native-read fixture hid private URLs while retaining public entries
+and an honest warning; exact configuration restoration recovered the normal
+projection. Synthetic fixtures were removed through the product repository,
+original switch/audience restored, and actual Telegram showed the empty state.
+
+F29 remains Connected: genuine-new-trial rights and final confirmed deletion
+through Telegram are not yet live-accepted. Source-preserving legacy catalog
+import is part of F32; no old database is imported implicitly during migration
+or startup. Production is unchanged.

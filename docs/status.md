@@ -26,10 +26,17 @@ authorized test actor. No real recipient broadcast has been attempted.
 
 The [Telegram proxy candidate](telegram-proxies.md) now connects confirmed URL
 metadata administration and current-rights customer browsing. It shares the
-existing main-menu switch and adds bot migration 47 only. Focused composed,
-shared-policy and upgrade checks pass; assembled-head full CI/Sonar and one
-combined actual acceptance remain required. It has not been activated. Proxy
-server infrastructure and the native schema remain outside this bot.
+existing main-menu switch and adds bot migration 47 only. Full CI/Sonar and one
+combined actual metadata/paid-public, pagination, shared-switch, restart and
+native-error/recovery pass are recorded. Original settings were restored and
+synthetic fixtures removed. Applied bot migrations 1–47 are immutable. Genuine
+new-trial rights and final deletion through Telegram remain unaccepted, so F29
+stays Connected. Proxy-server infrastructure and native schema stay outside the bot.
+
+The next [external-source block](external-sources.md) starts with bounded input
+validation only. No panel write or runtime activation exists. Normal native
+full-card saving cannot promise links-only preservation under concurrent changes;
+its narrow-write API disposition is pending before synchronization is connected.
 
 The trial-settings follow-on candidate connects confirmed one-field edits for
 duration, retention, repeats and cooldown, reuses the shared menu issuance flag
