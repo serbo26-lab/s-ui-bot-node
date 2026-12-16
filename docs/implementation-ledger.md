@@ -2372,3 +2372,10 @@ Its narrow-write API disposition is pending before synchronization. Eighty-three
 focused input cases and two added normalization/policy cases passed; changed
 source mypy/Ruff passed. No full component-only CI or live deployment was run.
 F30 remains Not started until the actual catalog/application is assembled.
+
+The independent source-catalog component adds typed delivery/origin/assignment
+values, stable IDs, tombstones, one transaction revision and atomic capacity
+checks. Its schema is deliberately unregistered until the block is assembled.
+Eleven real-SQLite/model cases and one additional UTF-8 capacity case passed;
+changed-source mypy/Ruff passed. No source was fetched, no native client changed,
+and the dedicated bot still runs checked proxy revision `f417eba` at schema 47.

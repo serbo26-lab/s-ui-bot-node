@@ -6,9 +6,10 @@ It does not create VPN providers, remote users, nodes or server files. A text/TX
 source may contain individual keys or a feed URL. Native External Subscription
 delivery stores one URL; the panel fetches it when producing subscriptions.
 
-The functional block is not connected yet. Current implementation covers bounded
-input only; no migration, synchronization worker, panel write or deployment is
-included. F30 remains Not started until its actual catalog/application exists.
+The functional block is not connected yet. Current internal implementation covers
+bounded input and revisioned catalog persistence. Its schema is not registered
+or applied; no synchronization worker, panel write or deployment is included.
+F30 remains Not started until its actual catalog/application exists.
 
 ## Input boundary
 
@@ -35,6 +36,30 @@ network request. A future fetcher must validate every resolved address, pin that
 resolution for the request, verify TLS, reject redirects, ignore environment
 proxies and stream within the byte/deadline limits. Syntactic URL acceptance is
 not a completed SSRF-safe fetch implementation or a claim about native fetching.
+
+## Catalog persistence component
+
+New sources are enabled and unassigned. Stable numeric IDs are never reused;
+duplicate names are valid. A tombstone removes source material and assignments
+from active storage while retaining identity and timestamps. It is not secure
+erasure of SQLite pages, WAL or backups. Text/URL origin and External Link/native
+subscription delivery remain separate validated fields; a native subscription
+holds exactly its one source URL, never an expanded key list.
+
+Metadata, switches, assignment changes and deletion use one catalog revision
+inside `BEGIN IMMEDIATE`. Concurrent or stale commands cannot overwrite each
+other. Up to 64 undeleted sources are retained. For each tariff or trial audience,
+enabled assignments are deduplicated by native type plus URI and checked against
+2,000 entries and the previous approximately one-MiB UTF-8 budget. A rejected
+assignment leaves the entire catalog unchanged. Disabled sources do not consume
+an audience's delivery budget. No native client or remote request participates
+in these transactions.
+
+Stored definitions are validated on read; corrupt source material is unavailable,
+not a successful empty source. Metadata-only changes preserve the last check;
+replacing input invalidates that check. Syntax validation does not fabricate a
+successful network check. Last-valid refresh, source input forms, impact preview,
+confirmed assignments and native application still require functional assembly.
 
 ## Existing native API and preservation limit
 

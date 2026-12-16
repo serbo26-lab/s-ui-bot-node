@@ -1,0 +1,35 @@
+"""External metadata operations never fetch sources or modify panel clients."""
+
+from datetime import datetime
+
+from sui_bot.external_sources import store
+from sui_bot.external_sources.models import Catalog, Definition, Source, SourceInput
+from sui_bot.storage.database import Database
+
+
+class SourceCatalog:
+    def __init__(self, database: Database) -> None:
+        self.database = database
+
+    async def read(self) -> Catalog:
+        async with self.database.connect() as connection:
+            await connection.execute("BEGIN")
+            return await store.snapshot(connection)
+
+    async def get(self, identifier: int) -> Source:
+        async with self.database.connect() as connection:
+            return await store.find(connection, identifier)
+
+    async def add(self, value: SourceInput, *, revision: int, now: datetime) -> int:
+        async with self.database.transaction() as connection:
+            return await store.add(connection, value, revision, now)
+
+    async def edit(
+        self, identifier: int, value: Definition, *, revision: int, now: datetime
+    ) -> None:
+        async with self.database.transaction() as connection:
+            await store.edit(connection, identifier, value, revision, now)
+
+    async def remove(self, identifier: int, *, revision: int, now: datetime) -> None:
+        async with self.database.transaction() as connection:
+            await store.remove(connection, identifier, revision, now)
