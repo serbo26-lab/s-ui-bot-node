@@ -1,6 +1,6 @@
 # Customer bot restrictions
 
-Status: connected candidate. Actual dedicated-bot acceptance remains required.
+Status: verified on the dedicated stand at the bot-access boundary.
 This is the existing administrative profile's bot-access action, not VPN
 enforcement, a broadcast audience or a separate restriction administration menu.
 
@@ -53,6 +53,24 @@ money, and is not an extra broadcast or direct-message recipient filter.
 
 ## Validation boundary
 
+Actual acceptance completed on the checked dedicated runtime `5daca72`, which
+includes this restriction component. The earlier reason/cancel, persisted
+confirmation, confirmed block/unblock and exact directory return were followed
+by the ordinary-participant phase. A current administrator's profile showed
+protection and no restriction control. The ordinary participant received the
+restriction notice for a real message and the restriction alert for a real
+callback. The block survived a real bot restart and another message attempt.
+
+After the fixture block was lifted, an old administrator callback was rejected
+without an administrator role, while the existing owned paid subscription card
+opened through the native API. Original roles were restored and the actual
+administrator menu reopened. The private rehearsal finished with both targets
+unblocked, native clients/full schema/service and the previous bot profile
+unchanged. Temporary participant-role changes were explicit test fixtures,
+not evidence of a second human operator. No native VPN or financial transaction
+is claimed; successful-payment forwarding is covered by the composed guard
+tests, while payment application has its own acceptance boundary.
+
 Revision `35bd8f3` passed 2,744 Linux Actions cases at 95% coverage, both
 required checks and strict Sonar with zero unresolved findings and an OK gate.
 It was deployed only to an isolated dedicated-bot profile. The offline upgrade
@@ -90,4 +108,4 @@ roles; see [test intake](interface-prototype.md). Focused composed checks cover
 default denial, nonparticipant denial, public FAQ/information/support, hidden
 private notes, rejected administrator callbacks, owned cards, block and
 unblock/restart without granting an administrative role. Actual ordinary-customer
-restriction acceptance remains outstanding.
+restriction acceptance is recorded above.

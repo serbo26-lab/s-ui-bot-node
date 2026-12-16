@@ -5,7 +5,7 @@ replace the legacy production service. The weighted progress percentage is
 withdrawn; it did not describe completed customer functions.
 
 The authoritative function states are in [the acceptance register](acceptance.md).
-The current counts are 11 functions verified on the stand, 6 connected, 5 with
+The current counts are 12 functions verified on the stand, 5 connected, 5 with
 implementation and 10 not started. Each row states its actual boundary. Code
 and green checks alone do not count as complete user acceptance.
 
@@ -16,7 +16,9 @@ to the existing administrative profile, shared input and confirmation. Durable
 reason/history and private-action checks change no VPN access or money handling.
 It appends bot migration 40 after the new-trial candidate. Actual dedicated-bot
 administrative confirmation/cancel/restart and directory-return acceptance is
-recorded; complete ordinary-customer acceptance remains outstanding.
+recorded. The ordinary-participant message/callback, restart, rejected old
+administrator callback and owned-card-after-unblock flow also passed. Original
+roles were restored; F24 is verified at the bot-access boundary.
 
 Panel PR disposition is complete: panel PRs #41–#45 and dependent bot draft #76
 are closed unmerged and rejected as integration targets.

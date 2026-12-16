@@ -1,5 +1,19 @@
 # Historical implementation ledger
 
+## 2026-12-16: customer restriction stand acceptance completed
+
+The checked runtime `5daca72` includes this restriction component. Actual
+ordinary-participant acceptance completed the earlier administrator/profile
+rehearsal: blocked message and callback, restriction surviving a real restart,
+denied old administrator callback after unblocking, native owned-card read and
+original administrator-role/menu restoration. Both fixture targets ended
+unblocked. Native clients/full schema/service and the previous bot profile
+were preserved. Temporary role changes were explicit fixtures; payment ingress
+is covered by composed forwarding tests, not a real financial transaction.
+F24 advances to Verified on the stand. The fixed candidate register is now
+12 Verified, 5 Connected, 5 Code implemented and 10 Not started. No production
+or panel change occurred; complete replacement remains unfinished.
+
 ## 2026-12-16: partial restriction stand acceptance and copy corrections
 
 PR #86 revision `35bd8f3` passed 2,744 Linux Actions cases at 95% coverage,
