@@ -46,6 +46,7 @@ from sui_bot.telegram.support.notices.schema import SCHEMA as SUPPORT_NOTICE_SCH
 from sui_bot.telegram.support.publication.schema import SCHEMA as SUPPORT_PRESENTATION_SCHEMA
 from sui_bot.trials.history_schema import SCHEMA as TRIAL_HISTORY_SCHEMA
 from sui_bot.trials.schema import SCHEMA as TRIAL_SCHEMA
+from sui_bot.trials.settings_store import SCHEMA as TRIAL_SETTINGS_FORM_SCHEMA
 
 CONTENT_SCHEMA = """
 CREATE TABLE content (
@@ -163,6 +164,7 @@ MIGRATIONS = (
     Migration(38, TRIAL_SCHEMA),
     Migration(39, TRIAL_HISTORY_SCHEMA),
     Migration(40, RESTRICTION_SCHEMA + RESTRICTION_FORM_SCHEMA),
+    Migration(41, TRIAL_SETTINGS_FORM_SCHEMA),
 )
 
 

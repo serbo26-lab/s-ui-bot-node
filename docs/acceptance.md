@@ -40,7 +40,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F16 | Purchase | Code implemented | Order/payment components exist; complete paid native application and UI required |
 | F17 | Renewal | Not started | End-to-end native renewal and recovery required |
 | F18 | Tariff change | Code implemented | Pricing component exists; qualified native application and UI required |
-| F19 | New trial lifecycle | Connected | First issuance, read-only uncertain recovery and shared cards connected in the candidate; actual stand acceptance, settings/repeats/retention/conversion/basis updates remain required |
+| F19 | New trial lifecycle | Connected | Issuance, uncertain recovery, repeat history, shared cards and confirmed administrator settings/editor connected in stacked candidates; actual stand acceptance, retention/conversion/basis updates remain required |
 | F20 | Customer profile | Not started | Complete real commercial/referral view required |
 | F21 | Shared administrative profile | Connected | Identity/support/directory entry works; full commercial and restriction projections required |
 | F22 | Administrative user directory | Connected | All/search/pages/profile return and restart exercised on the dedicated bot; candidate integrates actual new-grant reads for Active, whose complete stand acceptance remains required |

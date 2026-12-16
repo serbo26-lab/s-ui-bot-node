@@ -24,11 +24,14 @@ class CatalogController(AdminScreens):
         begin_edit: Callable[[ResolvedAction], Awaitable[None]],
         open_periods: Callable[[ResolvedAction, int], Awaitable[None]],
         open_groups: Callable[[ResolvedAction, int], Awaitable[None]],
+        *,
+        open_trial: Callable[[ResolvedAction, int], Awaitable[None]] | None = None,
     ) -> None:
         super().__init__(publisher, administrator)
         self.views, self.begin_edit = views, begin_edit
         self.open_periods = open_periods
         self.open_groups = open_groups
+        self.open_trial = open_trial
 
     async def from_admin(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
         self.require(action.view)
@@ -67,6 +70,8 @@ class CatalogController(AdminScreens):
                 await self.open_periods(action, message_id)
             elif action.name == "groups":
                 await self.open_groups(action, message_id)
+            elif action.view.state.route == SALES and action.name == "trial" and self.open_trial:
+                await self.open_trial(action, message_id)
             else:
                 await self._browse(action, message_id)
         except CatalogConflict:

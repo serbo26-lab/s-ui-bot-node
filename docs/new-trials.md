@@ -114,8 +114,9 @@ has been issued; earlier profiles and native clients remain unchanged.
 
 ## Remaining work
 
-F19 still needs administrator settings/editor, retention/protected-order
-cleanup, in-place paid conversion and immediate basis updates. Repeat history
+F19 still needs retention/protected-order cleanup, in-place paid conversion and
+immediate basis updates. Administrator settings/editor are connected in the
+follow-on candidate; actual stand acceptance remains required. Repeat history
 and eligibility now have a candidate implementation; their complete actual
 Telegram/API lifecycle acceptance is outstanding.
 
@@ -123,3 +124,47 @@ Installed group routes and credential generation must pass native conformance.
 Actual dedicated Telegram/API tests must cover first grant, repeated/concurrent
 actions, uncertain outcomes, restart and ownership changes. HAPP conformance is
 the separate F14 dependency. Local fixtures are not live acceptance evidence.
+
+## Administrator settings candidate
+
+Sales opens the trial settings card. The global new-issuance switch is the same
+`Feature.TRIAL` policy used by menu administration. There is no second enabled
+flag. Duration, retention, repeats and cooldown use the existing `trial_settings`
+row. One field is staged at a time; toggles also require confirmation. Native
+clients and existing grant targets are not rewritten when settings change.
+
+Bot migration 41 adds owner-bound forms only. Migrations 1–40 remain unchanged.
+The shared input coordinator and form sessions commit the conditional policy
+update, saved receipt and input completion in one bot transaction. A concurrent
+administrator's change rejects the old preview. The global switch also checks
+the previewed menu-policy revision. A replay returns its saved receipt even
+after a later menu change, rather than reapplying the old switch. Current role,
+source, expiry and form revision are checked. Cancellation publishes no change.
+
+Duration affects new grants only; repeat eligibility uses current policy.
+Retention is configurable but remains explicitly labelled as a stored setting
+until protected-order cleanup is connected. This candidate does not imply
+working automatic deletion or paid conversion. Days must be ASCII integers;
+duration is positive, retention/cooldown are nonnegative, and an unrepresentable
+new UTC expiry is rejected before confirmation.
+
+Description editing uses the single SQL `trial.description` slot and the shared
+native-entity editor. Empty/edited/deleted content is never replaced by seeding.
+The editor restores the original trial-settings source, while existing
+information-editor returns retain their original routes. Long descriptions use
+same-message pages in both the administrator's read-only preview and customer
+preview. Paging and refreshing cannot issue access; the issuance action still
+checks current eligibility and policy.
+
+The administrator can inspect current inherited public-period terms, group,
+quota/reset and group IP/location facts. This uses the existing native reads,
+shared period/group presentation and the same customer-preview body. A failed
+or changed basis is explicitly unavailable. It never saves a panel client or
+bypasses customer eligibility. No trial group, node, IP or quota editor is added.
+
+Focused local scenarios exercise confirmation/cancel/edit, restart, duplicate
+commands, two administrators, role loss, invalid days, shared menu changes,
+new-duration issuance, preservation of issued clients, formatted SQL copy,
+long previews, native-read failure/recovery and schema-40 upgrade preservation.
+Full latest-head Actions/Sonar and actual dedicated-bot acceptance remain
+required. No production or panel change is part of this candidate.

@@ -1,5 +1,6 @@
 """Construct the administrative draft feature with explicit source restoration callbacks."""
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
 from sui_bot.catalog.binding.directory import GroupDirectory
@@ -39,6 +40,8 @@ def compose_catalog(
     locks: ActorLocks,
     inputs: InputCoordinator,
     panel: NativePanelClient | None = None,
+    *,
+    open_trial: Callable[[ResolvedAction, int], Awaitable[None]] | None = None,
 ) -> CatalogFeature:
     views = CatalogViews(CatalogQueries(database), SqlCopy(ContentRepository(database)))
 
@@ -52,7 +55,13 @@ def compose_catalog(
         await groups.from_offer(action, message_id)
 
     browser = CatalogController(
-        views, publisher, settings.is_administrator, begin, open_periods, open_groups
+        views,
+        publisher,
+        settings.is_administrator,
+        begin,
+        open_periods,
+        open_groups,
+        open_trial=open_trial,
     )
     forms = CatalogForms(CatalogEdits(inputs), FormViews(views), browser, locks)
     periods = compose_periods(database, browser, locks, inputs)

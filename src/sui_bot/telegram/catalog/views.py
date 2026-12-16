@@ -28,11 +28,12 @@ class CatalogViews:
 
     async def sales(self, *, back: bool) -> Screen:
         rows: list[tuple[ScreenButton, ...]] = [(await self.button("catalog.menu", "catalog"),)]
+        rows.append((await self.button("trial.admin.title", "trial"),))
         await self.tail(rows, back=back)
         return Screen(
             await self.copy.content.get("admin.sales"),
             await self.copy.content.get("catalog.sales.body"),
-            ViewState(route=SALES, actions={"catalog": {}}),
+            ViewState(route=SALES, actions={"catalog": {}, "trial": {}}),
             tuple(rows),
         )
 

@@ -57,7 +57,7 @@ use case and present its result. Business rules do not import aiogram.
 | `support` | Private tickets, immutable messages, lifecycle rules and delivery intent |
 | `catalog` | Offers, equal period choices, native group selections and commercial PLAN aliases |
 | `subscriptions` | Current marker-based access reads without panel enrollment or payment provenance |
-| `trials` | New issuance eligibility, bot-owned attempts/history and correlated native trial reads; no legacy trial import |
+| `trials` | New issuance eligibility, bot-owned attempts/history, confirmed settings and correlated native trial reads; no legacy trial import or panel enforcement |
 | `orders` | Immutable order terms and entitlement operation ledger |
 | `payments` | Money events, reconciliation and refunds |
 | `referrals` | Qualification, rewards and reversals |

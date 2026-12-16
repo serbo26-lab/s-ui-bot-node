@@ -14,6 +14,24 @@ F24 advances to Verified on the stand. The fixed candidate register is now
 12 Verified, 5 Connected, 5 Code implemented and 10 Not started. No production
 or panel change occurred; complete replacement remains unfinished.
 
+## 2026-12-16: confirmed administrator trial settings candidate
+
+Sales now reaches the trial policy editor. Shared forms stage one confirmed
+change, reject stale concurrent decisions and retain an immutable save receipt
+across restart/replay. The global switch remains the existing menu policy;
+description editing uses the single SQL slot and native-entity editor. Existing
+native client/grant parameters are preserved. Bot migration 41 appends forms
+without changing applied migrations 1–40 or the panel schema.
+
+The administrator's inherited-condition preview is read-only and uses existing
+native group reads and shared presentation. Customer and administrator previews
+paginate long descriptions without issuing access while browsing. Focused
+form/UI/upgrade, role, repeat, source-return, native failure/recovery and
+duration/preservation checks passed. Full latest-head CI/Sonar and actual
+dedicated-bot acceptance remain required. No deployment, panel or production
+change occurred. F19 remains Connected; retention cleanup, paid conversion and
+immediate basis updates remain separate lifecycle work.
+
 ## 2026-12-16: partial restriction stand acceptance and copy corrections
 
 PR #86 revision `35bd8f3` passed 2,744 Linux Actions cases at 95% coverage,

@@ -15,7 +15,7 @@ from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.screens import Screen, ScreenPublisher
 from sui_bot.telegram.subscriptions.controller import SubscriptionController
 from sui_bot.telegram.subscriptions.params import SubscriptionParams
-from sui_bot.telegram.trials.views import TRIAL, TrialViews
+from sui_bot.telegram.trials.views import TRIAL, TrialParams, TrialViews
 from sui_bot.trials.issuance import TrialIssuance
 from sui_bot.trials.models import Phase, TrialUnavailable
 
@@ -38,22 +38,26 @@ class TrialController:
     async def available(self, telegram_id: int) -> bool:
         return self.service is not None and await self.service.available(telegram_id)
 
-    async def show(self, telegram_id: int, message_id: int | None = None) -> None:
+    async def show(
+        self, telegram_id: int, message_id: int | None = None, *, text_page: int = 0
+    ) -> None:
         if not self.allowed(telegram_id):
             raise NavigationUnavailable()
         try:
-            screen = await self.current_screen(telegram_id, message_id)
+            screen = await self.current_screen(telegram_id, message_id, text_page)
         except ERRORS:
             screen = await self.views.unavailable()
         if screen is None:
             return
         await self.publisher.show(telegram_id, screen, now=datetime.now(UTC), message_id=message_id)
 
-    async def current_screen(self, telegram_id: int, message_id: int | None) -> Screen | None:
+    async def current_screen(
+        self, telegram_id: int, message_id: int | None, text_page: int = 0
+    ) -> Screen | None:
         if self.service is None:
             return await self.views.unavailable()
         try:
-            return await self.views.preview(self.service, telegram_id)
+            return await self.views.preview(self.service, telegram_id, text_page)
         except TrialUnavailable:
             grant = await self.service.existing(telegram_id)
             if grant is None:
@@ -87,8 +91,9 @@ class TrialController:
                 data, view.actor_id, message_id, now=datetime.now(UTC), administrator=False
             )
             return None
-        if action.name not in {"issue", "reconcile", "refresh"}:
+        if action.name not in {"issue", "reconcile", "refresh", "text_previous", "text_next"}:
             raise NavigationUnavailable()
+        params = TrialParams.model_validate({**view.state.params, **action.params})
         if self.service is not None:
             try:
                 if action.name == "issue":
@@ -97,5 +102,5 @@ class TrialController:
                     await self.service.reconcile(view.actor_id)
             except ERRORS:
                 pass
-        await self.show(view.actor_id, message_id)
+        await self.show(view.actor_id, message_id, text_page=params.text_page)
         return None

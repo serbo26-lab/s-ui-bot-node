@@ -11,6 +11,13 @@ and green checks alone do not count as complete user acceptance.
 
 ## Current stage
 
+The trial-settings follow-on candidate connects confirmed one-field edits for
+duration, retention, repeats and cooldown, reuses the shared menu issuance flag
+and SQL description editor, and provides a read-only inherited-conditions
+preview. It appends bot migration 41 only. Existing native access is preserved;
+cleanup/conversion and complete actual trial acceptance remain outstanding.
+See [the settings boundary](new-trials.md#administrator-settings-candidate).
+
 The [bot-restriction candidate](customer-restrictions.md) connects block/unblock
 to the existing administrative profile, shared input and confirmation. Durable
 reason/history and private-action checks change no VPN access or money handling.
