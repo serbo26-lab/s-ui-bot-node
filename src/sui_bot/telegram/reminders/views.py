@@ -21,6 +21,9 @@ from sui_bot.telegram.reminders.params import HOME, QUEUE, QueueParams
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.trials.models import TrialUnavailable
 
+KIND_LABEL = "reminders.kind."
+DATE_FORMAT = "access.date_format"
+
 
 class ReminderViews:
     def __init__(
@@ -59,7 +62,7 @@ class ReminderViews:
             for kind in Kind:
                 action = "queue_" + kind.value
                 actions[action] = {"kind": kind.value}
-                rows.append((await controls.button(self.copy, "reminders.kind." + kind, action),))
+                rows.append((await controls.button(self.copy, KIND_LABEL + kind, action),))
         rows.append((await controls.button(self.copy, "reminders.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=back)
         return Screen(
@@ -84,13 +87,13 @@ class ReminderViews:
             trial_state=await self.copy.text(
                 "information.enabled" if settings.policy.trial else "information.disabled"
             ),
-            observed=await self.copy.format_time(queue.observed_at, "access.date_format"),
+            observed=await self.copy.format_time(queue.observed_at, DATE_FORMAT),
         )
 
     async def item(self, row: QueueItem) -> RichText:
         try:
             expiry = await self.copy.format_time(
-                datetime.fromtimestamp(row.target.expiry, UTC), "access.date_format"
+                datetime.fromtimestamp(row.target.expiry, UTC), DATE_FORMAT
             )
         except ValueError, OverflowError, OSError:
             expiry = await self.copy.text("access.unknown")
@@ -99,7 +102,7 @@ class ReminderViews:
             name=row.target.name,
             tgid=user_reference(row.target.telegram_id),
             expiry=expiry,
-            kind=await self.copy.text("reminders.kind." + row.target.kind),
+            kind=await self.copy.text(KIND_LABEL + row.target.kind),
             stage=await self.copy.text("reminders.stage." + row.stage),
             notice=await self.copy.content.get("reminders.informational")
             if row.informational
@@ -123,12 +126,12 @@ class ReminderViews:
             value = render(join, {"left": value, "right": item}) if index else item
         body = await self.copy.fill(
             "reminders.queue",
-            kind=await self.copy.text("reminders.kind." + params.kind),
+            kind=await self.copy.text(KIND_LABEL + params.kind),
             page=str(page + 1),
             pages=str(pages),
             count=str(len(filtered)),
             entries=value,
-            observed=await self.copy.format_time(queue.observed_at, "access.date_format"),
+            observed=await self.copy.format_time(queue.observed_at, DATE_FORMAT),
         )
         parts = split(body, 3000) or (RichText(""),)
         text_page = min(params.text_page, len(parts) - 1)
