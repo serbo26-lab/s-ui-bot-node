@@ -53,6 +53,28 @@ money, and is not an extra broadcast or direct-message recipient filter.
 
 ## Validation boundary
 
+Revision `35bd8f3` passed 2,744 Linux Actions cases at 95% coverage, both
+required checks and strict Sonar with zero unresolved findings and an OK gate.
+It was deployed only to an isolated dedicated-bot profile. The offline upgrade
+from bot schema 38 to 40 preserved all 65 earlier tables, existing data, content
+and migration checksums. Earlier test profiles, native panel clients, the full
+panel schema and the running panel service were preserved.
+
+Actual Telegram acceptance covered reason preview/cancellation without an
+event, a preview surviving a real bot restart, confirmed block, confirmed
+unblock and return to the same user-directory page. Exactly two synthetic
+customer events were recorded. The ordinary-participant phase was interrupted
+by concurrent desktop activity before its acceptance. Original administrator
+roles were restored and temporary fixture restrictions cleared. This does not
+establish complete F24 acceptance.
+
+The rehearsal exposed an obsolete availability note and an unblock preview
+instruction that assumed a reason had been entered. Fresh SQL seed defaults
+are corrected. Existing SQL content is never overwritten by startup or upgrade.
+Only the isolated development profile's two exact, unedited seed values were
+explicitly configured through revisioned content updates; the previous profile
+and any edited, empty or deleted values were preserved.
+
 Focused local scenarios cover reason/confirmation/cancellation, contextual
 return, same-message updates, persisted edits/restart, stale decisions, repeat
 commands, administrator protection, concurrent domain commands, native Unicode

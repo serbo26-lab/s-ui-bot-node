@@ -1,5 +1,21 @@
 # Historical implementation ledger
 
+## 2026-12-16: partial restriction stand acceptance and copy corrections
+
+PR #86 revision `35bd8f3` passed 2,744 Linux Actions cases at 95% coverage,
+both required checks and strict Sonar with zero unresolved findings/gate OK.
+Only the dedicated test bot was deployed, upgrading an isolated bot profile
+from schema 38 to 40 without changing its 65 earlier tables/data or previous
+profiles. Panel clients, full schema and running panel service were preserved.
+
+Actual Telegram covered cancellation, persisted confirmation after restart,
+block/unblock and exact directory return. The ordinary-participant phase was
+interrupted before acceptance; original roles and unrestricted access were
+restored. F24 remains Connected. Two contradictory development-copy defaults
+are corrected without startup overwrite. The isolated development profile's
+exact untouched values were explicitly configured through revisioned content
+updates; edited, empty, deleted and earlier-profile values were preserved.
+
 ## Customer bot-restriction candidate
 
 The existing administrative profile now stages a reason, previews and confirms

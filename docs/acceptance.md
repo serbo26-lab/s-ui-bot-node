@@ -45,7 +45,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F21 | Shared administrative profile | Connected | Identity/support/directory entry works; full commercial and restriction projections required |
 | F22 | Administrative user directory | Connected | All/search/pages/profile return and restart exercised on the dedicated bot; candidate integrates actual new-grant reads for Active, whose complete stand acceptance remains required |
 | F23 | Administrative payment directory/actions | Code implemented | Financial reads/recovery components exist; complete administrative UI required |
-| F24 | Customer restrictions | Connected | Existing-profile reason/confirmation/unblock and private-action guard connected; history, restart and concurrent commands checked locally; actual dedicated-bot/customer-role acceptance required |
+| F24 | Customer restrictions | Connected | Actual dedicated-bot preview/cancel, restart, block/unblock and exact directory return exercised; ordinary-participant guard/card acceptance remains required |
 | F25 | Broadcasts | Not started | Agreed audiences, preview, delivery and result handling required |
 | F26 | Direct customer message | Verified on the stand | Actual numeric/exact/ambiguous-name search, explicit choice/cancel, native bold preview/edit, restart/refresh, confirmed delivery and terminal Telegram rejection; repeated refresh creates no new send |
 | F27 | Referrals | Not started | Qualification, rewards, discounts, reversals and UI required |

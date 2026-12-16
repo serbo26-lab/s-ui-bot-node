@@ -108,8 +108,9 @@ An explicitly started worker observes at most 32 issued grants per cycle and
 never edits or deletes a panel client. It shares the existing direct-message
 worker's lifecycle utility; failures retain pending work and log only their
 exception class. This component is locally checked, not live lifecycle
-acceptance; the installed dedicated-bot profile remains revision `beb6593`,
-schema 38 until the new candidate passes final-head checks and is deployed.
+acceptance. The component passed final-head checks at `af08eab` and is included
+in the dedicated bot's isolated `35bd8f3`/schema-40 profile. No real new grant
+has been issued; earlier profiles and native clients remain unchanged.
 
 ## Remaining work
 
