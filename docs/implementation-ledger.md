@@ -1,5 +1,21 @@
 # Historical implementation ledger
 
+## 2026-12-16: confirmed reminder schedule acceptance
+
+PR #90 `c30e1f0` passed the full existing Actions workflow, both required checks
+and strict Sonar with zero unresolved findings and an OK gate. The isolated
+42-to-43 upgrade preserved all 70 prior bot tables/data, checksums and SQL
+content; previous profile and native clients/full schema/service were unchanged.
+Applied migrations 1–43 are now immutable.
+
+Actual Telegram exercised day/hour input, invalid order, contextual cancellation,
+preview retained through a real restart and confirmation afterward, both type
+switches, an individual stage switch, repeated refresh and exact source return.
+The current native-read queue followed the paid switch. All policy values were
+restored; the finished rehearsal has no input, grants or reminder jobs. Computer
+control was released before restart and immediately after visual checks. This
+accepts schedule editing, not complete F28; fixed function counts do not advance.
+
 ## 2026-12-16: confirmed reminder schedule candidate
 
 The existing administrative overview now opens type switches and four stable

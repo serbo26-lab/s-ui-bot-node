@@ -94,8 +94,23 @@ native client, expiry, trial grant or money record is edited. Local application
 checks cover both units, stage/type switches, strict ordering with disabled
 stages, confirmation/cancel/edit, restart, repeated/concurrent saves, stale
 administrators, role loss, input ordering, transactional rollback, exact source
-return and preservation on upgrade. Latest-head Actions/Sonar and actual test-bot
-acceptance are still required; this candidate does not complete F28.
+return and preservation on upgrade.
+
+PR #90 revision `c30e1f0` passed the full existing Actions workflow, both required
+checks and strict Sonar with zero unresolved findings and an OK gate. The isolated
+42-to-43 upgrade preserved all 70 earlier bot tables/data, checksums and SQL
+content; the previous profile and native clients/full schema/service were unchanged.
+Applied migrations 1–43 are immutable.
+
+Actual Telegram covered explicit day/hour prompts, invalid order without a saved
+change, cancellation to the original stage, preview retained over a real restart,
+confirmation after restart, both type-switch round trips, one stage-switch round
+trip, repeated refresh and exact source return through Texts to the administrator
+menu. Disabling paid reminders made the native-read queue empty; restoring them
+restored the current recipient. All original policy values were restored. The
+finished rehearsal has no pending input, grant or reminder job and preserves the
+previous profile and native data. This accepts the schedule editor component,
+not the complete F28 lifecycle.
 
 ## Schedule and eligibility
 

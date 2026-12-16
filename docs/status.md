@@ -18,8 +18,10 @@ shared delivery receipts and excludes uncertain sends. The text directory now
 opens overview/type queues with eight-row and long-text pages, refresh and exact
 return. Migration 42 appends one bot-owned policy; applied 1–41 remain unchanged.
 The follow-on candidate connects confirmed policy editing with shared input/forms
-and append-only bot migration 43. It awaits latest-head checks and actual Telegram
-acceptance. No worker or send action is connected; F28 remains incomplete.
+and append-only bot migration 43. PR #90 `c30e1f0` passed full Actions/strict Sonar
+and actual Telegram day/hour, invalid-order, cancel, restart, confirmation, switch
+round-trip, repeated-refresh and exact-return acceptance. Original policy values
+were restored. No worker or send action is connected; F28 remains incomplete.
 The read-only administrative boundary passed actual dedicated-bot overview/type
 queues, repeated refresh, restart, controlled API failure/recovery and exact
 source return. The isolated schema-42 profile preserves its previous schema-41
@@ -90,8 +92,8 @@ justified for their identified operations. Native scenario acceptance continues.
 
 ## Verified runtime
 
-The dedicated test runtime is PR #89 code revision `f97a2bb`, schema 42, using
-an isolated clone of the previous profile. Its previous schema-41 database and
+The dedicated test runtime is PR #90 code revision `c30e1f0`, schema 43, using
+an isolated clone of the previous profile. Its previous schema-42 database and
 configuration remain unchanged. Candidate code passed the full existing Actions
 workflow and both required checks with Sonar zero unresolved findings/gate OK.
 Partial actual Active/profile-return/unavailable-trial acceptance is recorded
@@ -105,9 +107,9 @@ confirmation-only changes, service restarts, saved receipts and restoration of
 the original test settings and copy. Previous rehearsal fixtures are finished;
 they must not be reseeded or restored as if still pending.
 
-Migrations 1–42 have been applied on the stand and are immutable. Future changes
+Migrations 1–43 have been applied on the stand and are immutable. Future schema changes
 append new migrations. The latest guarded online snapshot/upgrade preserved all
-69 earlier tables and migration checksums. F26's isolated profile added bot migration 37
+70 earlier tables and migration checksums. F26's isolated profile added bot migration 37
 without changing the original subscription rehearsal database. The optional
 payment adapter is installed but disabled in the test service configuration.
 The installed panel and production service have not been changed by this work.
@@ -181,7 +183,7 @@ upgrade/recovery/read/startup cases passed at 98% component coverage; decoder an
 codec reached 100%. Its storage is now applied on the dedicated test host.
 The inbox component itself starts no endpoint or worker and applies no access.
 Exact-head CI/Sonar are required for every PR; complete commercial acceptance remains pending;
-verified progress stays at 64%.
+complete commercial acceptance remains outstanding.
 
 The final 95 callback/failure/upgrade cases passed after explicit merchant-scoped
 event and queue reads; the cross-merchant rejection was first reproduced and
@@ -196,8 +198,8 @@ scenarios and combined 99 read/recovery/race/HTTP/upgrade/evidence cases passed.
 The expanded 212-case regression passed at 97% component statement/branch
 coverage, with 100% queue, frozen-attempt and common financial-read coverage.
 PR #69 passed its own exact-head CI/Sonar and merged.
-No live payment or panel command is enabled. Verified progress remains 64%
-until complete commercial acceptance.
+No live payment or panel command is enabled. Complete commercial acceptance
+remains outstanding.
 
 The optional payment runtime adds bounded local callback HTTP,
 sequential background reconciliation and explicit resource ownership after the
@@ -222,7 +224,7 @@ cases passed, with 100% closure/shared actor-store statement and branch coverage
 Migration 33 appends storage and is undeployed; applied definitions 1–32 did not
 change. PR #72 passed 2,198 Linux CI cases at 95% coverage and exact-head Sonar
 with zero unresolved findings before merge. No customer cancellation handler
-is exposed. Interface acceptance remains required; progress stays at 64%. See
+is exposed. Interface acceptance remains required. See
 [local-order-closure.md](local-order-closure.md).
 
 The lifecycle component adds independently fenced provider cancellation,
@@ -287,10 +289,10 @@ integration API is not the installed native administrator API.
 - [Panel PR #45](https://github.com/serbo26-lab/s-ui-node/pull/45), head `2f3ec3c`,
   adds a bot-specific native command journal, restriction policy and worker.
 
-All five PRs remain open and unmerged; their remote states were not changed by
-this review. Their storage/enrollment architecture is rejected for the current
-migration. Passing checks prove component behavior, not architectural compliance.
-No panel deployment occurred. Bot PR #76 remains a stopped draft. See the
+All five PRs and dependent bot PR #76 were subsequently closed unmerged; see the
+verified [final disposition](panel-pr-disposition.md). Their storage/enrollment
+architecture is rejected for this migration. Historical passing checks prove
+component behavior, not architectural compliance. No panel deployment occurred. See the
 [per-PR inventory and correction](panel-api-reassessment.md). Do not implement
 missing guarantees by quietly adding panel state or changing its native jobs.
 
