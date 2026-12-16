@@ -410,6 +410,29 @@ async def test_preflight_refund_preserves_an_earlier_known_rate_limit_attempt(de
     assert delivery.bot.await_count == 1
 
 
+@pytest.mark.parametrize("recovered", [False, True])
+async def test_expired_or_recovered_lease_cannot_enter_api_after_slow_preflight(
+    delivery, recovered
+):
+    job = await enqueue(delivery)
+    checks = 0
+
+    async def slow(_job):
+        nonlocal checks
+        checks += 1
+        if checks == 2:
+            delivery.clock.now += LEASE_TIME
+            if recovered:
+                await delivery.repository.recover(job.id, now=delivery.clock.now)
+        return True
+
+    delivery.eligible.side_effect = slow
+    result = await delivery.runner.next(job.id)
+    assert result.phase == ("ambiguous" if recovered else "ready")
+    assert (await step(delivery, job.id))[0]["attempts"] == int(recovered)
+    delivery.bot.assert_not_awaited()
+
+
 async def test_task_cancellation_during_a_new_send_retains_ambiguity_and_originals(delivery):
     job = await enqueue(delivery)
     started = asyncio.Event()

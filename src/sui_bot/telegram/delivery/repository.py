@@ -87,6 +87,23 @@ class DeliveryRepository:
                 now=now,
             )
 
+    async def authorize_send(self, claim: Claim, *, now: datetime) -> bool:
+        async with self.database.transaction() as connection:
+            async with connection.execute(
+                "SELECT lease_until FROM telegram_delivery_steps "
+                "WHERE job_id=? AND ordinal=? AND phase='inflight' AND lease=? AND attempts=?",
+                (claim.job_id, claim.ordinal, claim.lease, claim.attempt),
+            ) as cursor:
+                row = await cursor.fetchone()
+            if row is None:
+                return False
+            if row[0] > to_timestamp(now):
+                return True
+            await store.release_before_send(
+                connection, claim, "access_check_error", revoked=False, now=now
+            )
+            return False
+
     async def due(self, scope: str, *, now: datetime, limit: int = 32) -> tuple[str, ...]:
         if type(limit) is not int or not 1 <= limit <= 128:
             raise ValueError("Invalid delivery batch size")

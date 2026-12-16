@@ -53,7 +53,8 @@ class DeliveryRunner:
         if not allowed:
             await self.repository.release_before_send(claim, revoked=True, now=self.clock())
             return await self.repository.get(job_id)
-        await self._attempt(claim)
+        if await self.repository.authorize_send(claim, now=self.clock()):
+            await self._attempt(claim)
         return await self.repository.get(job_id)
 
     async def _attempt(self, claim: Claim) -> None:

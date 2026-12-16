@@ -8,10 +8,11 @@ from aiogram.methods import DeleteMessage, EditMessageReplyMarkup
 from aiogram.methods.base import TelegramMethod
 from aiogram.types import InlineKeyboardMarkup
 
-from sui_bot.navigation.repository import bind_context, retire_context
+from sui_bot.navigation.repository import retire_context
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.telegram.delivery import store
+from sui_bot.telegram.delivery.controls import bind_controls
 from sui_bot.telegram.delivery.requests import freeze
 from sui_bot.telegram.support.notices.models import CLEANUP, SCOPE, Notice, NoticeUnavailable
 from sui_bot.telegram.support.notices.repository import notice_from
@@ -81,36 +82,15 @@ class NoticeTransitions:
                 return notice_from(row)
             if (await store.job(connection, row["send_job"])).phase != "done":
                 raise NoticeUnavailable()
-            async with connection.execute(
-                "SELECT result_message_id FROM telegram_delivery_steps "
-                "WHERE job_id=? AND ordinal=0 AND phase='done'",
-                (row["send_job"],),
-            ) as cursor:
-                known = await cursor.fetchone()
-            if known is None or known[0] is None:
-                raise NoticeUnavailable()
-            message_id = int(known[0])
-            await bind_context(
+            job, message_id = await bind_controls(
                 connection,
+                row["send_job"],
                 row["view_token"],
-                row["actor_id"],
-                row["actor_id"],
-                message_id,
-                now,
-                bool(row["requires_admin"]),
-            )
-            method = EditMessageReplyMarkup(
-                chat_id=row["actor_id"],
-                message_id=message_id,
-                reply_markup=InlineKeyboardMarkup.model_validate_json(row["markup_json"]),
-            )
-            job = await store.enqueue(
-                connection,
+                InlineKeyboardMarkup.model_validate_json(row["markup_json"]),
                 SCOPE,
                 str(identifier) + ":controls",
-                row["actor_id"],
-                [freeze(method, row["actor_id"])],
                 now,
+                administrator=bool(row["requires_admin"]),
             )
             await connection.execute(
                 "UPDATE support_notices SET phase='controls',message_id=?,controls_job=? "
