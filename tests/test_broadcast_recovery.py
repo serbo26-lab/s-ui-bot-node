@@ -65,9 +65,12 @@ async def test_partial_user_send_and_uncertainty_never_restart_the_complete_plan
         await delivery(app).tick()
     assert len(sent(app)) == 2
     result = await BroadcastResults(app.database).read(identifier)
-    assert result.sent == 0 and result.uncertain == 1 and result.pending == 0
+    assert result.sent == 0
+    assert result.uncertain == 1
+    assert result.pending == 0
     job = await DeliveryRepository(app.database).get((await rows(app))[0]["delivery_job"])
-    assert job.completed_steps == 1 and job.total_steps == 2
+    assert job.completed_steps == 1
+    assert job.total_steps == 2
 
 
 async def test_confirm_rejects_an_incomplete_preview_even_with_a_pinned_form_revision(app):

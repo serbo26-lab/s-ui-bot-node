@@ -108,6 +108,7 @@ async def test_ambiguous_registry_or_invalid_request_stops_before_native_observa
         await source.observe(Audience.ACCESS, now=NOW)
     with pytest.raises(ValueError, match="agreed"):
         await source.observe("all_known", now=NOW)
+    naive = NOW.replace(tzinfo=None)
     with pytest.raises(ValueError, match="aware"):
-        await source.observe(Audience.KNOWN, now=NOW.replace(tzinfo=None))
+        await source.observe(Audience.KNOWN, now=naive)
     assert panel.calls == []

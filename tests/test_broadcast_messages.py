@@ -91,8 +91,9 @@ def test_photo_without_caption_is_allowed_but_empty_text_and_untrusted_media_pat
     ],
 )
 def test_unsupported_content_cannot_silently_replace_a_broadcast_with_a_partial_payload(fields):
+    message = incoming(**fields)
     with pytest.raises(ValueError):
-        capture(incoming(**fields))
+        capture(message)
 
 
 @pytest.mark.parametrize(

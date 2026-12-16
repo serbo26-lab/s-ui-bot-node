@@ -156,7 +156,8 @@ async def test_changed_audience_requires_another_review_and_unavailable_source_c
     await app.click("confirm")
     await delivery(app).tick()
     result = await BroadcastResults(app.database).read((await app.view()).state.params["form_id"])
-    assert result.sent == 1 and result.skipped == 1
+    assert result.sent == 1
+    assert result.skipped == 1
     assert not sent(app, 43)
 
 
