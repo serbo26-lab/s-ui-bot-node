@@ -117,9 +117,17 @@ async def remove(connection: aiosqlite.Connection, identifier: int, revision: in
 async def move(
     connection: aiosqlite.Connection, identifier: int, direction: int, revision: int
 ) -> None:
+    ids = moved_identifiers(await require(connection, revision), identifier, direction)
+    # Explicit reordering normalizes legacy equal sort values without changing IDs.
+    await connection.executemany(
+        "UPDATE telegram_proxies SET sort_order=? WHERE id=?", enumerate(ids)
+    )
+    await advance(connection)
+
+
+def moved_identifiers(catalog: Catalog, identifier: int, direction: int) -> list[int]:
     if type(direction) is not int or direction not in {-1, 1}:
         raise ValueError("An entry moves one position up or down")
-    catalog = await require(connection, revision)
     selected(catalog, identifier)
     ids = [row.id for row in catalog.entries]
     origin = ids.index(identifier)
@@ -127,8 +135,4 @@ async def move(
     if not 0 <= target < len(ids):
         raise ProxyUnavailable()
     ids[origin], ids[target] = ids[target], ids[origin]
-    # Explicit reordering normalizes legacy equal sort values without changing IDs.
-    await connection.executemany(
-        "UPDATE telegram_proxies SET sort_order=? WHERE id=?", enumerate(ids)
-    )
-    await advance(connection)
+    return ids

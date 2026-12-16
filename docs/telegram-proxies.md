@@ -39,6 +39,14 @@ concurrent global switch or entry change invalidates the response. Public-only
 catalogs avoid native reads; an unavailable private-right source retains public
 entries with an explicit unreliable-rights status and reveals no private URLs.
 
-Confirmed administration, customer navigation and the legacy import are not yet connected or accepted. F29 remains
-Not started. Full CI/Sonar and one combined live acceptance apply to the assembled
-functional candidate, not each internal helper.
+Confirmed commands now reuse `InputCoordinator` and `FormSessions`. Add/title/URL
+input, individual switches, visibility, ordering, deletion and global settings
+retain the original catalog revision until explicit save. The catalog mutation
+and saved receipt commit together. Restarted or concurrent saves replay that
+receipt; stale catalog revisions, expired forms, foreign actors and revoked
+administrators cannot publish. Replacing or cancelling an input never publishes.
+The form schema remains unregistered until functional assembly.
+
+Administrative/customer navigation and the legacy import are not yet connected
+or accepted. F29 remains Not started. Full CI/Sonar and one combined live
+acceptance apply to the assembled functional candidate, not each internal helper.
