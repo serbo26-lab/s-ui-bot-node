@@ -168,3 +168,18 @@ new-duration issuance, preservation of issued clients, formatted SQL copy,
 long previews, native-read failure/recovery and schema-40 upgrade preservation.
 Full latest-head Actions/Sonar and actual dedicated-bot acceptance remain
 required. No production or panel change is part of this candidate.
+
+## Checked settings deployment
+
+Revision `5daca72` passed 2,774 full Linux CI cases at 95% coverage, both
+required checks and strict Sonar with zero unresolved findings and an OK gate.
+It was deployed only to an isolated dedicated-bot profile. The offline upgrade
+from bot schema 40 to 41 preserved all 68 prior tables, data, migration checksums
+and existing SQL content. Previous profile/configuration and native panel
+clients, full schema and service remained unchanged. The bot is active without
+automatic restarts; no native trial was issued during this upgrade.
+
+The settings scenario still requires actual Telegram confirmation, cancellation,
+restart and source-return acceptance. This deployment check does not complete
+F19. Installed group API conformance remains an external prerequisite for a
+positive native issuance scenario.

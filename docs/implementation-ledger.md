@@ -16,6 +16,13 @@ or panel change occurred; complete replacement remains unfinished.
 
 ## 2026-12-16: confirmed administrator trial settings candidate
 
+Revision `5daca72` subsequently passed 2,774 full Linux CI cases at 95% coverage,
+both required checks and strict Sonar with zero unresolved findings/gate OK.
+Its isolated schema-40-to-41 deployment preserved 68 prior tables/data, checksums,
+existing SQL copy, previous profiles and native clients/full schema/service.
+Actual Telegram settings acceptance remains outstanding; no new native grant
+was issued. This is deployment evidence, not complete F19 acceptance.
+
 Sales now reaches the trial policy editor. Shared forms stage one confirmed
 change, reject stale concurrent decisions and retain an immutable save receipt
 across restart/replay. The global switch remains the existing menu policy;
