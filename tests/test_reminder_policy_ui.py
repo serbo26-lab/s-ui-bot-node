@@ -98,7 +98,8 @@ async def test_stage_switch_retains_interval_and_edit_again_requires_new_capture
     await app.click("toggle")
     await app.click("save")
     policy = (await ReminderSettings(app.database).read()).policy
-    assert not policy.enabled[3] and policy.intervals == Policy().intervals
+    assert not policy.enabled[3]
+    assert policy.intervals == Policy().intervals
     await app.click("hours")
     await app.text("6")
     await app.click("edit")
@@ -134,7 +135,9 @@ async def test_other_administrator_change_rejects_old_save_without_overwriting_n
     await app.click("save")
     assert "Ничего не перезаписано" in app.session.calls[-1].text
     latest = await ReminderSettings(app.database).read()
-    assert latest.revision == 2 and latest.policy.paid and not latest.policy.trial
+    assert latest.revision == 2
+    assert latest.policy.paid
+    assert not latest.policy.trial
     await app.click("back")
     assert (await app.view()).state.route == SETTINGS
     assert "Тестовый доступ: выключено" in app.card_text()

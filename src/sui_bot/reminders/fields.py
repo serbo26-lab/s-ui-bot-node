@@ -2,7 +2,7 @@
 
 import json
 import re
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from enum import StrEnum
 
 from sui_bot.identifiers import SQLITE_INTEGER_MAX
@@ -62,21 +62,24 @@ class Selection:
     def apply(self, policy: Policy, value: int) -> Policy:
         if type(value) is not int or (self.toggle and value not in {0, 1}):
             raise ValueError("A validated policy value is required")
-        if self.field == Field.PAID:
-            return replace(policy, paid=bool(value))
-        if self.field == Field.TRIAL:
-            return replace(policy, trial=bool(value))
-        if self.field == Field.ENABLED:
-            flags = list(policy.enabled)
-            flags[self.index] = bool(value)
-            return replace(policy, enabled=(flags[0], flags[1], flags[2], flags[3]))
+        paid = bool(value) if self.field == Field.PAID else policy.paid
+        trial = bool(value) if self.field == Field.TRIAL else policy.trial
+        flags = list(policy.enabled)
         intervals = list(policy.intervals)
-        intervals[self.index] = value
-        return replace(policy, intervals=(intervals[0], intervals[1], intervals[2], intervals[3]))
+        if self.field == Field.ENABLED:
+            flags[self.index] = bool(value)
+        elif self.field == Field.INTERVAL:
+            intervals[self.index] = value
+        return Policy(
+            paid,
+            trial,
+            (intervals[0], intervals[1], intervals[2], intervals[3]),
+            (flags[0], flags[1], flags[2], flags[3]),
+        )
 
     def parse(self, text: str | None) -> int:
         value = text.strip() if text is not None else ""
-        if self.unit is None or re.fullmatch(r"[0-9]{1,19}", value) is None:
+        if self.unit is None or re.fullmatch(r"\d{1,19}", value, re.ASCII) is None:
             raise ValueError("A positive integer in the selected unit is required")
         seconds = int(value) * self.unit.seconds
         if not 0 < seconds <= SQLITE_INTEGER_MAX:

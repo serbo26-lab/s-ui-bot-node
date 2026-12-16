@@ -20,6 +20,7 @@ SETTINGS = "admin.reminders.settings"
 STAGE = "admin.reminders.stage"
 FORM = "admin.reminders.form"
 PREFIX = "reminders.policy."
+STAGE_LABEL = "reminders.stage."
 
 
 class PolicyParams(Params):
@@ -65,16 +66,14 @@ class ReminderPolicyViews:
             for index, selected in enumerate(PRE_EXPIRY):
                 action = "stage_" + str(index)
                 actions[action] = {"stage": selected.value}
-                rows.append(
-                    (await controls.button(self.copy, "reminders.stage." + selected, action),)
-                )
+                rows.append((await controls.button(self.copy, STAGE_LABEL + selected, action),))
         else:
             params = StageParams.model_validate(
                 {"revision": current.revision, "stage": stage}
             ).model_dump(mode="json")
             body = await self.copy.fill(
                 PREFIX + "stage",
-                stage=await self.copy.content.get("reminders.stage." + stage),
+                stage=await self.copy.content.get(STAGE_LABEL + stage),
                 state=await value_label(self.copy, Selection(Field.ENABLED, stage), current.policy),
                 interval=await duration(
                     self.copy, current.policy.intervals[PRE_EXPIRY.index(stage)]
@@ -96,7 +95,7 @@ class ReminderPolicyViews:
     async def form(self, form: PolicyForm) -> Screen:
         selection = form.selection
         target = await self.copy.content.get(
-            "reminders.stage." + selection.stage
+            STAGE_LABEL + selection.stage
             if selection.stage
             else "reminders.kind." + selection.field
         )

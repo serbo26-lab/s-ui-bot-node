@@ -76,7 +76,8 @@ async def test_invalid_quantity_or_schedule_order_keeps_input_and_does_not_reord
     form = await editor.begin(origin, selection, 1, 1, now=NOW)
     context = await editor.inputs.current(100, now=NOW)
     result = await editor.capture(context, text, 2, now=NOW)
-    assert result.invalid and result.form is None
+    assert result.invalid
+    assert result.form is None
     assert (await editor.inputs.current(100, now=NOW)).awaiting
     assert (await editor.get(form.id, 100, now=NOW)).phase == "input"
     assert (await editor.current()).policy == Policy()
@@ -181,18 +182,18 @@ async def test_stale_source_missing_policy_and_revision_exhaustion_reject_new_de
 
 async def test_role_owner_expiry_revision_and_duplicate_update_are_guarded(editor):
     form = await preview(editor, Selection(Field.PAID))
+    denied = ReminderPolicyEdits(editor.inputs, lambda _: False)
+    later = NOW + timedelta(minutes=16)
     with pytest.raises(SettingsUnavailable):
         await editor.save(form.id, 200, form.revision, 2, now=NOW)
     with pytest.raises(NavigationUnavailable):
-        await ReminderPolicyEdits(editor.inputs, lambda _: False).save(
-            form.id, 100, form.revision, 2, now=NOW
-        )
+        await denied.save(form.id, 100, form.revision, 2, now=NOW)
     with pytest.raises(SettingsUnavailable):
         await editor.save(form.id, 100, form.revision + 1, 2, now=NOW)
     with pytest.raises((SettingsUnavailable, InputUnavailable)):
         await editor.save(form.id, 100, form.revision, 1, now=NOW)
     with pytest.raises((SettingsUnavailable, InputUnavailable)):
-        await editor.save(form.id, 100, form.revision, 3, now=NOW + timedelta(minutes=16))
+        await editor.save(form.id, 100, form.revision, 3, now=later)
     assert (await editor.current()).policy == Policy()
 
 
@@ -200,7 +201,8 @@ async def test_edit_again_discards_previous_draft_and_rejects_an_old_source_upda
     form = await preview(editor, Selection(Field.INTERVAL, Stage.FOURTH, Unit.HOURS), "6")
     old_context = await editor.inputs.current(100, now=NOW)
     edited = await editor.input_again(form.id, 100, form.revision, 3, now=NOW)
-    assert edited.phase == "input" and edited.draft is None
+    assert edited.phase == "input"
+    assert edited.draft is None
     with pytest.raises(InputUnavailable):
         await editor.capture(old_context, "8", old_context.after_update_id, now=NOW)
     accepted = await editor.capture(await editor.inputs.current(100, now=NOW), "8", 5, now=NOW)
