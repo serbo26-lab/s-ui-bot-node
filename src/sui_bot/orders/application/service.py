@@ -1,4 +1,4 @@
-"""Create new paid access once and recover through native reads after a lost reply."""
+"""Apply a purchase through native save and recover by reading its exact target."""
 
 import secrets
 from collections.abc import Callable
@@ -12,6 +12,7 @@ from sui_bot.catalog.binding.models import GroupReader
 from sui_bot.catalog.group_facts import REFERENCE, verified_group
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.creation import NewClient, matches_created
+from sui_bot.integrations.panel.native.trial_conversion import TrialConversion, trial_fingerprint
 from sui_bot.orders.application import source, store
 from sui_bot.orders.application.models import Application, ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.application.source import PurchaseSource
@@ -26,6 +27,8 @@ DAY = 86400
 
 class PurchasePanel(NativeSubscriptions, GroupReader, Protocol):
     async def create_client(self, value: NewClient) -> None: ...
+
+    async def convert_trial(self, before: TrialConversion, value: NewClient) -> None: ...
 
 
 def utc_now() -> datetime:
@@ -72,7 +75,7 @@ class PaidPurchase:
             order = await source.funded_order(connection, order_id, customer_ref)
             existing = await store.read(connection, order.id)
             selected = (
-                await source.new_purchase(connection, order, self.panel_key)
+                await source.purchase(connection, order, self.panel_key)
                 if existing is None
                 else None
             )
@@ -81,13 +84,13 @@ class PaidPurchase:
                 raise ApplicationUnavailable()
             return await self.recover(order, existing)
 
-        name = "sub_" + secrets.token_hex(16)
-        await self.check_destination(selected, name)
+        name = selected.snapshot.target.client_name or "sub_" + secrets.token_hex(16)
+        conversion = await self.check_destination(selected, name)
         async with self.database.transaction() as connection:
             saved = await store.read(connection, order.id)
             send = saved is None
             if saved is None:
-                if await source.new_purchase(connection, order, self.panel_key) != selected:
+                if await source.purchase(connection, order, self.panel_key) != selected:
                     raise ApplicationUnavailable()
                 now = self.clock()
                 saved = await store.claim(
@@ -96,19 +99,27 @@ class PaidPurchase:
                     selected.actor_id,
                     self.panel_key,
                     new_client(selected, name, now),
+                    conversion=conversion,
                     at=now,
                 )
         if send:
             # A transport error may follow a committed Save. The persisted claim
             # grants exactly one send and recovery can only read the client.
             with suppress(PanelError):
-                await self.panel.create_client(saved.target)
+                if saved.conversion is None:
+                    await self.panel.create_client(saved.target)
+                else:
+                    await self.panel.convert_trial(saved.conversion, saved.target)
         return await self.recover(order, saved)
 
-    async def check_destination(self, selected: PurchaseSource, name: str) -> None:
+    async def check_destination(
+        self, selected: PurchaseSource, name: str
+    ) -> TrialConversion | None:
         group = await verified_group(self.panel, self.panel_key, selected.binding.group_name)
         if not group.node_ids:
             raise ApplicationUnavailable()
+        if selected.snapshot.target.client_id is not None:
+            return await self.conversion_source(selected)
         trial = selected.last_trial
         if trial is not None and trial.phase in {Phase.STARTED, Phase.RECOVERY}:
             raise ApplicationUnavailable()
@@ -117,18 +128,39 @@ class PaidPurchase:
             value.name == name or (trial is not None and owned(value, trial)) for value in listed
         ):
             raise ApplicationUnavailable()
+        return None
+
+    async def conversion_source(self, selected: PurchaseSource) -> TrialConversion:
+        target, grant = selected.snapshot.target, selected.last_trial
+        if grant is None or target.client_id is None or grant.client_id != target.client_id:
+            raise ApplicationUnavailable()
+        card = await self.panel.client(target.client_id)
+        if (
+            not owned(card, grant)
+            or card.name != target.client_name
+            or trial_fingerprint(card) != target.client_fingerprint
+        ):
+            raise ApplicationUnavailable()
+        try:
+            return TrialConversion.observe(card)
+        except ValidationError:
+            raise ApplicationUnavailable() from None
 
     async def recover(self, order: Order, saved: Application) -> Application:
         if saved.panel_key != self.panel_key:
             raise ApplicationUnavailable()
         if saved.phase == ApplicationPhase.APPLIED:
             return saved
-        client_id = await self.observed_client(saved.target)
+        client_id = await self.observed_client(saved)
         async with self.database.transaction() as connection:
             return await store.result(connection, order, client_id, at=self.clock())
 
-    async def observed_client(self, target: NewClient) -> int | None:
+    async def observed_client(self, saved: Application) -> int | None:
+        target, conversion = saved.target, saved.conversion
         try:
+            if conversion is not None:
+                card = await self.panel.client(conversion.client_id)
+                return card.id if conversion.applied(card, target) else None
             identifiers = [
                 value.id for value in await observe_clients(self.panel) if value.name == target.name
             ]

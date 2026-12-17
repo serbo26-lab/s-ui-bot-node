@@ -10,13 +10,16 @@ import pytest
 from sui_bot.features.models import Feature
 from sui_bot.features.repository import FeatureRepository
 from sui_bot.integrations.panel.errors import PanelCommandOutcomeUnknown
+from sui_bot.integrations.panel.native.trial_conversion import trial_fingerprint
 from sui_bot.orders.application.models import ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.application.service import PaidPurchase
+from sui_bot.orders.checkout.models import RetainedTrial
 from sui_bot.orders.models import ActiveOrderConflict, OrderUnavailable
 from sui_bot.payments.reading.repository import FinancialOrders
 from sui_bot.payments.repository import PaymentEvidenceLedger
 from sui_bot.storage import migrations
 from sui_bot.storage.database import Database
+from sui_bot.trials.issuance import TrialIssuance
 from tests.native_panel_fixtures import detail
 from tests.test_catalog_drafts import NOW
 from tests.test_catalog_publication import catalog as catalog
@@ -126,6 +129,58 @@ async def test_existing_trial_target_stays_funded_without_an_unrequested_new_car
     saved = await FinancialOrders(checkout.database).get(order.id, order.customer_ref)
     assert saved.receipt == receipt and saved.held and saved.application is None
     assert panel.writes == []
+
+
+async def test_retained_trial_conversion_keeps_identity_and_lifetime_after_lost_reply(checkout):
+    panel, application = service_for(checkout)
+    issuance = TrialIssuance(
+        checkout.database,
+        panel,
+        "panel-one",
+        lambda actor: actor == 100,
+        clock=lambda: checkout.clock.now,
+    )
+    issued = await issuance.issue(100)
+    before = panel.cards[0]
+    before.update(up=9, down=31, totalUp=101, totalDown=401)
+    card = await panel.client(issued.client_id)
+    checkout.admission.trial = RetainedTrial(
+        customer_ref=checkout.customer.reference,
+        panel_key="panel-one",
+        client_id=card.id,
+        client_name=card.name,
+        client_fingerprint=trial_fingerprint(card),
+    )
+    order = await order_for(checkout)
+    await fund(checkout, order)
+    converted = []
+
+    async def convert(expected, target):
+        converted.append(target)
+        assert expected.is_source(await panel.client(card.id), target.name)
+        panel.cards[0] = (
+            before
+            | target.model_dump(by_alias=True)
+            | {"enable": True, "up": 0, "down": 0, "totalUp": 115, "totalDown": 440}
+        )
+        raise PanelCommandOutcomeUnknown()
+
+    panel.convert_trial = convert
+    checkout.clock.now += timedelta(hours=4)
+    applied = await application.run(order.id, order.customer_ref)
+    assert applied.phase == ApplicationPhase.APPLIED
+    assert applied.client_id == card.id == 20
+    assert applied.target.name == card.name
+    assert applied.target.expiry == int((checkout.clock.now + timedelta(days=30)).timestamp())
+    assert "TEST" not in applied.target.desc.split()
+    assert len(panel.writes) == 1 and len(converted) == 1
+    restored = await panel.client(card.id)
+    assert restored.up == restored.down == 0
+    assert restored.total_up >= card.total_up + card.up
+    assert restored.total_down >= card.total_down + card.down
+    assert panel.cards[0]["config"] == before["config"]
+    assert await application.run(order.id, order.customer_ref) == applied
+    assert len(converted) == 1
 
 
 async def test_concurrent_application_and_lost_response_still_create_one_card(checkout):

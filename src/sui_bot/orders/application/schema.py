@@ -5,6 +5,7 @@ SCHEMA = (
         order_id TEXT PRIMARY KEY REFERENCES paid_order_obligations(order_id) ON DELETE RESTRICT,
         panel_key TEXT NOT NULL CHECK(length(panel_key)>0),
         target_json TEXT NOT NULL CHECK(json_valid(target_json)),
+        conversion_json TEXT CHECK(conversion_json IS NULL OR json_valid(conversion_json)),
         claimed_at INTEGER NOT NULL,
         phase TEXT NOT NULL CHECK(phase IN ('claimed','needs_review','applied')),
         native_client_id INTEGER CHECK(native_client_id>0),
@@ -20,7 +21,8 @@ SCHEMA = (
         BEGIN SELECT RAISE(ABORT,'Application requires a funded native send claim'); END""",
     """CREATE TRIGGER application_claim_immutable BEFORE UPDATE ON commercial_access_applications
         WHEN OLD.order_id!=NEW.order_id OR OLD.panel_key!=NEW.panel_key
-          OR OLD.target_json!=NEW.target_json OR OLD.claimed_at!=NEW.claimed_at
+          OR OLD.target_json!=NEW.target_json OR OLD.conversion_json IS NOT NEW.conversion_json
+          OR OLD.claimed_at!=NEW.claimed_at
           OR OLD.phase='applied' OR NEW.phase='claimed'
         BEGIN SELECT RAISE(ABORT,'Native send claim and applied evidence are immutable'); END""",
     """CREATE TRIGGER application_no_delete BEFORE DELETE ON commercial_access_applications

@@ -33,14 +33,13 @@ async def funded_order(connection: aiosqlite.Connection, order_id: str, customer
     return order
 
 
-async def new_purchase(
+async def purchase(
     connection: aiosqlite.Connection, order: Order, panel_key: str
 ) -> PurchaseSource:
     terms = order.snapshot
     if (
         not isinstance(terms, NativeOrderSnapshot)
         or terms.kind != OrderKind.PURCHASE
-        or terms.target.client_id is not None
         or terms.target.panel_key != panel_key
     ):
         raise ApplicationUnavailable()

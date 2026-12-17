@@ -89,10 +89,16 @@ Only a proven application releases its order's hold and restores admission to
 later orders. Panel commit, node propagation, notification and referral effects
 remain independent.
 
-A purchase that names a retained trial cannot enter this new-client path. It
-requires the existing-client application path and must retain the trial identity
-and subscription URL. Renewal, tariff changes, and checkout-to-application
-wiring remain separate parts of the commercial implementation.
+A purchase that names a retained trial uses the same durable claim and the
+native client bulk edit. The service revalidates the bot-issued grant, client
+identity and reviewed marker before sending. The panel retains its stored
+configuration and links, and receives zero current counters to start the paid
+period through its usual reset. The bot checks the same client ID, creation time
+and name, the complete paid terms and the transferred lifetime counters on
+readback. A different or missing trial stays unresolved. The native API does
+not provide a conditional write against another administrator's concurrent edit.
+Renewal, tariff changes, and automatic checkout-to-application wiring remain
+separate parts of the commercial implementation.
 
 ## Storage and deployment
 
@@ -105,6 +111,14 @@ Migration 49 adds native application state and updates the bot's admission
 triggers to recognize a proven application. It keeps existing orders, holds,
 receipts, and migration checksums through version 48. It infers no application
 from an existing receipt and performs no panel write.
+
+On the designated test panel, a disposable client with seeded traffic and no
+listeners or node assignments was converted using the real native bulk edit.
+The client ID, technical name, configuration, links, inbounds and remark matched
+before and after. The panel moved current counters into lifetime totals and
+started the paid period at zero. The test removed the disposable client and
+verified its absence. This exercise did not verify node propagation or a
+payment-provider transaction.
 
 The accepted dedicated test service remains revision `1443494`, schema 32, with
 payment configuration absent. Neither migration 33 nor 34 is deployed. Production

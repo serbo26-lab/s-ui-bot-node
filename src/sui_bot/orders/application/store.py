@@ -5,6 +5,7 @@ from datetime import datetime
 import aiosqlite
 
 from sui_bot.integrations.panel.native.creation import NewClient
+from sui_bot.integrations.panel.native.trial_conversion import TrialConversion
 from sui_bot.orders.application.models import Application, ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.models import Order
 from sui_bot.storage.timestamps import from_timestamp, to_timestamp
@@ -25,6 +26,9 @@ async def read(connection: aiosqlite.Connection, order_id: str) -> Application |
         ApplicationPhase(row["phase"]),
         row["native_client_id"],
         from_timestamp(row["observed_at"]) if row["observed_at"] is not None else None,
+        TrialConversion.model_validate_json(row["conversion_json"])
+        if row["conversion_json"]
+        else None,
     )
 
 
@@ -47,15 +51,22 @@ async def claim(
     panel_key: str,
     target: NewClient,
     *,
+    conversion: TrialConversion | None,
     at: datetime,
 ) -> Application:
     if await pending_for_actor(connection, actor_id, panel_key):
         raise ApplicationUnavailable()
     await connection.execute(
         "INSERT INTO commercial_access_applications "
-        "(order_id,panel_key,target_json,claimed_at,phase) "
-        "VALUES(?,?,?,?,'claimed')",
-        (order.id, panel_key, target.model_dump_json(by_alias=True), to_timestamp(at)),
+        "(order_id,panel_key,target_json,conversion_json,claimed_at,phase) "
+        "VALUES(?,?,?,?,?,'claimed')",
+        (
+            order.id,
+            panel_key,
+            target.model_dump_json(by_alias=True),
+            conversion.model_dump_json() if conversion is not None else None,
+            to_timestamp(at),
+        ),
     )
     return await require(connection, order.id)
 

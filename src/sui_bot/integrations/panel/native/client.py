@@ -1,4 +1,4 @@
-"""Use native client/group reads and the existing normal new-client save operation."""
+"""Use native client/group reads and existing native saves."""
 
 import asyncio
 import json
@@ -19,12 +19,18 @@ from sui_bot.integrations.panel.native.groups import (
 )
 from sui_bot.integrations.panel.native.models import ClientID, NativeClient, NativeClientSummary
 from sui_bot.integrations.panel.native.settings import NativePanelSettings
+from sui_bot.integrations.panel.native.trial_conversion import (
+    EditableTrial,
+    TrialConversion,
+    edit_wire,
+)
 from sui_bot.integrations.panel.transport import PanelTransport
 
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 IDENTIFIER = TypeAdapter(ClientID)
 SUMMARIES = TypeAdapter(list[NativeClientSummary])
 CLIENTS = TypeAdapter(list[NativeClient])
+EDITABLE_TRIALS = TypeAdapter(list[EditableTrial])
 GROUPS = TypeAdapter(list[str])
 GROUP_NAME = TypeAdapter(GroupName)
 NODES = TypeAdapter(list[NodeMembership])
@@ -82,14 +88,25 @@ class NativePanelClient:
 
     async def create_client(self, value: NewClient) -> None:
         checked = NewClient.model_validate(value)
+        await self._save_client("new", checked.wire())
+
+    async def convert_trial(self, before: TrialConversion, value: NewClient) -> None:
+        expected = TrialConversion.model_validate(before)
+        target = NewClient.model_validate(value)
+        card = await self._client(expected.client_id, EDITABLE_TRIALS)
+        if not expected.is_source(card, target.name):
+            raise PanelError("client_identity_conflict")
+        await self._save_client("editbulk", [edit_wire(card, target)])
+
+    async def _save_client(self, action: str, data: object) -> None:
         reply = await self._connection.exchange(
             "POST",
             "save",
             {},
             form={
                 "object": "clients",
-                "action": "new",
-                "data": json.dumps(checked.wire(), separators=(",", ":")),
+                "action": action,
+                "data": json.dumps(data, separators=(",", ":")),
             },
         )
         if reply.status != 200:
@@ -99,9 +116,12 @@ class NativePanelClient:
         envelope(reply.content)
 
     async def client(self, client_id: int) -> NativeClient:
+        return await self._client(client_id, CLIENTS)
+
+    async def _client[T: NativeClient](self, client_id: int, adapter: TypeAdapter[list[T]]) -> T:
         identifier = IDENTIFIER.validate_python(client_id)
         try:
-            values = CLIENTS.validate_python(
+            values = adapter.validate_python(
                 client_rows(await self._get("clients", {"id": identifier}))
             )
         except ValidationError:

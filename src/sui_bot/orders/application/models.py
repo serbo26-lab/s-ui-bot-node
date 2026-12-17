@@ -5,6 +5,7 @@ from datetime import datetime
 from enum import StrEnum
 
 from sui_bot.integrations.panel.native.creation import NewClient
+from sui_bot.integrations.panel.native.trial_conversion import TrialConversion
 
 
 class ApplicationUnavailable(RuntimeError):
@@ -27,3 +28,4 @@ class Application:
     phase: ApplicationPhase
     client_id: int | None = field(repr=False)
     observed_at: datetime | None
+    conversion: TrialConversion | None = field(repr=False)
