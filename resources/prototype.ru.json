@@ -594,6 +594,8 @@
   "access.waiting_start": {"text": "После первого подключения"},
   "access.no_expiry": {"text": "Бессрочная"},
   "access.unknown": {"text": "нет данных"},
+  "access.ip.disabled": {"text": "ограничение выключено"},
+  "access.ip.unlimited": {"text": "без лимита"},
   "access.days": {"text": "{days} дн."},
   "access.date_format": {"text": "%d.%m.%Y %H:%M"},
   "access.refresh": {"text": "Обновить"},

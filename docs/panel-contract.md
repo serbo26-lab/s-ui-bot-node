@@ -45,6 +45,16 @@ actual target. Current native API has no general paid-operation lookup,
 per-client monotonic revision or atomic conditional client write. Do not expose
 the old proposed capabilities as if the installed panel implemented them.
 
+For a selected subscription, the bot requests the existing client IP status
+with one client ID. A row is usable only if the panel returned that exact
+client and identified a resolved policy. The current native client card is then
+read again to establish ownership and ensure that the identity and group seen
+in the initial list still match. A known zero limit means unlimited while IP
+control is enabled. A disabled module is shown as disabled. A zero active count
+is shown only when the panel actually reports a complete count. An unavailable
+or mismatched IP observation leaves those fields unknown while the subscription
+card remains readable.
+
 Telegram proxy metadata is bot-owned. Its visibility check uses the existing
 native client-list observation and recognized commercial/new-trial ownership.
 There is no identified native Telegram-proxy metadata operation to wrap, and this

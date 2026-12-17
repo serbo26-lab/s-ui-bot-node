@@ -33,11 +33,18 @@ class AccessServer:
             for key in range(10, 17)
         }
         self.calls, self.failed = [], False
+        self.ip_response = None
 
     def __call__(self, request):
         self.calls.append(request)
         assert request.method == "GET"
         assert request.headers["Token"] == "synthetic-native-token"
+        if request.url.path.endswith("/apiv2/antiabuse/clients"):
+            identifier = int(request.url.params["ids"])
+            assert identifier in self.cards
+            if self.ip_response is None:
+                return httpx.Response(503)
+            return httpx.Response(200, json=envelope(self.ip_response(identifier)))
         assert request.url.path.endswith("/apiv2/clients")
         if self.failed:
             return httpx.Response(503)
@@ -94,6 +101,62 @@ async def test_one_manual_subscription_has_no_arrows_and_no_payment_history_gate
     await open_card(bot)
     assert "1 из 1" in bot.card_text()
     assert set((await bot.view()).state.actions) == {"refresh"}
+
+
+def ip_status(identifier, *, enabled=True, row=None):
+    status = {
+        "client_id": identifier,
+        "limit": 4,
+        "limit_source": "client",
+        "requested_revision": 2,
+        "available": True,
+        "active_count": 0,
+    }
+    return {"enabled": enabled, "clients": [status | (row or {})]}
+
+
+async def test_ip_limit_and_observed_zero_are_read_for_the_selected_subscription(app):
+    bot, server, _ = app
+    server.ip_response = lambda identifier: ip_status(
+        identifier, row={"limit": 4 if identifier == 10 else 0, "active_count": identifier - 10}
+    )
+    await open_card(bot)
+    assert "Лимит IP: 4" in bot.card_text()
+    assert "Активных IP: 0" in bot.card_text()
+    await bot.click("next")
+    assert "Лимит IP: без лимита" in bot.card_text()
+    assert "Активных IP: 1" in bot.card_text()
+    assert server.calls[-2].url.params["ids"] == "11"
+
+
+async def test_disabled_or_incomplete_ip_observations_do_not_imply_zero_active_ips(app):
+    bot, server, _ = app
+    server.ip_response = lambda identifier: ip_status(identifier, enabled=False)
+    await open_card(bot)
+    assert "Лимит IP: ограничение выключено" in bot.card_text()
+    assert "Активных IP: нет данных" in bot.card_text()
+    server.ip_response = lambda identifier: ip_status(identifier, row={"available": False})
+    await bot.click("refresh")
+    assert "Лимит IP: 4" in bot.card_text()
+    assert "Активных IP: нет данных" in bot.card_text()
+    server.ip_response = lambda identifier: ip_status(identifier, row={"client_id": identifier + 1})
+    await bot.click("refresh")
+    assert "Лимит IP: нет данных" in bot.card_text()
+    assert "Exact name 10" in bot.card_text()
+
+
+async def test_ip_observation_is_discarded_when_card_identity_changes_during_the_read(app):
+    bot, server, _ = app
+
+    def replace_before_detail(identifier):
+        server.cards[identifier]["createdAt"] += 1
+        return ip_status(identifier)
+
+    server.ip_response = replace_before_detail
+    await open_card(bot)
+    assert "Exact name 10" in bot.card_text()
+    assert "Лимит IP: нет данных" in bot.card_text()
+    assert "Активных IP: нет данных" in bot.card_text()
 
 
 async def test_alias_is_read_from_sql_and_hidden_tariff_does_not_hide_existing_access(app):

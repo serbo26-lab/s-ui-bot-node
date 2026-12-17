@@ -25,7 +25,10 @@ def compose_subscriptions(
 ) -> SubscriptionController:
     reads = (
         CustomerSubscriptions(
-            panel, CatalogMarkers(database), TrialReads(database, panel, panel.settings.key)
+            panel,
+            CatalogMarkers(database),
+            TrialReads(database, panel, panel.settings.key),
+            ip_reader=panel,
         )
         if panel is not None
         else None

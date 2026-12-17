@@ -3,9 +3,21 @@
 from datetime import UTC, datetime
 
 from sui_bot.content.models import RichText
+from sui_bot.integrations.panel.native.client_ip import ClientIP
 from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.quantities import GIB, decimal_ratio
 from sui_bot.telegram.copy import SqlCopy
+
+
+async def ip_fields(copy: SqlCopy, observation: ClientIP | None) -> tuple[str, str]:
+    unknown = await copy.text("access.unknown")
+    if observation is None:
+        return unknown, unknown
+    if not observation.enabled:
+        return await copy.text("access.ip.disabled"), unknown
+    limit = str(observation.limit) if observation.limit else await copy.text("access.ip.unlimited")
+    count = str(observation.active_count) if observation.active_count is not None else unknown
+    return limit, count
 
 
 def status_key(client: NativeClient, observed: datetime) -> str:

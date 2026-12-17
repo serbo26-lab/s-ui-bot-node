@@ -8,6 +8,7 @@ import httpx
 from pydantic import TypeAdapter, ValidationError
 
 from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.integrations.panel.native.client_ip import MAX_QUERY_ID, ClientIP, ClientIPStatuses
 from sui_bot.integrations.panel.native.codec import envelope
 from sui_bot.integrations.panel.native.creation import NewClient
 from sui_bot.integrations.panel.native.groups import (
@@ -111,6 +112,22 @@ class NativePanelClient:
         if len(values) != 1 or values[0].id != identifier:
             raise PanelError("client_identity_conflict", status=200)
         return values[0]
+
+    async def client_ip(self, client_id: int) -> ClientIP | None:
+        identifier = IDENTIFIER.validate_python(client_id)
+        if identifier > MAX_QUERY_ID:
+            return None
+        try:
+            value = ClientIPStatuses.model_validate(
+                await self._get("antiabuse/clients", {"ids": identifier})
+            )
+        except ValidationError:
+            raise PanelError("protocol_error", status=200) from None
+        if not value.clients:
+            return None
+        if len(value.clients) != 1 or value.clients[0].client_id != identifier:
+            raise PanelError("client_identity_conflict", status=200)
+        return value.effective(value.clients[0])
 
     async def group_names(self) -> tuple[str, ...]:
         try:
