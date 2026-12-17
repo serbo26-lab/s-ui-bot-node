@@ -11,3 +11,5 @@ SUBSCRIPTIONS = "customer.subscriptions"
 class SubscriptionParams(Params):
     client_id: Positive | None = Field(default=None, repr=False)
     text_page: int = Field(default=0, strict=True, ge=0)
+    show_happ: bool = Field(default=False, strict=True)
+    show_clash: bool = Field(default=False, strict=True)

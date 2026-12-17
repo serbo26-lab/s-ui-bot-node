@@ -29,6 +29,7 @@ def compose_subscriptions(
             CatalogMarkers(database),
             TrialReads(database, panel, panel.settings.key),
             ip_reader=panel,
+            urls=panel,
         )
         if panel is not None
         else None

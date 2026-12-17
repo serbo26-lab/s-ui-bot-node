@@ -132,7 +132,23 @@ append new migrations. The latest guarded online snapshot/upgrade preserved all
 70 earlier tables and migration checksums. F26's isolated profile added bot migration 37
 without changing the original subscription rehearsal database. The optional
 payment adapter is installed but disabled in the test service configuration.
-The installed panel and production service have not been changed by this work.
+The installed panel code/process and production service have not been changed
+by this work. Synthetic native clients were created through the normal lab API.
+Read acceptance preserved the complete native schema and all client values.
+
+Actual Telegram/Desktop evidence covers seven matching accesses (including
+manual markers), five excluded records, in-place arrows, expiry/enable/delayed
+states, finite/unlimited traffic, long Unicode text pages, restart refresh,
+owner-change denial/restoration, API failure/recovery and close revocation.
+The new link controls and cyclic-reset rows still need their own candidate
+acceptance; the preceding evidence does not establish those new behaviors.
+
+The existing panel load API returns its computed public subscription URI; no
+new endpoint is needed for URLs. Installed group/IP routes still redirect and
+are not treated as verified capabilities. The old panel database and the native
+fork's schema differ independently of bot integration. Whether the panel's own
+normal legacy-import migrations are allowed remains an explicit compatibility
+decision; no unchanged-copy startup or cutover readiness is claimed.
 
 Runtime initialization and deployment remain explicit. Importing modules does
 not initialize databases, connect to Telegram, start jobs or change the panel.
@@ -145,11 +161,11 @@ acceptance records remain outside Git.
 | --- | --- | --- |
 | Content and support | SQL copy/entities, FAQ management, media/albums, shared input/navigation, support messages/history/notices, cleanup and closure | Remaining administrative variants and broader client acceptance |
 | Menu and information | Independent feature controls, confirmation, native links, durable keyboard refresh and active-input deferral | Commercial admission remains independently enforced |
-| Customer identity | Stable customer references and current Telegram identity updates | Current TGID/PLAN recognition including manual access, complete access/profile and registry screens |
+| Customer identity | Stable customer references, current Telegram identity and TGID/PLAN recognition including manual access | Complete commercial profile and directory screens |
 | Catalog | Draft metadata, independent periods, selected native groups, confirmed publication domain | Full publication and sales UI, live panel conformance and usage guards |
 | Commercial orders | Immutable purchased snapshots, exact change pricing, qualified purchase admission and a global customer hold | Qualified renewal/change/trial flows, closure and application |
 | Provider integration | Strict bounded GET/POST, exact arithmetic, buyer-fee rule, frozen one-send creation, durable callback inbox and independent reconciliation | Runtime acceptance and full financial lifecycle |
-| Panel adapter | Native GET and marker/current-owner candidate; shared bounded transport; the old proposed integration is stopped | Runtime/config/catalog replacement without panel storage/enrollment, installed API and full commercial acceptance |
+| Panel adapter | Native GET, marker/current-owner reads and runtime/catalog configuration without panel storage/enrollment | URL/IP acceptance, installed group-route conformance and full commercial application |
 | Payment evidence and recovery | Immutable references/receipts, explicit administrator recovery, strict independent verification and atomic persistence | Runtime controls, terminal/late-payment transitions, reversals and referrals |
 
 Recovery never resends a claimed create request, fabricates a checkout URL or

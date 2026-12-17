@@ -11,7 +11,7 @@ from sui_bot.subscriptions.reading import SubscriptionUnavailable
 from sui_bot.telegram import controls
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.screens import Screen, ScreenButton
-from sui_bot.telegram.subscriptions import values
+from sui_bot.telegram.subscriptions import links, values
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionParams
 
 
@@ -28,7 +28,7 @@ class SubscriptionViews:
             return await self.notice(params, "access.unavailable")
         if card is None:
             return await self.notice(params, "access.none")
-        return await self.card(card, params.text_page)
+        return await self.card(card, params)
 
     async def notice(self, params: SubscriptionParams, key: str) -> Screen:
         rows: list[tuple[ScreenButton, ...]] = [
@@ -42,7 +42,7 @@ class SubscriptionViews:
             tuple(rows),
         )
 
-    async def body(self, card: SubscriptionCard) -> RichText:
+    async def body(self, card: SubscriptionCard, params: SubscriptionParams) -> RichText:
         client = card.access.client
         expiry, remaining = await values.expiry_fields(self.copy, client, card.observed_at)
         ip_limit, active_ips = await values.ip_fields(self.copy, card.client_ip)
@@ -57,26 +57,40 @@ class SubscriptionViews:
             ),
             expiry=expiry,
             remaining=remaining,
-            traffic=await values.traffic(self.copy, client),
+            traffic=await self.copy.fill(
+                "access.traffic.details",
+                traffic=await values.traffic(self.copy, client),
+                reset=await values.reset_policy(self.copy, client),
+            ),
             lifetime=values.lifetime(client),
             ip_limit=ip_limit,
             active_ips=active_ips,
-            pending=await self.copy.content.get("access.actions_pending"),
+            pending=await self.copy.fill(
+                "access.details",
+                commercial=await self.copy.content.get("access.commercial_pending"),
+                links=await links.body(self.copy, card.urls, params),
+            ),
         )
 
-    async def card(self, card: SubscriptionCard, text_page: int) -> Screen:
-        parts = split(await self.body(card), 3000) or (RichText(""),)
-        page = min(text_page, len(parts) - 1)
+    async def card(self, card: SubscriptionCard, params: SubscriptionParams) -> Screen:
+        parts = split(await self.body(card, params), 3000) or (RichText(""),)
+        page = min(params.text_page, len(parts) - 1)
         actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
         rows: list[tuple[ScreenButton, ...]] = []
         if card.total > 1:
             arrows = []
             for name, identifier in (("previous", card.previous_id), ("next", card.next_id)):
                 if identifier is not None:
-                    actions[name] = {"client_id": identifier, "text_page": 0}
+                    actions[name] = {
+                        "client_id": identifier,
+                        "text_page": 0,
+                        "show_happ": False,
+                        "show_clash": False,
+                    }
                     arrows.append(await controls.button(self.copy, "access." + name, name))
             rows.append(tuple(arrows))
         await controls.text_pages(self.copy, page, len(parts), actions, rows, prefix="catalog")
+        await links.controls(self.copy, card.urls, params, actions, rows)
         rows.append((await controls.button(self.copy, "access.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=False)
         return Screen(
@@ -87,7 +101,10 @@ class SubscriptionViews:
             ViewState(
                 route=SUBSCRIPTIONS,
                 params=SubscriptionParams(
-                    client_id=card.access.client.id, text_page=page
+                    client_id=card.access.client.id,
+                    text_page=page,
+                    show_happ=params.show_happ,
+                    show_clash=params.show_clash,
                 ).model_dump(),
                 actions=actions,
             ),

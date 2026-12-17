@@ -60,7 +60,15 @@ class SubscriptionController:
             await self.publisher.close(
                 data, view.actor_id, message_id, now=datetime.now(UTC), administrator=False
             )
-        elif action.name in {"previous", "next", "refresh", "text_previous", "text_next"}:
+        elif action.name in {
+            "previous",
+            "next",
+            "refresh",
+            "text_previous",
+            "text_next",
+            "happ",
+            "clash",
+        }:
             params = SubscriptionParams.model_validate({**view.state.params, **action.params})
             await self.show(view.actor_id, params, message_id)
         else:

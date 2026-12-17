@@ -34,6 +34,7 @@ class AccessServer:
         }
         self.calls, self.failed = [], False
         self.ip_response = None
+        self.on_base = None
 
     def __call__(self, request):
         self.calls.append(request)
@@ -45,9 +46,17 @@ class AccessServer:
             if self.ip_response is None:
                 return httpx.Response(503)
             return httpx.Response(200, json=envelope(self.ip_response(identifier)))
-        assert request.url.path.endswith("/apiv2/clients")
         if self.failed:
             return httpx.Response(503)
+        if request.url.path.endswith("/apiv2/load"):
+            if self.on_base is not None:
+                reply = self.on_base()
+                if isinstance(reply, httpx.Response):
+                    return reply
+            return httpx.Response(
+                200, json=envelope({"subURI": "https://sub.example.test/access/"})
+            )
+        assert request.url.path.endswith("/apiv2/clients")
         identifier = request.url.params.get("id")
         if identifier is not None:
             cards = [self.cards[int(identifier)]] if int(identifier) in self.cards else []
@@ -85,7 +94,7 @@ async def test_first_card_and_arrows_handle_seven_accesses_in_the_same_message(a
     assert "Статус: Активна" in bot.card_text()
     assert "Трафик: безлимит" in bot.card_text()
     assert "Лимит IP: нет данных" in bot.card_text()
-    assert set((await bot.view()).state.actions) == {"refresh", "next"}
+    assert set((await bot.view()).state.actions) == {"refresh", "next", "happ", "clash"}
     await bot.click("next")
     assert bot.session.card_id == first
     assert "2 из 7" in bot.card_text()
@@ -100,7 +109,7 @@ async def test_one_manual_subscription_has_no_arrows_and_no_payment_history_gate
     server.cards = {10: server.cards[10] | {"desc": "TGID=1 PLAN=sample MANUAL=1"}}
     await open_card(bot)
     assert "1 из 1" in bot.card_text()
-    assert set((await bot.view()).state.actions) == {"refresh"}
+    assert set((await bot.view()).state.actions) == {"refresh", "happ", "clash"}
 
 
 def ip_status(identifier, *, enabled=True, row=None):

@@ -1,5 +1,6 @@
 """Read current paid access against SQL catalog markers without a per-client registry."""
 
+from contextlib import suppress
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Protocol
@@ -9,11 +10,16 @@ from sui_bot.identifiers import positive
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.client_ip import ClientIP
 from sui_bot.integrations.panel.native.models import NativeClient, NativeClientSummary
+from sui_bot.integrations.panel.native.subscriptions import SubscriptionURLs
 from sui_bot.subscriptions.reading import NativeSubscriptions, PaidAccess, PaidSubscriptions
 
 
 class PlanReader(Protocol):
     async def read(self) -> tuple[Plan, ...]: ...
+
+
+class URLReader(Protocol):
+    async def subscription_base(self) -> str: ...
 
 
 class CatalogChanged(RuntimeError):
@@ -66,6 +72,7 @@ class SubscriptionCard:
     observed_at: datetime
     is_trial: bool = False
     client_ip: ClientIP | None = None
+    urls: SubscriptionURLs | None = field(default=None, repr=False)
 
 
 class CustomerSubscriptions:
@@ -75,9 +82,11 @@ class CustomerSubscriptions:
         plans: PlanReader,
         trials: TrialReader | None = None,
         *,
+        urls: URLReader | None = None,
         ip_reader: IPReader | None = None,
     ) -> None:
         self.panel, self.plans, self.trials = panel, plans, trials
+        self.urls = urls
         self.ip_reader = ip_reader
 
     async def observed_ip(self, client: NativeClientSummary | None) -> ClientIP | None:
@@ -123,6 +132,12 @@ class CustomerSubscriptions:
             identifier = identifiers[0]
         is_trial = identifier in trial_clients
         before = listed.get(identifier) if identifier is not None else None
+        base = None
+        if self.urls is not None and before is not None:
+            # Missing URL context must not hide otherwise readable access.
+            # No old URL or native copy control is retained as a fallback.
+            with suppress(PanelError):
+                base = await self.urls.subscription_base()
         observed_ip = await self.observed_ip(before)
         selected = await self.selected(actor_id, identifier, set(trial_clients), service)
         if await self.plans.read() != plans:
@@ -134,6 +149,10 @@ class CustomerSubscriptions:
         if selected.client.id not in identifiers:
             raise CatalogChanged()
         index = identifiers.index(selected.client.id)
+        urls = None
+        if base is not None:
+            with suppress(PanelError):
+                urls = SubscriptionURLs.from_native(base, selected.client.name)
         return SubscriptionCard(
             selected,
             offer_title(plans, selected),
@@ -144,4 +163,5 @@ class CustomerSubscriptions:
             datetime.now(UTC),
             is_trial,
             matching_ip(before, selected.client, observed_ip),
+            urls,
         )

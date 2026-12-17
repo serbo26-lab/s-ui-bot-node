@@ -51,9 +51,10 @@ TotalUp+TotalDown+Up+Down: native reset moves current counters to totals, so the
 sum remains unchanged. Shared exact integer unit formatting avoids float rounding.
 This is the native counter projection, not an independent collection system.
 
-Native IP-limit/active-IP and subscription URL adapters are not connected in this
-component. The card explicitly shows unknown IP facts and unavailable actions;
-it provides no fake zero, copied technical policy or fabricated link. Renewal,
+The next connected candidate adds [native URLs and reveal/copy](subscription-links.md)
+and the native finite-quota reset interval/date. Their acceptance is separate
+from the read-only card rehearsal. Native IP-limit/active-IP remains unavailable;
+the card shows unknown facts, never a fake zero or copied technical policy. Renewal,
 tariff change, purchase, trial conversion and their notification flows remain
 separate implementation work. The empty state is not a completed purchase flow.
 

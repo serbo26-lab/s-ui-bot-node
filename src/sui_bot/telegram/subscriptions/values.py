@@ -68,3 +68,22 @@ def lifetime(client: NativeClient) -> str:
     # Native TotalUp/Down accumulate completed periods; current Up/Down must
     # be added once. A reset moves current counters to totals, preserving this sum.
     return decimal_ratio(client.total_up + client.total_down + client.up + client.down, GIB, 2)
+
+
+async def reset_policy(copy: SqlCopy, client: NativeClient) -> RichText:
+    if client.volume == 0 or not client.auto_reset:
+        return await copy.content.get("access.reset.none")
+    unknown = await copy.text("access.unknown")
+    next_reset = unknown
+    if client.next_reset > 0:
+        try:
+            value = datetime.fromtimestamp(client.next_reset, UTC)
+        except ValueError, OverflowError, OSError:
+            pass
+        else:
+            next_reset = await copy.format_time(value, "access.date_format")
+    return await copy.fill(
+        "access.reset.policy",
+        days=str(client.reset_days) if client.reset_days > 0 else unknown,
+        next_reset=next_reset,
+    )
