@@ -76,7 +76,7 @@ class Referrals:
         self.database = database
 
     async def accept(self, actor: int, payload: str, now: datetime) -> bool:
-        match = re.fullmatch(r"ref_([1-9][0-9]{0,18})", payload)
+        match = re.fullmatch(r"ref_([1-9]\d{0,18})", payload, re.ASCII)
         if not match:
             return False
         inviter = int(match[1])

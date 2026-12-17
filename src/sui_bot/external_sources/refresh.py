@@ -27,7 +27,7 @@ async def refresh_due(
     now = clock()
     to_timestamp(now)
     current = await catalog.read()
-    due = tuple(
+    due = (
         source
         for source in current.sources
         if source.value is not None

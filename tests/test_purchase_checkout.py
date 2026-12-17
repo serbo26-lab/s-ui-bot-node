@@ -30,7 +30,7 @@ class Admission:
         self.calls += 1
         return self.trial
 
-    async def require_available(self, panel_key, *, convert_trial):
+    def require_available(self, panel_key, *, convert_trial):
         self.conversions.append(convert_trial)
         if not self.available:
             raise PurchaseUnavailable()

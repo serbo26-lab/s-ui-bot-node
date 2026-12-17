@@ -9,7 +9,7 @@ from sui_bot.catalog import draft_store
 from sui_bot.catalog.markers.repository import add
 from sui_bot.catalog.models import OfferMetadata, SaleState
 from sui_bot.features.models import Feature
-from sui_bot.migration.exchange import HistoricalOrder, Package
+from sui_bot.migration.exchange import HistoricalOrder, Package, Plan
 from sui_bot.reminders.models import Kind, QueueItem, Target
 from sui_bot.reminders.settings import configure, snapshot
 from sui_bot.storage.timestamps import to_timestamp
@@ -69,14 +69,18 @@ async def people(conn: aiosqlite.Connection, data: Package) -> None:
             )
 
 
+def validate_plan(plan: Plan) -> None:
+    if plan.state != SaleState.DRAFT and (
+        not any(p.enabled for p in plan.periods) or not plan.group
+    ):
+        raise ValueError("Incomplete commercial plan")
+    if (plan.group is None) != (plan.verified_at is None):
+        raise ValueError("Incomplete native group evidence")
+
+
 async def catalog(conn: aiosqlite.Connection, data: Package) -> None:
     for plan in data.plans:
-        if plan.state != SaleState.DRAFT and (
-            not any(p.enabled for p in plan.periods) or not plan.group
-        ):
-            raise ValueError("Incomplete commercial plan")
-        if (plan.group is None) != (plan.verified_at is None):
-            raise ValueError("Incomplete native group evidence")
+        validate_plan(plan)
         await draft_store.create(
             conn,
             plan.key,

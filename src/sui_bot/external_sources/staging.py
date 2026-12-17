@@ -45,6 +45,23 @@ async def prepared(
     return await form_store.stage(connection, form, draft, "preview")
 
 
+async def toggle_offer(
+    connection: aiosqlite.Connection, assignment: Assignment, key: str
+) -> Assignment:
+    selected = KEY.validate_python(key)
+    keys = assignment.offer_keys
+    if selected in keys:
+        keys = tuple(item for item in keys if item != selected)
+    else:
+        async with connection.execute(
+            "SELECT key FROM catalog_offers WHERE key=?", (selected,)
+        ) as cursor:
+            if await cursor.fetchone() is None:
+                raise EditUnavailable()
+        keys = (*keys, selected)
+    return Assignment(trial=assignment.trial, offer_keys=keys)
+
+
 async def choose(
     connection: aiosqlite.Connection, form: Form, command: str, key: str | None
 ) -> Form:
@@ -61,18 +78,7 @@ async def choose(
     if command == "trial":
         assignment = assignment.model_copy(update={"trial": not assignment.trial})
     elif command == "offer" and key is not None:
-        selected = KEY.validate_python(key)
-        keys = assignment.offer_keys
-        if selected in keys:
-            keys = tuple(item for item in keys if item != selected)
-        else:
-            async with connection.execute(
-                "SELECT key FROM catalog_offers WHERE key=?", (selected,)
-            ) as cursor:
-                if await cursor.fetchone() is None:
-                    raise EditUnavailable()
-            keys = (*keys, selected)
-        assignment = Assignment(trial=assignment.trial, offer_keys=keys)
+        assignment = await toggle_offer(connection, assignment, key)
     else:
         raise EditUnavailable()
     draft = form.draft.model_copy(

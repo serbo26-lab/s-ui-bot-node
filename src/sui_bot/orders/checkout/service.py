@@ -64,7 +64,7 @@ class PurchaseCheckout:
         if not group.ready:
             raise PurchaseUnavailable()
         trial = await remote.retained_trial(self.admission, selected.customer_ref, self.panel_key)
-        await self.admission.require_available(self.panel_key, convert_trial=trial is not None)
+        self.admission.require_available(self.panel_key, convert_trial=trial is not None)
         quoted = await self.pricing.charge(selected.customer_ref, selected.period.terms.price_minor)
         charge = Charge.model_validate(quoted.model_dump(mode="python"))
         if charge.base_minor != selected.period.terms.price_minor:

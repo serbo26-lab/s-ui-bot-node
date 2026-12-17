@@ -90,6 +90,13 @@ async def bound(conn: aiosqlite.Connection, offer: str, panel_key: str) -> str:
     return mapping.group_name
 
 
+def selected_period(target: Offer, choice: Choice) -> Period:
+    for period in target.periods:
+        if period.enabled and period.key == choice.period:
+            return period
+    raise ApplicationUnavailable()
+
+
 def price(
     source: Offer, target: Offer, card: NativeClient, choice: Choice, now: int, days: int
 ) -> tuple[Period | None, Period, Charge, bool]:
@@ -109,9 +116,7 @@ def price(
             return calc.source_period, calc.target_period, calc.charge, False
     else:
         raise ApplicationUnavailable()
-    selected = next((p for p in target.periods if p.enabled and p.key == choice.period), None)
-    if selected is None:
-        raise ApplicationUnavailable()
+    selected = selected_period(target, choice)
     return (
         None,
         selected,

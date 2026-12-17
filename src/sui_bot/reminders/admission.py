@@ -135,6 +135,16 @@ async def imported(connection: aiosqlite.Connection, item: QueueItem) -> bool:
         return bool(await cur.fetchone())
 
 
+async def fixed_receipt(connection: aiosqlite.Connection, item: QueueItem) -> bool:
+    # Preserve any existing fixed-reference receipt, including imported v2
+    # work; a new generation must not bypass a prior delivered/uncertain job.
+    async with connection.execute(
+        "SELECT id FROM telegram_delivery_jobs WHERE scope=? AND reference=?",
+        (SCOPE, item.reference),
+    ) as cursor:
+        return await cursor.fetchone() is not None
+
+
 async def admit(
     connection: aiosqlite.Connection,
     item: QueueItem,
@@ -159,15 +169,8 @@ async def admit(
             return None
         budget = prior_budget
         number = old.sequence + 1
-    else:
-        # Preserve any existing fixed-reference receipt, including imported v2
-        # work; a new generation must not bypass a prior delivered/uncertain job.
-        async with connection.execute(
-            "SELECT id FROM telegram_delivery_jobs WHERE scope=? AND reference=?",
-            (SCOPE, item.reference),
-        ) as cursor:
-            if await cursor.fetchone() is not None:
-                return None
+    elif await fixed_receipt(connection, item):
+        return None
     job = await store.enqueue(
         connection, SCOPE, item.reference + ":" + str(number), view.actor_id, requests, now
     )

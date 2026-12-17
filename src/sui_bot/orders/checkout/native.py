@@ -31,7 +31,7 @@ class NativeAdmission:
     def __init__(self, database: Database, panel: PurchasePanel, panel_key: str) -> None:
         self.database, self.panel, self.panel_key = database, panel, panel_key
 
-    async def require_available(self, panel_key: str, *, convert_trial: bool) -> None:
+    def require_available(self, panel_key: str, *, convert_trial: bool) -> None:
         operation = self.panel.convert_trial if convert_trial else self.panel.create_client
         if panel_key != self.panel_key or not callable(operation):
             raise PurchaseUnavailable()

@@ -237,7 +237,8 @@ async def test_https_private_dns_fails_closed_and_closes_resolver(monkeypatch):
         await fetch("https://feeds.example.test/example.txt?private=example")
     assert failure.value.problem == FetchProblem.NETWORK
     assert str(failure.value) == "External source check failed: network"
-    assert len(delegated.calls) == 1 and delegated.closed
+    assert len(delegated.calls) == 1
+    assert delegated.closed
 
 
 async def test_connector_uses_verified_tls_and_invalid_url_never_opens_session(serve, monkeypatch):
@@ -252,7 +253,8 @@ async def test_connector_uses_verified_tls_and_invalid_url_never_opens_session(s
             "GET", aiohttp.client_reqrep.URL("https://feeds.example.test")
         )
         context = result._get_ssl_context(request)
-        assert context.verify_mode == ssl.CERT_REQUIRED and context.check_hostname
+        assert context.verify_mode == ssl.CERT_REQUIRED
+        assert context.check_hostname
         return result
 
     monkeypatch.setattr(aiohttp, "TCPConnector", connector)
@@ -266,4 +268,5 @@ async def test_connector_uses_verified_tls_and_invalid_url_never_opens_session(s
 
     async with serve(handle) as url:
         await fetch(url)
-    assert len(connectors) == 1 and connectors[0]["ssl"] is True
+    assert len(connectors) == 1
+    assert connectors[0]["ssl"] is True

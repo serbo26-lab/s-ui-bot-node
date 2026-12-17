@@ -19,7 +19,7 @@ from sui_bot.storage.database import Database
 from sui_bot.subscriptions.markers import paid_markers
 from sui_bot.subscriptions.reading import observe_clients
 from sui_bot.trials import basis, store
-from sui_bot.trials.models import TrialUnavailable
+from sui_bot.trials.models import Grant, TrialUnavailable
 from sui_bot.trials.reading import TrialReads, owned
 
 LOGGER = logging.getLogger(__name__)
@@ -78,6 +78,14 @@ class Maintenance(PeriodicWorker):
         self.grant_offset = 0
         super().__init__(self.scan, name="group-assignments", interval=30, logger=LOGGER)
 
+    @staticmethod
+    def changed(grant: Grant, previous: dict[str, str], selected: basis.Basis) -> bool:
+        original = grant.target
+        initial = (original.group, original.volume, original.auto_reset, original.reset_days)
+        if grant.id in previous:
+            return previous[grant.id] != basis_hash(selected)
+        return initial != technical(selected)
+
     async def inherit(self) -> None:
         grants = await TrialReads(self.db, self.panel, self.key).current_grants()
         if not grants:
@@ -102,12 +110,7 @@ class Maintenance(PeriodicWorker):
             client = clients.get(grant.client_id or 0)
             if client is None or not owned(client, grant):
                 continue
-            original = grant.target
-            initial = (original.group, original.volume, original.auto_reset, original.reset_days)
-            if grant.id in previous:
-                if previous[grant.id] == basis_hash(selected):
-                    continue
-            elif initial == technical(selected):
+            if not self.changed(grant, previous, selected):
                 continue
             card = await self.panel.client(client.id)
             if (
@@ -188,6 +191,24 @@ class Maintenance(PeriodicWorker):
                 (state, index),
             )
 
+    async def current_grant(
+        self,
+        conn: aiosqlite.Connection,
+        row: aiosqlite.Row,
+        card: NativeClient,
+        selected: basis.Basis,
+    ) -> bool:
+        current = await basis.select(conn, self.key)
+        async with conn.execute("SELECT * FROM trial_grants WHERE id=?", (row["grant_id"],)) as cur:
+            grant = await cur.fetchone()
+        return (
+            current == selected
+            and basis_hash(current) == row["basis_hash"]
+            and grant is not None
+            and owned(card, store.decode(grant))
+            and await store.latest(conn, grant["telegram_id"], self.key) == store.decode(grant)
+        )
+
     async def claim(self, row: aiosqlite.Row, card: NativeClient) -> ExistingEdit | None:
         name = row["new_group"]
         selected = None
@@ -203,20 +224,7 @@ class Maintenance(PeriodicWorker):
                 return None
             valid = card.id == row["client_id"] and fingerprint(card) == row["source_hash"]
             if selected:
-                current = await basis.select(conn, self.key)
-                async with conn.execute(
-                    "SELECT * FROM trial_grants WHERE id=?", (row["grant_id"],)
-                ) as cur:
-                    grant = await cur.fetchone()
-                valid = (
-                    valid
-                    and current == selected
-                    and basis_hash(current) == row["basis_hash"]
-                    and grant is not None
-                    and owned(card, store.decode(grant))
-                    and await store.latest(conn, grant["telegram_id"], self.key)
-                    == store.decode(grant)
-                )
+                valid = valid and await self.current_grant(conn, row, card, selected)
             else:
                 plans = await aliases(conn, row["offer_key"])
                 valid = valid and paid_markers(card.desc, plans) is not None

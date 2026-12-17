@@ -107,8 +107,9 @@ async def test_competing_changes_and_stale_or_deleted_targets_never_overwrite(ca
         await catalog.remove(identifier, revision=1, now=NOW)
     assert await catalog.read() == current
     await catalog.remove(identifier, revision=2, now=NOW)
+    target = assigned((VLESS,))
     with pytest.raises(SourceUnavailable):
-        await catalog.edit(identifier, assigned((VLESS,)), revision=3, now=NOW)
+        await catalog.edit(identifier, target, revision=3, now=NOW)
     assert (await catalog.get(identifier)).value is None
 
 
@@ -135,8 +136,9 @@ async def test_aggregate_capacity_rejection_rolls_back_whole_assignment_change(c
     different = tuple(PROXY + "other" + str(index) for index in range(1000))
     await catalog.edit(second, assigned(different), revision=5, now=NOW)
     before = await catalog.read()
+    target = assigned((VLESS,))
     with pytest.raises(SourceCapacity):
-        await catalog.edit(third, assigned((VLESS,)), revision=6, now=NOW)
+        await catalog.edit(third, target, revision=6, now=NOW)
     assert await catalog.read() == before
 
 
@@ -150,14 +152,13 @@ def test_source_count_dedup_population_and_disabled_assignment_capacity_are_dist
     require_capacity((assigned(many), assigned(many), assigned(other)))
     require_capacity((assigned(many), assigned(other), assigned((VLESS,), offer_keys=("other",))))
     require_capacity((assigned(many), assigned(other), assigned((VLESS,), enabled=False)))
+    trial_sources = (
+        assigned(many, trial=True),
+        assigned(other, trial=True),
+        assigned((VLESS,), trial=True),
+    )
     with pytest.raises(SourceCapacity):
-        require_capacity(
-            (
-                assigned(many, trial=True),
-                assigned(other, trial=True),
-                assigned((VLESS,), trial=True),
-            )
-        )
+        require_capacity(trial_sources)
 
 
 def test_native_subscription_stays_one_url_and_mixed_delivery_is_rejected():

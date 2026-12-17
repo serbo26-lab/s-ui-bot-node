@@ -160,4 +160,5 @@ async def test_retention_inventory_requires_recorded_expiry_and_never_deletes(is
     assert (await inventory(source, now)).eligible == 1
     panel.cards[0]["desc"] = "TGID=100 PLAN=example"
     assert (await inventory(source, now)).retained == 0
-    assert len(panel.writes) == 1 and len(panel.cards) == 1
+    assert len(panel.writes) == 1
+    assert len(panel.cards) == 1

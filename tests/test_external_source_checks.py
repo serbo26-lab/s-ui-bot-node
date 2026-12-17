@@ -64,8 +64,10 @@ async def test_successful_refresh_survives_reopen_and_never_fetches_inside_trans
     current = await SourceCatalog(catalog.database).get(identifier)
     assert current.value.links == (Link(type=LinkKind.EXTERNAL, uri=PROXY),)
     assert current.value.assignment == value.assignment
-    assert current.value.name == value.name and current.value.enabled
-    assert current.check_ok and current.checked_at == NOW
+    assert current.value.name == value.name
+    assert current.value.enabled
+    assert current.check_ok
+    assert current.checked_at == NOW
     assert (await catalog.read()).revision == 4
 
 
@@ -86,9 +88,11 @@ async def test_failed_check_retains_last_good_content_and_identity_across_reopen
     problem = await check(catalog, identifier, clock=lambda: NOW, download=download)
     assert problem == (FetchProblem.NETWORK if failure == "network" else FetchProblem.CONTENT)
     after = await SourceCatalog(catalog.database).get(identifier)
-    assert after.value == before.value and after.id == before.id
+    assert after.value == before.value
+    assert after.id == before.id
     assert after.updated_at == before.updated_at
-    assert after.checked_at == NOW and after.check_ok is False
+    assert after.checked_at == NOW
+    assert after.check_ok is False
     assert (await catalog.read()).revision == 2
     assert after.revision == before.revision + 1
 
@@ -266,6 +270,7 @@ async def test_text_source_check_does_not_download_individual_connection_keys(ca
 
 async def test_invalid_cached_replacement_cannot_be_committed(catalog):
     identifier = await setup_source(catalog)
+    later = NOW + timedelta(seconds=1)
     with pytest.raises(ValidationError):
-        await catalog.checked(identifier, (), revision=1, now=NOW + timedelta(seconds=1))
+        await catalog.checked(identifier, (), revision=1, now=later)
     assert (await catalog.get(identifier)).checked_at is None

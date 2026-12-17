@@ -5,7 +5,7 @@ from collections.abc import Mapping, Sequence
 
 from sui_bot.external_sources.models import Catalog, LinkKind, SourceUnavailable
 
-MARKER = re.compile(r"bot_external_source:[1-9][0-9]*")
+MARKER = re.compile(r"bot_external_source:[1-9]\d*", re.ASCII)
 
 
 def owned(link: Mapping[str, str]) -> bool:

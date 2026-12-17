@@ -158,12 +158,15 @@ async def test_absolute_target_recovered_after_lost_reply(issuance, kind, price,
     assert snapshot.executed.renew == int(kind == "renew")
     assert snapshot.executed.change == int(kind == "change")
     after = issuance.panel.cards[0]
-    assert after["enable"] and after["name"] == "example-client" and "note" in after["desc"]
+    assert after["enable"]
+    assert after["name"] == "example-client"
+    assert "note" in after["desc"]
     assert after["expiry"] == (
         max(STAMP, expiry) + 30 * DAY if kind == "renew" or plan.full else expiry
     )
     assert after["up"] == (0 if plan.full else 5)
-    assert after["remark"] == "preserve" and after["inbounds"] == [3]
+    assert after["remark"] == "preserve"
+    assert after["inbounds"] == [3]
 
 
 async def test_owner_change_and_zero_counter_ambiguity_stop_before_charge(issuance):

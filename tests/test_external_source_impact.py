@@ -73,8 +73,9 @@ async def test_failed_or_changed_observation_never_becomes_a_successful_zero(kin
 
 
 async def test_missing_native_configuration_is_unavailable():
+    audience = AudienceReads(None, None, None)
     with pytest.raises(SourceUnavailable):
-        await AudienceReads(None, None, None).read(now=NOW)
+        await audience.read(now=NOW)
 
 
 def test_coverage_is_subscription_count_and_uses_union_of_old_and_new_assignments():

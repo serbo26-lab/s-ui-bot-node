@@ -217,11 +217,13 @@ async def test_native_url_is_checked_on_panel_and_manual_check_acks_before_http(
     identifier = (await app.current()).state.params["identifier"]
     before = await SourceCatalog(app.database).get(identifier)
     assert [row.uri for row in before.value.links] == [URL]
-    assert before.check_ok and len(probe.calls) == 1
+    assert before.check_ok
+    assert len(probe.calls) == 1
     probe.manual_offset = len(app.session.calls)
     await app.click("check")
     after = await SourceCatalog(app.database).get(identifier)
-    assert after.check_ok and after.value == before.value
+    assert after.check_ok
+    assert after.value == before.value
     assert len(probe.calls) == 2
     assert (await app.current()).state.route == DETAIL
     assert (await app.feature.refresh()).attempted == ()

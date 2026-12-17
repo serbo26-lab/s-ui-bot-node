@@ -50,7 +50,8 @@ async def test_directory_and_detail_paginate_without_rendering_keys_or_native_ur
     second = await views.directory(PageParams(page=1), back=True)
     assert len([key for key in first.state.actions if key.startswith("entry_")]) == 8
     assert second.state.actions["entry_0"] == {"identifier": identifiers[-1]}
-    assert "previous" in second.state.actions and "next" not in second.state.actions
+    assert "previous" in second.state.actions
+    assert "next" not in second.state.actions
     detail = await views.detail(identifiers[0], back=True)
     for screen in (first, second, detail):
         assert VLESS not in screen.body.text
@@ -71,7 +72,8 @@ async def test_add_preview_uses_sql_copy_and_does_not_read_panel_for_unassigned_
     screen = await views.form(form)
     assert "save" in screen.state.actions
     assert "0 активных подписок" in screen.body.text
-    assert "Нигде" in screen.body.text and VLESS not in screen.body.text
+    assert "Нигде" in screen.body.text
+    assert VLESS not in screen.body.text
     audience.read.assert_not_awaited()
     copy = views.copy.content
     snapshot = await copy.snapshot("source.preview")

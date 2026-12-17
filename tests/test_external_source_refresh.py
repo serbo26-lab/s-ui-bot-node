@@ -46,11 +46,13 @@ async def test_only_enabled_expanded_urls_are_checked_four_at_a_time_without_par
         return PROXY.encode()
 
     first = await refresh_due(catalog, clock=lambda: NOW, download=download)
-    assert first.attempted == tuple(identifiers[:4]) and not first.failed
+    assert first.attempted == tuple(identifiers[:4])
+    assert not first.failed
     second = await refresh_due(catalog, clock=lambda: NOW, download=download)
     assert second.attempted == tuple(identifiers[4:])
     third = await refresh_due(catalog, clock=lambda: NOW, download=download)
-    assert third.attempted == () and len(calls) == 6
+    assert third.attempted == ()
+    assert len(calls) == 6
     assert (await catalog.get(disabled)).checked_at is None
 
 
@@ -104,7 +106,8 @@ async def test_changed_selection_is_skipped_before_fetch_and_does_not_restore_di
         return PROXY.encode()
 
     result = await refresh_due(catalog, clock=lambda: NOW, download=download)
-    assert result.skipped == (identifiers[1],) and len(calls) == 3
+    assert result.skipped == (identifiers[1],)
+    assert len(calls) == 3
     assert not (await catalog.get(identifiers[1])).value.enabled
     assert (await catalog.get(identifiers[1])).checked_at is None
 

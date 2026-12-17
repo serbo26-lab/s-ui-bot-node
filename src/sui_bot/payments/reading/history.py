@@ -37,7 +37,7 @@ def search_query(raw: str) -> str:
     value = raw.strip()
     if re.fullmatch(r"[#№][a-fA-F0-9]{32}", value):
         return "#" + value[1:].lower()
-    if re.fullmatch(r"[1-9][0-9]{0,18}", value) and int(value) <= SQLITE_INTEGER_MAX:
+    if re.fullmatch(r"[1-9]\d{0,18}", value, re.ASCII) and int(value) <= SQLITE_INTEGER_MAX:
         return value
     raise ValueError("Invalid payment search")
 

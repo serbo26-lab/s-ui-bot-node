@@ -26,11 +26,17 @@ def remaining(expiry: int, now: int) -> timedelta | None:
         raise ApplicationUnavailable() from None
 
 
+def quota_mode(auto_reset: bool, volume: int | None) -> str:
+    if auto_reset:
+        return "cycle"
+    return "finite" if volume else "unlimited"
+
+
 def schedule(
     card: NativeClient, terms: PeriodTerms, kind: OrderKind, now: int, full: bool
 ) -> tuple[int, int, bool]:
-    old = "cycle" if card.auto_reset else "finite" if card.volume else "unlimited"
-    new = "cycle" if terms.auto_reset else "finite" if terms.quota_bytes else "unlimited"
+    old = quota_mode(card.auto_reset, card.volume)
+    new = quota_mode(terms.auto_reset, terms.quota_bytes)
     reset = full or (kind == OrderKind.RENEW and old != new)
     quota = terms.quota_bytes or 0
     if kind == OrderKind.RENEW and old == new == "finite":

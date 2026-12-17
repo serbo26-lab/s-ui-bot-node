@@ -19,6 +19,10 @@ class Report:
     tasks: int
 
 
+def past_retention(expiry: int, retention_days: int, stamp: int) -> bool:
+    return expiry > 0 and expiry + retention_days * 86400 <= stamp
+
+
 async def inventory(source: TrialReads, now: datetime) -> Report:
     stamp = to_timestamp(now) // 1_000_000
     grants = await source.current_grants()
@@ -41,7 +45,7 @@ async def inventory(source: TrialReads, now: datetime) -> Report:
             if not client or not owned(client, grant):
                 continue
             retained += 1
-            if client.expiry <= 0 or client.expiry + policy.retention_days * 86400 > stamp:
+            if not past_retention(client.expiry, policy.retention_days, stamp):
                 continue
             if await store.latest(conn, grant.telegram_id, source.panel_key) != grant:
                 raise TrialUnavailable()

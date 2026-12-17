@@ -54,7 +54,8 @@ async def add_preview(editor, *, raw=VLESS):
 async def test_complete_source_is_unpublished_until_one_replayable_confirmed_save(editor):
     edits, catalog, _, admins = editor
     form = await add_preview(editor)
-    assert form.phase == "preview" and not (await catalog.read()).sources
+    assert form.phase == "preview"
+    assert not (await catalog.read()).sources
     assert not (await edits.inputs.current(100, now=NOW)).awaiting
     restarted = SourceEdits(edits.inputs, admins.__contains__, clock=lambda: NOW)
     assert await restarted.get(form.id, 100, now=NOW) == form
@@ -63,7 +64,8 @@ async def test_complete_source_is_unpublished_until_one_replayable_confirmed_sav
     )
     current = await catalog.read()
     assert results == [str(current.sources[0].id)] * 2
-    assert len(current.sources) == 1 and current.sources[0].check_ok
+    assert len(current.sources) == 1
+    assert current.sources[0].check_ok
     assert current.sources[0].value.assignment == Assignment()
     assert await edits.inputs.current(100, now=NOW) is None
     assert VLESS not in repr(form)
@@ -82,7 +84,8 @@ async def test_existing_source_edits_preserve_identity_and_wait_for_confirmation
     elif action == "input":
         form = await edits.choose(form.id, 100, form.revision, 2, "links", now=NOW)
         form = (await capture(edits, PROXY, 3)).form
-    assert form.phase == "preview" and await catalog.get(identifier) == original
+    assert form.phase == "preview"
+    assert await catalog.get(identifier) == original
     await edits.save(form.id, 100, form.revision, 4, now=NOW)
     result = await catalog.get(identifier)
     assert result.id == identifier
@@ -95,7 +98,8 @@ async def test_existing_source_edits_preserve_identity_and_wait_for_confirmation
         elif action == "name":
             assert result.value.name == "Changed"
         else:
-            assert result.value.links[0].uri == PROXY and result.check_ok
+            assert result.value.links[0].uri == PROXY
+            assert result.check_ok
 
 
 async def test_tariff_and_trial_choices_are_drafts_and_survive_return_from_review(editor):
@@ -112,7 +116,8 @@ async def test_tariff_and_trial_choices_are_drafts_and_survive_return_from_revie
     assert (await catalog.get(identifier)).value.assignment == Assignment()
     form = await edits.choose(form.id, 100, form.revision, 4, "review", now=NOW)
     form = await edits.input_again(form.id, 100, form.revision, 5, now=NOW)
-    assert form.phase == "assignment" and form.draft.value.assignment.trial
+    assert form.phase == "assignment"
+    assert form.draft.value.assignment.trial
     form = await edits.choose(form.id, 100, form.revision, 6, "review", now=NOW)
     await edits.save(form.id, 100, form.revision, 7, now=NOW)
     assert (await catalog.get(identifier)).value.assignment == Assignment(
@@ -170,7 +175,8 @@ async def test_source_failure_keeps_the_payload_prompt_and_last_good_value(edito
 
     edits.download = failed
     result = await add_preview(editor, raw="https://feeds.example.test/example.txt")
-    assert result is None and (await edits.inputs.current(100, now=NOW)).awaiting
+    assert result is None
+    assert (await edits.inputs.current(100, now=NOW)).awaiting
     assert not (await catalog.read()).sources
 
 
@@ -192,8 +198,9 @@ async def test_cancel_expiry_and_permission_revocation_preserve_catalog(editor):
     with pytest.raises(NavigationUnavailable):
         await edits.save(form.id, 100, form.revision, 5, now=NOW)
     admins.add(100)
+    later = NOW + timedelta(hours=1)
     with pytest.raises(EditUnavailable):
-        await edits.get(form.id, 100, now=NOW + timedelta(hours=1))
+        await edits.get(form.id, 100, now=later)
     await edits.cancel(form.id, 100, form.revision, 6, now=NOW)
     assert not (await catalog.read()).sources
     assert await edits.inputs.current(100, now=NOW) is None
@@ -207,7 +214,8 @@ async def test_invalid_source_name_keeps_its_prompt_without_publishing(editor, n
     form = await edits.begin(origin, Request(action="add", revision=1), 1, now=NOW)
     await edits.choose(form.id, 100, form.revision, 2, "links", now=NOW)
     result = await capture(edits, name, 3)
-    assert result.invalid and not (await catalog.read()).sources
+    assert result.invalid
+    assert not (await catalog.read()).sources
     current = await edits.inputs.current(100, now=NOW)
     assert (await edits.get(current.reference, 100, now=NOW)).phase == "name"
 
@@ -227,4 +235,5 @@ async def test_replayed_payload_is_rejected_before_another_network_read(editor):
     await capture(edits, "https://feeds.example.test/example.txt", 4)
     with pytest.raises(InputUnavailable):
         await capture(edits, "https://feeds.example.test/example.txt", 4)
-    assert len(calls) == 1 and not (await catalog.read()).sources
+    assert len(calls) == 1
+    assert not (await catalog.read()).sources

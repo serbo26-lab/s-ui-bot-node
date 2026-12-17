@@ -26,6 +26,21 @@ def public_address(value: str) -> bool:
     )
 
 
+def require_public_feed(value: str) -> None:
+    url = https_url(value)
+    host = url.host.rstrip(".")
+    if host.lower() in {"localhost", "localhost.localdomain"}:
+        raise ValueError(INVALID_URL)
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        if "." not in host:
+            raise ValueError(INVALID_URL) from None
+    else:
+        if not public_address(host):
+            raise ValueError(INVALID_URL)
+
+
 def feed_url(value: str) -> str:
     try:
         if not visible_token(value) or "#" in value:
@@ -36,7 +51,7 @@ def feed_url(value: str) -> str:
         port = parsed.port
         if parsed.scheme == "http":
             if not (
-                re.fullmatch(r"127\.0\.0\.1:[0-9]{1,5}", parsed.netloc)
+                re.fullmatch(r"127\.0\.0\.1:\d{1,5}", parsed.netloc, re.ASCII)
                 and port is not None
                 and 1 <= port <= 65535
                 and parsed.path.startswith("/")
@@ -45,18 +60,7 @@ def feed_url(value: str) -> str:
             ):
                 raise ValueError(INVALID_URL)
         else:
-            url = https_url(value)
-            host = url.host.rstrip(".")
-            if host.lower() in {"localhost", "localhost.localdomain"}:
-                raise ValueError(INVALID_URL)
-            try:
-                ipaddress.ip_address(host)
-            except ValueError:
-                if "." not in host:
-                    raise ValueError(INVALID_URL) from None
-            else:
-                if not public_address(host):
-                    raise ValueError(INVALID_URL)
+            require_public_feed(value)
         return value
     except ValueError:
         raise ValueError(INVALID_URL) from None

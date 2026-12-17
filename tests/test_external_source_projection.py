@@ -47,8 +47,9 @@ def test_assignment_order_deduplication_and_independent_native_types(trial):
 
 
 def test_audience_must_not_combine_trial_and_paid_access():
+    catalog = Catalog(1, (row(1),))
     with pytest.raises(ValueError):
-        assigned_links(Catalog(1, (row(1),)), offer_key="sample", trial=True)
+        assigned_links(catalog, offer_key="sample", trial=True)
 
 
 @pytest.mark.parametrize(
