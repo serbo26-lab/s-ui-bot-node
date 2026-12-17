@@ -417,8 +417,8 @@ def compose(
     navigation.register(CATALOG_VISIBILITY, catalog.visibility.act, requires_admin=True)
     navigation.register(CATALOG_REMOVE, catalog.removal.act, requires_admin=True)
     navigation.register(CATALOG_PREVIEW, catalog.preview.act, requires_admin=True)
-    for selected in (PUBLIC_CATALOG, SALE_CARD):
-        navigation.register(selected, catalog.storefront.act)
+    navigation.register(PUBLIC_CATALOG, catalog.storefront.act)
+    navigation.register(SALE_CARD, catalog.storefront.act)
     for selected in (CATALOG_SALES, CATALOG_DIRECTORY, CATALOG_OFFER):
         navigation.register(
             selected,
