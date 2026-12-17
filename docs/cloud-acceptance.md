@@ -56,3 +56,29 @@ native HTTPS API. Both a new purchase and a retained trial use a fake
 merchant transaction and fake Telegram delivery, repeated confirmation
 and two separate worker instances. Assert one provider request, one
 resulting client, retained identity where applicable and a visible card.
+
+### Reassignment and retention
+
+Migration 55 adds bot-only transfer approvals and client progress. Use Sales,
+open a non-draft tariff and select its group move. Review the old and new names,
+the marker-scoped count and the unsafe count. A stale or unsafe review cannot
+apply. Saving commits the desired binding and the queue together. The bounded
+worker reads the current destination and client again before claiming each
+native edit. An interrupted claim is read back only. Inspect unresolved
+access_maintenance rows grouped by phase, compare the live client and current
+terms on the designated stand and reconcile discrepancies with the owner.
+Never reset a claim to pending to address a lost response. An unchanged claim
+can represent an unsent or in-flight command. A conflicting identity needs review.
+
+The local native build moved three matching current, disabled and expired
+clients while two unmatched clients in the same group were unchanged. A second
+pass preserved all observed fields and HAPP content. Synthetic tests also cover
+a changed owner, an unknown result, zero counters, navigation and disabled
+new-trial inheritance. No test establishes protection against a simultaneous
+write by an independent panel operator. Serialize such changes operationally.
+
+Trial preview now counts retained, guarded and overdue records using the
+configured retention and observed expiry. The worker follows a changed cheapest
+technical basis in pages of eight. Open commercial work takes priority.
+Automatic deletion remains off. The native delete service selects by ID without
+a conditional identity check. A bot-side reread cannot close that race.

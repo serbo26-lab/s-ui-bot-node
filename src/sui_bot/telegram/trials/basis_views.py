@@ -1,16 +1,18 @@
 """Read-only trial inheritance preview; no eligibility bypass or native save."""
 
 from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime
 
 from pydantic import Field, JsonValue
 
-from sui_bot.catalog.binding.models import GroupReader, GroupUnavailable
+from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.catalog.group_facts import verified_group
 from sui_bot.catalog.models import CatalogUnavailable
 from sui_bot.catalog.periods.values import PeriodValues
 from sui_bot.content.models import RichText
 from sui_bot.content.splitting import split
 from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.integrations.panel.native.groups import NativeGroupFacts
 from sui_bot.navigation.models import ViewState
 from sui_bot.storage.database import Database
@@ -22,6 +24,8 @@ from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.telegram.trials.views import TrialViews
 from sui_bot.trials import basis, store
 from sui_bot.trials.models import TrialUnavailable
+from sui_bot.trials.reading import TrialReads
+from sui_bot.trials.retention import inventory
 
 PREVIEW = "admin.trial.preview"
 
@@ -35,7 +39,7 @@ class TrialBasisViews:
         self,
         database: Database,
         copy: SqlCopy,
-        panel: GroupReader | None,
+        panel: NativePanelClient | None,
         panel_key: str | None,
         group_facts: Callable[[NativeGroupFacts], Awaitable[RichText]],
     ) -> None:
@@ -43,7 +47,7 @@ class TrialBasisViews:
         self.panel, self.panel_key, self.group_facts = panel, panel_key, group_facts
 
     async def body(self) -> RichText:
-        if self.panel_key is None:
+        if self.panel_key is None or self.panel is None:
             return await self.copy.content.get("trial.admin.basis_unavailable")
         try:
             async with self.database.connect() as connection:
@@ -59,13 +63,24 @@ class TrialBasisViews:
             if source != store.source_json(refreshed, latest):
                 raise TrialUnavailable()
             fields = await period_fields(self.copy, PeriodValues.from_period(selected.period))
-            return await self.copy.fill(
+            text = await self.copy.fill(
                 "trial.admin.basis",
                 preview=await TrialViews(self.copy).preview_body(config, selected),
                 period_days=fields["days"],
                 price=fields["price"],
                 reset=fields["reset"],
                 facts=await self.group_facts(group),
+            )
+            info = await inventory(
+                TrialReads(self.database, self.panel, self.panel_key), datetime.now(UTC)
+            )
+            return await self.copy.fill(
+                "trial.admin.impact",
+                body=text,
+                current=str(info.retained),
+                pending=str(info.tasks),
+                eligible=str(info.eligible),
+                protected=str(info.guarded),
             )
         except TrialUnavailable, CatalogUnavailable, GroupUnavailable, PanelError:
             return await self.copy.content.get("trial.admin.basis_unavailable")

@@ -4,6 +4,8 @@ import aiosqlite
 
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.integrations.panel.native.trial_conversion import trial_fingerprint
+from sui_bot.orders.access.review import require_idle
+from sui_bot.orders.application.models import ApplicationUnavailable
 from sui_bot.orders.application.service import PurchasePanel
 from sui_bot.orders.checkout.models import PurchaseProposal, PurchaseUnavailable, RetainedTrial
 from sui_bot.referrals.service import summary
@@ -85,6 +87,11 @@ class NativeAdmission:
     ) -> None:
         grant = await issued(connection, actor, self.panel_key)
         trial = proposal.trial
+        if trial:
+            try:
+                await require_idle(connection, self.panel_key, trial.client_id)
+            except ApplicationUnavailable:
+                raise PurchaseUnavailable() from None
         if trial and (
             not grant
             or grant.client_id != trial.client_id

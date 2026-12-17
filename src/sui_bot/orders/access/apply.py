@@ -87,8 +87,10 @@ class AccessWorker(PeriodicWorker):
             )
 
     async def send(self, order: Order, actor: int, review: Review) -> Application:
-        group = await verified_group(self.panel, self.key, review.snapshot.target.group_name)
-        if not group.ready or group.fingerprint() != review.snapshot.target.group_fingerprint:
+        async with self.db.connect() as conn:
+            current = await bound(conn, review.choice.offer, self.key)
+        group = await verified_group(self.panel, self.key, current)
+        if not group.ready:
             raise ApplicationUnavailable()
         card = await self.panel.client(review.choice.client_id)
         async with self.db.transaction() as conn:
@@ -101,7 +103,9 @@ class AccessWorker(PeriodicWorker):
             ):
                 raise ApplicationUnavailable()
             now = self.clock()
-            edit = destination(card, review.snapshot, now=int(now.timestamp()), full=review.full)
+            target = review.snapshot.target.model_copy(update={"group_name": group.name})
+            snapshot = review.snapshot.model_copy(update={"target": target})
+            edit = destination(card, snapshot, now=int(now.timestamp()), full=review.full)
             if edit.reset != review.reset:
                 raise ApplicationUnavailable()
             saved = await store.claim(conn, order, actor, self.key, edit, conversion=None, at=now)

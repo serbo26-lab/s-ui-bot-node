@@ -73,6 +73,16 @@ async def owner(conn: aiosqlite.Connection, actor: int, client: NativeClient) ->
     return markers.offer_key
 
 
+async def require_idle(conn: aiosqlite.Connection, panel_key: str, client_id: int) -> None:
+    async with conn.execute(
+        "SELECT 1 FROM access_maintenance WHERE panel_key=? AND client_id=? "
+        "AND (phase IN ('claimed','review') OR (phase='pending' AND transfer_id IS NOT NULL))",
+        (panel_key, client_id),
+    ) as cur:
+        if await cur.fetchone():
+            raise ApplicationUnavailable()
+
+
 async def bound(conn: aiosqlite.Connection, offer: str, panel_key: str) -> str:
     mapping = await bindings.binding(conn, offer)
     if mapping is None or mapping.panel_key != panel_key:
@@ -119,6 +129,7 @@ async def quote(
     group: NativeGroupFacts,
     now: int,
 ) -> Review:
+    await require_idle(conn, panel_key, card.id)
     if choice.client_id != card.id or not group.ready:
         raise ApplicationUnavailable()
     if not (await policies.snapshot(conn)).enabled(store.ACTION[choice.kind]):

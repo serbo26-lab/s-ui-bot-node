@@ -6,7 +6,9 @@ from aiogram import Bot, Dispatcher
 
 from sui_bot.broadcasts.store import FEATURE as BROADCAST_INPUT
 from sui_bot.catalog.binding.interaction import FEATURE as GROUP_INPUT
+from sui_bot.catalog.binding.maintenance import Maintenance
 from sui_bot.catalog.binding.store import cancel_context as cancel_group
+from sui_bot.catalog.binding.transfers import Transfers
 from sui_bot.catalog.editing.interaction import FEATURE as CATALOG_INPUT
 from sui_bot.catalog.editing.store import cancel_context as cancel_catalog
 from sui_bot.catalog.periods.interaction import FEATURE as PERIOD_INPUT
@@ -73,7 +75,7 @@ from sui_bot.telegram.admin.home import HOME, AdminHome
 from sui_bot.telegram.admin.home import router as admin_router
 from sui_bot.telegram.broadcasts.params import FORM as BROADCAST_FORM
 from sui_bot.telegram.catalog.checkout import CheckoutServices
-from sui_bot.telegram.catalog.groups.params import GROUP_FORM, GROUPS
+from sui_bot.telegram.catalog.groups.params import GROUP_FORM, GROUPS, TRANSFER
 from sui_bot.telegram.catalog.params import DIRECTORY as CATALOG_DIRECTORY
 from sui_bot.telegram.catalog.params import FORM as CATALOG_FORM
 from sui_bot.telegram.catalog.params import OFFER as CATALOG_OFFER
@@ -512,6 +514,12 @@ def compose(
         requires_admin=True,
         input_actions=frozenset({"group_" + str(index) for index in range(8)}),
     )
+    if panel is not None:
+        catalog.groups.transfers = Transfers(database, panel, panel.settings.key)
+        maintenance = Maintenance(database, panel, panel.settings.key)
+        dispatcher.startup.register(maintenance.start)
+        dispatcher.shutdown.register(maintenance.stop)
+    navigation.register(TRANSFER, catalog.groups.act, requires_admin=True)
     navigation.register(GROUP_FORM, catalog.groups.act, requires_admin=True, preserves_input=True)
     for selected in (PERIODS, PERIOD):
         navigation.register(

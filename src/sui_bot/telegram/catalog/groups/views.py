@@ -5,11 +5,12 @@ from pydantic import JsonValue
 from sui_bot.catalog.binding.directory import GroupDirectory
 from sui_bot.catalog.binding.interaction import GroupBindings
 from sui_bot.catalog.binding.models import BindingForm, GroupUnavailable
+from sui_bot.catalog.binding.transfers import Plan
 from sui_bot.content.models import RichText
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.groups import NativeGroupFacts
 from sui_bot.navigation.models import ViewState
-from sui_bot.telegram.catalog.groups.params import GROUP_FORM, GROUPS, GroupListParams
+from sui_bot.telegram.catalog.groups.params import GROUP_FORM, GROUPS, TRANSFER, GroupListParams
 from sui_bot.telegram.catalog.params import InputFormParams
 from sui_bot.telegram.catalog.views import CatalogViews
 from sui_bot.telegram.screens import Screen, ScreenButton
@@ -33,6 +34,26 @@ class GroupViews:
             "catalog.group.facts", name=group.name, locations=locations, ip=ip
         )
 
+    async def transfer(self, plan: Plan) -> Screen:
+        actions: dict[str, dict[str, JsonValue]] = {}
+        rows: list[tuple[ScreenButton, ...]] = []
+        if not plan.unsafe:
+            rows.append((await self.catalog.button("transfer.confirm", "save"),))
+            actions["save"] = {}
+        await self.catalog.tail(rows, back=True)
+        return Screen(
+            await self.copy.content.get("transfer.open"),
+            await self.copy.fill(
+                "transfer.preview",
+                old=plan.previous,
+                new=plan.destination,
+                count=str(plan.affected),
+                unsafe=str(plan.unsafe),
+            ),
+            ViewState(route=TRANSFER, params=plan.model_dump(), actions=actions),
+            tuple(rows),
+        )
+
     async def current(self, key: str) -> RichText:
         binding = await self.bindings.binding(key)
         if binding is None:
@@ -46,7 +67,7 @@ class GroupViews:
         return await self.copy.content.get("catalog.group.current_unavailable")
 
     async def directory_screen(self, params: GroupListParams, *, back: bool) -> Screen:
-        offer = await self.catalog.queries.header(params.key)
+        offer = await self.catalog.queries.offer_header(params.key)
         selected = params.model_copy(update={"revision": offer.revision})
         actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
         rows: list[tuple[ScreenButton, ...]] = []

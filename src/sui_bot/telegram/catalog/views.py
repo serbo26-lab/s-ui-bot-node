@@ -100,6 +100,9 @@ class CatalogViews:
         if offer.state == SaleState.DRAFT:
             actions["groups"] = {}
             rows.append((await self.button("catalog.group.menu", "groups"),))
+        else:
+            actions["transfer"] = {}
+            rows.append((await self.button("transfer.open", "transfer"),))
         rows.append((await self.button("catalog.period.menu", "periods"),))
         actions["preview"] = {}
         rows.append((await self.button("catalog.preview.open", "preview"),))

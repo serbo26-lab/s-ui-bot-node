@@ -38,6 +38,8 @@ class GroupServer:
             return httpx.Response(503, json={"success": False, "msg": "Synthetic failure"})
         if path == "antiabuse/groups":
             value = self.names
+        elif path == "clients":
+            value = {"clients": []}
         elif path == "nodes":
             value = {"nodes": self.nodes}
         elif path == "antiabuse/settings":

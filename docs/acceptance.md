@@ -32,7 +32,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F08 | Support administration | Verified on the stand | Directory/search, reply, notes, lifecycle, notices and shared profile entry |
 | F09 | Informational text editor | Connected | Shared SQL editor works; the full agreed editable-slot set is incomplete |
 | F10 | Tariff drafts and independent periods | Verified on the stand | Metadata, price, days, quota and reset parameters; no live sale claim |
-| F11 | Native group selection | Code implemented | The typed adapter read native groups, node memberships and IP policy on the designated panel. End-to-end selection and reassignment remain outstanding |
+| F11 | Native group selection | Connected | Reviewed transfer, persistent progress and readback exercised on three synthetic clients on a native build. Check the real stand separately. |
 | F12 | Tariff publication and withdrawal | Connected | Confirmed visibility, all-state editing, ordering, checked removal, last-period protection and offer previews connected. Renewal window is configurable. Final acceptance remains outstanding |
 | F13 | Owned subscription cards | Verified on the stand | Native marker ownership, same-message arrows, restart, API failure/recovery and finite cyclic reset display exercised; existing native clients/schema preserved |
 | F14 | HAPP/Clash reveal and copy | Connected | Current native test returned HAPP and Clash for active access and rejected disabled HAPP. The previous installation discrepancy is unresolved. |
@@ -40,7 +40,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F16 | Purchase | Connected | Configured payment runtime, current review, referral charge, grant conversion, native application and delivery are wired. Provider and client acceptance is outstanding. |
 | F17 | Renewal | Connected | Reviewed window, periods, checkout, native preservation and recovery. Zero-counter preservation is blocked. See existing-access.md |
 | F18 | Tariff change | Connected | Paid, equal-rate and full acquisition paths are wired. Native policy limitations and live acceptance remain |
-| F19 | New trial lifecycle | Connected | New grants, settings, retention-aware checkout, conversion and end evidence are connected. Cleanup and inheritance updates still require safe native edits. |
+| F19 | New trial lifecycle | Connected | New grants, settings, retention-aware checkout, conversion and end evidence are connected. Bounded updates and retention reporting connected. Automatic deletion remains gated by native identity safety. |
 | F20 | Customer profile | Connected | Private identity, service date, discounts, invitation history and order history. Verify actual links and grouped navigation. |
 | F21 | Shared administrative profile | Connected | Directory, support and payment records return to the same customer profile with ticket, restriction, execution, money and referral facts. |
 | F22 | Administrative user directory | Connected | All/search/pages/profile return and restart exercised on the dedicated bot; candidate integrates actual new-grant reads for Active, whose complete stand acceptance remains required |
@@ -55,12 +55,9 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F31 | Administrative monitoring | Connected | Assembled CI/Sonar and actual admin periods, refresh, return and restart passed. Ordinary-customer actions, genuine trial, unavailable-source handling and remaining entry/application/refund projections are outstanding |
 | F32 | Legacy import and cutover rehearsal | Not started | Source-preserving import, unchanged-panel proof, reconciliation, recovery and rollback required |
 
-Current recorded distribution: 12 verified on the stand, 11 connected, 5 code
-implemented and 4 not started. The register follows candidates across branches;
-F30's independent source candidate is not included in this monitoring checkout.
-These are counts of the defined functions, not
-an effort estimate or a production-readiness percentage. A green check does not
-advance a row without its corresponding scenario evidence.
+The table follows implementation across the candidate branches. Earlier stand
+results describe the recorded runs on those branches. Recheck the combined
+candidate before release. Local native evidence is in cloud-acceptance.md.
 
 ## Delivery order
 

@@ -2629,3 +2629,8 @@ See [existing access](existing-access.md) for admission, application, replay,
 native preservation limits and verification. The configured runtime uses
 the existing renewal/change switches. All zero-cost confirmations require
 an explicit decision. No business service uses direct panel storage.
+
+- Catalog operations, migration 55. Reviewed marker-scoped moves, inherited
+  trial edits and a read-only retention report. Five local native scenarios
+  passed, including three moved clients. Focused trial, catalog and navigation
+  checks passed (46). Keep real Telegram and concurrency acceptance open.

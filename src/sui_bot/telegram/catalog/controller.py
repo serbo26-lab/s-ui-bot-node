@@ -79,7 +79,7 @@ class CatalogController(AdminScreens):
                 await self.begin_edit(action)
             elif action.name == "periods":
                 await self.open_periods(action, message_id)
-            elif action.name == "groups":
+            elif action.name in {"groups", "transfer"}:
                 await self.open_groups(action, message_id)
             elif action.view.state.route == OFFER and action.name in Direction:
                 params = OfferParams.model_validate(action.view.state.params)

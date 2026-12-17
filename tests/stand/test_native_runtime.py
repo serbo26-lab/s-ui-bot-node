@@ -39,6 +39,7 @@ def seed(database, settings, token):
                     assignment_mode,agent_protocol,template_target_version)
                     VALUES (1,'Synthetic',1,CAST('{}' AS BLOB),'node',2,1)""")
         db.execute("""INSERT INTO node_groups (node_id,"group") VALUES (1,'Example')""")
+        db.execute("""INSERT INTO node_groups (node_id,"group") VALUES (1,'Destination')""")
         db.executemany(
             """INSERT INTO clients (name,enable,config,inbounds,links,desc,"group",expiry,volume,
             created_at,up,down,online_at,total_up,total_down,auto_reset,reset_days,next_reset,
@@ -281,4 +282,38 @@ async def test_real_renew_manual_paid_card_preserves_link_and_counters(tmp_path,
         async with httpx.AsyncClient(verify=trust, trust_env=False) as http:
             response = await http.get(SubscriptionURLs.from_native(base, after.name).happ)
             assert response.status_code == 200
+            assert LINK in response.text or LINK.encode() in base64.b64decode(response.content)
+
+
+async def test_real_native_group_move(tmp_path, local_panel):
+    from sui_bot.catalog.binding.maintenance import Maintenance
+    from sui_bot.catalog.binding.transfers import Transfers
+    from sui_bot.storage.database import Database
+    from sui_bot.storage.migrations import migrate
+    from tests.test_catalog_transfers import frame, phases
+    from tests.trial_fixtures import NOW, offer
+
+    settings, trust, base = local_panel
+    db = Database(tmp_path / "local.sqlite")
+    await migrate(db)
+    await offer(db, "example")
+    async with db.transaction() as conn:
+        await conn.execute("UPDATE catalog_native_group_bindings SET group_name='Example'")
+    async with NativePanelClient(
+        settings, transport=httpx.AsyncHTTPTransport(verify=trust)
+    ) as panel:
+        service = Transfers(db, panel, settings.key)
+        before = [await panel.client(i) for i in range(1, 6)]
+        plan, *_ = await service.inventory("example", 2, "Destination")
+        assert plan.affected == 3 and plan.unsafe == 0
+        await service.approve(await frame(db, plan), plan, NOW)
+        for _ in range(2):
+            await Maintenance(db, panel, settings.key).scan()
+        assert await phases(db) == ["done"] * 3
+        assert [await panel.client(i) for i in range(1, 6)] == [
+            card.model_copy(update={"group": "Destination"}) if card.id <= 3 else card
+            for card in before
+        ]
+        async with httpx.AsyncClient(verify=trust, trust_env=False) as http:
+            response = await http.get(SubscriptionURLs.from_native(base, before[0].name).happ)
             assert LINK in response.text or LINK.encode() in base64.b64decode(response.content)
