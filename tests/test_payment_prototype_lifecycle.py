@@ -113,6 +113,7 @@ async def test_application_worker_uses_the_open_panel_and_stops_before_it_closes
         events.append("polling")
 
     worker = SimpleNamespace(start=starting, stop=stopping)
+    existing = SimpleNamespace(start=AsyncMock(), stop=AsyncMock())
     dispatcher = MagicMock(start_polling=polling)
     monkeypatch.setenv("SUI_BOT_TEST_BOT_ID", "100")
     with (
@@ -122,9 +123,12 @@ async def test_application_worker_uses_the_open_panel_and_stops_before_it_closes
         patch("sui_bot.prototype.runtime.NativePanelClient", return_value=panel_context()),
         patch("sui_bot.prototype.runtime.compose", return_value=dispatcher) as composition,
         patch("sui_bot.prototype.runtime.payment_runtime", payment_context),
+        patch("sui_bot.prototype.runtime.AccessWorker", return_value=existing),
         patch("sui_bot.prototype.runtime.PaidPurchaseWorker", return_value=worker) as built,
     ):
         await run_prototype(Path("fixture.toml"))
+    existing.start.assert_awaited_once()
+    existing.stop.assert_awaited_once()
     services = composition.call_args.kwargs["checkout"]
     assert services.purchase.reader is panel
     assert services.payments.merchant_id == UUID(int=10)
