@@ -1,6 +1,7 @@
 # Implementation status
 
-The assembled review branch is `integration/bot-release`. Use the exact
+The assembled review branch is `fix/bot-review`, based on #104 at
+`efee11b26e12` and compared directly with `main`. Use the exact
 reviewed head, including its recorded ancestors. Do not select unrelated
 branch tips. The [function register](acceptance.md) tracks F01–F32. Earlier
 live observations apply only to the versions and scenarios originally tested.
@@ -20,6 +21,7 @@ simulated dependencies, unsolved implementation gaps and later acceptance.
 | #102 | 12f939169720 | Offline rehearsal and contextual reminder actions |
 | #103 | 1c567362072a | FAQ bindings, interface and staff account navigation |
 | [#104](https://github.com/serbo26-lab/s-ui-bot-node/pull/104) | 562c07a075a9 | Application tree, release guards, corrections, inspections and volume cases |
+| Cumulative review | 425f11a59c7c | Refund admission, retention, late payment and real native regression cases |
 
 The last entry identifies the code tested before the final documentation pass.
 Use the tip's CI and analysis results as a separate review gate. Check ancestry

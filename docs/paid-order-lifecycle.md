@@ -63,6 +63,19 @@ does not bypass the independent worker's generation and fencing requirements.
 | Negative GET overtaken by a callback generation | Retain hold and reconcile the newer generation |
 | Late verified money after closure | Preserve closure and receipt; enroll one application obligation |
 | Already verified money followed by cancellation/dispute | Retain money and its unresolved obligation |
+| Verified full refund, no recorded native claim | Close service as refunded before issuance and release this order's hold |
+| Full refund with a recorded claim | Reconcile the original request by readback before resolving service |
+
+Migration 61 records a terminal outcome in `refunded_before_service`. The
+receipt, obligation, original invoice, any closure and the refund evidence
+remain available in history. A matching complete adjustment and absence of
+a committed send intent are required in the same SQLite transaction. Existing
+eligible receipts are backfilled once. The shared admission view and SQL
+guards allow a fresh order and invoice without reopening the old order.
+Workers cannot select or claim the settled service. A claim that wins the
+race still blocks new billing until resolved. Never retry a possibly sent
+command or classify an ambiguous send as an unissued refund. Check exact
+native state, then use the existing correction rules for a proven application.
 
 Order reservation, qualified purchase admission, invoice preparation and the
 final create claim share the financial admission check. Missing hold alone is
@@ -85,8 +98,7 @@ The saved target includes a random client name and the normal TGID and period
 markers. Only a separate native read of the exact matching card records applied
 access. A crash or timeout leaves the claim available for read-only recovery.
 If the card cannot be confirmed, the paid obligation remains open for review.
-Only a proven application releases its order's hold and restores admission to
-later orders. Panel commit, node propagation, notification and referral effects
+After a send claim, only a proven application releases that order's hold. Panel commit, node propagation, notification and referral effects
 remain independent.
 
 A purchase that names a retained trial uses the same durable claim and the

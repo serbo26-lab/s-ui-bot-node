@@ -2,6 +2,9 @@
 
 Status: first issuance and read routing are connected in the candidate.
 The complete F19 lifecycle and live acceptance remain outstanding.
+[Purchase checkout](purchase-checkout.md#which-card-is-purchased) uses the
+same retention boundary as inventory, independent of cleanup. Changing
+retention cannot retarget an already reserved order.
 
 ## Checked candidate and partial stand evidence
 

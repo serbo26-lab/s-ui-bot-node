@@ -38,7 +38,7 @@ verified through the shared native group reader. No panel integration ID,
 capability registry, profile epoch or scoped-subscription endpoint is required.
 The immutable result uses native snapshot v2; historical v1 orders remain v1.
 
-A required bot-owned `PurchaseAdmission` port supplies only a retained trial
+A required bot-owned `PurchaseAdmission` port observes the current trial
 from the new trial lifecycle and checks native application readiness. It is not
 implemented or enabled by the read-only adapter. It must not import old TEST
 cards or old issuance history. A retained new trial carries its owner, local
@@ -49,6 +49,24 @@ direct panel database fallback. A separate
 pricing port supplies the current customer charge/discount; its pre-discount base
 must match the selected period. Missing pricing eligibility is not replaced with
 a guessed zero discount.
+
+## Which card is purchased
+
+Match the issued grant to both native reads, including its expiry. Review
+and confirmation use the retention inventory boundary in UTC seconds.
+A positive expiry plus the configured days times 86,400 is the first second
+outside retention. Zero days ends eligibility exactly at expiry. Recheck
+the setting and time inside reservation. A changed observation or a crossed
+boundary requires a fresh review.
+
+Inside the window the invoice names the existing trial. A later payment
+still converts the exact reviewed card. After the window the invoice names
+no existing client. Its separate-purchase evidence records the old trial
+fingerprint, expiry and policy. Before creating, check that evidence at
+order creation time. The old card may be gone or still present unchanged.
+A reused identity, marker mismatch or extended expiry stops the send.
+Leave the old trial untouched. Existing orders without this optional field
+retain their original canonical snapshot and digest.
 
 ## Review, reservation and replay
 

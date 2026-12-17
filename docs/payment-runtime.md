@@ -37,7 +37,7 @@ batch_size = 8
 wake_limit = 256
 ```
 
-Run the candidate's explicit initialization through migration 60 before
+Run the candidate's explicit initialization through migration 61 before
 activation. See [service startup](service.md) for admission. Credential
 files are loaded once at startup into a shared validated snapshot for the inbox,
 queue and provider client. Restart after controlled rotation; replacing files

@@ -2805,3 +2805,23 @@ subscriptions, startup and native contracts. After consolidating profile
 route selection, the 32-case profile, service and native run passed again.
 The rebuilt installed package passed dependency checks and both upgrade
 scenarios. See final-audit.md for the current code revision and wheel hash.
+
+### Cumulative review after #104
+
+At efee11b26e12 a fully refunded unissued receipt kept a customer blocked.
+Checkout also offered conversion past retention. Reproduced both in focused
+tests. Commit 4b92e558b938 adds bot migration 61, a durable pre-claim refund
+outcome and common admission, readback and history rules. An already claimed
+send stays subject to native reconciliation. The local 213-case slice covered
+automatic and manual paths, partial and disputed payments, callback replay,
+newer holds, restart and competing claim orderings. Populated v60 backfill
+was checked without changing any published migration.
+
+Commit 425f11a59c7c freezes the reviewed purchase path. A separate purchase
+may encounter a matching unchanged expired trial. No cleanup is required.
+The 83-case combined run passed, including 16 opt-in tests against a local
+native API, a late conversion payment, exact time boundaries, policy changes
+and card identity drift. Both installed-package upgrade rehearsals passed.
+These slices overlap. See final-audit.md for package and evidence boundaries.
+Use the cumulative PR versus main for final CI and analysis. Earlier PR
+results describe their individual comparisons only.

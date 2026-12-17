@@ -10,6 +10,11 @@ Use a private Linux host with Python 3.14 and the checked-out, reviewed Git
 revision. Build with the checked-in dependency lock and pinned Hatch backend.
 The wheel contains the package, ordered migrations and Russian SQL seed.
 Retain the revision, lockfile, built wheel and its SHA-256 together.
+Before initialization, stop writers and snapshot the bot database. Migration
+61 backfills confirmed full refunds without a native send claim. Inspect
+payment history and outstanding claims before enabling consumers. To roll
+back restore the matching pre-upgrade data and code together, reconciling
+any intervening provider events before reactivation.
 
 ```sh
 uv sync --frozen --no-dev --no-editable

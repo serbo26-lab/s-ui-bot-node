@@ -56,6 +56,10 @@ native HTTPS API. Both a new purchase and a retained trial use a fake
 merchant transaction and fake Telegram delivery, repeated confirmation
 and two separate worker instances. Assert one provider request, one
 resulting client, retained identity where applicable and a visible card.
+Repeat with a past-retention trial still in S-UI. Assert a separate paid
+identity and compare the old card before and after. For a full pre-send
+refund assert no native write, a terminal outcome and a fresh invoice
+despite repeated confirmation. Use invented provider responses only.
 
 ### Reassignment and retention
 
@@ -184,5 +188,5 @@ The script uses SQLite online backup, checks migration count and business rows,
 then invokes only the installed candidate initializer in a clean subprocess
 twice. It compares nine tables with the snapshot, checks integrity, foreign
 keys and repeatability, and rejects unexpected jobs, referrals or corrections.
-It starts no consumer. Schema 50 and 60 are intentional fixed endpoints.
+It starts no consumer. Schema 50 and 61 are intentional fixed endpoints.
 Do not use the script with an unreviewed worktree, executable or environment.

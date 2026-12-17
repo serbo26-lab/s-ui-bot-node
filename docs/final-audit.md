@@ -5,7 +5,7 @@
 Review the assembled bot before deployment. This candidate is unsuitable for
 an unattended migration or public sale. The [stack](status.md) is cumulative.
 Application code, resources and tests at
-`562c07a075a952a4ba2e5bd9730139bfca2864a8` were exercised with stock
+`425f11a59c7c398b31d4d116853aa4f8685e9146` were exercised with stock
 [backend 1104c5929694](https://github.com/serbo26-lab/s-ui-node/tree/1104c5929694359a0c5997ab8b3b71536a4082e1)
 and its frontend gitlink `c0454f0c783c1ed8a36bb3b0bfae40510800d488`.
 Use the reviewed branch head for documentation and GitHub checks. A later
@@ -22,19 +22,20 @@ and example cards are regression fixtures only.
 
 ## Verification method
 
-- Python 3.14.10 passed Ruff lint and formatting, strict mypy for 651 source
+- Python 3.14.10 passed Ruff lint and formatting, strict mypy for 652 source
   files and the repository data guard. The installed wheel passed dependency
-  validation and imported the shared runtime, 60 ordered migrations and 1,128
+  validation and imported the shared runtime, 61 ordered migrations and 1,133
   copy records without development dependencies. The locally built wheel
-  SHA-256 was `50b38b239f4437dc5e0c85ae6f5e3a7001eee8c5a384e96ddbe9b6edbd9508a3`.
-- All 14 opt-in cases and 11 service tests passed in the 32-case
-  profile and service run in 27.28 seconds. The
+  SHA-256 was `9480d40ba9b272b61dd15554ada3934a71dff3dbc9efa77ab9ce83dc2d3ddc1e`.
+- All 16 opt-in cases and 67 related regressions passed in 36.37 seconds.
+  Two added native cases verify a fresh invoice after a pre-claim refund
+  and a separate paid client alongside the unchanged expired trial. The
   [harness instructions](cloud-acceptance.md) cover build, invented records,
   API readback, repeat actions and volume cases. The node was a synthetic
   assignment with no running agent. Telegram and Platega used fakes, including
   the two release startups and checkout. Real network calls went to the local
   panel, subscription listener and a controlled local source.
-- The installed wheel initialized two populated v50 databases twice. The
+- The installed wheel initialized two populated v50 databases twice at v61. The
   funded and applied cases retained predecessor rows across nine tables,
   passed integrity and foreign key checks and left delivery, referral and
   correction queues empty. The rehearsal is independent of the legacy
