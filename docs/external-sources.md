@@ -1,18 +1,12 @@
 # External source catalog
 
-This agreed function assigns existing external connection keys or one native
-External Subscription URL to selected commercial tariffs and genuine new trials.
-It does not create VPN providers, remote users, nodes or server files. A text/TXT
-source may contain individual keys or a feed URL. Native External Subscription
-delivery stores one URL; the panel fetches it when producing subscriptions.
-
-The functional block is not connected yet. Internal components cover bounded
-input/downloads, shared text/TXT preparation, revisioned catalog persistence,
-last-good checks, existing native conversion and pure link projection.
-Its schema is not registered or applied; no synchronization
-worker, panel write or deployment is included.
-F30 is Code implemented. Root activation and native application remain incomplete;
-this is not a Connected or Verified function.
+Sales connects the revisioned catalog, administrator forms and scheduled
+refresh. Text and TXT input can supply individual keys or a feed address.
+A native subscription retains one approved URL. The catalog assigns desired
+contributions to tariffs or current new trials. The installed bot checks and
+compares these facts without writing client links. A successful check alone
+does not change native delivery. See the preservation limit and resolver
+approvals below.
 
 ## Input boundary
 

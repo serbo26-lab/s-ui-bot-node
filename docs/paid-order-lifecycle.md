@@ -13,10 +13,10 @@ creation result, receipt, closure and independent/human observations. Money wins
 over historical checkout closure. Missing or inconsistent obligation storage is
 an integrity error; it never becomes permission to bill again.
 
-No application executor or fulfilment receipt is implemented by this boundary.
-All current paid obligations remain unresolved until the checked panel-command
-workflow is added. There is no generic clear, delete or mark-applied operation.
-The new bot remains under development and must not collect real payments yet.
+The integrated purchase and existing-access workers consume eligible
+obligations and persist separate application evidence. A review entry remains
+unresolved until the technical outcome is proved. No generic clear, delete
+or mark-applied operation is provided. Live sales remain outside acceptance.
 
 ## Independently verified unpaid closure
 

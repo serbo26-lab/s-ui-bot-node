@@ -41,15 +41,11 @@ The native client read and local commit are separate. A concurrent manual panel
 edit after the final observation is outside the bot's transaction. Keep an offer
 hidden if administrators are concurrently attaching native clients to it.
 
-Existing group changes remain restricted to drafts. The customer preview,
-renewal-window settings, installed native group conformance and combined stand
-acceptance are tracked separately in the remaining catalog and commercial work.
-State-aware screens use new SQL template keys to preserve earlier edited content.
-
-Earlier accepted boundary: hidden-draft storage, metadata and independent period editing are
-merged and accepted on the dedicated Telegram bot. Applied schemas 1–25 are
-immutable. Publication, real group selection and commercial subscription
-operations remain unfinished.
+Draft bindings use the direct reviewed form. Published and hidden offers
+use the separate transfer review, which stores the desired mapping and
+per-client progress together. Customer preview and renewal settings are wired.
+The earlier hidden draft and independent-period scenarios had dedicated
+Telegram acceptance. Recheck the combined service separately.
 
 ## Ownership and identities
 
@@ -125,8 +121,8 @@ including disabled/expired access, and preserves identity, URLs, expiry, enable,
 paid quota/reset and counters. It must not move unrelated clients that happen
 to share the old group. Report partial propagation honestly and resume toward
 the offer's one current group mapping. An older paid invoice must not restore
-the superseded group. This flow remains unimplemented. Use an existing native
-operation where it supplies the required preservation semantics. Any demonstrated
+the superseded group. The transfer worker issues a single-client
+bulk edit only where available preservation semantics suffice. Any demonstrated
 missing API exposure must call existing panel logic; it cannot introduce new
 panel behavior. A reduced-client full save is not a preservation workaround.
 
@@ -136,7 +132,7 @@ price ties. Applying a changed basis to existing unconverted trials preserves
 their expiry, identity, URLs and consumed traffic, and never enables expired
 trials or changes paid clients. It requires its own confirmed panel operation.
 
-## Delivery order
+## Historical implementation order
 
 Implement transactional hidden drafts and independent period values first.
 Then add verified panel-group selection, publication, safe usage guards and

@@ -19,10 +19,8 @@ Transitions edit the current Telegram message. Back restores the actual prior
 FAQ screen and its selected list page. A separate root action returns to the
 FAQ root. The external-origin hook receives the original persisted view and
 the current message ID, so a real subscription/profile feature can restore
-its own current data rather than a second FAQ-owned copy. That integration is
-tested through the hook; the new subscription application is not implemented
-by this PR. Existing explicitly synthetic prototype help remains a separate
-demonstration until the subscription feature adopts the shared navigator.
+its own current data rather than a second FAQ-owned copy. Subscription shortcuts now use this hook. They check current publication,
+open the selected page and restore the same subscription and view context.
 
 Expired, foreign, replaced, hidden or removed targets show the SQL stale-view
 alert and leave a recoverable menu entry. Close invalidates the current view
@@ -47,8 +45,7 @@ other failures propagate. Reply markup is attached only after the body update.
 `ActorLocks` serializes an actor's complete read/edit/close sequence, including
 Telegram I/O, and releases cancelled waiters without retaining idle lock entries.
 Every feature sharing editable messages must use the same lock pool in the
-composition root. The prototype's other synthetic routes have not adopted this
-screen lifecycle and must not be treated as production navigation.
+composition root. Synthetic example cards are confined to tests/support.
 
 The publisher is intentionally a Telegram boundary. Feature repositories and
 commercial rules remain framework-independent. Routes must validate both saved

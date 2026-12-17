@@ -2750,3 +2750,16 @@ cards, queued broadcasts, two reminder stages and worker reconstruction.
 See [candidate audit](final-audit.md) for proof boundaries, native methods
 and the ordered external acceptance run. Review the current head checks on
 GitHub before any approval. This record grants no release or merge authority.
+
+### Review follow-up
+
+Rechecked the full entry-event inventory. Valid published guide openings
+now count as connection events. Withdrawn shortcuts do not count. Simplified
+the shared financial details, migration and inspection handlers. The two
+targeted slices passed 222 and 71 cases respectively. Parallel standalone
+fixtures using one invented identity correctly conflicted under the intake
+guard. The harness now assigns separate synthetic identities per process and
+still tests the same-identity exclusion. All 14 native cases and 11 service
+cases passed together on 4fb277e610b5. The optional Linux observation is
+documented in cloud-acceptance.md. Corrected older module status text and
+retained earlier results in the history. Review the final PR head on GitHub.

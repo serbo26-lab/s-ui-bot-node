@@ -52,10 +52,9 @@ the future entitlement operation must revalidate current panel facts separately.
 
 ## Delivery state
 
-This is the local publication boundary. It is not connected to the administrative
-catalog screens or a live scoped panel installation yet. Existing test-bot sales
-cards remain synthetic. Published-offer metadata/period editing, used-entry
-removal guards, immutable orders and public checkout remain separate work.
+The runtime exposes publication through Sales with current group checks,
+metadata and period editing, usage guards and independent checkout review.
+See [catalog](catalog.md) and [existing access](existing-access.md).
 
 The publication boundary itself adds no schema. Native selection storage now
 uses additive bot migration 35; no panel migration or deployment is involved.

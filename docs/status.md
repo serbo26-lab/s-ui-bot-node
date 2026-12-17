@@ -19,7 +19,7 @@ simulated dependencies, unsolved implementation gaps and later acceptance.
 | #101 | 02dad00e5cfd | Transfers, adjustments, staff actions and monitoring |
 | #102 | 12f939169720 | Offline rehearsal and contextual reminder actions |
 | #103 | 1c567362072a | FAQ bindings, interface and staff account navigation |
-| integration/bot-release | 3d5536807dcc | Application tree, release guards, corrections, inspections and volume cases |
+| integration/bot-release | 4fb277e610b5 | Application tree, release guards, corrections, inspections and volume cases |
 
 The last entry identifies the code tested before the final documentation pass.
 Use the tip's CI and analysis results as a separate review gate. Check ancestry

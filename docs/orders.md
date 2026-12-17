@@ -84,12 +84,11 @@ group facts, trial conversion and any price/discount calculation. Expected local
 revisions must be checked again inside the reservation transaction. The exposed
 transaction-local store permits those checks and reservation to commit together.
 
-The current ledger does not replace those checks with a caller-provided snapshot.
-It is not registered in Telegram handlers, connected to a payment provider or
-used to create a technical client. Existing sales previews remain synthetic.
-No live commercial scenario or completed payment is claimed by this component.
+Telegram checkout and existing-access reviews call the ledger. Separate
+services issue and verify invoices and apply proven obligations to the
+native panel. The ledger alone cannot prove technical delivery.
 
-## Delivery state
+## Historical delivery state
 
 Migration 26 is undeployed. Applied migrations 1–25 remain immutable. The focused
 order, customer, WAL, feature-policy and publication set passed 130 cases. Tests

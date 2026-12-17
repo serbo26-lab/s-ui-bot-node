@@ -5,7 +5,7 @@
 Review the assembled bot before deployment. This candidate is unsuitable for
 an unattended migration or public sale. The [stack](status.md) is cumulative.
 Application code, resources and tests at
-`3d5536807dccdd35592d9e1e280052c51367e886` were exercised with stock
+`4fb277e610b5ac673d0e49c7a8806e1bcaf118cf` were exercised with stock
 [backend 1104c5929694](https://github.com/serbo26-lab/s-ui-node/tree/1104c5929694359a0c5997ab8b3b71536a4082e1)
 and its frontend gitlink `c0454f0c783c1ed8a36bb3b0bfae40510800d488`.
 Use the reviewed branch head for documentation and GitHub checks. A later
@@ -26,8 +26,8 @@ and example cards are regression fixtures only.
   files and the repository data guard. The installed wheel passed dependency
   validation and imported the shared runtime, 60 ordered migrations and 1,128
   copy records without development dependencies. The locally built wheel
-  SHA-256 was `d79d60dd2c83080ae63590002134b48a4646084b2b0e0f4736ffdab4032413f1`.
-- All 14 opt-in cases passed on the isolated panel in 10.18 seconds. The
+  SHA-256 was `c66da13ae33609a76c780e58f08ecc02a9990930722f5439339c5976788a8096`.
+- All 14 opt-in cases and 11 service tests passed together in 11.07 seconds. The
   [harness instructions](cloud-acceptance.md) cover build, invented records,
   API readback, repeat actions and volume cases. The node was a synthetic
   assignment with no running agent. Telegram and Platega used fakes, including

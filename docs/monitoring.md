@@ -49,13 +49,13 @@ tracking began after their lower bound. All retains an explicit incomplete-histo
 boundary. Only instrumented actual application entries may activate sources;
 prototype commercial placeholders must not manufacture a sales funnel.
 
-Initialization activates only start, menu, FAQ, support and trial-entry sources.
-Matched real handlers declare their event through the common inner middleware,
-after private-actor, customer and permission guards. An unavailable observation
-store rejects that entry with SQL-backed feedback before its handler runs; it
-cannot retry an already completed business action. Withdrawn or unauthorized
-entries do not count. Unimplemented profile, referral, connection-guide and
-commercial entries remain untracked rather than counting prototype callbacks.
+Activation records the first reliable observation time for every current
+entry in monitoring/tracking.py. This includes profile, invites, purchase and
+renewal steps, opening a change and the contextual subscription instruction.
+The latter requires a current published page and a real update identifier.
+Hidden or withdrawn shortcuts do not contribute. The record identity includes
+the event and the update, preserving idempotence. Administrator activity is
+excluded from the user report. Recording does not infer a sale or delivery.
 
 The first administrative entry opens the card. Four period buttons and refresh
 replace the same message, retaining the home parent. Stored navigation survives
@@ -109,6 +109,6 @@ original menu in the same message. The service reported zero automatic restarts.
 Focused tests also cover unavailable sources, SQL entities and permissions.
 
 F31 remains Connected. Ordinary-customer action counts, genuine trial completion
-and unavailable-source behavior still need live acceptance. Unimplemented entry,
-commercial application and refund projections are still pending. Bot migrations
-1–48 are now applied and immutable.
+and unavailable-source behavior still need live acceptance. The assembled service also reports commercial execution and verified
+adjustments separately from the original observations. Live merchant evidence
+and actor coverage still require acceptance.

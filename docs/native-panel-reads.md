@@ -1,8 +1,8 @@
 # Native panel reads and subscription markers
 
-Status: implementation candidate, not wired to runtime. No panel code, schema,
-client or deployment change is included. This replaces the storage-backed
-integration direction described in [the reassessment](panel-api-reassessment.md).
+The runtime uses the native adapter. See [the audit](final-audit.md) for
+the pinned API and [the reassessment](panel-api-reassessment.md) for the
+rejected storage proposal. No panel schema or deployment change is included.
 
 ## Transport and native wire
 
@@ -87,11 +87,9 @@ is not a claim that its access is active. The actor is validated before I/O.
 The candidate root configuration, runtime client, catalog selection, publication
 and purchase target representation now use native facts. The old `/bot/v1/`
 configuration and `expected_panel_id` are rejected, not silently remapped.
-Remaining work includes catalog PLAN alias wiring, customer/admin screens,
-native subscription URLs,
-ordinary native write/recovery, fresh trial logic and unchanged-copy rehearsal.
-The old proposed adapter will be removed as its consumers move; it is not an
-alternative supported production integration.
+The assembled branch connects catalog aliases, native URLs, owner-scoped
+cards, account history, trial observations, native claim/readback and
+rehearsal. The closed proposal remains only in isolated test fixtures.
 
 ## Native group observations
 

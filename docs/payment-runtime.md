@@ -2,20 +2,16 @@
 
 ## Explicit activation
 
-Optional `payments` configuration starts the authenticated callback inbox and
-independent reconciliation mechanism. It does not expose checkout, create
-invoices, apply access, release holds or send notifications. These effects
-require their own complete application workflows.
+The dedicated test entry can omit `payments`. In that case credentials,
+listener, checkout and provider reconciliation are absent. The release service
+requires provider credentials and the native panel. With provider settings
+alone the worker uses polling. Adding payments.http enables callback intake.
 
-Omitting `payments` disables the runtime: no provider credentials are read, no
-HTTP listener opens and no reconciliation task starts. Configuring only
-`payments.provider` enables polling without callback HTTP. Adding `payments.http`
-enables intake. Validation reads no credential files and opens no database.
-
-The prototype enters this context only after its dedicated test-bot identity
-and existing Telegram webhook checks succeed. Production and its token are
-excluded. Provider credentials must belong to an authorized test integration.
-No real payment collection is enabled by the prototype.
+Both entry points check the expected Telegram identity and existing webhook
+before activating payment processing. Supplying integrations can create
+real transactions and issue access. Use only separately authorized sandbox
+services for tests. The callback layer records signals, independent provider
+reads establish evidence and separate workers handle grants and notices.
 
 These optional TOML sections belong in the existing protected configuration.
 Paths are illustrative; secret contents never belong in the repository.
