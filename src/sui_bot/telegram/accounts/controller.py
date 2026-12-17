@@ -347,6 +347,15 @@ class Accounts:
             return True
         return False
 
+    async def staff_screen(self, name: str, item: Record) -> Screen:
+        if name == "manual" and self.manual and eligible(item.value):
+            return await self.views.record(item, True, confirm=True)
+        if name == "abandon" and can_request(item.value):
+            return await self.views.record(item, True, abandon=True)
+        if name in ("events", "details"):
+            return await self.views.more(item, 0 if name == "events" else None)
+        raise NavigationUnavailable()
+
     async def inspect(self, action: ResolvedAction, message_id: int) -> None:
         view, name = action.view, action.name
         actor, staff = view.actor_id, view.requires_admin
@@ -362,15 +371,8 @@ class Accounts:
         parent: str | None
         if await self.open_related(action, item, message_id):
             return
-        if name == "manual" and staff and self.manual and eligible(item.value):
-            screen, parent = await self.views.record(item, True, confirm=True), view.token
-        elif staff and name == "abandon" and can_request(item.value):
-            screen, parent = await self.views.record(item, True, abandon=True), view.token
-        elif staff and name in ("events", "details"):
-            screen, parent = (
-                await self.views.more(item, 0 if name == "events" else None),
-                view.token,
-            )
+        if staff and name in {"manual", "abandon", "events", "details"}:
+            screen, parent = await self.staff_screen(name, item), view.token
         elif staff and name == "retry":
             await self.retry(item)
             item = await self.views.history.selected(actor, key, staff=True)

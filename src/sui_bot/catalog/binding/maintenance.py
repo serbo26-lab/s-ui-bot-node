@@ -121,8 +121,12 @@ class Maintenance(PeriodicWorker):
             ):
                 continue
             observed.append((grant.id, card.id, fingerprint(card)))
-        if not observed:
-            return
+        if observed:
+            await self.enqueue_inherited(selected, observed)
+
+    async def enqueue_inherited(
+        self, selected: basis.Basis, observed: list[tuple[str, int, str]]
+    ) -> None:
         async with self.db.transaction() as conn:
             if await basis.select(conn, self.key) != selected:
                 return
@@ -209,7 +213,7 @@ class Maintenance(PeriodicWorker):
             and await store.latest(conn, grant["telegram_id"], self.key) == store.decode(grant)
         )
 
-    async def claim(self, row: aiosqlite.Row, card: NativeClient) -> ExistingEdit | None:
+    async def destination(self, row: aiosqlite.Row) -> tuple[str, basis.Basis | None]:
         name = row["new_group"]
         selected = None
         if row["grant_id"]:
@@ -219,6 +223,10 @@ class Maintenance(PeriodicWorker):
         group = await verified_group(self.panel, self.key, name)
         if not group.ready or (row["group_hash"] and group.fingerprint() != row["group_hash"]):
             raise GroupUnavailable()
+        return name, selected
+
+    async def claim(self, row: aiosqlite.Row, card: NativeClient) -> ExistingEdit | None:
+        name, selected = await self.destination(row)
         async with self.db.transaction() as conn:
             if await protected(conn, card.id):
                 return None
