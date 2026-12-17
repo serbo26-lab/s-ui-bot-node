@@ -17,6 +17,8 @@ class TextTemplate:
     directory_visible: bool = True
     prompt_copy: str | None = None
     allow_empty: bool = True
+    group: str | None = None
+    limit: int = 32768
 
     @property
     def input_prompt(self) -> str:
@@ -27,10 +29,14 @@ class TextTemplate:
 
     def validate(self, value: RichText) -> RichText:
         if not self.allow_empty and not value.text.strip():
-            raise ValueError("A reminder notice requires nonempty text")
-        if utf16_length(value.text) > 32768:
+            raise ValueError("An enabled slot requires nonempty text")
+        if utf16_length(value.text) > self.limit:
             raise ValueError("An editable template exceeds its supported size")
         used = {match[1] for match in VARIABLE.finditer(value.text)}
+        if self.group and (
+            used != self.variables or len(VARIABLE.findall(value.text)) != len(used)
+        ):
+            raise ValueError("Section text must preserve every fact exactly once")
         if not used.issubset(self.variables):
             raise ValueError("The template contains an unsupported variable")
         # A nonempty validation value checks entity boundaries, not runtime facts.
@@ -58,6 +64,166 @@ TEMPLATES = MappingProxyType(
                 for key in REMINDER_TEMPLATES
             ),
             TextTemplate("proxy.body", frozenset({"bot_name"})),
+            TextTemplate(
+                "catalog.public.choose",
+                frozenset([]),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="purchase",
+                limit=450,
+            ),
+            TextTemplate(
+                "catalog.public.empty",
+                frozenset([]),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="purchase",
+                limit=450,
+            ),
+            TextTemplate(
+                "access.choose",
+                frozenset([]),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="purchase",
+                limit=450,
+            ),
+            TextTemplate(
+                "access.body",
+                frozenset(
+                    [
+                        "name",
+                        "offer",
+                        "status",
+                        "expiry",
+                        "remaining",
+                        "traffic",
+                        "lifetime",
+                        "ip_limit",
+                        "active_ips",
+                        "pending",
+                    ]
+                ),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="subscriptions",
+                limit=900,
+            ),
+            TextTemplate(
+                "access.none",
+                frozenset([]),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="subscriptions",
+                limit=450,
+            ),
+            TextTemplate(
+                "account.body",
+                frozenset(["actor", "name", "date", "discount"]),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="account",
+                limit=900,
+            ),
+            TextTemplate(
+                "refs.detail",
+                frozenset(
+                    [
+                        "mode",
+                        "invited",
+                        "qualified",
+                        "discount",
+                        "first",
+                        "step",
+                        "cap",
+                        "link",
+                        "people",
+                    ]
+                ),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="account",
+                limit=900,
+            ),
+            TextTemplate(
+                "support.input.topic",
+                frozenset([]),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="support",
+                limit=450,
+            ),
+            TextTemplate(
+                "support.input.create",
+                frozenset([]),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="support",
+                limit=450,
+            ),
+            TextTemplate(
+                "checkout.status.applied",
+                frozenset([]),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="results",
+                limit=450,
+            ),
+            TextTemplate(
+                "checkout.status.paid",
+                frozenset([]),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="results",
+                limit=450,
+            ),
+            TextTemplate(
+                "checkout.status.closed",
+                frozenset([]),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="results",
+                limit=450,
+            ),
+            TextTemplate(
+                "checkout.status.free",
+                frozenset([]),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="results",
+                limit=450,
+            ),
+            TextTemplate(
+                "checkout.status.refunded",
+                frozenset([]),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="results",
+                limit=450,
+            ),
+            TextTemplate(
+                "checkout.status.manual",
+                frozenset([]),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="results",
+                limit=450,
+            ),
         )
     }
 )

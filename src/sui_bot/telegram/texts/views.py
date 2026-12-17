@@ -10,7 +10,7 @@ from sui_bot.content.models import RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.content.splitting import split
 from sui_bot.content.templates import TEMPLATES
-from sui_bot.navigation.models import ViewState
+from sui_bot.navigation.models import NavigationUnavailable, ViewState
 from sui_bot.telegram import controls
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.screens import Screen, ScreenButton
@@ -32,23 +32,33 @@ class TextViews:
         self.entries = dict(entries or {})
         self.previews = dict(previews or {})
 
-    async def directory(self, *, back: bool) -> Screen:
+    async def directory(self, *, back: bool, group: JsonValue = None) -> Screen:
         actions: dict[str, dict[str, JsonValue]] = {}
         rows: list[tuple[ScreenButton, ...]] = []
+        groups = tuple(dict.fromkeys(t.group for t in TEMPLATES.values() if t.group))
+        if group is not None and group not in groups:
+            raise NavigationUnavailable()
         for index, key in enumerate(TEMPLATES):
-            if not TEMPLATES[key].directory_visible:
+            if TEMPLATES[key].group != group or (
+                not group and not TEMPLATES[key].directory_visible
+            ):
                 continue
             action = "slot_" + str(index)
             actions[action] = {"key": key}
             rows.append((await controls.button(self.copy, "texts.slot." + key, action),))
-        for action, key in self.entries.items():
-            actions[action] = {}
-            rows.append((await controls.button(self.copy, key, action),))
+        if not group:
+            for tag in groups:
+                action = "group_" + tag
+                actions[action] = {"group": tag}
+                rows.append((await controls.button(self.copy, "texts.group." + tag, action),))
+            for action, key in self.entries.items():
+                actions[action] = {}
+                rows.append((await controls.button(self.copy, key, action),))
         await controls.tail(self.copy, rows, back=back)
         return Screen(
             await self.copy.content.get("texts.title"),
             await self.copy.content.get("texts.directory"),
-            ViewState(route=DIRECTORY, actions=actions),
+            ViewState(route=DIRECTORY, params={"group": group} if group else {}, actions=actions),
             tuple(rows),
         )
 
@@ -56,6 +66,8 @@ class TextViews:
         self, value: RichText, page: int, raw: bool, *, slot: str = "welcome"
     ) -> tuple[RichText, int, int, bool, RichText]:
         notice = await self.copy.content.get("texts.mode.template" if raw else "texts.mode.result")
+        if not raw and template(slot).group and template(slot).variables:
+            notice = await self.copy.content.get("texts.section.mode")
         if not raw:
             try:
                 value = await self.render(value, slot)
@@ -72,6 +84,13 @@ class TextViews:
         return parts[selected], selected, len(parts), raw, notice
 
     async def render(self, value: RichText, slot: str) -> RichText:
+        spec = template(slot)
+        if spec.group:
+            spec.validate(value)
+            facts = {
+                k: await self.copy.content.get("texts.section.sample." + k) for k in spec.variables
+            }
+            return await bot_template(self.bot, value, values=facts)
         preview = self.previews.get(slot)
         return await preview(value) if preview is not None else await bot_template(self.bot, value)
 

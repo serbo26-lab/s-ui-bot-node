@@ -85,6 +85,10 @@ class TextController(AdminScreens):
     async def _browse(self, action: ResolvedAction, message_id: int) -> None:
         view = action.view
         parent: str | None
+        if view.state.route == DIRECTORY and action.name.startswith("group_"):
+            frame = await self.views.directory(back=True, group=action.params["group"])
+            await self.show(view.actor_id, frame, parent=view.token, message_id=message_id)
+            return
         if view.state.route == DIRECTORY and action.name.startswith("slot_"):
             key = action.params.get("key")
             if not isinstance(key, str) or key not in TEMPLATES:
@@ -118,7 +122,7 @@ class TextController(AdminScreens):
                 self.views.copy.content, interface=bool(origin.state.params.get("interface"))
             )
         elif origin.state.route == DIRECTORY:
-            frame = await self.views.directory(back=back)
+            frame = await self.views.directory(back=back, group=origin.state.params.get("group"))
         elif origin.state.route == SLOT:
             frame = await self.views.slot(SlotParams.model_validate(origin.state.params), back=back)
         elif self.restore_origin is not None:

@@ -30,7 +30,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F06 | Information section | Verified on the stand | Content, links, visibility and configured feedback |
 | F07 | Customer support | Verified on the stand | Creation, replies, history, attachments and albums |
 | F08 | Support administration | Verified on the stand | Directory/search, reply, notes, lifecycle, notices and shared profile entry |
-| F09 | Informational text editor | Connected | Shared SQL editor works; the full agreed editable-slot set is incomplete |
+| F09 | Informational text editor | Connected | Shared editor and grouped section inventory connected. See sql-text-editing.md. Real client review remains outstanding |
 | F10 | Tariff drafts and independent periods | Verified on the stand | Metadata, price, days, quota and reset parameters; no live sale claim |
 | F11 | Native group selection | Connected | Reviewed transfer, persistent progress and readback exercised on three synthetic clients on a native build. Check the real stand separately. |
 | F12 | Tariff publication and withdrawal | Connected | Confirmed visibility, all-state editing, ordering, checked removal, last-period protection and offer previews connected. Renewal window is configurable. Final acceptance remains outstanding |
