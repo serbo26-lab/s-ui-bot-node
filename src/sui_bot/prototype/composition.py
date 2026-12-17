@@ -34,12 +34,12 @@ from sui_bot.orders.access.reversal import Corrections
 from sui_bot.orders.access.review import AccessReviews
 from sui_bot.profiles.repository import ProfileRepository
 from sui_bot.prototype.broadcasts import compose_broadcasts
-from sui_bot.prototype.catalog import compose_catalog
+from sui_bot.prototype.catalog import CatalogFeature, compose_catalog
 from sui_bot.prototype.copy import Copy
 from sui_bot.prototype.direct_messages import compose_direct_messages
 from sui_bot.prototype.external_sources import compose_sources
 from sui_bot.prototype.handlers import router
-from sui_bot.prototype.information import compose_information
+from sui_bot.prototype.information import InformationFeature, compose_information
 from sui_bot.prototype.menu import compose_menu
 from sui_bot.prototype.monitoring import compose_monitoring
 from sui_bot.prototype.presenter import MENU, Presenter
@@ -132,6 +132,7 @@ from sui_bot.telegram.restrictions.views import FORM as RESTRICTION_FORM
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.serialization import ActorIntake
 from sui_bot.telegram.subscriptions.commerce import OPTIONS, VERIFY, AccessController
+from sui_bot.telegram.subscriptions.controller import SubscriptionController
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionParams
 from sui_bot.telegram.subscriptions.router import router as subscriptions_router
 from sui_bot.telegram.support.feature import SupportFeature
@@ -197,6 +198,51 @@ def register_support(navigation: NavigationController, support_feature: SupportF
             requires_admin=selected == ADMIN_SEARCH,
             preserves_input=True,
         )
+
+
+def register_information(navigation: NavigationController, information: InformationFeature) -> None:
+    for selected in (INFORMATION_PUBLIC, INFORMATION_FEEDBACK):
+        navigation.register(selected, information.browser.act)
+    for selected in (INFORMATION_ADMIN, INFORMATION_CONFIRM):
+        navigation.register(selected, information.admin.act, requires_admin=True)
+    for selected in (INFORMATION_LINKS, INFORMATION_LINK):
+        navigation.register(
+            selected,
+            information.links.act,
+            requires_admin=True,
+            input_actions=frozenset({"add", "label", "url", "visibility", "remove", "up", "down"}),
+        )
+    navigation.register(
+        INFORMATION_LINK_FORM, information.forms.act, requires_admin=True, preserves_input=True
+    )
+
+
+def register_commerce(
+    navigation: NavigationController,
+    database: Database,
+    settings: TelegramSettings,
+    panel: NativePanelClient | None,
+    catalog: CatalogFeature,
+    subscriptions: SubscriptionController,
+) -> None:
+    if panel is not None and catalog.checkout is not None:
+        changes = AccessController(
+            AccessReviews(database, panel, panel.settings.key, settings.allows_customer),
+            subscriptions,
+            catalog.checkout,
+        )
+
+        async def commercial(action: ResolvedAction, data: str, message_id: int) -> str | None:
+            if action.name == "buy":
+                await catalog.storefront.open_directory(action.view.actor_id)
+                return None
+            return await changes.act(action, data, message_id)
+
+        subscriptions.commerce = commercial
+        subscriptions.views.commerce = True
+        catalog.checkout.restore_access = changes.restore
+        navigation.register(OPTIONS, changes.act)
+        navigation.register(VERIFY, changes.act)
 
 
 def compose(
@@ -366,24 +412,7 @@ def compose(
     profiles.views.source = subscriptions.views.subscriptions
     subscriptions.guides = faq.guide
     faq.restore_origin = return_from_guide
-    if panel is not None and catalog.checkout is not None:
-        changes = AccessController(
-            AccessReviews(database, panel, panel.settings.key, settings.allows_customer),
-            subscriptions,
-            catalog.checkout,
-        )
-
-        async def commercial(action: ResolvedAction, data: str, message_id: int) -> str | None:
-            if action.name == "buy":
-                await catalog.storefront.open_directory(action.view.actor_id)
-                return None
-            return await changes.act(action, data, message_id)
-
-        subscriptions.commerce = commercial
-        subscriptions.views.commerce = True
-        catalog.checkout.restore_access = changes.restore
-        navigation.register(OPTIONS, changes.act)
-        navigation.register(VERIFY, changes.act)
+    register_commerce(navigation, database, settings, panel, catalog, subscriptions)
     trials = compose_trials(
         database, panel, publisher, subscriptions, locks, settings.allows_customer
     )
@@ -535,20 +564,7 @@ def compose(
     )
     menu.register(navigation)
     proxies.register(navigation)
-    for selected in (INFORMATION_PUBLIC, INFORMATION_FEEDBACK):
-        navigation.register(selected, information.browser.act)
-    for selected in (INFORMATION_ADMIN, INFORMATION_CONFIRM):
-        navigation.register(selected, information.admin.act, requires_admin=True)
-    for selected in (INFORMATION_LINKS, INFORMATION_LINK):
-        navigation.register(
-            selected,
-            information.links.act,
-            requires_admin=True,
-            input_actions=frozenset({"add", "label", "url", "visibility", "remove", "up", "down"}),
-        )
-    navigation.register(
-        INFORMATION_LINK_FORM, information.forms.act, requires_admin=True, preserves_input=True
-    )
+    register_information(navigation, information)
     navigation.register(
         PROFILE, profiles.act, requires_admin=True, input_actions={"restriction", "direct_message"}
     )

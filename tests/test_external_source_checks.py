@@ -131,7 +131,8 @@ async def test_native_sub_check_validates_body_but_keeps_exact_single_url(catalo
     )
     current = await catalog.get(identifier)
     assert current.value.links == (Link(type=LinkKind.SUB, uri=URL),)
-    assert current.check_ok and (await catalog.read()).revision == 2
+    assert current.check_ok
+    assert (await catalog.read()).revision == 2
 
 
 async def test_native_sub_without_its_api_checker_never_claims_bot_loopback_validation(catalog):

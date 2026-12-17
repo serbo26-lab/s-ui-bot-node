@@ -85,7 +85,6 @@ def rehearse(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> 
         )
     except Exception:
         parser.error("Package rejected. Check inputs against the exchange schema.")
-    return
 
 
 def inspect_panel(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:

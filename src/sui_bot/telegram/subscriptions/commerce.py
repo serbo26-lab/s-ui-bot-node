@@ -215,6 +215,14 @@ class AccessController:
             current, actor, message_id=message_id, parent=view.parent_token
         )
 
+    async def preview_selection(self, action: ResolvedAction, now: datetime) -> Screen:
+        choice = Choice.model_validate(action.params)
+        key, plan = await self.reviews.prepare(action.view, choice, now)
+        screen = await self.review(key, plan)
+        if plan.choice.kind == "renew":
+            await self.record(action, now, Event.RENEW_PREVIEW)
+        return screen
+
     async def handle(self, action: ResolvedAction, data: str, message_id: int) -> None:
         view, name = action.view, action.name
         self.reviews.require(view)
@@ -239,10 +247,7 @@ class AccessController:
                 action, now, Event.RENEW_OPEN if name == "renew" else Event.CHANGE_OPEN
             )
         elif view.state.route == OPTIONS and name.startswith("select_"):
-            key, plan = await self.reviews.prepare(view, Choice.model_validate(action.params), now)
-            screen = await self.review(key, plan)
-            if plan.choice.kind == "renew":
-                await self.record(action, now, Event.RENEW_PREVIEW)
+            screen = await self.preview_selection(action, now)
         elif view.state.route == OPTIONS and name in {"previous", "next"}:
             params = Options.model_validate({**view.state.params, **action.params})
             screen, parent = await self.options(actor, params), view.parent_token

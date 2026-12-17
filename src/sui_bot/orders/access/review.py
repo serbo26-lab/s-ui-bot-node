@@ -1,7 +1,7 @@
 """Price a specific owned native client and reserve only after the same review still holds."""
 
 from collections.abc import Callable
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Protocol
 from uuid import uuid4
 
@@ -97,6 +97,15 @@ def selected_period(target: Offer, choice: Choice) -> Period:
     raise ApplicationUnavailable()
 
 
+def price_remaining_time(
+    source: Offer, target: Offer, choice: Choice, duration: timedelta
+) -> tuple[Period | None, Period, Charge, bool]:
+    calc = prorated_change(source.periods, target.periods, duration)
+    if calc.charge is None or choice.period is not None:
+        raise ApplicationUnavailable()
+    return calc.source_period, calc.target_period, calc.charge, False
+
+
 def price(
     source: Offer, target: Offer, card: NativeClient, choice: Choice, now: int, days: int
 ) -> tuple[Period | None, Period, Charge, bool]:
@@ -110,10 +119,7 @@ def price(
             raise ApplicationUnavailable()
         duration = remaining(card.expiry, now)
         if duration:
-            calc = prorated_change(source.periods, target.periods, duration)
-            if calc.charge is None or choice.period is not None:
-                raise ApplicationUnavailable()
-            return calc.source_period, calc.target_period, calc.charge, False
+            return price_remaining_time(source, target, choice, duration)
     else:
         raise ApplicationUnavailable()
     selected = selected_period(target, choice)
