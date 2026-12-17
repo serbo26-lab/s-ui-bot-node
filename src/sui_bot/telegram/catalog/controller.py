@@ -59,24 +59,8 @@ class CatalogController(AdminScreens):
     async def act(self, action: ResolvedAction, data: str, message_id: int) -> str | None:
         self.require(action.view)
         try:
-            if action.name == "close":
-                await self.publisher.close(
-                    data,
-                    action.view.actor_id,
-                    message_id,
-                    now=datetime.now(UTC),
-                    administrator=True,
-                )
-            elif action.name == "back":
-                origin = await self.publisher.navigation.parent(
-                    data,
-                    action.view.actor_id,
-                    action.view.actor_id,
-                    message_id,
-                    now=datetime.now(UTC),
-                    administrator=True,
-                )
-                await self.restore(origin, message_id)
+            if action.name in {"back", "close"}:
+                await self._leave(action, data, message_id)
             elif action.name in {"new", "title", "description"}:
                 await self.begin_edit(action)
             elif action.name == "periods":
@@ -104,6 +88,16 @@ class CatalogController(AdminScreens):
         except CatalogUnavailable, EditUnavailable, InputUnavailable:
             return await self.views.copy.text("catalog.unavailable")
         return None
+
+    async def _leave(self, action: ResolvedAction, data: str, message_id: int) -> None:
+        actor_id, now = action.view.actor_id, datetime.now(UTC)
+        if action.name == "close":
+            await self.publisher.close(data, actor_id, message_id, now=now, administrator=True)
+            return
+        origin = await self.publisher.navigation.parent(
+            data, actor_id, actor_id, message_id, now=now, administrator=True
+        )
+        await self.restore(origin, message_id)
 
     async def move(
         self, action: ResolvedAction, key: str, revision: int, *, period_key: str | None = None
