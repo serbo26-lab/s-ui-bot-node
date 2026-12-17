@@ -19,7 +19,7 @@ simulated dependencies, unsolved implementation gaps and later acceptance.
 | #101 | 02dad00e5cfd | Transfers, adjustments, staff actions and monitoring |
 | #102 | 12f939169720 | Offline rehearsal and contextual reminder actions |
 | #103 | 1c567362072a | FAQ bindings, interface and staff account navigation |
-| [#104](https://github.com/serbo26-lab/s-ui-bot-node/pull/104) | e75f084f3fad | Application tree, release guards, corrections, inspections and volume cases |
+| [#104](https://github.com/serbo26-lab/s-ui-bot-node/pull/104) | 5f0353b01791 | Application tree, release guards, corrections, inspections and volume cases |
 
 The last entry identifies the code tested before the final documentation pass.
 Use the tip's CI and analysis results as a separate review gate. Check ancestry

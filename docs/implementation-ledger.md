@@ -2778,8 +2778,18 @@ explicit ASCII-only parsing, isolated failure assertions and simpler native
 maintenance checks. A full refund before delivery now suppresses an already
 prepared access message, including after reconstruction of the worker.
 Alerts revalidate the adjustment and its destination. Targeted review slices
-passed 701 and 373 tests. The final tree at e75f084f3fad passed strict typing,
+passed 701 and 373 tests. The checkpoint at e75f084f3fad passed strict typing,
 lint, formatting, the data guard, 14 opt-in native cases and 11 service tests.
 The installed wheel passed its dependency check, resource import and both
 stand/upgrade.py scenarios. See [the audit](final-audit.md) for boundaries.
 The latest GitHub head is the required CI and Sonar reference for review.
+
+### Review of the assembled maintenance and staff paths
+
+Separated inheritance enqueue, destination readiness and staff-only screen
+selection. Review revision 5f0353b01791. The 59-case affected run included
+all native and service tests, group transfers, staff actions, commercial
+flows and corrections. Both cross-version rehearsals passed with the
+rebuilt wheel. The previous six-minute run at e75f084f3fad handled 83
+and 84 requests with clean shutdown. Check the exact current PR head for
+full regression results and analysis.
