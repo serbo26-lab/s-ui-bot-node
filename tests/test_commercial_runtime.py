@@ -103,7 +103,8 @@ async def test_real_admission_observes_absence_and_single_creation(checkout):
         await proposal(checkout)
     panel.failure = None
     reviewed = await proposal(checkout)
-    assert not reviewed.trial and not reviewed.charge.discount_minor
+    assert not reviewed.trial
+    assert not reviewed.charge.discount_minor
     first, second = await asyncio.gather(
         *[checkout.service.confirm(checkout.origin, reviewed) for _ in range(2)]
     )
@@ -190,8 +191,10 @@ async def test_manual_requires_role_and_later_verified_money_does_not_repeat(
     await asyncio.gather(*(service.authorize(200, order, now=now) for _ in range(2)))
     await PaidPurchaseWorker(application).apply_pending()
     saved = await FinancialOrders(db).get(order.id, order.customer_ref)
-    assert saved.application.client_id and saved.manual_actor == 200
-    assert saved.receipt is None and saved.obligation is None
+    assert saved.application.client_id
+    assert saved.manual_actor == 200
+    assert saved.receipt is None
+    assert saved.obligation is None
     async with db.connect() as conn:
         assert (await summary(conn, 200)).qualified == 1
     if not closed:

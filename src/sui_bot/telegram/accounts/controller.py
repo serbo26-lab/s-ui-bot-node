@@ -26,8 +26,7 @@ from sui_bot.orders.closure.models import OrderClosureUnsafe
 from sui_bot.orders.closure.staff import close
 from sui_bot.orders.models import ActiveOrderConflict, OrderUnavailable
 from sui_bot.payments.models import PaymentReferenceConflict
-from sui_bot.payments.obligations.models import PaidObligationConflict
-from sui_bot.payments.reading.history import History, search_query
+from sui_bot.payments.reading.history import History, Record, search_query
 from sui_bot.payments.recovery.models import RecoveryUnavailable
 from sui_bot.payments.recovery.service import PaymentRecovery
 from sui_bot.telegram.accounts.history import (
@@ -261,7 +260,6 @@ class Accounts:
             OrderUnavailable,
             ApplicationUnavailable,
             ActiveOrderConflict,
-            PaidObligationConflict,
             PurchaseUnavailable,
         ):
             raise NavigationUnavailable() from None
@@ -321,6 +319,34 @@ class Accounts:
             parent = view.token if name == "payments" else view.parent_token
         await self.present(view, screen, parent, message_id)
 
+    async def retry(self, item: Record) -> None:
+        if self.panel is None or not retryable(item.value):
+            raise NavigationUnavailable()
+        key = item.value.order.id
+        db = self.views.history.db
+        if item.value.order.snapshot.kind == "purchase":
+            await PaidPurchase(db, self.panel, self.panel.settings.key).run(
+                key, item.value.order.customer_ref
+            )
+        else:
+            await AccessWorker(db, self.panel, self.panel.settings.key).apply(key)
+
+    async def open_related(self, action: ResolvedAction, item: Record, message_id: int) -> bool:
+        view, name = action.view, action.name
+        actor, staff = view.actor_id, view.requires_admin
+        if staff and name == "recover" and item.value.knowledge == "outcome_unknown":
+            await self.recovery.begin(action)
+            return True
+        if staff and name == "profile":
+            await self.profiles.show(
+                actor,
+                ProfileParams(telegram_id=item.owner),
+                parent=view.token,
+                message_id=message_id,
+            )
+            return True
+        return False
+
     async def inspect(self, action: ResolvedAction, message_id: int) -> None:
         view, name = action.view, action.name
         actor, staff = view.actor_id, view.requires_admin
@@ -334,16 +360,7 @@ class Accounts:
         key = Selected.model_validate(view.state.params).order_id
         item = await self.views.history.selected(actor, key, staff=staff)
         parent: str | None
-        if staff and name == "recover" and item.value.knowledge == "outcome_unknown":
-            await self.recovery.begin(action)
-            return
-        if staff and name == "profile":
-            await self.profiles.show(
-                actor,
-                ProfileParams(telegram_id=item.owner),
-                parent=view.token,
-                message_id=message_id,
-            )
+        if await self.open_related(action, item, message_id):
             return
         if name == "manual" and staff and self.manual and eligible(item.value):
             screen, parent = await self.views.record(item, True, confirm=True), view.token
@@ -354,14 +371,8 @@ class Accounts:
                 await self.views.more(item, 0 if name == "events" else None),
                 view.token,
             )
-        elif staff and name == "retry" and self.panel and retryable(item.value):
-            db = self.views.history.db
-            if item.value.order.snapshot.kind == "purchase":
-                await PaidPurchase(db, self.panel, self.panel.settings.key).run(
-                    key, item.value.order.customer_ref
-                )
-            else:
-                await AccessWorker(db, self.panel, self.panel.settings.key).apply(key)
+        elif staff and name == "retry":
+            await self.retry(item)
             item = await self.views.history.selected(actor, key, staff=True)
             screen, parent = await self.views.record(item, True), view.parent_token
         elif name in ("refresh", "check"):
@@ -398,11 +409,7 @@ def register(accounts: Accounts, navigation: NavigationController) -> Router:
             route,
             accounts.act,
             requires_admin=route in STAFF,
-            input_actions={"search"}
-            if route == REGISTRY
-            else {"recover"}
-            if route == STAFF_ENTRY
-            else set(),
+            input_actions={REGISTRY: {"search"}, STAFF_ENTRY: {"recover"}}.get(route, set()),
         )
     navigation.register(
         RECOVER, accounts.recovery.cancel, requires_admin=True, preserves_input=True

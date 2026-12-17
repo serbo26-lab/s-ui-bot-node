@@ -41,7 +41,9 @@ class SourceText:
         return "; ".join(labels) if labels else await self.copy.text("source.assign.none")
 
     async def refresh(self, value: Definition) -> str:
-        key = "sub" if value.delivery == "sub" else "url" if value.kind == Kind.URL else "text"
+        key = "url" if value.kind == Kind.URL else "text"
+        if value.delivery == "sub":
+            key = "sub"
         return await self.copy.text("source.refresh." + key)
 
     async def details(self, value: Definition) -> dict[str, str]:

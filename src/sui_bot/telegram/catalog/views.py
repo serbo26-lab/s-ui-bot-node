@@ -32,11 +32,13 @@ class CatalogViews:
         return value if value is not None else await self.copy.text("catalog.overview.no_group")
 
     async def sales(self, *, back: bool) -> Screen:
-        rows: list[tuple[ScreenButton, ...]] = [(await self.button("catalog.menu", "catalog"),)]
-        rows.append((await self.button("admin.sources", "sources"),))
-        rows.append((await self.button("trial.admin.title", "trial"),))
-        rows.append((await self.button("refs.title", "referrals"),))
-        rows.append((await self.button("window.title", "window"),))
+        rows: list[tuple[ScreenButton, ...]] = [
+            (await self.button("catalog.menu", "catalog"),),
+            (await self.button("admin.sources", "sources"),),
+            (await self.button("trial.admin.title", "trial"),),
+            (await self.button("refs.title", "referrals"),),
+            (await self.button("window.title", "window"),),
+        ]
         await self.tail(rows, back=back)
         return Screen(
             await self.copy.content.get("admin.sales"),

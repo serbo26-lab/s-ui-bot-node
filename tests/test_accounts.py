@@ -60,7 +60,8 @@ async def test_sales_requires_confirmed_current_mode(tmp_path):
         await app.click("save", data=data)
         async with app.database.connect() as conn:
             current = await policy(conn)
-            assert current.mode == Mode.PAUSED and current.revision == 2
+            assert current.mode == Mode.PAUSED
+            assert current.revision == 2
         await app.click("earned")
         await app.click("back")
         await app.click("back")

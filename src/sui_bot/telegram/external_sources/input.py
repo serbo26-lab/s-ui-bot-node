@@ -14,6 +14,8 @@ from sui_bot.interaction.models import InputContext
 from sui_bot.telegram.external_sources.documents import incoming
 from sui_bot.telegram.form_input import InputCopy, ReviewInput, TextFormRuntime
 
+INVALID = "source.invalid"
+
 
 class SourceInput(ReviewInput):
     def __init__(
@@ -25,7 +27,7 @@ class SourceInput(ReviewInput):
     ) -> None:
         super().__init__(
             runtime,
-            InputCopy("source.invalid", "source.use_preview", "source.unavailable"),
+            InputCopy(INVALID, "source.use_preview", "source.unavailable"),
             (EditUnavailable, SourceUnavailable, SourceConflict),
         )
         self.edits, self.show, self.checking = edits, show, checking
@@ -41,14 +43,14 @@ class SourceInput(ReviewInput):
             await self.edits.capture(context, None, update.update_id, now=datetime.now(UTC))
             await self._notice(
                 context.actor_id,
-                "source.invalid_document" if message.document else "source.invalid",
+                "source.invalid_document" if message.document else INVALID,
             )
             return
         if form.phase == "payload" and self._remote(form, value):
             await self.checking(form)
         result = await self.edits.capture(context, value, update.update_id, now=datetime.now(UTC))
         if result.invalid:
-            await self._notice(context.actor_id, "source.invalid")
+            await self._notice(context.actor_id, INVALID)
         elif result.form is not None:
             await self.show(result.form)
 

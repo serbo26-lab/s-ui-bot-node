@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 
+import aiosqlite
 from pydantic import Field, JsonValue
 
 from sui_bot.content.models import RichText
@@ -19,6 +20,8 @@ from sui_bot.telegram.catalog.checkout_views import payment_url, status_key
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.form_params import Params
 from sui_bot.telegram.screens import Screen, ScreenButton
+
+HISTORY_PREFIX = "history."
 
 DIRECTORY = "customer.payments"
 REGISTRY = "admin.payments"
@@ -81,6 +84,23 @@ class PaymentViews:
         self.recovery = recovery
         self.history, self.copy, self.manual = history, copy, manual
 
+    async def filters(
+        self, actions: dict[str, dict[str, JsonValue]], rows: list[tuple[ScreenButton, ...]]
+    ) -> None:
+        for pair in (
+            (Mode.ALL, Mode.AWAITING),
+            (Mode.APPLIED, Mode.CLOSED),
+            (Mode.PROBLEMS, Mode.REFUNDS),
+        ):
+            buttons = []
+            for mode in pair:
+                action = "filter_" + mode
+                actions[action] = {"mode": mode.value, "page": 0}
+                buttons.append(await controls.button(self.copy, "history.filter." + mode, action))
+            rows.append(tuple(buttons))
+        actions["search"] = {}
+        rows.append((await controls.button(self.copy, "history.search.title", "search"),))
+
     async def directory(self, actor: int, staff: bool, position: Position) -> Screen:
         result = await self.history.page(
             actor,
@@ -93,21 +113,7 @@ class PaymentViews:
         rows: list[tuple[ScreenButton, ...]] = []
         actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
         if staff:
-            for pair in (
-                (Mode.ALL, Mode.AWAITING),
-                (Mode.APPLIED, Mode.CLOSED),
-                (Mode.PROBLEMS, Mode.REFUNDS),
-            ):
-                buttons = []
-                for mode in pair:
-                    action = "filter_" + mode
-                    actions[action] = {"mode": mode.value, "page": 0}
-                    buttons.append(
-                        await controls.button(self.copy, "history.filter." + mode, action)
-                    )
-                rows.append(tuple(buttons))
-            actions["search"] = {}
-            rows.append((await controls.button(self.copy, "history.search.title", "search"),))
+            await self.filters(actions, rows)
         for index, record in enumerate(result.records):
             order = record.value.order
             name = f"order_{index}"
@@ -120,7 +126,7 @@ class PaymentViews:
             )
             rows.append((ScreenButton(label.text, name),))
         await controls.pages(
-            self.copy, position.page, result.count, actions, rows, prefix="history."
+            self.copy, position.page, result.count, actions, rows, prefix=HISTORY_PREFIX
         )
         rows.append((await controls.button(self.copy, "catalog.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=True)
@@ -219,7 +225,7 @@ class PaymentViews:
             actor=str(item.owner),
             order=order.id,
             date=await self.copy.format_time(order.created_at, DATE),
-            kind=await self.copy.text("history." + terms.kind),
+            kind=await self.copy.text(HISTORY_PREFIX + terms.kind),
             title=terms.metadata.title,
             days=str(terms.terms.days),
             base=rub(terms.charge.base_minor),
@@ -285,12 +291,53 @@ class PaymentViews:
                 )
         return detail
 
+    async def details(self, conn: aiosqlite.Connection, value: FinancialOrder) -> RichText:
+        order = value.order
+        missing = await self.copy.text(UNKNOWN_COPY)
+        from sui_bot.storage.timestamps import from_timestamp
+
+        async with conn.execute(
+            "SELECT state,finished_at FROM delivery_notices WHERE order_id=?", (order.id,)
+        ) as cur:
+            notice = await cur.fetchone()
+
+        async def date(stamp: datetime | None) -> str:
+            return await self.copy.format_time(stamp, DATE) if stamp else missing
+
+        terms = order.snapshot.terms
+        delivery = missing
+        if notice:
+            delivered = from_timestamp(notice[1]) if notice[1] else None
+            delivery = notice[0] + " " + await date(delivered)
+        return await self.copy.fill(
+            "history.info_body",
+            order=order.id,
+            days=str(terms.days),
+            quota=str(terms.quota_bytes)
+            if terms.quota_bytes
+            else await self.copy.text("history.no_limit"),
+            reset=str(terms.reset_days)
+            if terms.auto_reset
+            else await self.copy.text("history.off"),
+            phase=str(value.creation.phase if value.creation else value.knowledge),
+            created=await date(order.created_at),
+            paid=await date(value.receipt.verified_at if value.receipt else None),
+            applied=await date(value.application.observed_at if value.application else None),
+            notice=delivery,
+            closed=await date(value.closure.closed_at if value.closure else None),
+            checked=await date(
+                value.last_reconciliation.observed_at if value.last_reconciliation else None
+            ),
+            link=await self.copy.text(
+                "history.link_yes" if payment_url(value, datetime.now(UTC)) else "history.link_no"
+            ),
+        )
+
     async def more(self, item: Record, page: int | None) -> Screen:
         value = item.value
         order = value.order
         actions: dict[str, dict[str, JsonValue]] = {}
         rows: list[tuple[ScreenButton, ...]] = []
-        missing = await self.copy.text(UNKNOWN_COPY)
         async with self.history.db.connect() as conn:
             await conn.execute("BEGIN")
             if page is not None:
@@ -310,55 +357,14 @@ class PaymentViews:
                     total=str(count),
                     items="\n".join(lines),
                 )
-                await controls.pages(self.copy, page, count, actions, rows, prefix="history.")
+                await controls.pages(self.copy, page, count, actions, rows, prefix=HISTORY_PREFIX)
                 state = ViewState(
                     route=TIMELINE,
                     params=Events(order_id=order.id, page=page).model_dump(),
                     actions=actions,
                 )
             else:
-                from sui_bot.storage.timestamps import from_timestamp
-
-                async with conn.execute(
-                    "SELECT state,finished_at FROM delivery_notices WHERE order_id=?", (order.id,)
-                ) as cur:
-                    notice = await cur.fetchone()
-
-                async def date(stamp: datetime | None) -> str:
-                    return await self.copy.format_time(stamp, DATE) if stamp else missing
-
-                terms = order.snapshot.terms
-                text = await self.copy.fill(
-                    "history.info_body",
-                    order=order.id,
-                    days=str(terms.days),
-                    quota=str(terms.quota_bytes)
-                    if terms.quota_bytes
-                    else await self.copy.text("history.no_limit"),
-                    reset=str(terms.reset_days)
-                    if terms.auto_reset
-                    else await self.copy.text("history.off"),
-                    phase=str(value.creation.phase if value.creation else value.knowledge),
-                    created=await date(order.created_at),
-                    paid=await date(value.receipt.verified_at if value.receipt else None),
-                    applied=await date(
-                        value.application.observed_at if value.application else None
-                    ),
-                    notice=notice[0]
-                    + " "
-                    + await date(from_timestamp(notice[1]) if notice[1] else None)
-                    if notice
-                    else missing,
-                    closed=await date(value.closure.closed_at if value.closure else None),
-                    checked=await date(
-                        value.last_reconciliation.observed_at if value.last_reconciliation else None
-                    ),
-                    link=await self.copy.text(
-                        "history.link_yes"
-                        if payment_url(value, datetime.now(UTC))
-                        else "history.link_no"
-                    ),
-                )
+                text = await self.details(conn, value)
                 state = ViewState(
                     route=DETAIL, params=Selected(order_id=order.id).model_dump(), actions={}
                 )

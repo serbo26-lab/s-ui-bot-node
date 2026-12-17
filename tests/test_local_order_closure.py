@@ -338,4 +338,6 @@ async def test_staff_unsent_decision_records_real_actor(orders):
         await staff.close(orders.database, lambda _: False, 222, item.id, orders.customer, NOW)
     await staff.close(orders.database, lambda x: x == 222, 222, item.id, orders.customer, NOW)
     value = await FinancialOrders(orders.database).get(item.id, orders.customer)
-    assert value.closure.actor_id == 222 and not value.held and not value.receipt
+    assert value.closure.actor_id == 222
+    assert not value.held
+    assert not value.receipt

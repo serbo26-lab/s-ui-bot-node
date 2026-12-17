@@ -146,7 +146,8 @@ async def test_real_native_contract(local_panel):
     ) as panel:
         assert len(await panel.clients()) == 5
         group = await panel.group_facts("Example")
-        assert group.node_ids == (1,) and group.ready
+        assert group.node_ids == (1,)
+        assert group.ready
         assert (await panel.client(1)).total_down == 4
         policy = await panel.client_ip(1)
         assert policy is not None
@@ -172,7 +173,8 @@ async def test_real_native_contract(local_panel):
         assert response.status_code == 200
         assert LINK in response.text or LINK.encode() in base64.b64decode(response.content)
         clash = await http.get(links.clash)
-        assert clash.status_code == 200 and "proxies:" in clash.text
+        assert clash.status_code == 200
+        assert "proxies:" in clash.text
         assert (
             await http.get(SubscriptionURLs.from_native(base, "paused").happ)
         ).status_code == 400
@@ -281,7 +283,8 @@ async def test_real_renew_manual_paid_card_preserves_link_and_counters(tmp_path,
         for _ in range(2):
             await AccessWorker(db, panel, settings.key).scan()
         after = await panel.client(1)
-        assert before.name == after.name and after.expiry == before.expiry + 30 * 86400
+        assert before.name == after.name
+        assert after.expiry == before.expiry + 30 * 86400
         assert (after.up, after.down, after.total_up, after.total_down) == (1, 2, 3, 4)
         async with httpx.AsyncClient(verify=trust, trust_env=False) as http:
             response = await http.get(SubscriptionURLs.from_native(base, after.name).happ)
@@ -322,7 +325,8 @@ async def test_real_native_group_move(tmp_path, local_panel):
         service = Transfers(db, panel, settings.key)
         before = [await panel.client(i) for i in range(1, 6)]
         plan, *_ = await service.inventory("example", 2, "Destination")
-        assert plan.affected == 3 and plan.unsafe == 0
+        assert plan.affected == 3
+        assert plan.unsafe == 0
         await service.approve(await frame(db, plan), plan, NOW)
         for _ in range(2):
             await Maintenance(db, panel, settings.key).scan()
@@ -384,7 +388,8 @@ async def test_migration_and_native_identity_unchanged(tmp_path, local_panel, mo
         with pytest.raises(SubscriptionUnavailable):
             await access.get(102, 1)
         client = (await access.get(101, 1)).client
-        assert client.name == "example" and client.id == 1
+        assert client.name == "example"
+        assert client.id == 1
         assert await panel.clients() == initial
         links = SubscriptionURLs.from_native(await panel.subscription_base(), client.name)
         assert links == SubscriptionURLs.from_native(base, "example")

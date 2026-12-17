@@ -31,6 +31,10 @@ from sui_bot.telegram.form_params import InputFormParams
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.trials.models import TrialUnavailable
 
+REFRESH = "texts.refresh"
+
+PREFIX = "source."
+
 
 class SourceViews:
     def __init__(self, catalog: SourceCatalog, copy: SqlCopy, audience: AudienceReads) -> None:
@@ -57,9 +61,9 @@ class SourceViews:
                 status=await self.copy.text("source.status." + str(int(source.value.enabled))),
             )
             rows.append((ScreenButton(label.text, action),))
-        await controls.pages(self.copy, page, pages, actions, rows, prefix="source.")
+        await controls.pages(self.copy, page, pages, actions, rows, prefix=PREFIX)
         rows.append((await controls.button(self.copy, "source.add", "add"),))
-        rows.append((await controls.button(self.copy, "texts.refresh", "refresh"),))
+        rows.append((await controls.button(self.copy, REFRESH, "refresh"),))
         await controls.tail(self.copy, rows, back=back)
         return Screen(
             await self.copy.content.get("admin.sources"),
@@ -82,9 +86,9 @@ class SourceViews:
         rows: list[tuple[ScreenButton, ...]] = []
         for action in ("assignment", "enabled", "name", "input", "remove"):
             actions[action] = {}
-            rows.append((await controls.button(self.copy, "source." + action, action),))
+            rows.append((await controls.button(self.copy, PREFIX + action, action),))
         rows.append((await controls.button(self.copy, "source.check", "check"),))
-        rows.append((await controls.button(self.copy, "texts.refresh", "refresh"),))
+        rows.append((await controls.button(self.copy, REFRESH, "refresh"),))
         await controls.tail(self.copy, rows, back=back)
         return Screen(
             await self.copy.content.get("source.detail.title"),
@@ -171,7 +175,7 @@ class SourceViews:
                 title=title[:30],
             )
             rows.append((ScreenButton(label.text, action),))
-        await controls.pages(self.copy, page, pages, actions, rows, prefix="source.")
+        await controls.pages(self.copy, page, pages, actions, rows, prefix=PREFIX)
         actions["review"] = {"page": page}
         rows.append((await controls.button(self.copy, "source.review", "review"),))
 
@@ -212,7 +216,7 @@ class SourceViews:
 
     async def waiting(self, form: Form, key: str) -> Screen:
         rows: list[tuple[ScreenButton, ...]] = [
-            (await controls.button(self.copy, "texts.refresh", "refresh"),)
+            (await controls.button(self.copy, REFRESH, "refresh"),)
         ]
         await controls.tail(self.copy, rows, back=True, back_key="texts.cancel")
         return Screen(

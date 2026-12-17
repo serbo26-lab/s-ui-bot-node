@@ -110,6 +110,29 @@ class SubscriptionViews:
             ),
         )
 
+    async def commercial_buttons(
+        self,
+        card: SubscriptionCard,
+        actions: dict[str, dict[str, JsonValue]],
+        rows: list[tuple[ScreenButton, ...]],
+    ) -> None:
+        flags = await FeatureRepository(self.copy.content.database).get()
+        async with self.copy.content.database.connect() as conn:
+            _, days = await window(conn)
+        if card.is_trial:
+            if flags.enabled(Feature.CATALOG):
+                actions["buy"] = {}
+                rows.append((await controls.button(self.copy, "menu.catalog", "buy"),))
+        else:
+            if flags.enabled(Feature.RENEW) and renewable(
+                card.access.client.expiry, int(card.observed_at.timestamp()), days
+            ):
+                actions["renew"] = {}
+                rows.append((await controls.button(self.copy, "access.renew", "renew"),))
+            if flags.enabled(Feature.CHANGE):
+                actions["change"] = {}
+                rows.append((await controls.button(self.copy, "access.change", "change"),))
+
     async def card(self, card: SubscriptionCard, params: SubscriptionParams) -> Screen:
         parts = split(await self.body(card, params), 3000) or (RichText(""),)
         page = min(params.text_page, len(parts) - 1)
@@ -131,22 +154,7 @@ class SubscriptionViews:
         await controls.text_pages(self.copy, page, len(parts), actions, rows, prefix="catalog")
         await links.controls(self.copy, card.urls, params, actions, rows)
         if self.commerce:
-            flags = await FeatureRepository(self.copy.content.database).get()
-            async with self.copy.content.database.connect() as conn:
-                _, days = await window(conn)
-            if card.is_trial:
-                if flags.enabled(Feature.CATALOG):
-                    actions["buy"] = {}
-                    rows.append((await controls.button(self.copy, "menu.catalog", "buy"),))
-            else:
-                if flags.enabled(Feature.RENEW) and renewable(
-                    card.access.client.expiry, int(card.observed_at.timestamp()), days
-                ):
-                    actions["renew"] = {}
-                    rows.append((await controls.button(self.copy, "access.renew", "renew"),))
-                if flags.enabled(Feature.CHANGE):
-                    actions["change"] = {}
-                    rows.append((await controls.button(self.copy, "access.change", "change"),))
+            await self.commercial_buttons(card, actions, rows)
         await self.guides(params, actions, rows)
         rows.append((await controls.button(self.copy, "access.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=False)

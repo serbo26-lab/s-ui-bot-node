@@ -8,9 +8,11 @@ from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.quantities import GIB, decimal_ratio
 from sui_bot.telegram.copy import SqlCopy
 
+UNKNOWN = "access.unknown"
+
 
 async def ip_fields(copy: SqlCopy, observation: ClientIP | None) -> tuple[str, str]:
-    unknown = await copy.text("access.unknown")
+    unknown = await copy.text(UNKNOWN)
     if observation is None:
         return unknown, unknown
     if not observation.enabled:
@@ -40,7 +42,7 @@ async def expiry_fields(copy: SqlCopy, client: NativeClient, observed: datetime)
     try:
         expiry = datetime.fromtimestamp(client.expiry, UTC)
     except ValueError, OverflowError, OSError:
-        unknown = await copy.text("access.unknown")
+        unknown = await copy.text(UNKNOWN)
         return unknown, unknown
     days = max(0, (client.expiry - int(observed.timestamp()) + 86399) // 86400)
     return (
@@ -73,7 +75,7 @@ def lifetime(client: NativeClient) -> str:
 async def reset_policy(copy: SqlCopy, client: NativeClient) -> RichText:
     if client.volume == 0 or not client.auto_reset:
         return await copy.content.get("access.reset.none")
-    unknown = await copy.text("access.unknown")
+    unknown = await copy.text(UNKNOWN)
     next_reset = unknown
     if client.next_reset > 0:
         try:

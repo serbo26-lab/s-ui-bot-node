@@ -120,7 +120,8 @@ async def test_declared_long_action_is_acknowledged_once_before_handler(applicat
     async def handle(*args):
         application.bot.assert_awaited_once()
         answer = application.bot.await_args.args[0]
-        assert isinstance(answer, AnswerCallbackQuery) and not answer.show_alert
+        assert isinstance(answer, AnswerCallbackQuery)
+        assert not answer.show_alert
         if failure:
             raise InputUnavailable()
         return None

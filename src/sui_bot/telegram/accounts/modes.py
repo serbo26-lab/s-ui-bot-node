@@ -17,6 +17,8 @@ from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.form_params import Params
 from sui_bot.telegram.screens import Screen, ScreenButton
 
+MODE_PREFIX = "refs.mode."
+
 MODES = "admin.referrals"
 
 
@@ -41,7 +43,7 @@ class ReferralModes:
             for mode in Mode:
                 if mode != current.mode:
                     actions[mode] = {"revision": current.revision, "mode": mode.value}
-                    rows.append((await controls.button(self.copy, "refs.mode." + mode, mode),))
+                    rows.append((await controls.button(self.copy, MODE_PREFIX + mode, mode),))
             body = await self.copy.fill("refs.settings", **await conditions(self.copy, current))
         else:
             if current.revision != choice.revision:
@@ -49,8 +51,8 @@ class ReferralModes:
             actions["save"] = choice.model_dump(mode="json")
             body = await self.copy.fill(
                 "refs.confirm",
-                current=await self.copy.text("refs.mode." + current.mode),
-                target=await self.copy.text("refs.mode." + choice.mode),
+                current=await self.copy.text(MODE_PREFIX + current.mode),
+                target=await self.copy.text(MODE_PREFIX + choice.mode),
             )
             rows.append((await controls.button(self.copy, "refs.save", "save"),))
         await controls.tail(self.copy, rows, back=True)

@@ -134,6 +134,7 @@ from sui_bot.telegram.serialization import ActorIntake
 from sui_bot.telegram.subscriptions.commerce import OPTIONS, VERIFY, AccessController
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionParams
 from sui_bot.telegram.subscriptions.router import router as subscriptions_router
+from sui_bot.telegram.support.feature import SupportFeature
 from sui_bot.telegram.support.forms.albums import router as album_router
 from sui_bot.telegram.support.forms.views import ADMIN_FORM, FORM
 from sui_bot.telegram.support.lifecycle import ADMIN_CONFIRM
@@ -163,6 +164,39 @@ from sui_bot.telegram_proxies.form_store import cancel_context as cancel_proxy
 from sui_bot.trials.settings_store import FEATURE as TRIAL_SETTINGS_INPUT
 from sui_bot.trials.settings_store import cancel_context as cancel_trial_settings
 from sui_bot.users.repository import CustomerRepository
+
+
+def register_support(navigation: NavigationController, support_feature: SupportFeature) -> None:
+    support = support_feature.browser
+    for route in (DIRECTORY, HISTORY, ADMIN_DIRECTORY, ADMIN_HISTORY):
+        navigation.register(
+            route,
+            support_feature.act,
+            requires_admin=route in {ADMIN_DIRECTORY, ADMIN_HISTORY},
+            input_actions=frozenset({"create", "reply", "note", "search"}),
+        )
+    for form_route in (FORM, ADMIN_FORM):
+        navigation.register(
+            form_route,
+            support.forms.cancel,
+            requires_admin=form_route == ADMIN_FORM,
+            preserves_input=True,
+        )
+    for selected in (SUPPORT_CONFIRM, ADMIN_CONFIRM):
+        navigation.register(
+            selected, support_feature.lifecycle.act, requires_admin=selected == ADMIN_CONFIRM
+        )
+    for selected in (NOTICE, ADMIN_NOTICE):
+        navigation.register(
+            selected, support_feature.notices.act, requires_admin=selected == ADMIN_NOTICE
+        )
+    for selected in (SEARCH, ADMIN_SEARCH):
+        navigation.register(
+            selected,
+            support_feature.search.cancel,
+            requires_admin=selected == ADMIN_SEARCH,
+            preserves_input=True,
+        )
 
 
 def compose(
@@ -570,35 +604,7 @@ def compose(
     navigation.register(
         PERIOD_FORM, catalog.periods.forms.act, requires_admin=True, preserves_input=True
     )
-    for route in (DIRECTORY, HISTORY, ADMIN_DIRECTORY, ADMIN_HISTORY):
-        navigation.register(
-            route,
-            support_feature.act,
-            requires_admin=route in {ADMIN_DIRECTORY, ADMIN_HISTORY},
-            input_actions=frozenset({"create", "reply", "note", "search"}),
-        )
-    for form_route in (FORM, ADMIN_FORM):
-        navigation.register(
-            form_route,
-            support.forms.cancel,
-            requires_admin=form_route == ADMIN_FORM,
-            preserves_input=True,
-        )
-    for selected in (SUPPORT_CONFIRM, ADMIN_CONFIRM):
-        navigation.register(
-            selected, support_feature.lifecycle.act, requires_admin=selected == ADMIN_CONFIRM
-        )
-    for selected in (NOTICE, ADMIN_NOTICE):
-        navigation.register(
-            selected, support_feature.notices.act, requires_admin=selected == ADMIN_NOTICE
-        )
-    for selected in (SEARCH, ADMIN_SEARCH):
-        navigation.register(
-            selected,
-            support_feature.search.cancel,
-            requires_admin=selected == ADMIN_SEARCH,
-            preserves_input=True,
-        )
+    register_support(navigation, support_feature)
     navigation.register(
         MANAGE,
         admin.act,

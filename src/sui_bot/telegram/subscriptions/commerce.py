@@ -32,6 +32,8 @@ from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.telegram.subscriptions.controller import SubscriptionController
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionParams
 
+HISTORY_PREFIX = "history."
+
 OPTIONS = "customer.access.options"
 VERIFY = "customer.access.verify"
 
@@ -105,11 +107,11 @@ class AccessController:
             actions[name] = choice.model_dump(mode="json")
             rows.append((ScreenButton(label, name),))
         await controls.pages(
-            self.copy, params.page, (len(options) + 5) // 6, actions, rows, prefix="history."
+            self.copy, params.page, (len(options) + 5) // 6, actions, rows, prefix=HISTORY_PREFIX
         )
         await controls.tail(self.copy, rows, back=True)
         return Screen(
-            await self.copy.content.get("history." + params.kind),
+            await self.copy.content.get(HISTORY_PREFIX + params.kind),
             await self.copy.content.get(
                 "access.choose" if rows and options else "access.no_periods"
             ),
@@ -129,7 +131,9 @@ class AccessController:
         notice = await self.copy.content.get(
             "access.reset_warning" if plan.reset else "access.preserve_warning"
         )
-        mode = "renew" if value.kind == OrderKind.RENEW else "full" if plan.full else "remaining"
+        mode = "full" if plan.full else "remaining"
+        if value.kind == OrderKind.RENEW:
+            mode = "renew"
         rows: list[tuple[ScreenButton, ...]] = [
             (
                 await controls.button(
@@ -141,7 +145,7 @@ class AccessController:
         ]
         await controls.tail(self.copy, rows, back=True)
         return Screen(
-            await self.copy.content.get("history." + value.kind),
+            await self.copy.content.get(HISTORY_PREFIX + value.kind),
             await self.copy.fill(
                 "access.invoice",
                 source=plan.source_title,
@@ -199,6 +203,18 @@ class AccessController:
                 kind, action.view.actor_id, action.source_update_id, now=now
             )
 
+    async def confirm(self, action: ResolvedAction, message_id: int, now: datetime) -> None:
+        view = action.view
+        actor = view.actor_id
+        key = ReviewParams.model_validate(view.state.params).request_key
+        order = await self.reviews.confirm(view, key, now)
+        if order.snapshot.kind == "renew":
+            await self.record(action, now, Event.RENEW_PAYMENT)
+        current = await self.checkout.issue(order.id, actor)
+        await self.checkout.show_order(
+            current, actor, message_id=message_id, parent=view.parent_token
+        )
+
     async def handle(self, action: ResolvedAction, data: str, message_id: int) -> None:
         view, name = action.view, action.name
         self.reviews.require(view)
@@ -231,14 +247,7 @@ class AccessController:
             params = Options.model_validate({**view.state.params, **action.params})
             screen, parent = await self.options(actor, params), view.parent_token
         elif view.state.route == VERIFY and name == "confirm":
-            key = ReviewParams.model_validate(view.state.params).request_key
-            order = await self.reviews.confirm(view, key, now)
-            if order.snapshot.kind == "renew":
-                await self.record(action, now, Event.RENEW_PAYMENT)
-            current = await self.checkout.issue(order.id, actor)
-            await self.checkout.show_order(
-                current, actor, message_id=message_id, parent=view.parent_token
-            )
+            await self.confirm(action, message_id, now)
             return
         else:
             raise NavigationUnavailable()

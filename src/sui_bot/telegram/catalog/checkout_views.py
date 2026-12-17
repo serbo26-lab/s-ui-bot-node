@@ -60,10 +60,11 @@ def status_key(value: FinancialOrder, url: str | None) -> str:
     if value.adjustment and value.adjustment.state == "full":
         return "refunded"
     if value.application is not None:
-        if value.application.phase == ApplicationPhase.APPLIED:
-            return "applied"
-        if value.application.phase == ApplicationPhase.NEEDS_REVIEW:
-            return "review"
+        phase = {ApplicationPhase.APPLIED: "applied", ApplicationPhase.NEEDS_REVIEW: "review"}.get(
+            value.application.phase
+        )
+        if phase is not None:
+            return phase
     if value.knowledge == PaymentKnowledge.NO_CHARGE:
         return "free"
     if value.manual_at is not None and value.receipt is None:

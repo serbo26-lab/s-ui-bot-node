@@ -72,6 +72,12 @@ class CatalogController(AdminScreens):
         offer_action = (
             self.offer_actions.get(action.name) if action.view.state.route == OFFER else None
         )
+        sales_action = {
+            "referrals": self.open_referrals,
+            "window": self.open_window,
+            "trial": self.open_trial,
+            "sources": self.open_sources,
+        }.get(action.name)
         try:
             if action.name in {"back", "close"}:
                 await self._leave(action, data, message_id)
@@ -87,20 +93,8 @@ class CatalogController(AdminScreens):
                 await self.restore(action.view, message_id)
             elif offer_action is not None:
                 return await offer_action(action, message_id)
-            elif (
-                action.view.state.route == SALES
-                and action.name == "referrals"
-                and self.open_referrals
-            ):
-                await self.open_referrals(action, message_id)
-            elif action.view.state.route == SALES and action.name == "window" and self.open_window:
-                await self.open_window(action, message_id)
-            elif action.view.state.route == SALES and action.name == "trial" and self.open_trial:
-                await self.open_trial(action, message_id)
-            elif (
-                action.view.state.route == SALES and action.name == "sources" and self.open_sources
-            ):
-                await self.open_sources(action, message_id)
+            elif action.view.state.route == SALES and sales_action is not None:
+                await sales_action(action, message_id)
             else:
                 await self._browse(action, message_id)
         except CatalogConflict:
