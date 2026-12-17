@@ -5,7 +5,7 @@
 Review the assembled bot before deployment. This candidate is unsuitable for
 an unattended migration or public sale. The [stack](status.md) is cumulative.
 Application code, resources and tests at
-`4fb277e610b5ac673d0e49c7a8806e1bcaf118cf` were exercised with stock
+`e75f084f3fadae2118a6875d685dc7b9f23788bf` were exercised with stock
 [backend 1104c5929694](https://github.com/serbo26-lab/s-ui-node/tree/1104c5929694359a0c5997ab8b3b71536a4082e1)
 and its frontend gitlink `c0454f0c783c1ed8a36bb3b0bfae40510800d488`.
 Use the reviewed branch head for documentation and GitHub checks. A later
@@ -26,13 +26,21 @@ and example cards are regression fixtures only.
   files and the repository data guard. The installed wheel passed dependency
   validation and imported the shared runtime, 60 ordered migrations and 1,128
   copy records without development dependencies. The locally built wheel
-  SHA-256 was `c66da13ae33609a76c780e58f08ecc02a9990930722f5439339c5976788a8096`.
-- All 14 opt-in cases and 11 service tests passed together in 11.07 seconds. The
+  SHA-256 was `835d9aafe1c68b3910aaa041b1c75e998bc8318125916e67322f7418d62c7d09`.
+- All 14 opt-in cases and 11 service tests passed together in 11.51 seconds. The
   [harness instructions](cloud-acceptance.md) cover build, invented records,
   API readback, repeat actions and volume cases. The node was a synthetic
   assignment with no running agent. Telegram and Platega used fakes, including
   the two release startups and checkout. Real network calls went to the local
   panel, subscription listener and a controlled local source.
+- The installed wheel initialized two populated v50 databases twice. The
+  funded and applied cases retained predecessor rows across nine tables,
+  passed integrity and foreign key checks and left delivery, referral and
+  correction queues empty. The rehearsal is independent of the legacy
+  import. Its fixtures come from the new bot on #97.
+- Targeted suites of 701 and 373 tests passed during review. The second
+  includes withholding a prepared access message after full refund, before
+  delivery, and refusing a mismatched recipient. These suites overlap.
 - GitHub CI runs the complete Python suite with branch coverage on the PR
   head. Check the Python quality and SonarCloud results for that exact head.
   A status for an ancestor is insufficient. Do not total overlapping local

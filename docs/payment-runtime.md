@@ -37,8 +37,8 @@ batch_size = 8
 wake_limit = 256
 ```
 
-Apply migrations 1–32 through explicit initialization before activation. This
-runtime adds no migration and leaves existing definitions unchanged. Credential
+Run the candidate's explicit initialization through migration 60 before
+activation. See [service startup](service.md) for admission. Credential
 files are loaded once at startup into a shared validated snapshot for the inbox,
 queue and provider client. Restart after controlled rotation; replacing files
 cannot mix accounts or secrets in one process. Missing or invalid files fail
@@ -103,7 +103,7 @@ and test-server facilities. See the upstream
 [advanced server documentation](https://docs.aiohttp.org/en/stable/web_advanced.html)
 and [testing reference](https://docs.aiohttp.org/en/stable/testing.html).
 
-## Verification and limits
+## Historical checks for the original adapter
 
 The 155-case local adapter, lifecycle, configuration, client and database set
 passed at 98% combined runtime/database statement and branch coverage. Native
@@ -118,7 +118,7 @@ PR #70 final head `1443494` passed 2,160 Linux CI cases at 95% coverage, both
 required checks and an OK Sonar gate with zero unresolved findings before merge
 at `cbc0dea`.
 
-## Dedicated test-host acceptance
+## Historical dedicated test-host acceptance at schema 32
 
 The reviewed application revision `1443494` was installed after a new protected
 online schema-25 snapshot. The direct upgrade to schema 32 preserved all 48

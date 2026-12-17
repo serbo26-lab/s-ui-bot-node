@@ -64,11 +64,15 @@ successful access application or a completed order. The repository has no hold
 release path. Terminal closure, late payment, entitlement application and user
 notification require explicit durable business transitions.
 
-The read model adds no migration and no runtime exposure. Tests use native SQL
+The owner and staff payment screens, reconciliation and admission use this
+model. Roles and customer scoping are checked outside a bare record lookup.
+
+## Historical repository checks
+
+Tests use native SQL
 with invented fixtures and compose actual invoice/recovery/verification services,
 including an independent writer between the initial and subsequent reads.
-Financial UI, callback inbox, application and full commercial acceptance remain
-separate work.
+Those tests preceded the integrated financial UI and callback worker.
 
 All 122 composed read/order/recovery/evidence tests passed locally. The read
 component had 100% statement/branch coverage. Cases include all five knowledge

@@ -124,12 +124,12 @@ started the paid period at zero. The test removed the disposable client and
 verified its absence. This exercise did not verify node propagation or a
 payment-provider transaction.
 
-The accepted dedicated test service remains revision `1443494`, schema 32, with
-payment configuration absent. Neither migration 33 nor 34 is deployed. Production
+At that checkpoint the dedicated test service ran revision `1443494`, schema 32, with
+payment configuration absent. Neither migration 33 nor 34 was deployed then. Production
 and the panel installation are untouched. The bounded HTTP/worker lifecycle is
 described in [payment-runtime.md](payment-runtime.md).
 
-## Verification
+## Historical verification of obligations
 
 The composed native SQL set passed 270 cases across the new lifecycle, proof and
 admission guards, schema-33 upgrade, existing financial reads, recovery, claim
@@ -157,14 +157,22 @@ a damaged obligation table cannot silently release an unpaid right. A manual
 decision records the administrator and timestamp, cannot synthesize money,
 and suppresses further invoice creation. A later receipt attaches to the
 same order. Never manually fulfill an order while invoice creation has an
-unknown outcome. Only positive native purchase snapshots are eligible here.
+unknown outcome. Eligibility requires a positive native purchase or an
+explicitly reviewed positive renewal or change, with no receipt, adjustment,
+previous manual authorization or application. Free changes follow their own
+confirmed path.
 
 A proven application enqueues a delivery notice in the same commit and records
 the observed end for a matching converted trial unless an earlier ending was
 already established. A bounded worker freezes the SQL text and private card
 action via the shared Telegram delivery ledger. A failed or ambiguous send
 cannot repeat the entitlement or reopen payment. Use the job outcome for
-delivery investigation. Never reset a native or Telegram send claim.
+delivery investigation. The worker checks the owner, active notice and
+absence of a confirmed full reversal on selection and again before send.
+A full refund suppresses pending delivery even across restarts. A previously
+sent message cannot be recalled by this mechanism. Staff adjustment alerts
+also require a current administrator and the matching adjustment reference.
+Never reset a native or Telegram send claim.
 
 ### Adjustment evidence and reporting
 

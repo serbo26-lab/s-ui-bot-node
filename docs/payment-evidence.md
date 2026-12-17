@@ -47,11 +47,13 @@ receipt cannot silently become new expected money.
 
 ## Scope and evidence
 
-Migration 27 appends these tables without modifying migrations 1–26. It remains
-undeployed, as does migration 26. Applied migrations 1–25 are immutable.
+Migration 27 appends these tables without modifying migrations 1–26.
+Initialize through the current [service schema](service.md).
 There is no hold-release path, entitlement command, refund executor, provider
 create method or Telegram entry in this component. It does not claim invoice or
 technical-application lifecycle completion.
+
+## Historical evidence checks
 
 The initial combined native SQL/order/provider set passed 181 local cases.
 Additional order-column and receipt-corruption cases bring the final focused

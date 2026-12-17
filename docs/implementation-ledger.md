@@ -2763,3 +2763,23 @@ still tests the same-identity exclusion. All 14 native cases and 11 service
 cases passed together on 4fb277e610b5. The optional Linux observation is
 documented in cloud-acceptance.md. Corrected older module status text and
 retained earlier results in the history. Review the final PR head on GitHub.
+
+### Delivery and release verification
+
+A six-minute observation exposed a synthetic sequence error. The second
+startup used an older Telegram update number after the request loop. The
+receiver rejected the obsolete update. The corrected harness uses strictly
+increasing update numbers across both lifetimes. Its first successful run
+completed 84 and 83 requests, with clean task shutdown and SQLite checks.
+This is a local process observation with a real panel and simulated Telegram.
+
+Earlier Sonar annotations on the stacked work led to smaller handlers,
+explicit ASCII-only parsing, isolated failure assertions and simpler native
+maintenance checks. A full refund before delivery now suppresses an already
+prepared access message, including after reconstruction of the worker.
+Alerts revalidate the adjustment and its destination. Targeted review slices
+passed 701 and 373 tests. The final tree at e75f084f3fad passed strict typing,
+lint, formatting, the data guard, 14 opt-in native cases and 11 service tests.
+The installed wheel passed its dependency check, resource import and both
+stand/upgrade.py scenarios. See [the audit](final-audit.md) for boundaries.
+The latest GitHub head is the required CI and Sonar reference for review.
