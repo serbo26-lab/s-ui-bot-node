@@ -37,13 +37,7 @@ async def pages(
     actions: dict[str, dict[str, JsonValue]],
     rows: list[tuple[ScreenButton, ...]],
 ) -> None:
-    buttons = []
-    for action, target in (("previous", page - 1), ("next", page + 1)):
-        if 0 <= target < count:
-            actions[action] = {"page": target}
-            buttons.append(await controls.button(copy, PREFIX + action, action))
-    if buttons:
-        rows.append(tuple(buttons))
+    await controls.pages(copy, page, count, actions, rows, prefix=PREFIX)
 
 
 class ProxyViews:

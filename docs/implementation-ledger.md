@@ -2417,3 +2417,15 @@ one bot transaction. A replacement keeps its stable identity, switch and audienc
 Fourteen preparation cases and fourteen directly affected non-native check cases
 passed; source mypy/Ruff passed. These are internal assembly components, not
 another runtime deployment.
+
+The confirmed source editor now reuses the shared input coordinator and form
+receipts. Delivery/name/payload and assignment phases survive reconstruction;
+duplicate save, stale input, cancellation, ownership and permission checks retain
+the previous catalog. Sixteen focused form cases passed. SQL-backed list/detail,
+assignment pages and preview cards retain exact native keys outside the UI.
+Thirteen impact/card cases passed, including unavailable-read confirmation guards,
+native entity preservation and the shared proxy pagination contract. Three initial
+test-fixture mismatches were corrected and only those failed cases rerun.
+The source schema and UI are not registered or activated yet; controller wiring,
+bounded Telegram document transport, scheduled checks and native application are
+still incomplete. No whole-function completion or live acceptance is claimed.

@@ -16,6 +16,17 @@ MAX_ASSIGNED_LINKS = 2000
 MAX_ASSIGNED_BYTES = 1024 * 1024
 
 
+def source_name(value: str) -> str:
+    if (
+        not isinstance(value, str)
+        or not 1 <= len(value) <= 60
+        or not value.strip()
+        or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in value)
+    ):
+        raise ValueError("A source needs a nonempty single-line name within 60 characters")
+    return value
+
+
 class SourceUnavailable(RuntimeError):
     def __init__(self) -> None:
         super().__init__("The external source or catalog is unavailable")
@@ -88,9 +99,7 @@ class SourceInput(Value):
     @field_validator("name")
     @classmethod
     def validate_name(cls, value: str) -> str:
-        if not value.strip() or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in value):
-            raise ValueError("A source needs a nonempty single-line name")
-        return value
+        return source_name(value)
 
     @field_validator("source_url")
     @classmethod

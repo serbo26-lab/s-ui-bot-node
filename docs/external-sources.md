@@ -108,8 +108,20 @@ check and source content in one bot transaction after validation, preserving the
 source ID, enabled state and assignments on replacement. Stale confirmation fails
 without changing the previous catalog.
 
-Source input forms, impact preview, confirmed assignments, periodic scheduling
-and native application still require functional assembly.
+The confirmed editor now shares input ownership, ordering, cancellation and saved
+receipts. Delivery selection, name/input replacement, switches, removal and
+tariff/trial checkboxes remain drafts until confirmation. Download preparation
+runs outside SQL; a newer form fences a delayed response. Source list/detail and
+form cards use SQL copy with opaque bounded callbacks and assignment pagination.
+The impact estimate uses enabled, unexpired managed commercial access and exact
+genuine new-trial identities; Double VPN counters alone do not remove paid access.
+Unavailable native observations hide confirmation instead of claiming zero.
+The count is candidate subscriptions under the old/new assignment, not people or
+proof of native application. Capacity is checked before displaying confirmation.
+
+Telegram controller/runtime integration, bounded TXT document download, periodic
+scheduling and native application still require functional assembly. No new UI
+has been activated on the stand; migration registration remains deferred.
 
 ## Existing native API and preservation limit
 

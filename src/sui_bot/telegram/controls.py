@@ -28,6 +28,24 @@ async def text_pages(
         rows.append(tuple(buttons))
 
 
+async def pages(
+    copy: SqlCopy,
+    page: int,
+    count: int,
+    actions: dict[str, dict[str, JsonValue]],
+    rows: list[tuple[ScreenButton, ...]],
+    *,
+    prefix: str,
+) -> None:
+    buttons = []
+    for action, target in (("previous", page - 1), ("next", page + 1)):
+        if 0 <= target < count:
+            actions[action] = {"page": target}
+            buttons.append(await button(copy, prefix + action, action))
+    if buttons:
+        rows.append(tuple(buttons))
+
+
 async def tail(
     copy: SqlCopy,
     rows: list[tuple[ScreenButton, ...]],
