@@ -920,6 +920,8 @@
   "catalog.overview.title": {"text": "Тарифы"},
   "catalog.overview.directory": {"text": "Всего тарифов: {count}\nСтраница: {page}\n\nЗдесь показаны черновики, опубликованные и скрытые тарифы. Выберите тариф или создайте новый."},
   "catalog.overview.no_group": {"text": "Группа не выбрана"},
+  "catalog.order.move_up": {"text": "↑ Выше в списке"},
+  "catalog.order.move_down": {"text": "↓ Ниже в списке"},
   "catalog.overview.row": {"text": "{title} · {status} · {group} · периодов: {available}/{periods}"},
   "catalog.overview.offer": {"text": "Статус: {status}\nГруппа панели: {group}\nПериодов: {periods} · доступно: {available}\n\nОписание · {page}/{pages}\n{description}"},
   "catalog.overview.periods": {"text": "Тариф: {title}\nСтатус: {status}\nПериодов: {count}\nСтраница: {page}\n\nУ каждого периода свои срок, цена и трафик. Выберите период для просмотра условий."},

@@ -3,6 +3,7 @@
 from pydantic import JsonValue
 
 from sui_bot.catalog.models import SaleState
+from sui_bot.catalog.ordering import Direction, Neighbors
 from sui_bot.catalog.queries import CatalogQueries
 from sui_bot.content.models import RichText
 from sui_bot.content.splitting import split
@@ -97,6 +98,7 @@ class CatalogViews:
         visibility = "hide" if offer.state == SaleState.PUBLISHED else "publish"
         actions[visibility] = {}
         rows.append((await self.button("catalog.visibility." + visibility, visibility),))
+        await self.order_buttons(offer.neighbors, actions, rows)
         await self.text_pages(page, len(parts), actions, rows)
         rows.append((await self.button("catalog.refresh", "refresh"),))
         await self.tail(rows, back=back)
@@ -121,6 +123,20 @@ class CatalogViews:
             ),
             tuple(rows),
         )
+
+    async def order_buttons(
+        self,
+        adjacent: Neighbors,
+        actions: dict[str, dict[str, JsonValue]],
+        rows: list[tuple[ScreenButton, ...]],
+    ) -> None:
+        buttons = []
+        for direction, key in ((Direction.UP, adjacent.previous), (Direction.DOWN, adjacent.next)):
+            if key is not None:
+                actions[direction.value] = {"neighbor": key}
+                buttons.append(await self.button("catalog.order." + direction, direction.value))
+        if buttons:
+            rows.append(tuple(buttons))
 
     async def text_pages(
         self,

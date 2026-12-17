@@ -23,8 +23,13 @@ same write transaction as the revision, period and form receipt, so a failed
 save leaves all three intact. Disabled periods retain their keys and historical
 terms. The directory shows the saved group and the enabled/total period count.
 
-Existing group changes remain restricted to drafts. Ordering controls, unused
-record removal, installed native group conformance, full CI/Sonar and combined
+Use the arrows on a tariff or period card to move it one place. The card supplies
+the adjacent record. Saving checks that neighbor and the current offer revision
+in the same transaction. Old lists with equal positions are normalized when
+moving through a tie. Record keys, sale state and purchased terms are preserved.
+
+Existing group changes remain restricted to drafts. Unused-record removal,
+installed native group conformance, full CI/Sonar and combined
 stand acceptance are still pending. State-aware screens use new SQL template
 keys so earlier edited content is retained by seeding.
 

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from sui_bot.catalog import draft_store, entries
 from sui_bot.catalog import rows as catalog_rows
 from sui_bot.catalog.models import OfferMetadata, SaleState
+from sui_bot.catalog.ordering import Neighbors, neighbors
 from sui_bot.storage.database import Database
 
 
@@ -47,6 +48,7 @@ class OfferHeader:
     state: SaleState = SaleState.DRAFT
     available_periods: int = 0
     group_name: str | None = None
+    neighbors: Neighbors = Neighbors()
 
 
 def page_limit(limit: int) -> None:
@@ -131,6 +133,7 @@ class CatalogQueries:
                 (identifier, identifier),
             ) as cursor:
                 counted = await cursor.fetchone()
+            adjacent = await neighbors(connection, identifier, row["position"])
         if counted is None:
             raise RuntimeError("Catalog period count is unavailable")
         return OfferHeader(
@@ -141,4 +144,5 @@ class CatalogQueries:
             SaleState(row["state"]),
             available_periods=counted[1],
             group_name=counted[2],
+            neighbors=adjacent,
         )

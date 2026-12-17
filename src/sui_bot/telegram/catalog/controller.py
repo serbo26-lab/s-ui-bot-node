@@ -5,11 +5,19 @@ from datetime import UTC, datetime
 
 from sui_bot.catalog.editing.models import EditField, EditForm, EditUnavailable
 from sui_bot.catalog.models import CatalogConflict, CatalogUnavailable
+from sui_bot.catalog.ordering import CatalogOrdering, Direction
 from sui_bot.interaction.models import InputUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.telegram.admin.home import HOME, home_screen
 from sui_bot.telegram.admin.screens import AdminScreens
-from sui_bot.telegram.catalog.params import DIRECTORY, OFFER, SALES, DirectoryParams, OfferParams
+from sui_bot.telegram.catalog.params import (
+    DIRECTORY,
+    OFFER,
+    SALES,
+    DirectoryParams,
+    MoveParams,
+    OfferParams,
+)
 from sui_bot.telegram.catalog.views import CatalogViews
 from sui_bot.telegram.form_navigation import administrative_origin
 from sui_bot.telegram.screens import ScreenPublisher
@@ -30,6 +38,7 @@ class CatalogController(AdminScreens):
     ) -> None:
         super().__init__(publisher, administrator)
         self.views, self.begin_edit = views, begin_edit
+        self.ordering = CatalogOrdering(views.queries.database)
         self.open_periods = open_periods
         self.open_groups = open_groups
         self.open_trial = open_trial
@@ -72,6 +81,10 @@ class CatalogController(AdminScreens):
                 await self.open_periods(action, message_id)
             elif action.name == "groups":
                 await self.open_groups(action, message_id)
+            elif action.view.state.route == OFFER and action.name in Direction:
+                params = OfferParams.model_validate(action.view.state.params)
+                await self.move(action, params.key, params.revision)
+                await self.restore(action.view, message_id)
             elif (
                 action.view.state.route == OFFER
                 and action.name in {"publish", "hide"}
@@ -87,6 +100,20 @@ class CatalogController(AdminScreens):
         except CatalogUnavailable, EditUnavailable, InputUnavailable:
             return await self.views.copy.text("catalog.unavailable")
         return None
+
+    async def move(
+        self, action: ResolvedAction, key: str, revision: int, *, period_key: str | None = None
+    ) -> None:
+        self.require(action.view)
+        await self.ordering.move(
+            action.view,
+            key,
+            revision,
+            Direction(action.name),
+            MoveParams.model_validate(action.params).neighbor,
+            now=datetime.now(UTC),
+            period_key=period_key,
+        )
 
     async def _browse(self, action: ResolvedAction, message_id: int) -> None:
         view, name = action.view, action.name

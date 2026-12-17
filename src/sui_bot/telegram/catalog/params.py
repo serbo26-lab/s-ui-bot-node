@@ -41,6 +41,10 @@ class VisibilityParams(Params):
     proposal: VisibilityProposal
 
 
+class MoveParams(Params):
+    neighbor: CatalogKey
+
+
 class FormParams(InputFormParams):
     text_page: int = Field(default=0, strict=True, ge=0)
 

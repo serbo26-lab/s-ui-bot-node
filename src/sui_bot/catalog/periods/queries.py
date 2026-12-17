@@ -7,6 +7,7 @@ import aiosqlite
 from sui_bot.catalog import draft_store
 from sui_bot.catalog import rows as catalog_rows
 from sui_bot.catalog.models import CatalogUnavailable, Period, SaleState
+from sui_bot.catalog.ordering import Neighbors, neighbors
 from sui_bot.catalog.queries import CatalogPosition, page_limit
 from sui_bot.storage.database import Database
 
@@ -29,6 +30,7 @@ class PeriodDetails:
     offer_revision: int
     period: Period
     state: SaleState = SaleState.DRAFT
+    neighbors: Neighbors = Neighbors()
 
 
 async def _label(
@@ -120,12 +122,14 @@ class PeriodQueries:
                 "SELECT * FROM catalog_periods WHERE offer_key=? AND key=?", (identifier, selected)
             ) as cursor:
                 row = await cursor.fetchone()
-        if row is None:
-            raise CatalogUnavailable()
+            if row is None:
+                raise CatalogUnavailable()
+            adjacent = await neighbors(connection, selected, row["position"], offer_key=identifier)
         return PeriodDetails(
             identifier,
             offer["title"],
             offer["revision"],
             catalog_rows.period(row),
             SaleState(offer["state"]),
+            adjacent,
         )
