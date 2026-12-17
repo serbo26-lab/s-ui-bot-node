@@ -65,6 +65,7 @@ from sui_bot.support.repository import SupportRepository
 from sui_bot.telegram.admin.home import HOME, AdminHome
 from sui_bot.telegram.admin.home import router as admin_router
 from sui_bot.telegram.broadcasts.params import FORM as BROADCAST_FORM
+from sui_bot.telegram.catalog.checkout import CheckoutServices
 from sui_bot.telegram.catalog.groups.params import GROUP_FORM, GROUPS
 from sui_bot.telegram.catalog.params import DIRECTORY as CATALOG_DIRECTORY
 from sui_bot.telegram.catalog.params import FORM as CATALOG_FORM
@@ -155,6 +156,7 @@ def compose(
     *,
     panel: NativePanelClient | None = None,
     public_contacts: PublicContacts | None = None,
+    checkout: CheckoutServices | None = None,
 ) -> Dispatcher:
     copy = Copy(ContentRepository(database))
     dispatcher = Dispatcher()
@@ -263,7 +265,14 @@ def compose(
         await trial_settings.from_sales(action, message_id)
 
     catalog = compose_catalog(
-        database, publisher, settings, locks, inputs, panel, open_trial=open_trial_settings
+        database,
+        publisher,
+        settings,
+        locks,
+        inputs,
+        panel,
+        open_trial=open_trial_settings,
+        checkout=checkout,
     )
     subscriptions = compose_subscriptions(
         database, copy.repository, publisher, locks, settings.is_allowed_test_actor, panel
@@ -505,6 +514,7 @@ def compose(
     dispatcher.include_router(information_router(information.browser))
     dispatcher.include_router(proxies_router(proxies.browser))
     dispatcher.include_router(storefront_router(catalog.storefront))
+    catalog.register_checkout(dispatcher, navigation)
     dispatcher.include_router(subscriptions_router(subscriptions))
     dispatcher.include_router(trials_router(trials))
     dispatcher.include_router(support_router(support))

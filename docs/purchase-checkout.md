@@ -1,5 +1,22 @@
 # Qualified purchase reservation
 
+## Customer checkout controller
+
+The storefront exposes enabled period actions when composed with checkout
+services. Selecting a period retains the complete reviewed proposal in the
+bot database under the original offer card. The review carries a scoped key,
+and confirmation revalidates the current owner, price, group and retained
+trial before reservation. Confirmation can use the current review in the same
+message while retaining the original offer context. The order card shows and
+refreshes the saved order and its provider link when payable. The `/payment`
+entry can resume an open order after losing the original message.
+
+The controller uses the existing invoice intent and single-send issuer. A
+provider timeout retains the order for reconciliation. The status rendered
+after a verified receipt reflects pending access application at this delivery
+boundary. Production composition of the controller with the live provider,
+native trial admission and referral pricing is still pending.
+
 `PurchaseCheckout` connects a reviewed catalog choice to the immutable order
 ledger. It performs scoped panel reads and local SQL writes only. It creates no
 provider transaction or technical client and is not exposed through Telegram yet.

@@ -14,6 +14,7 @@ from sui_bot.features.models import FeatureUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, ViewState
 from sui_bot.telegram import controls
 from sui_bot.telegram.actors import private_actor
+from sui_bot.telegram.catalog.checkout import CheckoutController
 from sui_bot.telegram.catalog.params import Cursor, DirectoryParams
 from sui_bot.telegram.catalog.preview import SALE_CARD, PreviewParams, PreviewViews
 from sui_bot.telegram.copy import SqlCopy
@@ -33,9 +34,11 @@ class PublicCatalog:
         publisher: ScreenPublisher,
         allowed: Callable[[int], bool],
         locks: ActorLocks,
+        checkout: CheckoutController | None = None,
     ) -> None:
         self.queries, self.views, self.publisher = queries, views, publisher
         self.allowed, self.locks = allowed, locks
+        self.checkout = checkout
 
     async def directory(self, params: DirectoryParams, *, back: bool) -> Screen:
         copy = self.views.copy
@@ -90,6 +93,12 @@ class PublicCatalog:
         actor, now = view.actor_id, datetime.now(UTC)
         if not self.allowed(actor):
             raise NavigationUnavailable()
+        if (
+            self.checkout is not None
+            and view.state.route == SALE_CARD
+            and name.startswith("purchase_")
+        ):
+            return await self.checkout.begin(action, message_id)
         if name == "close":
             await self.publisher.close(data, actor, message_id, now=now, administrator=False)
             return None
@@ -117,9 +126,7 @@ class PublicCatalog:
         view, name = action.view, action.name
         values = {**view.state.params, **action.params}
         if view.state.route == PUBLIC and name.startswith("offer_"):
-            return await self.views.build(
-                PreviewParams.model_validate(action.params), sale_only=True
-            ), view.token
+            return await self.offer(action.params), view.token
         if view.state.route == PUBLIC and name in {"next", "refresh"}:
             parent = view.token if name == "next" else view.parent_token
             screen = await self.directory(
@@ -127,10 +134,15 @@ class PublicCatalog:
             )
             return screen, parent
         if view.state.route == SALE_CARD and view.parent_token is not None:
-            return await self.views.build(
-                PreviewParams.model_validate(values), sale_only=True
-            ), view.parent_token
+            return await self.offer(values), view.parent_token
         raise NavigationUnavailable()
+
+    async def offer(self, values: dict[str, JsonValue]) -> Screen:
+        return await self.views.build(
+            PreviewParams.model_validate(values),
+            sale_only=True,
+            purchasing=self.checkout is not None,
+        )
 
 
 class CatalogLabel(BaseFilter):
