@@ -180,8 +180,18 @@ async def test_real_native_contract(local_panel):
         ).status_code == 400
 
 
-@pytest.mark.parametrize("trial", [False, True])
-async def test_real_panel_and_composed_private_purchase(tmp_path, local_panel, trial):
+async def confirm_purchase_twice(app):
+    await app.text("/catalog")
+    await app.click("offer_0")
+    await app.click("purchase_0")
+    replay = app.button_data("confirm")
+    await app.click("confirm")
+    await app.click("confirm", data=replay)
+
+
+@pytest.mark.parametrize("scenario", ["none", "retained", "expired", "refund"])
+async def test_real_panel_and_composed_private_purchase(tmp_path, local_panel, scenario):
+    from datetime import UTC, datetime, timedelta
     from types import SimpleNamespace
     from uuid import UUID
 
@@ -194,6 +204,8 @@ async def test_real_panel_and_composed_private_purchase(tmp_path, local_panel, t
     from tests.test_customer_checkout import Creator
     from tests.test_native_paid_application import fund
     from tests.test_payment_evidence import MERCHANT
+    from tests.test_review_boundaries import FreshInvoice
+    from tests.test_service_corrections import refund
     from tests.trial_fixtures import offer
 
     settings, trust, _ = local_panel
@@ -212,29 +224,41 @@ async def test_real_panel_and_composed_private_purchase(tmp_path, local_panel, t
         app.dispatcher = compose(app.bot, db, app.settings, panel=panel, checkout=services)
         try:
             await app.text("/start")
-            if trial:
+            if scenario in {"retained", "expired"}:
+                start = datetime.now(UTC) - timedelta(days=21 if scenario == "expired" else 0)
                 issued = await TrialIssuance(
-                    db, panel, settings.key, app.settings.is_allowed_test_actor
+                    db, panel, settings.key, app.settings.is_allowed_test_actor, clock=lambda: start
                 ).issue(1)
-            await app.text("/catalog")
-            await app.click("offer_0")
-            await app.click("purchase_0")
-            replay = app.button_data("confirm")
-            await app.click("confirm")
-            await app.click("confirm", data=replay)
+                original = await panel.client(issued.client_id)
+            await confirm_purchase_twice(app)
             assert len(fake.calls) == 1
             order = (await services.payments.active(1)).order
             await fund(
                 SimpleNamespace(database=db, clock=SimpleNamespace(now=max(NOW, order.created_at))),
                 order,
             )
+            if scenario == "refund":
+                await refund(db, order, max(NOW, order.created_at))
             for _ in range(2):
                 await PaidPurchaseWorker(PaidPurchase(db, panel, settings.key)).apply_pending()
             saved = await services.payments.read(1, order.id)
+            if scenario == "refund":
+                assert saved.refunded_before_service
+                assert saved.application is None
+                second = FreshInvoice()
+                fake.create = second.create
+                await confirm_purchase_twice(app)
+                assert len(second.calls) == 1
+                assert (await services.payments.active(1)).order.id != order.id
+                assert len(await panel.clients()) == 5
+                return
             assert saved.application.client_id is not None
-            if trial:
+            if scenario == "retained":
                 assert saved.application.client_id == issued.client_id
-            assert len(await panel.clients()) == 6
+            if scenario == "expired":
+                assert saved.application.client_id != issued.client_id
+                assert await panel.client(issued.client_id) == original
+            assert len(await panel.clients()) == (7 if scenario == "expired" else 6)
             await app.text("/subscriptions")
             assert "Synthetic example" in app.card_text(focused=True)
         finally:

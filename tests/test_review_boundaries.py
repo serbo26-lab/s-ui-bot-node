@@ -45,9 +45,9 @@ class FreshInvoice(Creator):
         return invoice.model_copy(update={"transaction_id": uuid4()})
 
 
-async def issue(checkout, order):
+async def issue(checkout, order, creator=None):
     db = checkout.database
-    creator = FreshInvoice()
+    creator = creator or FreshInvoice()
 
     def clock():
         return checkout.clock.now

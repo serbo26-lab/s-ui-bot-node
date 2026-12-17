@@ -8,6 +8,7 @@ from sui_bot.orders.access.review import require_idle
 from sui_bot.orders.application.models import ApplicationUnavailable
 from sui_bot.orders.application.service import PurchasePanel
 from sui_bot.orders.checkout.models import PurchaseProposal, PurchaseUnavailable, RetainedTrial
+from sui_bot.orders.targets import TrialWindow
 from sui_bot.referrals.service import summary
 from sui_bot.storage.database import Database
 from sui_bot.subscriptions.markers import paid_markers
@@ -36,7 +37,7 @@ class NativeAdmission:
         if panel_key != self.panel_key or not callable(operation):
             raise PurchaseUnavailable()
 
-    async def retained_trial(self, customer_ref: str, panel_key: str) -> RetainedTrial | None:
+    async def observe_trial(self, customer_ref: str, panel_key: str) -> RetainedTrial | None:
         if panel_key != self.panel_key:
             raise PurchaseUnavailable()
         async with self.database.connect() as connection:
@@ -49,6 +50,7 @@ class NativeAdmission:
                 raise PurchaseUnavailable()
             actor = int(row[0])
             grant = await issued(connection, actor, panel_key)
+            policy = await store.settings(connection)
         clients = await observe_clients(self.panel)
         if grant is None:
             return None
@@ -61,11 +63,12 @@ class NativeAdmission:
         if listed.id != grant.client_id or listed.name != grant.target.name:
             raise PurchaseUnavailable()
         card = await self.panel.client(listed.id)
-        if (listed.id, listed.created_at, listed.name, listed.desc) != (
+        if (listed.id, listed.created_at, listed.name, listed.desc, listed.expiry) != (
             card.id,
             card.created_at,
             card.name,
             card.desc,
+            card.expiry,
         ):
             raise PurchaseUnavailable()
         if not owned(card, grant):
@@ -79,7 +82,11 @@ class NativeAdmission:
             panel_key=panel_key,
             client_id=card.id,
             client_name=card.name,
-            client_fingerprint=trial_fingerprint(card),
+            window=TrialWindow(
+                client_fingerprint=trial_fingerprint(card),
+                expiry=card.expiry,
+                retention_days=policy.retention_days,
+            ),
         )
 
     async def fence(

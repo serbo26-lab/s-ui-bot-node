@@ -12,16 +12,18 @@ from sui_bot.catalog.binding.models import GroupReader
 from sui_bot.catalog.group_facts import REFERENCE, verified_group
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.creation import NewClient, matches_created
-from sui_bot.integrations.panel.native.models import NativeClient
+from sui_bot.integrations.panel.native.models import NativeClient, NativeClientSummary
 from sui_bot.integrations.panel.native.trial_conversion import TrialConversion, trial_fingerprint
 from sui_bot.orders.application import source, store
 from sui_bot.orders.application.models import Application, ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.application.source import PurchaseSource
 from sui_bot.orders.models import Order
 from sui_bot.storage.database import Database
+from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.subscriptions.reading import NativeSubscriptions, observe_clients
 from sui_bot.trials.models import Phase
 from sui_bot.trials.reading import owned
+from sui_bot.trials.retention import past_retention
 
 DAY = 86400
 
@@ -56,6 +58,38 @@ def new_client(selected: PurchaseSource, name: str, now: datetime) -> NewClient:
         )
     except ValidationError:
         raise ApplicationUnavailable() from None
+
+
+def check_separate_purchase(
+    selected: PurchaseSource, name: str, listed: tuple[NativeClientSummary, ...]
+) -> None:
+    if any(client.name == name for client in listed):
+        raise ApplicationUnavailable()
+    grant = selected.last_trial
+    window = selected.snapshot.target.expired_trial
+    if grant is None:
+        if window is not None:
+            raise ApplicationUnavailable()
+        return
+    if grant.phase in {Phase.STARTED, Phase.RECOVERY}:
+        raise ApplicationUnavailable()
+    if window is None:
+        if any(owned(client, grant) for client in listed):
+            raise ApplicationUnavailable()
+        return
+    if not past_retention(
+        window.expiry, window.retention_days, to_timestamp(selected.order.created_at) // 1_000_000
+    ):
+        raise ApplicationUnavailable()
+    # A removed trial needs no action. Never bypass a changed or re-used identity.
+    candidates = (c for c in listed if c.id == grant.client_id or c.name == grant.target.name)
+    if any(
+        not owned(client, grant)
+        or trial_fingerprint(client) != window.client_fingerprint
+        or client.expiry != window.expiry
+        for client in candidates
+    ):
+        raise ApplicationUnavailable()
 
 
 class PaidPurchase:
@@ -127,14 +161,7 @@ class PaidPurchase:
             raise ApplicationUnavailable()
         if selected.snapshot.target.client_id is not None:
             return await self.conversion_source(selected)
-        trial = selected.last_trial
-        if trial is not None and trial.phase in {Phase.STARTED, Phase.RECOVERY}:
-            raise ApplicationUnavailable()
-        listed = await observe_clients(self.panel)
-        if any(
-            value.name == name or (trial is not None and owned(value, trial)) for value in listed
-        ):
-            raise ApplicationUnavailable()
+        check_separate_purchase(selected, name, await observe_clients(self.panel))
         return None
 
     async def conversion_source(self, selected: PurchaseSource) -> TrialConversion:

@@ -14,6 +14,7 @@ from sui_bot.orders.checkout.models import PurchaseProposal, PurchaseUnavailable
 from sui_bot.orders.checkout.service import PurchaseCheckout
 from sui_bot.orders.models import ActiveOrderConflict, Charge, OrderConflict, OrderDisabled
 from sui_bot.orders.repository import OrderLedger
+from sui_bot.orders.targets import TrialWindow
 from sui_bot.users.models import TelegramIdentity
 from sui_bot.users.repository import CustomerRepository
 from tests.test_catalog_drafts import NOW
@@ -26,7 +27,7 @@ class Admission:
     def __init__(self):
         self.trial, self.available, self.calls, self.conversions = None, True, 0, []
 
-    async def retained_trial(self, customer_ref, panel_key):
+    async def observe_trial(self, customer_ref, panel_key):
         self.calls += 1
         return self.trial
 
@@ -93,7 +94,11 @@ def trial(checkout, *, owner=None, fingerprint="a" * 64):
         panel_key="panel-one",
         client_id=10,
         client_name="new-trial-client",
-        client_fingerprint=fingerprint,
+        window=TrialWindow(
+            client_fingerprint=fingerprint,
+            expiry=int(checkout.clock.now.timestamp()) + 3600,
+            retention_days=10,
+        ),
     )
 
 
@@ -121,7 +126,7 @@ async def test_only_new_bot_trial_fact_can_select_an_existing_conversion_target(
     saved = await checkout.service.confirm(checkout.origin, reviewed)
     assert saved.snapshot.target.client_id == retained.client_id
     assert saved.snapshot.target.client_name == retained.client_name
-    assert saved.snapshot.target.client_fingerprint == retained.client_fingerprint
+    assert saved.snapshot.target.client_fingerprint == retained.window.client_fingerprint
     assert reviewed.trial == retained
     assert checkout.admission.conversions == [True, True]
 

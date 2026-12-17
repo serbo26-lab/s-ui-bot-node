@@ -16,6 +16,7 @@ from sui_bot.orders.application.service import PaidPurchase
 from sui_bot.orders.application.worker import PaidPurchaseWorker
 from sui_bot.orders.checkout.models import RetainedTrial
 from sui_bot.orders.models import ActiveOrderConflict, OrderUnavailable
+from sui_bot.orders.targets import TrialWindow
 from sui_bot.payments.reading.repository import FinancialOrders
 from sui_bot.payments.repository import PaymentEvidenceLedger
 from sui_bot.storage import migrations
@@ -153,7 +154,9 @@ async def test_retained_trial_conversion_keeps_identity_and_lifetime_after_lost_
         panel_key="panel-one",
         client_id=card.id,
         client_name=card.name,
-        client_fingerprint=trial_fingerprint(card),
+        window=TrialWindow(
+            client_fingerprint=trial_fingerprint(card), expiry=card.expiry, retention_days=10
+        ),
     )
     order = await order_for(checkout)
     await fund(checkout, order)

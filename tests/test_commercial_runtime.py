@@ -116,7 +116,11 @@ async def test_real_admission_observes_absence_and_single_creation(checkout):
     assert len(panel.writes) == 1
 
 
-async def test_retained_card_conversion_and_changed_owner(checkout):
+@pytest.mark.parametrize("late_payment", [False, True])
+async def test_retained_card_conversion_and_changed_owner(checkout, late_payment):
+    from tests.test_customer_checkout import Creator
+    from tests.test_review_boundaries import issue
+
     panel, application, trials = runtime(checkout)
     before = await proposal(checkout)
     grant = await trials.issue(100)
@@ -137,6 +141,8 @@ async def test_retained_card_conversion_and_changed_owner(checkout):
         )
 
     panel.convert_trial = convert
+    if late_payment:
+        panel.cards[0]["expiry"] = int(checkout.clock.now.timestamp()) - 10 * 86400 + 1
     with pytest.raises(PurchaseUnavailable):
         await checkout.service.confirm(checkout.origin, before)
     reviewed = await proposal(checkout)
@@ -147,6 +153,11 @@ async def test_retained_card_conversion_and_changed_owner(checkout):
         await checkout.service.confirm(checkout.origin, reviewed)
     panel.cards[0] = source
     order = await checkout.service.confirm(checkout.origin, reviewed)
+    assert "expired_trial" not in order.snapshot.target.model_dump()
+    if late_payment:
+        await issue(checkout, order, Creator())
+        checkout.clock.now += timedelta(seconds=2)
+        assert await checkout.service.confirm(checkout.origin, reviewed) == order
     await fund(checkout, order)
     checkout.clock.now += timedelta(hours=1)
     applied = await application.run(order.id, order.customer_ref)

@@ -6,7 +6,13 @@ import json
 from pydantic import Field
 
 from sui_bot.integrations.panel.native.creation import NewClient, matches_created
-from sui_bot.integrations.panel.native.models import ClientID, Counter, NativeClient, NativeValue
+from sui_bot.integrations.panel.native.models import (
+    ClientID,
+    Counter,
+    NativeClient,
+    NativeClientSummary,
+    NativeValue,
+)
 
 
 class EditableTrial(NativeClient):
@@ -14,7 +20,7 @@ class EditableTrial(NativeClient):
     remark: str = Field(repr=False)
 
 
-def trial_fingerprint(client: NativeClient) -> str:
+def trial_fingerprint(client: NativeClientSummary) -> str:
     identity = (client.id, client.created_at, client.name, client.desc)
     return hashlib.sha256(json.dumps(identity, ensure_ascii=False).encode()).hexdigest()
 

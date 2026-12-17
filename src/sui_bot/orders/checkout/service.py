@@ -25,6 +25,7 @@ from sui_bot.orders.checkout.models import (
 )
 from sui_bot.orders.checkout.native import issued
 from sui_bot.orders.models import ActiveOrderConflict, Charge, Order, OrderDisabled
+from sui_bot.orders.targets import TrialWindow
 from sui_bot.storage.database import Database
 
 
@@ -57,19 +58,21 @@ class PurchaseCheckout:
 
     async def facts(
         self, selected: PurchaseSelection
-    ) -> tuple[NativeGroupFacts, RetainedTrial | None, Charge]:
+    ) -> tuple[NativeGroupFacts, RetainedTrial | None, Charge, TrialWindow | None]:
         if selected.binding.panel_key != self.panel_key:
             raise PurchaseUnavailable()
         group = await verified_group(self.reader, self.panel_key, selected.binding.group_name)
         if not group.ready:
             raise PurchaseUnavailable()
-        trial = await remote.retained_trial(self.admission, selected.customer_ref, self.panel_key)
+        trial, expired = await remote.retained_trial(
+            self.admission, selected.customer_ref, self.panel_key, self.clock()
+        )
         self.admission.require_available(self.panel_key, convert_trial=trial is not None)
         quoted = await self.pricing.charge(selected.customer_ref, selected.period.terms.price_minor)
         charge = Charge.model_validate(quoted.model_dump(mode="python"))
         if charge.base_minor != selected.period.terms.price_minor:
             raise PurchaseUnavailable()
-        return group, trial, charge
+        return group, trial, charge, expired
 
     async def preview(self, origin: View, offer_key: str, period_key: str) -> PurchaseProposal:
         if not self.allowed(origin.actor_id):
@@ -77,7 +80,7 @@ class PurchaseCheckout:
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
             selected = await local.select(connection, origin, offer_key, period_key, self.clock())
-        group, trial, charge = await self.facts(selected)
+        group, trial, charge, expired = await self.facts(selected)
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
             checked = await local.select(connection, origin, offer_key, period_key, self.clock())
@@ -91,6 +94,7 @@ class PurchaseCheckout:
             group=group,
             trial=trial,
             charge=charge,
+            expired_trial=expired,
         )
 
     async def confirm(
@@ -151,7 +155,7 @@ class PurchaseCheckout:
         async with self.database.connect() as connection:
             grant = await issued(connection, origin.actor_id, self.panel_key)
         current = await self.facts(proposal.selection)
-        if current != (proposal.group, proposal.trial, proposal.charge):
+        if current != (proposal.group, proposal.trial, proposal.charge, proposal.expired_trial):
             raise PurchaseUnavailable()
         async with self.database.transaction() as connection:
             saved = await orders.replay(connection, customer, proposal.request_key, purchased)
@@ -168,8 +172,10 @@ class PurchaseCheckout:
                 raise PurchaseUnavailable()
             if self.fence is not None:
                 await self.fence(connection, origin.actor_id, proposal)
+            now = self.clock()
+            await remote.require_window(connection, proposal, now)
             return await orders.reserve(
-                connection, customer, proposal.request_key, purchased, now=self.clock()
+                connection, customer, proposal.request_key, purchased, now=now
             )
 
     async def check_selection(self, origin: View, proposal: PurchaseProposal) -> None:
