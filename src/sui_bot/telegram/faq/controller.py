@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 
 from aiogram.types import Message
 
+from sui_bot.faq.instructions import published
 from sui_bot.faq.models import FaqUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.telegram.actors import private_actor
@@ -41,6 +42,20 @@ class FaqController:
         async with self.locks.hold(actor_id):
             token = origin.token if origin is not None else None
             await self._show(actor_id, BrowseParams(entry_id=entry_id, home_parent=token), token)
+
+    async def guide(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
+        origin = action.view
+        identifier = action.params.get("entry_id")
+        if not self.allowed(origin.actor_id) or type(identifier) is not int:
+            raise NavigationUnavailable()
+        if identifier not in await published(self.views.faq.database):
+            return await self.views.label("faq.unavailable")
+        try:
+            params = BrowseParams(entry_id=identifier, home_parent=origin.token)
+            await self._show(origin.actor_id, params, origin.token, message_id)
+        except FaqUnavailable:
+            return await self.views.label("faq.unavailable")
+        return None
 
     async def _show(
         self,

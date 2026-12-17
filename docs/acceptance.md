@@ -25,7 +25,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F01 | Start, menu and keyboard refresh | Verified on the stand | SQL content, native keyboard delivery and restart evidence recorded |
 | F02 | Welcome editor | Verified on the stand | Variables, native entities, preview and retained SQL edits |
 | F03 | Main-menu visibility | Verified on the stand | Confirmation, existing data preservation and withdrawn-entry guards |
-| F04 | Customer FAQ | Verified on the stand | Tree browsing and contextual return |
+| F04 | Customer FAQ | Verified on the stand | Tree browsing and contextual return. New subscription selector and routes checked offline only |
 | F05 | FAQ administration | Verified on the stand | Pages, links, order, visibility, editing and confirmation |
 | F06 | Information section | Verified on the stand | Content, links, visibility and configured feedback |
 | F07 | Customer support | Verified on the stand | Creation, replies, history, attachments and albums |

@@ -20,8 +20,8 @@ class ManagementViews:
     async def label(self, key: str) -> str:
         return (await self.content.get(key)).text
 
-    async def home(self) -> Screen:
-        return await home_screen(self.content)
+    async def home(self, *, interface: bool = False) -> Screen:
+        return await home_screen(self.content, interface=interface)
 
     async def build(self, params: ManageParams, *, back: bool) -> Screen:
         page = await self.faq.page(

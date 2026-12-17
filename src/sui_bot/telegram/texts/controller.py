@@ -114,7 +114,9 @@ class TextController(AdminScreens):
         self.require(origin)
         back = origin.parent_token is not None
         if origin.state.route == HOME:
-            frame = await home_screen(self.views.copy.content)
+            frame = await home_screen(
+                self.views.copy.content, interface=bool(origin.state.params.get("interface"))
+            )
         elif origin.state.route == DIRECTORY:
             frame = await self.views.directory(back=back)
         elif origin.state.route == SLOT:

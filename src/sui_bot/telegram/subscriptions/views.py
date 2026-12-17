@@ -4,6 +4,7 @@ from pydantic import JsonValue
 
 from sui_bot.content.models import RichText
 from sui_bot.content.splitting import split
+from sui_bot.faq.instructions import published
 from sui_bot.features.models import Feature
 from sui_bot.features.repository import FeatureRepository
 from sui_bot.integrations.panel.errors import PanelError
@@ -47,6 +48,8 @@ class SubscriptionViews:
         ):
             actions["buy"] = {}
             rows.append((await controls.button(self.copy, "menu.catalog", "buy"),))
+        if key == "access.none":
+            await self.guides(params, actions, rows)
         await controls.tail(self.copy, rows, back=False)
         return Screen(
             await self.copy.content.get("access.title"),
@@ -54,6 +57,26 @@ class SubscriptionViews:
             ViewState(route=SUBSCRIPTIONS, params=params.model_dump(), actions=actions),
             tuple(rows),
         )
+
+    async def guides(
+        self,
+        params: SubscriptionParams,
+        actions: dict[str, dict[str, JsonValue]],
+        rows: list[tuple[ScreenButton, ...]],
+    ) -> None:
+        pages = list((await published(self.copy.content.database)).items())
+        index = min(params.instructions_page, max(0, (len(pages) - 1) // 8))
+        for i, (identifier, title) in enumerate(pages[index * 8 : index * 8 + 8]):
+            key = f"guide_{i}"
+            actions[key] = {"entry_id": identifier}
+            rows.append((ScreenButton(title, key),))
+        arrows = []
+        for key, target in (("earlier", index - 1), ("later", index + 1)):
+            if target >= 0 and target * 8 < len(pages):
+                actions[key] = {"instructions_page": target}
+                arrows.append(await controls.button(self.copy, "guide." + key, key))
+        if arrows:
+            rows.append(tuple(arrows))
 
     async def body(self, card: SubscriptionCard, params: SubscriptionParams) -> RichText:
         client = card.access.client
@@ -96,6 +119,7 @@ class SubscriptionViews:
                 if identifier is not None:
                     actions[name] = {
                         "client_id": identifier,
+                        "instructions_page": 0,
                         "text_page": 0,
                         "show_happ": False,
                         "show_clash": False,
@@ -121,6 +145,7 @@ class SubscriptionViews:
                 if flags.enabled(Feature.CHANGE):
                     actions["change"] = {}
                     rows.append((await controls.button(self.copy, "access.change", "change"),))
+        await self.guides(params, actions, rows)
         rows.append((await controls.button(self.copy, "access.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=False)
         return Screen(
@@ -133,6 +158,7 @@ class SubscriptionViews:
                 params=SubscriptionParams(
                     client_id=card.access.client.id,
                     text_page=page,
+                    instructions_page=params.instructions_page,
                     show_happ=params.show_happ,
                     show_clash=params.show_clash,
                 ).model_dump(),

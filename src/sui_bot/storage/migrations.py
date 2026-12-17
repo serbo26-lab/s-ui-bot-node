@@ -16,6 +16,7 @@ from sui_bot.direct_messages.schema import SCHEMA as DIRECT_MESSAGE_SCHEMA
 from sui_bot.external_sources.form_store import SCHEMA as SOURCE_FORMS
 from sui_bot.external_sources.schema import SCHEMA as SOURCE_CATALOG
 from sui_bot.faq.editing.schema import SCHEMA as FAQ_EDIT_SCHEMA
+from sui_bot.faq.instructions import SCHEMA as INSTRUCTIONS
 from sui_bot.faq.schema import SCHEMA as FAQ_SCHEMA
 from sui_bot.features.schema import SCHEMA as FEATURE_SCHEMA
 from sui_bot.information.editing.schema import SCHEMA as INFORMATION_EDIT_SCHEMA
@@ -201,6 +202,7 @@ MIGRATIONS = (
     Migration(56, REFUND_SCHEMA),
     Migration(57, STAFF_CLOSE),
     Migration(58, STAGE),
+    Migration(59, INSTRUCTIONS),
 )
 
 

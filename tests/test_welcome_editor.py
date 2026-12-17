@@ -22,6 +22,7 @@ async def app(tmp_path):
 
 async def open_welcome(app):
     await app.text("/admin")
+    await app.click("interface")
     await app.click("texts")
     await app.click("slot_0")
 

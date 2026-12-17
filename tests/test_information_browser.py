@@ -41,6 +41,7 @@ def urls(app):
 
 async def open_settings(app):
     await app.text("/admin")
+    await app.click("interface")
     await app.click("information")
 
 
@@ -188,6 +189,7 @@ async def test_shared_text_editor_retains_native_text_and_returns_to_real_source
 
 async def test_new_slots_are_also_reachable_from_shared_text_directory(app):
     await app.text("/admin")
+    await app.click("interface")
     await app.click("texts")
     await app.click("slot_1")
     assert (await app.view()).state.params["key"] == "information.body"

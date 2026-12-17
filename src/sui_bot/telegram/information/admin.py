@@ -39,7 +39,9 @@ class InformationAdmin(AdminScreens):
     async def restore(self, origin: View, message_id: int) -> None:
         self.require(origin)
         if origin.state.route == HOME:
-            frame = await home_screen(self.views.copy.content)
+            frame = await home_screen(
+                self.views.copy.content, interface=bool(origin.state.params.get("interface"))
+            )
         elif origin.state.route == ADMIN:
             frame = await self.views.settings(back=origin.parent_token is not None)
         else:

@@ -106,6 +106,7 @@ async def test_hidden_root_commands_do_not_open_the_feature(app, feature, comman
 
 async def test_hidden_root_request_cannot_be_captured_as_new_information_text(app):
     await app.text("/admin")
+    await app.click("interface")
     await app.click("information")
     await app.click("body")
     await app.click("edit")
@@ -155,6 +156,7 @@ async def test_information_keeps_its_existing_withdrawn_card_semantics(app):
 
 async def test_whitespace_is_still_valid_intake_for_the_current_text_form(app):
     await app.text("/admin")
+    await app.click("interface")
     await app.click("information")
     await app.click("body")
     await app.click("edit")

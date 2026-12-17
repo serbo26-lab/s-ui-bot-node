@@ -4,6 +4,7 @@ from collections.abc import Awaitable, Callable, Mapping
 from datetime import UTC, datetime
 
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
+from sui_bot.telegram.admin.home import HOME as ADMIN
 from sui_bot.telegram.admin.screens import AdminScreens
 from sui_bot.telegram.reminders.params import HOME, QUEUE, QueueParams
 from sui_bot.telegram.reminders.views import ReminderViews
@@ -26,7 +27,7 @@ class ReminderController(AdminScreens):
 
     async def from_texts(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
         self.require(action.view)
-        if action.view.state.route != DIRECTORY or action.name != "reminders":
+        if action.view.state.route not in (DIRECTORY, ADMIN) or action.name != "reminders":
             raise NavigationUnavailable()
         await self.show(
             action.view.actor_id,

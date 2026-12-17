@@ -92,6 +92,7 @@ from sui_bot.telegram.catalog.window import WINDOW, RenewalWindow
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.customers import CustomerMiddleware
 from sui_bot.telegram.direct_messages.params import FORM as DIRECT_MESSAGE_FORM
+from sui_bot.telegram.faq import instructions
 from sui_bot.telegram.faq.controller import FaqController
 from sui_bot.telegram.faq.editing.controller import AdminFaqController
 from sui_bot.telegram.faq.editing.draft_views import DraftViews
@@ -129,7 +130,7 @@ from sui_bot.telegram.restrictions.views import FORM as RESTRICTION_FORM
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.serialization import ActorIntake
 from sui_bot.telegram.subscriptions.commerce import OPTIONS, VERIFY, AccessController
-from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS
+from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionParams
 from sui_bot.telegram.subscriptions.router import router as subscriptions_router
 from sui_bot.telegram.support.forms.albums import router as album_router
 from sui_bot.telegram.support.forms.views import ADMIN_FORM, FORM
@@ -317,6 +318,16 @@ def compose(
     subscriptions = compose_subscriptions(
         database, copy.repository, publisher, locks, settings.is_allowed_test_actor, panel
     )
+
+    async def return_from_guide(origin: View, message_id: int) -> None:
+        if origin.state.route != SUBSCRIPTIONS or origin.requires_admin:
+            raise NavigationUnavailable()
+        await subscriptions.show(
+            origin.actor_id, SubscriptionParams.model_validate(origin.state.params), message_id
+        )
+
+    subscriptions.guides = faq.guide
+    faq.restore_origin = return_from_guide
     if panel is not None and catalog.checkout is not None:
         changes = AccessController(
             AccessReviews(database, panel, panel.settings.key, settings.is_allowed_test_actor),
@@ -410,6 +421,15 @@ def compose(
         restrictions,
     )
     monitoring = compose_monitoring(database, publisher, settings)
+
+    async def open_welcome(action: ResolvedAction, _data: str, message_id: int) -> str | None:
+        await texts.browser.open_slot(action.view, "welcome", message_id)
+        return None
+
+    shortcuts = instructions.Instructions(
+        SqlCopy(copy.repository), publisher, settings.is_administrator
+    )
+    navigation.register(instructions.ROUTE, shortcuts.act, requires_admin=True)
     home = AdminHome(
         publisher,
         copy.repository,
@@ -417,6 +437,9 @@ def compose(
         {
             "monitoring": monitoring.from_admin,
             "faq": admin.act,
+            "instructions": shortcuts.open,
+            "welcome": open_welcome,
+            "reminders": open_reminders,
             "support": support.from_admin,
             "sales": catalog.browser.from_admin,
             "payments": accounts.from_admin,

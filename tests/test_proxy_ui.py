@@ -288,6 +288,7 @@ async def test_unicode_url_exceeding_complete_preview_bound_retains_input(app):
 
 async def test_description_uses_existing_sql_text_editor_with_native_formatting_and_empty_save(app):
     await app.text("/admin")
+    await app.click("interface")
     await app.click("texts")
     await app.click("slot_" + str(tuple(TEMPLATES).index("proxy.body")))
     assert (await app.view()).state.params["key"] == "proxy.body"

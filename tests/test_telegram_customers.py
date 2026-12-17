@@ -137,6 +137,7 @@ async def test_assembled_application_observes_start_and_callback_and_survives_re
     before = await customers.get(1)
     assert before.username == "Before"
     await admin.text("/admin", actor=initial)
+    await admin.click("interface", actor=initial)
     view = await admin.view()
     admin.dispatcher = compose(admin.bot, admin.database, admin.settings)
     changed = OWNER.model_copy(update={"username": "After", "language_code": "en"})

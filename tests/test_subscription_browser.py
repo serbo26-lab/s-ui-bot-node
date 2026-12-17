@@ -314,3 +314,31 @@ async def test_sql_menu_label_opens_real_subscription_data(app):
     await content.update("menu.subscriptions", RichText("Owned access"), 1)
     await bot.text("Owned access")
     assert "Exact name 10" in bot.card_text()
+
+
+async def test_contextual_help_returns_to_the_same_card_and_respects_withdrawal(app):
+    from sui_bot.faq import instructions
+    from sui_bot.faq.models import EntryDraft
+
+    bot, _, _ = app
+    article = await bot.faq.create(
+        0,
+        EntryDraft("Guide", RichText("Instructions")),
+        expected_revision=await bot.faq.current_revision(),
+        now=NOW,
+    )
+    await instructions.replace(bot.database, (article.id,), await bot.faq.current_revision())
+    await open_card(bot)
+    await bot.click("next")
+    await bot.click("happ")
+    before = await bot.view()
+    await bot.click("guide_0")
+    assert "Instructions" in bot.card_text()
+    await bot.click("back")
+    assert before.state.params == (await bot.view()).state.params
+    assert before.message_id == bot.session.card_id
+    await instructions.replace(bot.database, (), await bot.faq.current_revision())
+    await bot.click("guide_0")
+    assert (await bot.view()).state.route == SUBSCRIPTIONS
+    await bot.click("refresh")
+    assert "guide_0" not in (await bot.view()).state.actions

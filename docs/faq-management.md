@@ -97,3 +97,19 @@ Production remains outside the test targets. Route-assignment screens will be
 wired with actual feature routes rather than inventing bindings or selecting
 articles from their titles. Mobile and alternate-display acceptance remain
 separate work.
+
+## Interface and texts
+
+Open My subscriptions → FAQ buttons in the Interface section of Admin.
+Select articles in the desired order. Deselect and select again to move an
+article to the end. Clear resets the draft. Check the preview and explicitly
+save, or cancel. Hidden branches retain their settings. Deleting a page
+removes its shortcut. Confirmed empty sets stay empty. Links and the FAQ root
+are excluded from subscription shortcuts. Public cards page through visible
+shortcuts eight at a time and verify membership again on click. Returning
+reads the original card again with its native owner, page and reveal state.
+
+The routes screen also lists the approved stable route keys and imported
+bindings. Select a route, pick one page or clear, preview and save. No route
+is inferred by title. The FAQ revision protects both operations against
+concurrent edits. Migration 59 adds only the ordered bot-side selection.

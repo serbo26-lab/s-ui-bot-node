@@ -90,6 +90,7 @@ async def test_explicit_menu_sends_once_and_normal_activity_does_not_repeat_it(m
 async def test_policy_confirmation_sends_one_current_keyboard_and_no_invoice(menu):
     await menu.runtime.text("/menu")
     await menu.runtime.text("/admin")
+    await menu.runtime.click("interface")
     await menu.runtime.click("menu")
     await menu.runtime.click("toggle_0")
     assert len(sent(menu.runtime)) == 1
@@ -107,6 +108,7 @@ async def test_policy_confirmation_sends_one_current_keyboard_and_no_invoice(men
 
 async def test_preview_owns_its_update_and_does_not_add_an_automatic_second_prompt(menu):
     await menu.runtime.text("/admin")
+    await menu.runtime.click("interface")
     await menu.runtime.click("menu")
     await menu.runtime.click("preview")
     assert len(sent(menu.runtime)) == 1

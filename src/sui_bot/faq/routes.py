@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from sui_bot.faq.instructions import KEYS
 from sui_bot.faq.models import Entry, FaqUnavailable
 from sui_bot.faq.queries import changing, get_entry
 from sui_bot.faq.validation import validate_route
@@ -45,6 +46,10 @@ class FaqRoutes:
                 entry = await get_entry(connection, entry_id, hidden=True)
                 if entry.url is not None:
                     raise ValueError("FAQ routes cannot target URL buttons")
+            if key in KEYS:
+                await connection.execute(
+                    "INSERT INTO faq_routes(route_key) VALUES(?) ON CONFLICT DO NOTHING", (key,)
+                )
             cursor = await connection.execute(
                 "UPDATE faq_routes SET entry_id=? WHERE route_key=?", (entry_id, key)
             )

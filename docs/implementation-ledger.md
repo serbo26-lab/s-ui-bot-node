@@ -2654,3 +2654,8 @@ an explicit decision. No business service uses direct panel storage.
 - Linked commercial reminder actions to the shared catalog and renewal
   review. The reminder, subscription and lifecycle regression slice passed
   locally (56 cases). Telegram delivery remains a separate acceptance step.
+
+- Grouped the interface controls with welcome and reminder shortcuts.
+  Added ordered subscription instructions, reviewed route bindings and
+  contextual returns (59). Local transport and SQL checks passed for 208
+  affected navigation tests and 100 FAQ/card tests including stale visibility.

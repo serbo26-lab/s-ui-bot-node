@@ -23,6 +23,7 @@ class SubscriptionController:
         allowed: Callable[[int], bool],
     ) -> None:
         self.views, self.publisher, self.locks, self.allowed = views, publisher, locks, allowed
+        self.guides: ActionHandler | None = None
         self.commerce: ActionHandler | None = None
 
     async def show(
@@ -58,6 +59,8 @@ class SubscriptionController:
             or not self.allowed(view.actor_id)
         ):
             raise NavigationUnavailable()
+        if action.name.startswith("guide_") and self.guides:
+            return await self.guides(action, data, message_id)
         if action.name in {"renew", "change", "buy"} and self.commerce is not None:
             return await self.commerce(action, data, message_id)
         if action.name == "close":
@@ -65,6 +68,8 @@ class SubscriptionController:
                 data, view.actor_id, message_id, now=datetime.now(UTC), administrator=False
             )
         elif action.name in {
+            "earlier",
+            "later",
             "previous",
             "next",
             "refresh",

@@ -280,6 +280,7 @@ async def test_opening_another_form_cancels_the_unconfirmed_direct_message(app):
     await preview(app)
     confirmation = app.button_data("confirm")
     await app.text("/admin")
+    await app.click("interface")
     await app.click("faq")
     await app.click("confirm", data=confirmation)
     assert not await jobs(app)

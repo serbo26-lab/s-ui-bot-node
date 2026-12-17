@@ -45,6 +45,7 @@ async def app(tmp_path):
 
 async def open_reminders(app):
     await app.text("/admin")
+    await app.click("interface")
     await app.click("texts")
     message = app.session.card_id
     await app.click("reminders")

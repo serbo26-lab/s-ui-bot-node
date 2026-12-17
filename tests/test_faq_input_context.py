@@ -186,6 +186,7 @@ async def test_routing_snapshot_cannot_capture_into_a_replacement_draft(admin):
     inputs = coordinator(admin)
     old = await inputs.current(1, now=NOW)
     await admin.text("/admin")
+    await admin.click("interface")
     await admin.click("faq")
     await admin.click("body")
     current = await inputs.current(1, now=NOW)

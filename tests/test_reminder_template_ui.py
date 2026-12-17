@@ -37,6 +37,7 @@ async def selected(app, index=0, kind="paid"):
 
 async def test_grouped_directory_exposes_all_eleven_slots_without_global_duplicates(app):
     await app.text("/admin")
+    await app.click("interface")
     await app.click("texts")
     global_slots = [
         value["key"] for value in (await app.view()).state.actions.values() if "key" in value
@@ -193,6 +194,7 @@ async def test_another_actor_cannot_use_an_old_template_edit_action(app):
 )
 async def test_existing_slots_keep_their_own_input_help(app, index, expected):
     await app.text("/admin")
+    await app.click("interface")
     await app.click("texts")
     await app.click("slot_" + str(index))
     await app.click("edit")

@@ -180,6 +180,7 @@ class Harness:
 
     async def manage(self):
         await self.text("/admin")
+        await self.click("interface")
         await self.click("faq")
 
 
