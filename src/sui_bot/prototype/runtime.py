@@ -10,6 +10,7 @@ from pydantic import TypeAdapter
 from sui_bot.cli import initialize
 from sui_bot.config import load_settings
 from sui_bot.integrations.panel.native.client import NativePanelClient
+from sui_bot.orders.access.apply import AccessWorker
 from sui_bot.orders.application.service import PaidPurchase
 from sui_bot.orders.application.worker import PaidPurchaseWorker
 from sui_bot.payments.runtime.lifecycle import payment_runtime
@@ -54,6 +55,10 @@ async def run_prototype(config_path: Path) -> None:
             checkout = checkout_services(
                 database, panel, payments, settings.telegram, identity.username
             )
+        if panel is not None:
+            existing = AccessWorker(database, panel, panel.settings.key)
+            stack.push_async_callback(existing.stop)
+            await existing.start()
             purchases = PaidPurchaseWorker(PaidPurchase(database, panel, panel.settings.key))
             stack.push_async_callback(purchases.stop)
             await purchases.start()

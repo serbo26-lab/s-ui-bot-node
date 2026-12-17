@@ -21,6 +21,7 @@ from sui_bot.information.editing.schema import SCHEMA as INFORMATION_EDIT_SCHEMA
 from sui_bot.information.schema import SCHEMA as INFORMATION_SCHEMA
 from sui_bot.interaction.schema import SCHEMA as INPUT_SCHEMA
 from sui_bot.monitoring.schema import SCHEMA as MONITORING_SCHEMA
+from sui_bot.orders.access.schema import SCHEMA as ACCESS_DECISION_SCHEMA
 from sui_bot.orders.admission_schema import SCHEMA as ORDER_ADMISSION_SCHEMA
 from sui_bot.orders.application.schema import SCHEMA as ACCESS_APPLICATION_SCHEMA
 from sui_bot.orders.application.settlement_schema import SCHEMA as SERVICE_SCHEMA
@@ -191,6 +192,7 @@ MIGRATIONS = (
     Migration(51, SOURCE_CATALOG + SOURCE_FORMS),
     Migration(52, REFERRAL_SCHEMA),
     Migration(53, SERVICE_SCHEMA),
+    Migration(54, ACCESS_DECISION_SCHEMA),
 )
 
 

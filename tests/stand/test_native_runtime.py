@@ -47,7 +47,7 @@ def seed(database, settings, token):
             [
                 (name, enabled, json.dumps([{"type": "external", "uri": LINK}]), desc, expiry)
                 for name, enabled, desc, expiry in [
-                    ("example", True, "TGID=101 PLAN=example", 0),
+                    ("example", True, "TGID=101 PLAN=example", int(time.time()) + 600),
                     ("paused", False, "TGID=101 PLAN=example", 0),
                     ("old", False, "TGID=101 PLAN=example", 1),
                     ("unknown", True, "TGID=101 PLAN=unknown", 0),
@@ -232,3 +232,53 @@ async def test_real_panel_and_composed_private_purchase(tmp_path, local_panel, t
             assert "Synthetic example" in app.card_text(focused=True)
         finally:
             await app.bot.session.close()
+
+
+async def test_real_renew_manual_paid_card_preserves_link_and_counters(tmp_path, local_panel):
+    from datetime import UTC, datetime
+    from types import SimpleNamespace
+
+    from sui_bot.orders.access.apply import AccessWorker
+    from sui_bot.orders.access.review import AccessReviews, Choice
+    from sui_bot.orders.models import OrderKind
+    from sui_bot.storage.database import Database
+    from sui_bot.storage.migrations import migrate
+    from sui_bot.users.models import TelegramIdentity
+    from sui_bot.users.repository import CustomerRepository
+    from tests.test_access_lifecycle import frame
+    from tests.test_native_paid_application import fund
+    from tests.trial_fixtures import offer
+
+    settings, trust, base = local_panel
+    db = Database(tmp_path / "local.sqlite")
+    await migrate(db)
+    await offer(db, "example")
+    now = datetime.now(UTC)
+    await CustomerRepository(db).observe(
+        TelegramIdentity(telegram_id=101, first_name="Example", username=None), now
+    )
+    async with db.transaction() as conn:
+        await conn.execute("UPDATE catalog_native_group_bindings SET group_name='Example'")
+        await conn.execute(
+            "UPDATE catalog_periods SET quota_bytes=NULL,auto_reset=0,reset_days=NULL"
+        )
+    async with NativePanelClient(
+        settings, transport=httpx.AsyncHTTPTransport(verify=trust)
+    ) as panel:
+        review = AccessReviews(db, panel, settings.key, lambda actor: actor == 101)
+        before = await panel.client(1)
+        origin = await frame(db, now, actor=101)
+        key, _ = await review.prepare(
+            origin, Choice(kind=OrderKind.RENEW, client_id=1, offer="example", period="period"), now
+        )
+        order = await review.confirm(await frame(db, now, origin.token, 101), key, now)
+        await fund(SimpleNamespace(database=db, clock=SimpleNamespace(now=now)), order)
+        for _ in range(2):
+            await AccessWorker(db, panel, settings.key).scan()
+        after = await panel.client(1)
+        assert before.name == after.name and after.expiry == before.expiry + 30 * 86400
+        assert (after.up, after.down, after.total_up, after.total_down) == (1, 2, 3, 4)
+        async with httpx.AsyncClient(verify=trust, trust_env=False) as http:
+            response = await http.get(SubscriptionURLs.from_native(base, after.name).happ)
+            assert response.status_code == 200
+            assert LINK in response.text or LINK.encode() in base64.b64decode(response.content)

@@ -61,6 +61,8 @@ def status_key(value: FinancialOrder, url: str | None) -> str:
             return "applied"
         if value.application.phase == ApplicationPhase.NEEDS_REVIEW:
             return "review"
+    if value.knowledge == PaymentKnowledge.NO_CHARGE:
+        return "free"
     if value.manual_at is not None and value.receipt is None:
         return "manual"
     if value.receipt is not None:

@@ -23,7 +23,7 @@ from sui_bot.users.store import reference_for_actor
 
 def can_request(value: FinancialOrder) -> bool:
     return (
-        value.order.snapshot.kind == OrderKind.PURCHASE
+        (value.order.snapshot.kind == OrderKind.PURCHASE or value.reviewed_change)
         and value.manual_at is None
         and value.held
         and value.closure is None

@@ -103,3 +103,25 @@ async def test_both_histories_manual_authorization_and_profile_back(customer_che
     await app.click("back")
     await app.click("back")
     assert (await app.view()).state.route == HOME
+
+
+async def test_window_review_cancel_and_apply(tmp_path):
+    from sui_bot.orders.access.review import window
+
+    app = await create_harness(tmp_path)
+    try:
+        await app.text("/admin")
+        await app.click("sales")
+        await app.click("window")
+        await app.click("plus_1")
+        await app.click("back")
+        async with app.database.connect() as conn:
+            assert await window(conn) == (1, 30)
+        await app.click("window")
+        for _ in range(3):
+            await app.click("minus_10")
+        await app.click("save")
+        async with app.database.connect() as conn:
+            assert await window(conn) == (2, 0)
+    finally:
+        await app.bot.session.close()

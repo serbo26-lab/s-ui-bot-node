@@ -80,7 +80,11 @@ class PaidPurchase:
                 else None
             )
         if selected is None:
-            if existing is None or existing.panel_key != self.panel_key:
+            if (
+                existing is None
+                or existing.panel_key != self.panel_key
+                or order.snapshot.kind.value != "purchase"
+            ):
                 raise ApplicationUnavailable()
             return await self.recover(order, existing)
 
@@ -102,6 +106,8 @@ class PaidPurchase:
                     conversion=conversion,
                     at=now,
                 )
+        if not isinstance(saved.target, NewClient):
+            raise ApplicationUnavailable()
         if send:
             # A transport error may follow a committed Save. The persisted claim
             # grants exactly one send and recovery can only read the client.
@@ -157,6 +163,8 @@ class PaidPurchase:
 
     async def observed_client(self, saved: Application) -> int | None:
         target, conversion = saved.target, saved.conversion
+        if not isinstance(target, NewClient):
+            raise ApplicationUnavailable()
         try:
             if conversion is not None:
                 card = await self.panel.client(conversion.client_id)

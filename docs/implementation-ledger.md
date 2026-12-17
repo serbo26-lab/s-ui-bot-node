@@ -2622,3 +2622,10 @@ Both staff commands require administrator status at the bound confirmation.
 Sales exposes referral policy. The read-only history does not create money,
 and hiding profile entry does not invalidate already-authorized obligations.
 See purchase-checkout.md and paid-order-lifecycle.md for financial boundaries.
+
+## Existing paid card lifecycle
+
+See [existing access](existing-access.md) for admission, application, replay,
+native preservation limits and verification. The configured runtime uses
+the existing renewal/change switches. All zero-cost confirmations require
+an explicit decision. No business service uses direct panel storage.

@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 
+from sui_bot.integrations.panel.native.changes import ExistingEdit
 from sui_bot.integrations.panel.native.creation import NewClient
 from sui_bot.integrations.panel.native.trial_conversion import TrialConversion
 
@@ -23,7 +24,7 @@ class ApplicationPhase(StrEnum):
 class Application:
     order_id: str = field(repr=False)
     panel_key: str
-    target: NewClient = field(repr=False)
+    target: NewClient | ExistingEdit = field(repr=False)
     claimed_at: datetime
     phase: ApplicationPhase
     client_id: int | None = field(repr=False)

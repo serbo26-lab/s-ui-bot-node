@@ -85,6 +85,10 @@ async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder
     ) as cursor:
         manual = await cursor.fetchone()
     application = await applications.read(connection, order.id)
+    async with connection.execute(
+        "SELECT 1 FROM access_decisions WHERE order_id=?", (order.id,)
+    ) as cursor:
+        reviewed = await cursor.fetchone() is not None
     return FinancialOrder(
         order,
         creation,
@@ -96,6 +100,7 @@ async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder
         closure,
         obligation,
         application,
+        reviewed,
         from_timestamp(manual[1]) if manual else None,
         int(manual[0]) if manual else None,
     )

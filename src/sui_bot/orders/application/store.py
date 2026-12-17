@@ -3,12 +3,16 @@
 from datetime import datetime
 
 import aiosqlite
+from pydantic import TypeAdapter
 
+from sui_bot.integrations.panel.native.changes import ExistingEdit
 from sui_bot.integrations.panel.native.creation import NewClient
 from sui_bot.integrations.panel.native.trial_conversion import TrialConversion
 from sui_bot.orders.application.models import Application, ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.models import Order
 from sui_bot.storage.timestamps import from_timestamp, to_timestamp
+
+TARGET = TypeAdapter(NewClient | ExistingEdit)
 
 
 async def read(connection: aiosqlite.Connection, order_id: str) -> Application | None:
@@ -21,7 +25,7 @@ async def read(connection: aiosqlite.Connection, order_id: str) -> Application |
     return Application(
         row["order_id"],
         row["panel_key"],
-        NewClient.model_validate_json(row["target_json"]),
+        TARGET.validate_json(row["target_json"]),
         from_timestamp(row["claimed_at"]),
         ApplicationPhase(row["phase"]),
         row["native_client_id"],
@@ -49,7 +53,7 @@ async def claim(
     order: Order,
     actor_id: int,
     panel_key: str,
-    target: NewClient,
+    target: NewClient | ExistingEdit,
     *,
     conversion: TrialConversion | None,
     at: datetime,

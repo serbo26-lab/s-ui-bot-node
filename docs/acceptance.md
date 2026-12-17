@@ -33,13 +33,13 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F09 | Informational text editor | Connected | Shared SQL editor works; the full agreed editable-slot set is incomplete |
 | F10 | Tariff drafts and independent periods | Verified on the stand | Metadata, price, days, quota and reset parameters; no live sale claim |
 | F11 | Native group selection | Code implemented | The typed adapter read native groups, node memberships and IP policy on the designated panel. End-to-end selection and reassignment remain outstanding |
-| F12 | Tariff publication and withdrawal | Connected | Confirmed visibility, all-state editing, ordering, checked removal, last-period protection and offer previews connected. Renewal-window settings and final acceptance remain outstanding |
+| F12 | Tariff publication and withdrawal | Connected | Confirmed visibility, all-state editing, ordering, checked removal, last-period protection and offer previews connected. Renewal window is configurable. Final acceptance remains outstanding |
 | F13 | Owned subscription cards | Verified on the stand | Native marker ownership, same-message arrows, restart, API failure/recovery and finite cyclic reset display exercised; existing native clients/schema preserved |
 | F14 | HAPP/Clash reveal and copy | Connected | Current native test returned HAPP and Clash for active access and rejected disabled HAPP. The previous installation discrepancy is unresolved. |
 | F15 | Subscription IP limit and active IP count | Connected | Existing client IP status is rendered for the selected paid or new-trial card. The designated panel returned a known policy with its IP module disabled. Final acceptance must also exercise an enabled module with actual observed traffic |
 | F16 | Purchase | Connected | Configured payment runtime, current review, referral charge, grant conversion, native application and delivery are wired. Provider and client acceptance is outstanding. |
-| F17 | Renewal | Not started | End-to-end native renewal and recovery required |
-| F18 | Tariff change | Code implemented | Pricing component exists; qualified native application and UI required |
+| F17 | Renewal | Connected | Reviewed window, periods, checkout, native preservation and recovery. Zero-counter preservation is blocked. See existing-access.md |
+| F18 | Tariff change | Connected | Paid, equal-rate and full acquisition paths are wired. Native policy limitations and live acceptance remain |
 | F19 | New trial lifecycle | Connected | New grants, settings, retention-aware checkout, conversion and end evidence are connected. Cleanup and inheritance updates still require safe native edits. |
 | F20 | Customer profile | Connected | Private identity, service date, discounts, invitation history and order history. Verify actual links and grouped navigation. |
 | F21 | Shared administrative profile | Connected | Directory, support and payment records return to the same customer profile with ticket, restriction, execution, money and referral facts. |

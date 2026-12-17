@@ -1,0 +1,232 @@
+"""Current-card access operations reuse the catalog invoice controller and service ledger."""
+
+from datetime import UTC, datetime
+from typing import Literal
+
+from pydantic import Field, JsonValue
+
+from sui_bot.catalog import entries
+from sui_bot.catalog.binding.models import GroupUnavailable
+from sui_bot.catalog.models import CatalogUnavailable, Period, Positive, SaleState
+from sui_bot.catalog.periods.values import PeriodValues
+from sui_bot.features import store as features
+from sui_bot.features.models import Feature, FeatureUnavailable
+from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View, ViewState
+from sui_bot.orders.access.review import AccessReviews, Choice, Review, owner, price, window
+from sui_bot.orders.access.terms import renewable
+from sui_bot.orders.application.models import ApplicationUnavailable
+from sui_bot.orders.checkout.models import PurchaseUnavailable
+from sui_bot.orders.models import ActiveOrderConflict, OrderDisabled, OrderKind
+from sui_bot.orders.pricing import PricingUnavailable
+from sui_bot.payments.obligations.models import PaidObligationConflict
+from sui_bot.quantities import decimal_ratio
+from sui_bot.telegram import controls
+from sui_bot.telegram.catalog.checkout import CheckoutController
+from sui_bot.telegram.catalog.checkout_views import ReviewParams
+from sui_bot.telegram.catalog.period_values import period_fields
+from sui_bot.telegram.form_params import Params
+from sui_bot.telegram.screens import Screen, ScreenButton
+from sui_bot.telegram.subscriptions.controller import SubscriptionController
+from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionParams
+
+OPTIONS = "customer.access.options"
+VERIFY = "customer.access.verify"
+
+
+class Options(Params):
+    client_id: Positive
+    kind: Literal["renew", "change"]
+    page: int = Field(default=0, strict=True, ge=0, le=1_000_000)
+
+
+class AccessController:
+    def __init__(
+        self, reviews: AccessReviews, cards: SubscriptionController, checkout: CheckoutController
+    ) -> None:
+        self.reviews, self.cards, self.checkout = reviews, cards, checkout
+        self.copy = cards.views.copy
+
+    async def choices(self, actor: int, params: Options) -> list[tuple[Choice, str]]:
+        now = int(datetime.now(UTC).timestamp())
+        card = await self.reviews.panel.client(params.client_id)
+        if card.id != params.client_id:
+            raise NavigationUnavailable()
+        kind = OrderKind(params.kind)
+        async with self.reviews.db.connect() as conn:
+            await conn.execute("BEGIN")
+            if not (await features.snapshot(conn)).enabled(Feature(params.kind)):
+                raise NavigationUnavailable()
+            source = await entries.load(conn, await owner(conn, actor, card))
+            _, days = await window(conn)
+            if kind == OrderKind.RENEW:
+                if not renewable(card.expiry, now, days):
+                    raise ApplicationUnavailable()
+                targets = [source]
+            else:
+                async with conn.execute(
+                    "SELECT key FROM catalog_offers WHERE key!=? AND state='published' "
+                    "ORDER BY position,key",
+                    (source.key,),
+                ) as cur:
+                    keys = tuple(await cur.fetchall())
+                targets = [
+                    await entries.load(conn, row[0], state=SaleState.PUBLISHED) for row in keys
+                ]
+        result = []
+        for target in targets:
+            selected: list[str | None] = [p.key for p in target.periods if p.enabled]
+            if kind == OrderKind.CHANGE and card.expiry > now:
+                selected = [None]
+            for period in selected:
+                choice = Choice(client_id=card.id, kind=kind, offer=target.key, period=period)
+                try:
+                    _, term, charge, _ = price(source, target, card, choice, now, days)
+                except ApplicationUnavailable, PricingUnavailable:
+                    continue
+                label = await self.copy.fill(
+                    "access.option",
+                    title=target.metadata.title,
+                    days=str(term.terms.days),
+                    price=decimal_ratio(charge.base_minor, 100, 2),
+                )
+                result.append((choice, label.text))
+        return result
+
+    async def options(self, actor: int, params: Options) -> Screen:
+        options = await self.choices(actor, params)
+        start = params.page * 6
+        actions: dict[str, dict[str, JsonValue]] = {}
+        rows: list[tuple[ScreenButton, ...]] = []
+        for index, (choice, label) in enumerate(options[start : start + 6]):
+            name = f"select_{index}"
+            actions[name] = choice.model_dump(mode="json")
+            rows.append((ScreenButton(label, name),))
+        await controls.pages(
+            self.copy, params.page, (len(options) + 5) // 6, actions, rows, prefix="history."
+        )
+        await controls.tail(self.copy, rows, back=True)
+        return Screen(
+            await self.copy.content.get("history." + params.kind),
+            await self.copy.content.get(
+                "access.choose" if rows and options else "access.no_periods"
+            ),
+            ViewState(route=OPTIONS, params=params.model_dump(), actions=actions),
+            tuple(rows),
+        )
+
+    async def review(self, request: str, plan: Review) -> Screen:
+        value = plan.snapshot
+        charge = value.charge
+        terms = await period_fields(
+            self.copy,
+            PeriodValues.from_period(
+                Period(value.period_key, value.terms, True, 0, value.period_revision)
+            ),
+        )
+        notice = await self.copy.content.get(
+            "access.reset_warning" if plan.reset else "access.preserve_warning"
+        )
+        mode = "renew" if value.kind == OrderKind.RENEW else "full" if plan.full else "remaining"
+        rows: list[tuple[ScreenButton, ...]] = [
+            (
+                await controls.button(
+                    self.copy,
+                    "access.free" if not charge.amount_minor else "checkout.confirm",
+                    "confirm",
+                ),
+            )
+        ]
+        await controls.tail(self.copy, rows, back=True)
+        return Screen(
+            await self.copy.content.get("history." + value.kind),
+            await self.copy.fill(
+                "access.invoice",
+                source=plan.source_title,
+                target=value.metadata.title,
+                name=value.target.client_name or "",
+                duration=await self.copy.content.get("access.period." + mode),
+                days=terms["days"],
+                quota=terms["quota"],
+                reset=terms["reset"],
+                notice=notice,
+                base=decimal_ratio(charge.base_minor, 100, 2),
+                discount=decimal_ratio(charge.discount_minor, 100, 2),
+                due=decimal_ratio(charge.amount_minor, 100, 2),
+            ),
+            ViewState(route=VERIFY, params={"request_key": request}, actions={"confirm": {}}),
+            tuple(rows),
+        )
+
+    async def restore(self, view: View, message_id: int) -> None:
+        if view.state.route == SUBSCRIPTIONS:
+            params = SubscriptionParams.model_validate(view.state.params)
+            await self.cards.show(view.actor_id, params, message_id)
+        elif view.state.route == OPTIONS:
+            screen = await self.options(view.actor_id, Options.model_validate(view.state.params))
+            await self.cards.publisher.show(
+                view.actor_id,
+                screen,
+                now=datetime.now(UTC),
+                parent_token=view.parent_token,
+                message_id=message_id,
+            )
+        else:
+            raise NavigationUnavailable()
+
+    async def act(self, action: ResolvedAction, data: str, message_id: int) -> str | None:
+        try:
+            await self.handle(action, data, message_id)
+        except (
+            CatalogUnavailable,
+            GroupUnavailable,
+            PanelError,
+            FeatureUnavailable,
+            ApplicationUnavailable,
+            PricingUnavailable,
+            PurchaseUnavailable,
+            ActiveOrderConflict,
+            OrderDisabled,
+            PaidObligationConflict,
+        ):
+            return await self.copy.text("access.cannot_bill")
+        return None
+
+    async def handle(self, action: ResolvedAction, data: str, message_id: int) -> None:
+        view, name = action.view, action.name
+        self.reviews.require(view)
+        actor, now = view.actor_id, datetime.now(UTC)
+        if name == "close":
+            await self.cards.publisher.close(data, actor, message_id, now=now, administrator=False)
+            return
+        if name == "back":
+            origin = await self.cards.publisher.navigation.parent(
+                data, actor, actor, message_id, now=now
+            )
+            await self.restore(origin, message_id)
+            return
+        parent: str | None = view.token
+        if view.state.route == SUBSCRIPTIONS:
+            params = Options.model_validate(
+                {"kind": name, "client_id": view.state.params.get("client_id")}
+            )
+            screen = await self.options(actor, params)
+        elif view.state.route == OPTIONS and name.startswith("select_"):
+            key, plan = await self.reviews.prepare(view, Choice.model_validate(action.params), now)
+            screen = await self.review(key, plan)
+        elif view.state.route == OPTIONS and name in {"previous", "next"}:
+            params = Options.model_validate({**view.state.params, **action.params})
+            screen, parent = await self.options(actor, params), view.parent_token
+        elif view.state.route == VERIFY and name == "confirm":
+            key = ReviewParams.model_validate(view.state.params).request_key
+            order = await self.reviews.confirm(view, key, now)
+            current = await self.checkout.issue(order.id, actor)
+            await self.checkout.show_order(
+                current, actor, message_id=message_id, parent=view.parent_token
+            )
+            return
+        else:
+            raise NavigationUnavailable()
+        await self.cards.publisher.show(
+            actor, screen, now=now, parent_token=parent, message_id=message_id
+        )

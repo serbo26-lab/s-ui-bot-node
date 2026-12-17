@@ -1,6 +1,6 @@
 """Bind confirmation and provider payment cards to private, current navigation."""
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -13,7 +13,7 @@ from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.catalog.models import CatalogKey, CatalogUnavailable
 from sui_bot.features.models import FeatureUnavailable
 from sui_bot.integrations.panel.errors import PanelError
-from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction
+from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.orders.checkout.models import PurchaseUnavailable
 from sui_bot.orders.checkout.payment import PurchasePayments
 from sui_bot.orders.checkout.reviews import PurchaseReviews
@@ -55,6 +55,7 @@ class CheckoutController:
         locks: ActorLocks,
     ) -> None:
         self.services, self.preview, self.publisher = services, preview, publisher
+        self.restore_access: Callable[[View, int], Awaitable[None]] | None = None
         self.views = CheckoutViews(preview.copy)
         self.reviews = PurchaseReviews(publisher.navigation.database)
         self.allowed, self.locks = allowed, locks
@@ -122,6 +123,9 @@ class CheckoutController:
             await self.publisher.close(data, actor, message_id, now=now, administrator=False)
             return
         origin = await self.publisher.navigation.parent(data, actor, actor, message_id, now=now)
+        if origin.state.route != SALE_CARD and self.restore_access:
+            await self.restore_access(origin, message_id)
+            return
         if origin.state.route != SALE_CARD or origin.parent_token is None:
             raise NavigationUnavailable()
         try:

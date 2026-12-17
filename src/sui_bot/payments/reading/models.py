@@ -35,6 +35,7 @@ class FinancialOrder:
     obligation: PaidObligation | None = field(default=None, repr=False)
     application: Application | None = field(default=None, repr=False)
 
+    reviewed_change: bool = False
     manual_at: datetime | None = field(default=None, repr=False)
     manual_actor: int | None = field(default=None, repr=False)
 

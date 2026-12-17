@@ -4,8 +4,12 @@ from pydantic import JsonValue
 
 from sui_bot.content.models import RichText
 from sui_bot.content.splitting import split
+from sui_bot.features.models import Feature
+from sui_bot.features.repository import FeatureRepository
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.navigation.models import ViewState
+from sui_bot.orders.access.review import window
+from sui_bot.orders.access.terms import renewable
 from sui_bot.subscriptions.catalog import CatalogChanged, CustomerSubscriptions, SubscriptionCard
 from sui_bot.subscriptions.reading import SubscriptionUnavailable
 from sui_bot.telegram import controls
@@ -18,6 +22,7 @@ from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionPar
 class SubscriptionViews:
     def __init__(self, copy: SqlCopy, subscriptions: CustomerSubscriptions | None) -> None:
         self.copy, self.subscriptions = copy, subscriptions
+        self.commerce = False
 
     async def build(self, actor_id: int, params: SubscriptionParams) -> Screen:
         if self.subscriptions is None:
@@ -34,11 +39,19 @@ class SubscriptionViews:
         rows: list[tuple[ScreenButton, ...]] = [
             (await controls.button(self.copy, "access.refresh", "refresh"),)
         ]
+        actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
+        if (
+            key == "access.none"
+            and self.commerce
+            and (await FeatureRepository(self.copy.content.database).get()).enabled(Feature.CATALOG)
+        ):
+            actions["buy"] = {}
+            rows.append((await controls.button(self.copy, "menu.catalog", "buy"),))
         await controls.tail(self.copy, rows, back=False)
         return Screen(
             await self.copy.content.get("access.title"),
             await self.copy.content.get(key),
-            ViewState(route=SUBSCRIPTIONS, params=params.model_dump(), actions={"refresh": {}}),
+            ViewState(route=SUBSCRIPTIONS, params=params.model_dump(), actions=actions),
             tuple(rows),
         )
 
@@ -91,6 +104,23 @@ class SubscriptionViews:
             rows.append(tuple(arrows))
         await controls.text_pages(self.copy, page, len(parts), actions, rows, prefix="catalog")
         await links.controls(self.copy, card.urls, params, actions, rows)
+        if self.commerce:
+            flags = await FeatureRepository(self.copy.content.database).get()
+            async with self.copy.content.database.connect() as conn:
+                _, days = await window(conn)
+            if card.is_trial:
+                if flags.enabled(Feature.CATALOG):
+                    actions["buy"] = {}
+                    rows.append((await controls.button(self.copy, "menu.catalog", "buy"),))
+            else:
+                if flags.enabled(Feature.RENEW) and renewable(
+                    card.access.client.expiry, int(card.observed_at.timestamp()), days
+                ):
+                    actions["renew"] = {}
+                    rows.append((await controls.button(self.copy, "access.renew", "renew"),))
+                if flags.enabled(Feature.CHANGE):
+                    actions["change"] = {}
+                    rows.append((await controls.button(self.copy, "access.change", "change"),))
         rows.append((await controls.button(self.copy, "access.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=False)
         return Screen(

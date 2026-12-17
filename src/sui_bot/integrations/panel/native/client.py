@@ -8,6 +8,7 @@ import httpx
 from pydantic import TypeAdapter, ValidationError
 
 from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.integrations.panel.native.changes import ExistingEdit
 from sui_bot.integrations.panel.native.client_ip import MAX_QUERY_ID, ClientIP, ClientIPStatuses
 from sui_bot.integrations.panel.native.codec import envelope
 from sui_bot.integrations.panel.native.creation import NewClient
@@ -91,6 +92,11 @@ class NativePanelClient:
     async def create_client(self, value: NewClient) -> None:
         checked = NewClient.model_validate(value)
         await self._save_client("new", checked.wire())
+
+    async def edit_access(self, target: ExistingEdit) -> None:
+        edit = ExistingEdit.model_validate(target)
+        current = await self._client(edit.client_id, EDITABLE_TRIALS)
+        await self._save_client("editbulk", [edit.wire(current)])
 
     async def convert_trial(self, before: TrialConversion, value: NewClient) -> None:
         expected = TrialConversion.model_validate(before)

@@ -36,12 +36,14 @@ class CatalogViews:
         rows.append((await self.button("admin.sources", "sources"),))
         rows.append((await self.button("trial.admin.title", "trial"),))
         rows.append((await self.button("refs.title", "referrals"),))
+        rows.append((await self.button("window.title", "window"),))
         await self.tail(rows, back=back)
         return Screen(
             await self.copy.content.get("admin.sales"),
             await self.copy.content.get("catalog.sales.body"),
             ViewState(
-                route=SALES, actions={"catalog": {}, "trial": {}, "sources": {}, "referrals": {}}
+                route=SALES,
+                actions={"catalog": {}, "trial": {}, "sources": {}, "referrals": {}, "window": {}},
             ),
             tuple(rows),
         )

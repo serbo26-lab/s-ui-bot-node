@@ -28,7 +28,7 @@ def eligible(value: FinancialOrder) -> bool:
     terms = value.order.snapshot
     return (
         isinstance(terms, NativeOrderSnapshot)
-        and terms.kind == OrderKind.PURCHASE
+        and (terms.kind == OrderKind.PURCHASE or value.reviewed_change)
         and terms.charge.amount_minor > 0
         and value.receipt is None
         and value.application is None
@@ -58,9 +58,19 @@ class ManualFulfillment:
                 raise ApplicationUnavailable()
             if await authorized(connection, order.id):
                 return
-            if not eligible(await read(connection, saved)) or now < saved.created_at:
+            projection = await read(connection, saved)
+            if not eligible(projection) or now < saved.created_at:
                 raise ApplicationUnavailable()
-            await purchase(connection, saved, self.panel_key)
+            if projection.reviewed_change:
+                from sui_bot.orders.models import NativeOrderSnapshot
+
+                if (
+                    not isinstance(saved.snapshot, NativeOrderSnapshot)
+                    or saved.snapshot.target.panel_key != self.panel_key
+                ):
+                    raise ApplicationUnavailable()
+            else:
+                await purchase(connection, saved, self.panel_key)
             await admission.require_clear(connection, saved.customer_ref, excluding=saved.id)
             await connection.execute(
                 "INSERT INTO manual_fulfillments VALUES(?,?,?)",

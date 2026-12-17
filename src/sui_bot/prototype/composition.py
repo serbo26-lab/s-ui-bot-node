@@ -27,6 +27,7 @@ from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.monitoring.events import Observations
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.navigation.repository import NavigationRepository
+from sui_bot.orders.access.review import AccessReviews
 from sui_bot.profiles.repository import ProfileRepository
 from sui_bot.prototype.broadcasts import compose_broadcasts
 from sui_bot.prototype.catalog import compose_catalog
@@ -84,6 +85,7 @@ from sui_bot.telegram.catalog.preview import PREVIEW as CATALOG_PREVIEW
 from sui_bot.telegram.catalog.preview import SALE_CARD
 from sui_bot.telegram.catalog.public import PUBLIC as PUBLIC_CATALOG
 from sui_bot.telegram.catalog.public import router as storefront_router
+from sui_bot.telegram.catalog.window import WINDOW, RenewalWindow
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.customers import CustomerMiddleware
 from sui_bot.telegram.direct_messages.params import FORM as DIRECT_MESSAGE_FORM
@@ -122,6 +124,7 @@ from sui_bot.telegram.restrictions.guard import RestrictionGuard
 from sui_bot.telegram.restrictions.views import FORM as RESTRICTION_FORM
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.serialization import ActorIntake
+from sui_bot.telegram.subscriptions.commerce import OPTIONS, VERIFY, AccessController
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS
 from sui_bot.telegram.subscriptions.router import router as subscriptions_router
 from sui_bot.telegram.support.forms.albums import router as album_router
@@ -303,9 +306,30 @@ def compose(
     )
     modes = ReferralModes(catalog.browser, SqlCopy(copy.repository), catalog.browser.restore)
     navigation.register(MODES, modes.act, requires_admin=True)
+    early = RenewalWindow(catalog.browser)
+    catalog.browser.open_window = early.open
+    navigation.register(WINDOW, early.act, requires_admin=True)
     subscriptions = compose_subscriptions(
         database, copy.repository, publisher, locks, settings.is_allowed_test_actor, panel
     )
+    if panel is not None and catalog.checkout is not None:
+        changes = AccessController(
+            AccessReviews(database, panel, panel.settings.key, settings.is_allowed_test_actor),
+            subscriptions,
+            catalog.checkout,
+        )
+
+        async def commercial(action: ResolvedAction, data: str, message_id: int) -> str | None:
+            if action.name == "buy":
+                await catalog.storefront.open_directory(action.view.actor_id)
+                return None
+            return await changes.act(action, data, message_id)
+
+        subscriptions.commerce = commercial
+        subscriptions.views.commerce = True
+        catalog.checkout.restore_access = changes.restore
+        navigation.register(OPTIONS, changes.act)
+        navigation.register(VERIFY, changes.act)
     trials = compose_trials(
         database, panel, publisher, subscriptions, locks, settings.is_allowed_test_actor
     )

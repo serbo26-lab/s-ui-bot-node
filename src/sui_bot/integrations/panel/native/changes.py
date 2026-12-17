@@ -1,0 +1,97 @@
+"""Existing-client writes use native editbulk, keeping configuration and links in S-UI."""
+
+import hashlib
+
+from pydantic import Field
+
+from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.integrations.panel.native.models import (
+    ClientID,
+    Counter,
+    Int64,
+    NativeClient,
+    NativeValue,
+)
+from sui_bot.integrations.panel.native.trial_conversion import EditableTrial
+
+
+def fingerprint(card: NativeClient) -> str:
+    stable = NativeClient.model_validate(card).model_dump_json(
+        exclude={"up", "down", "total_up", "total_down", "online_at"}
+    )
+    return hashlib.sha256(stable.encode()).hexdigest()
+
+
+class ExistingEdit(NativeValue):
+    client_id: ClientID
+    name: str = Field(repr=False, min_length=1)
+    created_at: Counter
+    before: str = Field(pattern=r"^[a-f0-9]{64}$")
+    group: str = Field(min_length=1)
+    desc: str = Field(repr=False)
+    enable: bool
+    delay_start: bool
+    expiry: Int64
+    volume: Counter
+    auto_reset: bool
+    reset_days: Counter
+    next_reset: Int64
+    reset: bool
+    up: Counter
+    down: Counter
+    total_up: Counter
+    total_down: Counter
+
+    def fields(self) -> dict[str, object]:
+        return {
+            "name": self.name,
+            "group": self.group,
+            "desc": self.desc,
+            "enable": self.enable,
+            "delayStart": self.delay_start,
+            "expiry": self.expiry,
+            "volume": self.volume,
+            "autoReset": self.auto_reset,
+            "resetDays": self.reset_days,
+            "nextReset": self.next_reset,
+        }
+
+    def wire(self, card: EditableTrial) -> dict[str, object]:
+        if (
+            card.id != self.client_id
+            or fingerprint(card) != self.before
+            or card.up < self.up
+            or card.down < self.down
+            or card.total_up != self.total_up
+            or card.total_down != self.total_down
+        ):
+            raise PanelError("client_identity_conflict")
+        # A zero pair means reset. Never invent a positive counter to select preserve.
+        if not self.reset and not (card.up or card.down):
+            raise PanelError("native_preservation_unavailable")
+        return {
+            **self.fields(),
+            "id": card.id,
+            "inbounds": card.inbounds,
+            "remark": card.remark,
+            "up": 0 if self.reset else card.up,
+            "down": 0 if self.reset else card.down,
+        }
+
+    def applied(self, card: NativeClient) -> bool:
+        if card.id != self.client_id or card.created_at != self.created_at:
+            return False
+        observed = card.model_dump(by_alias=True)
+        if any(observed[key] != value for key, value in self.fields().items()):
+            return False
+        if self.reset:
+            return (
+                card.total_up >= self.total_up + self.up
+                and card.total_down >= self.total_down + self.down
+            )
+        return (
+            card.total_up == self.total_up
+            and card.total_down == self.total_down
+            and card.up >= self.up
+            and card.down >= self.down
+        )
