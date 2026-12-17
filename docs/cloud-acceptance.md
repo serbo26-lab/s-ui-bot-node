@@ -82,3 +82,12 @@ configured retention and observed expiry. The worker follows a changed cheapest
 technical basis in pages of eight. Open commercial work takes priority.
 Automatic deletion remains off. The native delete service selects by ID without
 a conditional identity check. A bot-side reread cannot close that race.
+
+The sixth native test stages and replays the synthetic transfer with the panel
+already running. It compares all SQLite schema definitions and the entire
+synthetic clients table before and after the operation in the test fixture,
+checks all five API rows and three matches, rejects another owner, and fetches
+both subscription formats. Only the test fixture touches the isolated native
+database. No panel file path exists in the importer. The business tests also
+cover interruption, conflicting sources, modified candidates, restored copies,
+exclusions, unavailable first seen, private notes and reminder suppression.

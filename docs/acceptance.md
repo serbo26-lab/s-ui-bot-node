@@ -53,7 +53,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F29 | Telegram proxy catalog | Connected | Full CI/Sonar and combined actual metadata/paid-public/pagination/shared-switch/restart/native-error acceptance passed; genuine-new-trial rights and final deletion through Telegram remain unaccepted; no installers |
 | F30 | External subscription sources | Connected | Sales, catalog, assignments and bounded refresh integrated. Safe native materialization remains outstanding. |
 | F31 | Administrative monitoring | Connected | Assembled CI/Sonar and actual admin periods, refresh, return and restart passed. Entry, application and adjustment projections are connected. Verify them with ordinary users on the current stand |
-| F32 | Legacy import and cutover rehearsal | Not started | Source-preserving import, unchanged-panel proof, reconciliation, recovery and rollback required |
+| F32 | Legacy import and cutover rehearsal | Code implemented | Normalized offline import, rollback, rehearsal and native identity comparison passed. Source-specific extraction, working historical projections and cutover remain open. |
 
 The table follows implementation across the candidate branches. Earlier stand
 results describe the recorded runs on those branches. Recheck the combined

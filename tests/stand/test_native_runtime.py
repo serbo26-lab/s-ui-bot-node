@@ -317,3 +317,61 @@ async def test_real_native_group_move(tmp_path, local_panel):
         async with httpx.AsyncClient(verify=trust, trust_env=False) as http:
             response = await http.get(SubscriptionURLs.from_native(base, before[0].name).happ)
             assert LINK in response.text or LINK.encode() in base64.b64decode(response.content)
+
+
+def panel_image(path):
+    """Fingerprint only a throwaway fixture owned by this test."""
+    import hashlib
+    from contextlib import closing
+
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+        db.execute("BEGIN")
+        schema = tuple(
+            db.execute("SELECT type,name,tbl_name,sql FROM sqlite_schema ORDER BY type,name")
+        )
+        clients = tuple(db.execute("SELECT * FROM clients ORDER BY id"))
+        return tuple(
+            hashlib.sha256(repr(section).encode()).hexdigest() for section in (schema, clients)
+        )
+
+
+async def test_migration_and_native_identity_unchanged(tmp_path, local_panel):
+    from sui_bot.catalog.markers.repository import CatalogMarkers
+    from sui_bot.migration.audit import audit
+    from sui_bot.migration.stage import stage
+    from sui_bot.storage.database import Database
+    from sui_bot.subscriptions.reading import PaidSubscriptions, SubscriptionUnavailable
+    from tests.test_migration_rehearsal import export, package
+
+    settings, trust, base = local_panel
+    destination = tmp_path / "rehearsal.sqlite"
+    async with NativePanelClient(
+        settings, transport=httpx.AsyncHTTPTransport(verify=trust)
+    ) as panel:
+        data = package()
+        data["plans"][0]["group"] = (await panel.group_facts("Example")).model_dump(mode="json")
+        before = panel_image(tmp_path / "s-ui.db")
+        initial = await panel.clients()
+        source, digest = export(tmp_path, data)
+        report = await stage(tmp_path, source, digest, destination)
+        assert report == await stage(tmp_path, source, digest, destination)
+        db = Database(destination)
+        check = await audit(db, panel, settings.key)
+        assert (check.clients, check.managed, check.unmatched) == (5, 3, 2)
+        assert (
+            check.unknown_owners == check.wrong_group == check.changed_groups == check.unready == 0
+        )
+        markers = await CatalogMarkers(db).read()
+        access = PaidSubscriptions(panel, {m.marker: m.offer_key for m in markers})
+        assert len(await access.list(101)) == 3
+        with pytest.raises(SubscriptionUnavailable):
+            await access.get(102, 1)
+        client = (await access.get(101, 1)).client
+        assert client.name == "example" and client.id == 1
+        assert await panel.clients() == initial
+        links = SubscriptionURLs.from_native(await panel.subscription_base(), client.name)
+        assert links == SubscriptionURLs.from_native(base, "example")
+        async with httpx.AsyncClient(verify=trust, trust_env=False) as http:
+            assert (await http.get(links.happ)).status_code == 200
+            assert (await http.get(links.clash)).status_code == 200
+        assert panel_image(tmp_path / "s-ui.db") == before

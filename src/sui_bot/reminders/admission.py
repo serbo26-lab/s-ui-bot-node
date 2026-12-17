@@ -139,6 +139,11 @@ async def admit(
     now: datetime,
 ) -> Generation | None:
     await require_preparation(connection, item, settings, template, view, requests, now)
+    async with connection.execute(
+        "SELECT 1 FROM historical_reminder_marks WHERE reference=?", (item.reference,)
+    ) as cur:
+        if await cur.fetchone():
+            return None
     old = await latest(connection, item.reference)
     number, budget = 1, UnsentBudget(0, to_timestamp(now))
     if old is not None:

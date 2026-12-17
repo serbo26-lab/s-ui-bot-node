@@ -10,6 +10,8 @@ from sui_bot.catalog.markers.importing import MarkerSource, import_markers
 from sui_bot.config import load_settings
 from sui_bot.content.models import Entity, RichText
 from sui_bot.content.repository import ContentRepository
+from sui_bot.migration.exchange import Package
+from sui_bot.migration.stage import require_active, stage
 from sui_bot.monitoring.tracking import initialize as initialize_monitoring
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
@@ -19,6 +21,7 @@ async def initialize(config_path: Path) -> None:
     settings = load_settings(config_path)
     database = Database(settings.database)
     await migrate(database)
+    await require_active(database)
     data = json.loads(settings.content_file.read_text(encoding="utf-8"))
     resources = {
         key: RichText(value["text"], tuple(Entity.from_dict(e) for e in value.get("entities", [])))
@@ -37,10 +40,51 @@ async def import_commercial_markers(config_path: Path, source_path: Path) -> Non
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="S-UI Node Bot maintenance")
-    parser.add_argument("command", choices=["initialize", "import-commercial-markers"])
-    parser.add_argument("--config", required=True, type=Path)
+    parser.add_argument(
+        "command",
+        choices=[
+            "initialize",
+            "import-commercial-markers",
+            "stage",
+            "inspect-export",
+            "export-schema",
+        ],
+    )
+    parser.add_argument("--config", type=Path)
+    parser.add_argument("--sha256")
+    parser.add_argument("--destination", type=Path)
     parser.add_argument("--source", type=Path)
     arguments = parser.parse_args()
+    if arguments.command == "export-schema":
+        print(json.dumps(Package.model_json_schema()))
+        return
+    if arguments.command in ("stage", "inspect-export"):
+        if (
+            not arguments.source
+            or not arguments.sha256
+            or arguments.config
+            or bool(arguments.destination) != (arguments.command == "stage")
+        ):
+            parser.error("Provide source and sha256. Only stage requires destination.")
+        try:
+            print(
+                json.dumps(
+                    asyncio.run(
+                        stage(
+                            arguments.source.parent,
+                            arguments.source,
+                            arguments.sha256,
+                            arguments.destination,
+                        )
+                    ),
+                    sort_keys=True,
+                )
+            )
+        except Exception:
+            parser.error("Package rejected. Check inputs against the exchange schema.")
+        return
+    if arguments.config is None or arguments.destination or arguments.sha256:
+        parser.error("Expected configuration")
     if arguments.command == "initialize":
         if arguments.source is not None:
             parser.error("--source is only valid for import-commercial-markers")

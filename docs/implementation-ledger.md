@@ -2645,3 +2645,8 @@ an explicit decision. No business service uses direct panel storage.
   recheck requests and staff closure evidence (57). Preserved provider and
   manual settlement separation. Python quality and Sonar checks passed on
   the commerce and existing-access candidates.
+
+- Added a normalized business-v1 offline rehearsal, exclusive staging,
+  cross-record checks, immutable evidence, restart and runtime exclusion (58).
+  Six real local native scenarios and nineteen focused import tests passed.
+  HOTFIX166 extraction and working historical projections remain open.

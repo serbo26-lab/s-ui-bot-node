@@ -51,3 +51,76 @@ views and triggers, not just table names. It must need no enrollment CLI and
 must report which existing clients match, do not match or have invalid markers. Ordinary
 native traffic updates are accounted for separately. This rehearsal has not
 been performed by the architecture-only review.
+
+## Offline rehearsal, migration 58
+
+Use the bot CLI in an isolated private directory. The only supported input is
+a reviewed normalized business-v1 JSON package. The legacy program and exact
+source schema were unavailable on this cloud pass. Never use the normalized
+fixture as evidence of actual HOTFIX166 compatibility. No command opens a
+legacy database, starts a worker or loads a bot token.
+
+1. Export the schema with `sui-bot export-schema`. Build the transform against
+   a verified read-only source snapshot. Compare the program digest documented
+   in panel-api-reassessment.md. Record the actual schema and immutable archive
+   digests independently. Retain the originals, including excluded records,
+   old reminders, external ownership evidence and unmapped fields. The package
+   carries their provenance, not the originals. The transform and final counts
+   still need review against that source.
+2. Run `sui-bot inspect-export --source export.json --sha256 "$DIGEST"` with
+   the independently calculated exchange-file digest. It builds and removes a
+   disposable candidate. No personal data appears in the count report. The
+   64 MiB limit is on normalized JSON. Preserve attachment IDs and album
+   membership, never inline media. The file, directory and database are private.
+3. Run `sui-bot stage --source export.json --sha256 "$DIGEST" --destination candidate.sqlite`.
+   Use a new destination in the same private directory. A short-lived database
+   receives all bot migrations, followed by one immediate business transaction.
+   The final link is exclusive and is created only after the closed database
+   passes integrity, foreign key, checkpoint and replay checks. On restart a
+   clean rebuild must match the logical dump of the existing stage. Never point
+   this command to a running database. A changed package needs a fresh target.
+4. Use the existing read-only native API on the isolated panel copy and
+   migration.audit.audit to compare owners, aliases, group fingerprints,
+   readiness and unmatched counts. Resolve all discrepancies against the
+   source. Do not repair marker text or enroll clients during import. Separately
+   verify aliases, names, current credentials, active HAPP/Clash responses,
+   support/media portability on the authorized bot, ownership of every external
+   item and all pending merchant liabilities. No live reads occurred here.
+5. The rehearsal is deliberately ineligible for intake. Runtime initialization
+   rejects a migration checkpoint. Do not delete the checkpoint to bypass this
+   gate. A reviewed source adapter, settled historical projections, final owner
+   approval and the reconciliation below are still needed for a real cutover.
+
+### What gets restored
+
+Preserve chronological customer dates, optional unknown first seen, availability,
+restriction decisions, switches, ordered plans and independent periods, bindings,
+canonical keys and old aliases. A reviewed observed group snapshot must accompany
+its timestamp. Published entries require a usable group and period. Preserve
+FAQ root labels, parent-first tree and stable routes, Information, rich copy,
+explicit blanks and tombstones, ticket and message IDs, notes, attachments,
+proxies, source definitions, audiences, assignment and check metadata.
+
+Historical merchant evidence stays in immutable historical_orders with the
+original IDs, dated amounts, method, proof digest and independent terms.
+Unknowns cannot create invoices or authorize a native operation. Historical
+test Stars are counted and excluded. An explicitly dated qualification imports
+only with a binding and proven positive service. Full refunds reverse the
+corresponding contribution. Old tests do not become trial grants. Independent
+legacy reminder outcomes suppress both queued and direct admission under the
+same native expiry and stage identity. Unmatched periods, legacy runs, old
+links and ambiguous evidence require separate source reconciliation. Historical
+orders are archived separately from the live register and monitoring totals.
+
+### Freeze, rollback and restart
+
+At an authorized cutover, stop mutations and intake on the old bot, preserve
+the callback backlog, and take consistent independently restorable snapshots.
+Reconcile all transactions in flight and unresolved grants against the
+merchant before enabling a single intake owner. Verify post-import counts,
+historical balances, contact and attachment identity, active subscriptions,
+deduplication and admin access. Abort on any discrepancy. Before new work the
+old service may resume from its unchanged checkpoint. After any new financial
+or native operation, stop both paths, preserve the new journal and reconcile
+its delta with the owner before rollback. Never restore over new receipts or
+reissue an unknown request. No production switch or rollback was performed.

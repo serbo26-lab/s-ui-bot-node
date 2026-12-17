@@ -31,6 +31,12 @@ class ReminderQueue:
             for offset in range(0, len(candidates), 128):
                 references = [row.reference for row in candidates[offset : offset + 128]]
                 async with connection.execute(
+                    "SELECT reference FROM historical_reminder_marks "
+                    "WHERE reference IN (SELECT value FROM json_each(?))",
+                    (json.dumps(references),),
+                ) as cursor:
+                    held.update(row[0] for row in await cursor.fetchall())
+                async with connection.execute(
                     "SELECT j.reference FROM telegram_delivery_jobs j "
                     "WHERE j.scope=? AND j.reference IN (SELECT value FROM json_each(?)) "
                     "AND EXISTS ("
