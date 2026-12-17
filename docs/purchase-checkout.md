@@ -94,3 +94,23 @@ application remain required. Migration 26 is undeployed; applied migrations
 at 94% coverage, both required checks and an OK Sonar quality gate with zero
 unresolved issues. It merged at `d9c8523`. Complete commercial and live scoped
 panel acceptance remain required.
+
+## Runtime integration
+
+The test runtime composes checkout only with a configured native adapter,
+initialized provider and the observed test bot username. Provider absence
+keeps browsing available. No fake invoice or default merchant is substituted.
+An empty node selection can be published for inspection, but cannot be billed.
+The application also rejects that destination. A current complete directory
+and, for a retained grant, an exact card must agree before commitment.
+Local order and trial reservation serialize on the same writer. A pending
+grant or unresolved commercial order blocks conflicting intake.
+
+Migration 52 records accepted referral links, policy revisions and ordered
+contributions. New awards originate only from a proved positive application.
+A second order by the same invitee supplies fallback evidence without adding
+to the distinct count. Both paused modes stop intake, only one suppresses
+existing discounts. Pricing uses validated basis points and integer ceiling
+to whole roubles with a one-rouble payment floor. Confirmation rechecks the
+effective price inside the reservation transaction. Missing policy fails
+closed. Import evidence must be separately authenticated before insertion.

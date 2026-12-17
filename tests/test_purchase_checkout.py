@@ -62,6 +62,7 @@ async def checkout(catalog):
         TelegramIdentity(telegram_id=100, username=None, first_name="Test"), NOW
     )
     panel, pricing, clock = Reader(), Pricing(), SimpleNamespace(now=NOW, allowed=True)
+    panel.group = panel.group.model_copy(update={"node_ids": (1,)})
     admission = Admission()
     service = PurchaseCheckout(
         catalog.database,

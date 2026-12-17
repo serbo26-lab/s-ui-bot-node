@@ -13,6 +13,7 @@ from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.orders.application.service import PaidPurchase
 from sui_bot.orders.application.worker import PaidPurchaseWorker
 from sui_bot.payments.runtime.lifecycle import payment_runtime
+from sui_bot.prototype.checkout import checkout_services
 from sui_bot.prototype.composition import compose
 from sui_bot.storage.database import Database
 from sui_bot.users.models import TelegramId
@@ -48,7 +49,11 @@ async def run_prototype(config_path: Path) -> None:
         )
         database = Database(settings.database)
         payments = await stack.enter_async_context(payment_runtime(settings.payments, database))
+        checkout = None
         if panel is not None and payments is not None:
+            checkout = checkout_services(
+                database, panel, payments, settings.telegram, identity.username
+            )
             purchases = PaidPurchaseWorker(PaidPurchase(database, panel, panel.settings.key))
             stack.push_async_callback(purchases.stop)
             await purchases.start()
@@ -57,6 +62,7 @@ async def run_prototype(config_path: Path) -> None:
             database,
             settings.telegram,
             panel=panel,
+            checkout=checkout,
             public_contacts=settings.public_contacts,
         )
         await dispatcher.start_polling(bot, allowed_updates=dispatcher.resolve_used_update_types())

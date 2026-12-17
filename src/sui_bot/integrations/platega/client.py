@@ -71,6 +71,10 @@ class PlategaClient:
             transport=transport,
         )
 
+    @property
+    def merchant_id(self) -> UUID:
+        return self._merchant_id
+
     async def __aenter__(self) -> PlategaClient:
         return self
 

@@ -7,6 +7,7 @@ from pydantic import JsonValue
 from sui_bot.catalog.periods.values import PeriodValues
 from sui_bot.content.models import RichText
 from sui_bot.navigation.models import ViewState
+from sui_bot.orders.application.models import ApplicationPhase
 from sui_bot.orders.checkout.models import PurchaseProposal
 from sui_bot.orders.checkout.payment import can_request
 from sui_bot.orders.models import RequestKey
@@ -50,6 +51,11 @@ def payment_url(value: FinancialOrder, now: datetime) -> str | None:
 
 
 def status_key(value: FinancialOrder, url: str | None) -> str:
+    if value.application is not None:
+        if value.application.phase == ApplicationPhase.APPLIED:
+            return "applied"
+        if value.application.phase == ApplicationPhase.NEEDS_REVIEW:
+            return "review"
     if value.receipt is not None:
         return "paid"
     if value.closure is not None:

@@ -1,8 +1,10 @@
 """Prepare and revalidate a purchase before atomically reserving its immutable order."""
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 from uuid import uuid4
+
+import aiosqlite
 
 from sui_bot.catalog.binding.models import GroupReader, GroupUnavailable
 from sui_bot.catalog.group_facts import REFERENCE, verified_group
@@ -21,6 +23,7 @@ from sui_bot.orders.checkout.models import (
     PurchaseUnavailable,
     RetainedTrial,
 )
+from sui_bot.orders.checkout.native import issued
 from sui_bot.orders.models import ActiveOrderConflict, Charge, Order, OrderDisabled
 from sui_bot.storage.database import Database
 
@@ -39,9 +42,12 @@ class PurchaseCheckout:
         allowed: Callable[[int], bool],
         *,
         admission: PurchaseAdmission,
+        fence: Callable[[aiosqlite.Connection, int, PurchaseProposal], Awaitable[None]]
+        | None = None,
         clock: Callable[[], datetime] = utc_now,
     ) -> None:
         self.database, self.reader, self.pricing = database, reader, pricing
+        self.fence = fence
         self.admission = admission
         self.panel_key, self.allowed, self.clock = (
             REFERENCE.validate_python(panel_key),
@@ -55,6 +61,8 @@ class PurchaseCheckout:
         if selected.binding.panel_key != self.panel_key:
             raise PurchaseUnavailable()
         group = await verified_group(self.reader, self.panel_key, selected.binding.group_name)
+        if not group.node_ids:
+            raise PurchaseUnavailable()
         trial = await remote.retained_trial(self.admission, selected.customer_ref, self.panel_key)
         await self.admission.require_available(self.panel_key, convert_trial=trial is not None)
         quoted = await self.pricing.charge(selected.customer_ref, selected.period.terms.price_minor)
@@ -140,6 +148,8 @@ class PurchaseCheckout:
         purchased = proposal.snapshot()
         customer = proposal.selection.customer_ref
         await self.check_selection(origin, proposal)
+        async with self.database.connect() as connection:
+            grant = await issued(connection, origin.actor_id, self.panel_key)
         current = await self.facts(proposal.selection)
         if current != (proposal.group, proposal.trial, proposal.charge):
             raise PurchaseUnavailable()
@@ -152,6 +162,12 @@ class PurchaseCheckout:
             )
             if selected != proposal.selection:
                 raise PurchaseUnavailable()
+            if not self.allowed(origin.actor_id) or grant != await issued(
+                connection, origin.actor_id, self.panel_key
+            ):
+                raise PurchaseUnavailable()
+            if self.fence is not None:
+                await self.fence(connection, origin.actor_id, proposal)
             return await orders.reserve(
                 connection, customer, proposal.request_key, purchased, now=self.clock()
             )

@@ -1,5 +1,7 @@
 """Test-only routing with explicit actor and chat authorization."""
 
+from datetime import UTC, datetime
+
 from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.types import CallbackQuery, Message, Update
@@ -7,6 +9,7 @@ from aiogram.types import CallbackQuery, Message, Update
 from sui_bot.config import TelegramSettings
 from sui_bot.monitoring.models import Event
 from sui_bot.prototype.presenter import MENU, Presenter
+from sui_bot.referrals.service import Referrals
 from sui_bot.telegram.actors import private_actor
 
 CALLBACK_PREFIX = "demo:"
@@ -19,6 +22,11 @@ class Handlers:
     async def start(self, message: Message, event_update: Update) -> None:
         actor = private_actor(message)
         if actor is not None and self.settings.is_allowed_test_actor(actor.id):
+            parts = (message.text or "").split(maxsplit=1)
+            if len(parts) == 2:
+                await Referrals(self.presenter.copy.repository.database).accept(
+                    actor.id, parts[1], datetime.now(UTC)
+                )
             await self.presenter.start(message.chat.id, update_id=event_update.update_id)
 
     async def menu(self, message: Message, event_update: Update) -> None:

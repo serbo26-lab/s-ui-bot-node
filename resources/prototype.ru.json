@@ -1177,5 +1177,7 @@
   "access.links.copy_empty": {"text": ""},
   "access.traffic.details": {"text": "{traffic}{reset}"},
   "access.reset.none": {"text": ""},
-  "access.reset.policy": {"text": "\nИнтервал сброса: {days} дн.\nСледующий сброс: {next_reset}"}
+  "access.reset.policy": {"text": "\nИнтервал сброса: {days} дн.\nСледующий сброс: {next_reset}"},
+  "checkout.status.applied": {"text": "Подписка оформлена. Откройте «Мои подписки»."},
+  "checkout.status.review": {"text": "Оформление требует проверки администратором. Повторно платить не нужно."}
 }

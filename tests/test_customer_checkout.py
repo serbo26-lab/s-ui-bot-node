@@ -44,6 +44,7 @@ async def customer_checkout(setup):
     app, server, panel = setup
     await app.click("publish")
     await app.click("save")
+    server.change(0, nodes=(1,))
     creation, wakes = Creator(), []
     services = CheckoutServices(
         PurchaseCheckout(

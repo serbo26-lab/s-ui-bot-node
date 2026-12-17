@@ -34,6 +34,7 @@ from sui_bot.payments.obligations.schema import SCHEMA as PAID_OBLIGATION_SCHEMA
 from sui_bot.payments.reconciliation.schema import SCHEMA as RECONCILIATION_SCHEMA
 from sui_bot.payments.recovery.schema import SCHEMA as PAYMENT_RECOVERY_SCHEMA
 from sui_bot.payments.schema import SCHEMA as PAYMENT_EVIDENCE_SCHEMA
+from sui_bot.referrals.schema import SCHEMA as REFERRAL_SCHEMA
 from sui_bot.reminders.delivery_schema import SCHEMA as REMINDER_DELIVERY_SCHEMA
 from sui_bot.reminders.form_store import SCHEMA as REMINDER_POLICY_FORM_SCHEMA
 from sui_bot.reminders.settings import SCHEMA as REMINDER_SETTINGS_SCHEMA
@@ -187,6 +188,7 @@ MIGRATIONS = (
     Migration(49, ACCESS_APPLICATION_SCHEMA),
     Migration(50, PURCHASE_REVIEW_SCHEMA),
     Migration(51, SOURCE_CATALOG + SOURCE_FORMS),
+    Migration(52, REFERRAL_SCHEMA),
 )
 
 
