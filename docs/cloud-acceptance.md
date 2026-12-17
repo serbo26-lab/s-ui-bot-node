@@ -91,3 +91,21 @@ both subscription formats. Only the test fixture touches the isolated native
 database. No panel file path exists in the importer. The business tests also
 cover interruption, conflicting sources, modified candidates, restored copies,
 exclusions, unavailable first seen, private notes and reminder suppression.
+
+## Repeatable volume cases
+
+Run `pytest -q tests/test_dispatch_volume.py --durations=3`. Two independent
+reads over 10,000 synthetic subscriptions and 1,000 owners gave 10,000 stable
+reminder identities and 999 paid recipients after excluding one administrator.
+The broadcast scenario observed 36 additional identities in groups of 12
+concurrent writers. Repeated confirmation and recreated workers advanced
+the same 37 recipients in batches of 16, 16 and 5 with no repeat on recovery.
+For 35 expiring records the virtual clock crossed six observations, including
+a repeat within a five-minute slot and the exact expiry boundary. Each received
+one last pre-expiry and one expired notice through the fake Telegram transport.
+
+One Linux Python 3.14 run took 16.21 seconds of pytest time. Peak resident
+memory was 259212 KiB for the entire test process including both fixtures,
+in-memory observations, pytest and captured requests. This is a regression
+sample. Real network latency, sustained operation, host memory limits and
+provider throttling need a dedicated soak with telemetry.
