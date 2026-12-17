@@ -10,6 +10,8 @@ from pydantic import TypeAdapter
 from sui_bot.cli import initialize
 from sui_bot.config import load_settings
 from sui_bot.integrations.panel.native.client import NativePanelClient
+from sui_bot.orders.application.service import PaidPurchase
+from sui_bot.orders.application.worker import PaidPurchaseWorker
 from sui_bot.payments.runtime.lifecycle import payment_runtime
 from sui_bot.prototype.composition import compose
 from sui_bot.storage.database import Database
@@ -45,7 +47,11 @@ async def run_prototype(config_path: Path) -> None:
             else None
         )
         database = Database(settings.database)
-        await stack.enter_async_context(payment_runtime(settings.payments, database))
+        payments = await stack.enter_async_context(payment_runtime(settings.payments, database))
+        if panel is not None and payments is not None:
+            purchases = PaidPurchaseWorker(PaidPurchase(database, panel, panel.settings.key))
+            stack.push_async_callback(purchases.stop)
+            await purchases.start()
         dispatcher = compose(
             bot,
             database,

@@ -97,8 +97,12 @@ period through its usual reset. The bot checks the same client ID, creation time
 and name, the complete paid terms and the transferred lifetime counters on
 readback. A different or missing trial stays unresolved. The native API does
 not provide a conditional write against another administrator's concurrent edit.
-Renewal, tariff changes, and automatic checkout-to-application wiring remain
-separate parts of the commercial implementation.
+The bot starts the purchase worker when both payment and panel runtimes are
+configured. It scans persisted funded native purchases in bounded batches,
+including receipts written before a restart. An unconfirmed write is moved to
+review and excluded from unattended retries. A reviewed operation can be checked
+again through native reads. Customer invoice creation, renewal and tariff changes
+remain separate parts of the commercial implementation.
 
 ## Storage and deployment
 

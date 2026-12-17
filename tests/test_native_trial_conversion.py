@@ -13,6 +13,7 @@ from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.integrations.panel.native.trial_conversion import TrialConversion
 from tests.native_panel_fixtures import detail, envelope
 from tests.native_panel_fixtures import native_settings as native_settings
+from tests.test_catalog_drafts import NOW
 
 
 @pytest.mark.parametrize("inbounds", [[], [3, 5]])
@@ -23,7 +24,7 @@ async def test_conversion_uses_native_edit_and_intentionally_resets_current_coun
         name="sub_" + "a" * 32,
         desc="TGID=314 PLAN=example PERIOD=month PERIOD_DAYS=30",
         group="Paid group",
-        expiry=1700000010,
+        expiry=int(NOW.timestamp()),
         volume=1024,
         autoReset=False,
         resetDays=0,

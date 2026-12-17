@@ -13,6 +13,7 @@ from sui_bot.integrations.panel.errors import PanelCommandOutcomeUnknown
 from sui_bot.integrations.panel.native.trial_conversion import trial_fingerprint
 from sui_bot.orders.application.models import ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.application.service import PaidPurchase
+from sui_bot.orders.application.worker import PaidPurchaseWorker
 from sui_bot.orders.checkout.models import RetainedTrial
 from sui_bot.orders.models import ActiveOrderConflict, OrderUnavailable
 from sui_bot.payments.reading.repository import FinancialOrders
@@ -255,6 +256,26 @@ async def test_applied_evidence_cannot_be_reset_to_a_new_send_claim(checkout):
                 (order.id,),
             )
     assert await application.run(order.id, order.customer_ref) == result
+
+
+async def test_worker_applies_a_durable_receipt_after_restart_once(checkout):
+    order = await order_for(checkout)
+    panel, _ = service_for(checkout)
+    restarted = PaidPurchaseWorker(
+        PaidPurchase(
+            Database(checkout.database.path), panel, "panel-one", clock=lambda: checkout.clock.now
+        )
+    )
+    await restarted.apply_pending()
+    assert panel.writes == []
+    await fund(checkout, order)
+
+    await restarted.apply_pending()
+    await restarted.apply_pending()
+    assert len(panel.writes) == 1
+    stored = await FinancialOrders(checkout.database).get(order.id, order.customer_ref)
+    assert stored.application.phase == ApplicationPhase.APPLIED
+    assert not stored.held
 
 
 async def test_upgrade_48_preserves_paid_order_and_does_not_infer_fulfilment(tmp_path, monkeypatch):
