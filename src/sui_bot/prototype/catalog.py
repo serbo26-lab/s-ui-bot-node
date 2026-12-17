@@ -3,6 +3,8 @@
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
+from aiogram import Dispatcher
+
 from sui_bot.catalog.binding.directory import GroupDirectory
 from sui_bot.catalog.binding.interaction import GroupBindings
 from sui_bot.catalog.editing.interaction import CatalogEdits
@@ -17,6 +19,9 @@ from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import ResolvedAction
 from sui_bot.prototype.catalog_periods import PeriodFeature, compose_periods
 from sui_bot.storage.database import Database
+from sui_bot.telegram.catalog.checkout import CheckoutController, CheckoutServices
+from sui_bot.telegram.catalog.checkout import router as checkout_router
+from sui_bot.telegram.catalog.checkout_views import PAYMENT, REVIEW
 from sui_bot.telegram.catalog.controller import CatalogController
 from sui_bot.telegram.catalog.form_views import FormViews
 from sui_bot.telegram.catalog.forms import CatalogForms
@@ -31,6 +36,7 @@ from sui_bot.telegram.catalog.visibility_controller import VisibilityController
 from sui_bot.telegram.catalog.visibility_views import VisibilityViews
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.locks import ActorLocks
+from sui_bot.telegram.navigation import NavigationController
 from sui_bot.telegram.screens import ScreenPublisher
 
 
@@ -44,6 +50,14 @@ class CatalogFeature:
     removal: RemovalController
     preview: PreviewController
     storefront: PublicCatalog
+    checkout: CheckoutController | None
+
+    def register_checkout(self, dispatcher: Dispatcher, navigation: NavigationController) -> None:
+        if self.checkout is None:
+            return
+        navigation.register(REVIEW, self.checkout.act)
+        navigation.register(PAYMENT, self.checkout.act)
+        dispatcher.include_router(checkout_router(self.checkout))
 
 
 def compose_catalog(
@@ -55,6 +69,7 @@ def compose_catalog(
     panel: NativePanelClient | None = None,
     *,
     open_trial: Callable[[ResolvedAction, int], Awaitable[None]] | None = None,
+    checkout: CheckoutServices | None = None,
 ) -> CatalogFeature:
     views = CatalogViews(CatalogQueries(database), SqlCopy(ContentRepository(database)))
     panel_key = panel.settings.key if panel is not None else None
@@ -102,7 +117,14 @@ def compose_catalog(
     )
     previews = PreviewViews(OfferPreviews(database, panel, panel_key), views.copy)
     preview = PreviewController(previews, publisher, settings.is_administrator, browser.restore)
-    storefront = PublicCatalog(
-        views.queries, previews, publisher, settings.is_allowed_test_actor, locks
+    customer_checkout = (
+        CheckoutController(checkout, previews, publisher, settings.is_allowed_test_actor, locks)
+        if checkout is not None
+        else None
     )
-    return CatalogFeature(browser, forms, periods, groups, visibility, removal, preview, storefront)
+    storefront = PublicCatalog(
+        views.queries, previews, publisher, settings.is_allowed_test_actor, locks, customer_checkout
+    )
+    return CatalogFeature(
+        browser, forms, periods, groups, visibility, removal, preview, storefront, customer_checkout
+    )

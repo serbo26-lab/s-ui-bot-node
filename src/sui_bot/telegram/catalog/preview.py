@@ -1,8 +1,8 @@
-"""Render current period terms without presenting purchase controls."""
+"""Render current period terms and offer eligible periods for checkout."""
 
 from pydantic import Field, JsonValue
 
-from sui_bot.catalog.models import CatalogKey
+from sui_bot.catalog.models import CatalogKey, Period
 from sui_bot.catalog.periods.values import PeriodValues
 from sui_bot.catalog.preview import OfferPreview, OfferPreviews
 from sui_bot.content.models import RichText
@@ -28,13 +28,17 @@ class PreviewViews:
     def __init__(self, source: OfferPreviews, copy: SqlCopy) -> None:
         self.source, self.copy = source, copy
 
-    async def build(self, params: PreviewParams, *, sale_only: bool = False) -> Screen:
+    async def build(
+        self, params: PreviewParams, *, sale_only: bool = False, purchasing: bool = False
+    ) -> Screen:
         item = await self.source.read(params.key, params.period_page, sale_only=sale_only)
         page = item.page
         parts = split(page.metadata.description, 1700) or (RichText(""),)
         text_page = min(params.text_page, len(parts) - 1)
         rows: list[tuple[ScreenButton, ...]] = []
         actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
+        if sale_only and purchasing:
+            await self.period_buttons(page.periods, actions, rows)
         for action, target in (
             ("period_previous", page.index - 1),
             ("period_next", page.index + 1),
@@ -49,7 +53,7 @@ class PreviewViews:
         await controls.tail(self.copy, rows, back=True)
         return Screen(
             RichText(page.metadata.title),
-            await self.body(item, parts[text_page], sale_only=sale_only),
+            await self.body(item, parts[text_page], sale_only=sale_only, purchasing=purchasing),
             ViewState(
                 route=SALE_CARD if sale_only else PREVIEW,
                 params=PreviewParams(
@@ -60,7 +64,22 @@ class PreviewViews:
             tuple(rows),
         )
 
-    async def body(self, item: OfferPreview, description: RichText, *, sale_only: bool) -> RichText:
+    async def period_buttons(
+        self,
+        periods: tuple[Period, ...],
+        actions: dict[str, dict[str, JsonValue]],
+        rows: list[tuple[ScreenButton, ...]],
+    ) -> None:
+        for index, period in enumerate(periods):
+            action = f"purchase_{index}"
+            actions[action] = {"period_key": period.key}
+            fields = await period_fields(self.copy, PeriodValues.from_period(period))
+            label = await self.copy.fill("checkout.period_button", **fields)
+            rows.append((ScreenButton(label.text, action),))
+
+    async def body(
+        self, item: OfferPreview, description: RichText, *, sale_only: bool, purchasing: bool
+    ) -> RichText:
         groups = item.group
         unknown = await self.copy.text("catalog.preview.unknown")
         locations = unknown if groups is None else str(groups.locations_count)
@@ -81,7 +100,11 @@ class PreviewViews:
             locations=locations,
             ip_limit=limit,
             periods="\n".join(period_lines) or await self.copy.text("catalog.preview.no_periods"),
-            notice=await self.copy.content.get(
-                "catalog.public.no_checkout" if sale_only else "catalog.preview.notice"
-            ),
+            notice=await self.copy.content.get(notice_key(sale_only, purchasing)),
         )
+
+
+def notice_key(sale_only: bool, purchasing: bool) -> str:
+    if not sale_only:
+        return "catalog.preview.notice"
+    return "checkout.choose_period" if purchasing else "catalog.public.no_checkout"

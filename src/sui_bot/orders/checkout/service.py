@@ -10,6 +10,7 @@ from sui_bot.catalog.models import CatalogUnavailable
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.groups import NativeGroupFacts
 from sui_bot.navigation.models import NavigationUnavailable, View
+from sui_bot.navigation.sources import require_current
 from sui_bot.orders import store as orders
 from sui_bot.orders.checkout import local, remote
 from sui_bot.orders.checkout.models import (
@@ -84,14 +85,19 @@ class PurchaseCheckout:
             charge=charge,
         )
 
-    async def confirm(self, origin: View, proposal: PurchaseProposal) -> Order:
+    async def confirm(
+        self, origin: View, proposal: PurchaseProposal, *, review: View | None = None
+    ) -> Order:
         if not self.allowed(origin.actor_id) or origin.token != proposal.origin_token:
             raise NavigationUnavailable()
+        authorization = origin if review is None else review
+        if review is not None:
+            await self.require_review(origin, review)
         saved = await self.replay(origin, proposal)
         if saved is not None:
             return saved
         try:
-            return await self._confirm(origin, proposal)
+            return await self._confirm(authorization, proposal)
         except (
             PanelError,
             PurchaseUnavailable,
@@ -105,6 +111,18 @@ class PurchaseCheckout:
             if saved is not None:
                 return saved
             raise
+
+    async def require_review(self, origin: View, review: View) -> None:
+        if (
+            review.parent_token != origin.token
+            or review.actor_id != origin.actor_id
+            or review.chat_id != origin.chat_id
+            or review.message_id != origin.message_id
+            or review.requires_admin != origin.requires_admin
+        ):
+            raise NavigationUnavailable()
+        async with self.database.connect() as connection:
+            await require_current(connection, review, now=self.clock())
 
     async def replay(self, origin: View, proposal: PurchaseProposal) -> Order | None:
         async with self.database.connect() as connection:
