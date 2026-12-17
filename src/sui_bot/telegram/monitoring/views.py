@@ -46,7 +46,7 @@ class MonitoringViews:
 
     async def body(self, snapshot: Snapshot) -> RichText:
         counts = {kind.value: await self.count(value) for kind, value in snapshot.events}
-        missing = await self.copy.text("monitoring.unknown")
+        executed = snapshot.executed
         users = await self.users(snapshot)
         return await self.copy.fill(
             "monitoring.body",
@@ -81,13 +81,18 @@ class MonitoringViews:
                         "trial_open",
                     )
                 },
-                purchase_executed=missing,
-                renew_executed=missing,
-                change_executed=missing,
+                purchase_executed=str(executed.purchase),
+                renew_executed=str(executed.renew),
+                change_executed=str(executed.change),
                 trial_issued=await self.count(snapshot.trials_issued),
             ),
             payments=await self.copy.fill(
-                "monitoring.money",
+                "monitoring.settled",
+                manual=str(executed.manual),
+                free=str(executed.free),
+                refunds=str(executed.refunds),
+                returned=decimal_ratio(executed.amount, 100, 2),
+                unknown=str(executed.unknown),
                 count=str(snapshot.money.payments),
                 amount=decimal_ratio(snapshot.money.order_minor, 100, 2),
             ),

@@ -58,6 +58,11 @@ async def claim(
     conversion: TrialConversion | None,
     at: datetime,
 ) -> Application:
+    async with connection.execute(
+        "SELECT 1 FROM payment_adjustments WHERE order_id=? AND state='full'", (order.id,)
+    ) as cur:
+        if await cur.fetchone():
+            raise ApplicationUnavailable()
     if await pending_for_actor(connection, actor_id, panel_key):
         raise ApplicationUnavailable()
     await connection.execute(

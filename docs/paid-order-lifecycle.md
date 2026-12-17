@@ -165,3 +165,22 @@ already established. A bounded worker freezes the SQL text and private card
 action via the shared Telegram delivery ledger. A failed or ambiguous send
 cannot repeat the entitlement or reopen payment. Use the job outcome for
 delivery investigation. Never reset a native or Telegram send claim.
+
+### Adjustment evidence and reporting
+
+Migration 56 stores matched GET observations of disputes and refund changes by
+order. Callback fields alone authorize nothing. Require a previous receipt, the
+same exact charge and a cumulative refundedAmount in RUB. A strictly partial
+amount with PARTIALLY_REFUNDED books only its positive increment. CHARGEBACKED
+must account for the entire verified charge including any buyer fee. Missing,
+excessive, regressive and inconsistent values require reconciliation. Keep
+the original receipt and previous verified amounts. Verify this optional wire
+field and cumulative semantics with the authorized merchant before live use.
+
+An exact full adjustment blocks an unsent application claim and reverses the
+corresponding referral contribution. Other contributions remain eligible.
+Independent private alerts use the shared delivery ledger. The access correction
+itself needs a review wherever the affected right or preservation is uncertain.
+The summary uses order principal for receipts and confirmed cumulative deltas for
+refunds. It counts by observation date and excludes configured administrators.
+Refreshed cards read local evidence. Manual authorizations never generate cash.

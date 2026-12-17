@@ -11,6 +11,7 @@ from pydantic import JsonValue
 from sui_bot.catalog.models import CatalogConflict, CatalogUnavailable
 from sui_bot.catalog.queries import CatalogQueries, Page
 from sui_bot.features.models import FeatureUnavailable
+from sui_bot.monitoring.models import Event
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, ViewState
 from sui_bot.telegram import controls
 from sui_bot.telegram.actors import private_actor
@@ -156,10 +157,14 @@ class CatalogLabel(BaseFilter):
 def router(browser: PublicCatalog) -> Router:
     result = Router(name="customer_catalog")
     result.message.filter(F.chat.type == "private")
-    result.message.register(browser.open_message, Command("catalog"))
-    result.message.register(browser.open_message, CatalogLabel(browser.views.copy))
+    flags = {"monitoring_event": Event.PURCHASE_OPEN}
+    result.message.register(browser.open_message, Command("catalog"), flags=flags.copy())
+    result.message.register(
+        browser.open_message, CatalogLabel(browser.views.copy), flags=flags.copy()
+    )
     result.callback_query.register(
         browser.open_callback,
         F.data.in_(CATALOG_DEMO_CALLBACKS),
+        flags=flags.copy(),
     )
     return result

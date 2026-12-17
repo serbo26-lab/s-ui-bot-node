@@ -31,6 +31,7 @@ def eligible(value: FinancialOrder) -> bool:
         and (terms.kind == OrderKind.PURCHASE or value.reviewed_change)
         and terms.charge.amount_minor > 0
         and value.receipt is None
+        and value.adjustment is None
         and value.application is None
         and value.manual_at is None
         and (

@@ -13,6 +13,8 @@ from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.catalog.models import CatalogKey, CatalogUnavailable
 from sui_bot.features.models import FeatureUnavailable
 from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.monitoring.events import Observations
+from sui_bot.monitoring.models import Event
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.orders.checkout.models import PurchaseUnavailable
 from sui_bot.orders.checkout.payment import PurchasePayments
@@ -85,6 +87,10 @@ class CheckoutController:
             return await self.views.copy.text("checkout.review_unavailable")
         now = datetime.now(UTC)
         await self.reviews.save(origin, proposal, now=now)
+        if action.source_update_id is not None:
+            await Observations(self.publisher.navigation.database).record(
+                Event.PURCHASE_PREVIEW, origin.actor_id, action.source_update_id, now=now
+            )
         await self.publisher.show(
             origin.actor_id,
             await self.views.review(proposal),
@@ -162,6 +168,10 @@ class CheckoutController:
             FeatureUnavailable,
         ):
             return await self.views.copy.text("checkout.review_changed")
+        if action.source_update_id is not None:
+            await Observations(self.publisher.navigation.database).record(
+                Event.PURCHASE_PAYMENT, review.actor_id, action.source_update_id, now=now
+            )
         current = await self.issue(order.id, review.actor_id)
         await self.show_order(current, review.actor_id, message_id=message_id, parent=origin.token)
         return None

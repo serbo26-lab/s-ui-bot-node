@@ -12,6 +12,7 @@ from sui_bot.payments.models import PaymentReceipt, PaymentReference
 from sui_bot.payments.obligations.models import PaidObligation
 from sui_bot.payments.reconciliation.models import ReadAttempt
 from sui_bot.payments.recovery.models import RecoveryObservation
+from sui_bot.payments.refunds import Adjustment
 
 
 class PaymentKnowledge(StrEnum):
@@ -38,6 +39,8 @@ class FinancialOrder:
     reviewed_change: bool = False
     manual_at: datetime | None = field(default=None, repr=False)
     manual_actor: int | None = field(default=None, repr=False)
+
+    adjustment: Adjustment | None = None
 
     @property
     def knowledge(self) -> PaymentKnowledge:

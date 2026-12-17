@@ -145,6 +145,17 @@ async def test_absolute_target_recovered_after_lost_reply(issuance, kind, price,
     value = await FinancialOrders(issuance.database).get(order.id, order.customer_ref)
     assert value.application.phase == ApplicationPhase.APPLIED
     assert bool(value.receipt) == bool(charge)
+    from zoneinfo import ZoneInfo
+
+    from sui_bot.monitoring.repository import Monitoring, Period
+
+    snapshot = await Monitoring(issuance.database, ()).read(
+        Period.ALL, now=NOW, timezone=ZoneInfo("UTC")
+    )
+    assert snapshot.money.payments == int(bool(charge))
+    assert snapshot.executed.free == int(not charge)
+    assert snapshot.executed.renew == int(kind == "renew")
+    assert snapshot.executed.change == int(kind == "change")
     after = issuance.panel.cards[0]
     assert after["enable"] and after["name"] == "example-client" and "note" in after["desc"]
     assert after["expiry"] == (

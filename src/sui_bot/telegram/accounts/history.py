@@ -128,6 +128,15 @@ class PaymentViews:
             manual=manual,
             status=await self.copy.content.get("checkout.status." + status_key(value, url)),
         )
+        if value.adjustment:
+            adjustment = value.adjustment
+            detail = await self.copy.fill(
+                "history.adjustment",
+                body=detail,
+                state=await self.copy.text("refund." + adjustment.state),
+                total=rub(adjustment.cumulative),
+                date=await self.copy.format_time(adjustment.observed_at, DATE),
+            )
         return Screen(
             await self.copy.content.get("history.confirm" if confirm else "checkout.order"),
             detail,

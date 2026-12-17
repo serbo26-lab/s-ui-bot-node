@@ -6,6 +6,7 @@ from sui_bot.integrations.platega.models import ExpectedPayment
 from sui_bot.orders.application import store as applications
 from sui_bot.orders.closure import store as closures
 from sui_bot.orders.models import Order
+from sui_bot.payments import refunds
 from sui_bot.payments import store as payments
 from sui_bot.payments.issuance import store as issuance
 from sui_bot.payments.models import PaymentReference, matches_reference
@@ -103,4 +104,5 @@ async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder
         reviewed,
         from_timestamp(manual[1]) if manual else None,
         int(manual[0]) if manual else None,
+        await refunds.latest(connection, order.id),
     )

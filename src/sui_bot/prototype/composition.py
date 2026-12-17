@@ -120,6 +120,7 @@ from sui_bot.telegram.navigation import router as navigation_router
 from sui_bot.telegram.profiles.controller import ProfileController
 from sui_bot.telegram.profiles.views import PROFILE, ProfileViews
 from sui_bot.telegram.proxies.public import router as proxies_router
+from sui_bot.telegram.refund_notices import RefundNotices
 from sui_bot.telegram.reminders.template_views import DIRECTORY as REMINDER_TEMPLATE_DIRECTORY
 from sui_bot.telegram.restrictions.forms import RestrictionForms
 from sui_bot.telegram.restrictions.guard import RestrictionGuard
@@ -437,6 +438,9 @@ def compose(
     dispatcher.shutdown.register(broadcasts.worker.stop)
     sources.schedule(dispatcher)
     register_trial_history(dispatcher, database, panel)
+    alerts = RefundNotices(bot, database, SqlCopy(copy.repository), settings.administrators)
+    dispatcher.startup.register(alerts.start)
+    dispatcher.shutdown.register(alerts.stop)
     if panel is not None:
         notices = AccessNotices(
             bot, database, SqlCopy(copy.repository), settings.is_allowed_test_actor

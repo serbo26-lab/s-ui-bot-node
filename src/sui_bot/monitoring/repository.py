@@ -31,6 +31,7 @@ class Monitoring:
                     await reading.events(connection, selected, self.administrators),
                     await reading.money(connection, selected, self.administrators),
                     await reading.issued_trials(connection, selected, self.administrators),
+                    await reading.executions(connection, selected, self.administrators),
                 )
         except sqlite3.Error, ValueError, OverflowError:
             raise MonitoringUnavailable() from None

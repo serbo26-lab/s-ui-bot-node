@@ -53,6 +53,7 @@ async def test_real_entry_flags_count_customer_events_and_summary_excludes_admin
     await app.text("/support", actor=CUSTOMER)
     await app.text("/trial", actor=CUSTOMER)
     await app.text("/profile", actor=CUSTOMER)
+    await app.text("/catalog", actor=CUSTOMER)
     await app.text("/start")
     current = await Monitoring(app.database, (1,)).read(
         Period.TODAY,
@@ -68,7 +69,7 @@ async def test_real_entry_flags_count_customer_events_and_summary_excludes_admin
         1,
         1,
     ]
-    assert counts[Event.PURCHASE_OPEN].value is None
+    assert counts[Event.PURCHASE_OPEN].value == 1
     assert counts[Event.PROFILE].value == 1
     assert counts[Event.TRIAL_OPEN].value == 1
     assert current.trials_issued.value == 0

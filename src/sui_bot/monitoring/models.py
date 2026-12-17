@@ -66,9 +66,22 @@ class Money:
 
 
 @dataclass(frozen=True)
+class Executions:
+    purchase: int
+    renew: int
+    change: int
+    manual: int
+    free: int
+    refunds: int
+    amount: int
+    unknown: int
+
+
+@dataclass(frozen=True)
 class Snapshot:
     window: Window
     users: Users
     events: tuple[tuple[Event, Count], ...]
     money: Money
     trials_issued: Count
+    executed: Executions

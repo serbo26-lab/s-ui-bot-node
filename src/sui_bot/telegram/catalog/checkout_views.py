@@ -34,7 +34,8 @@ class PaymentParams(Params):
 def payment_url(value: FinancialOrder, now: datetime) -> str | None:
     intent = value.creation
     if (
-        value.manual_at is not None
+        value.adjustment is not None
+        or value.manual_at is not None
         or value.closure is not None
         or value.receipt is not None
         or intent is None
@@ -56,6 +57,8 @@ def payment_url(value: FinancialOrder, now: datetime) -> str | None:
 
 
 def status_key(value: FinancialOrder, url: str | None) -> str:
+    if value.adjustment and value.adjustment.state == "full":
+        return "refunded"
     if value.application is not None:
         if value.application.phase == ApplicationPhase.APPLIED:
             return "applied"

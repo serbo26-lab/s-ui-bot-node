@@ -2,7 +2,15 @@
 
 import aiosqlite
 
-from sui_bot.monitoring.models import Count, Event, Money, MonitoringUnavailable, Users, Window
+from sui_bot.monitoring.models import (
+    Count,
+    Event,
+    Executions,
+    Money,
+    MonitoringUnavailable,
+    Users,
+    Window,
+)
 from sui_bot.storage.timestamps import from_timestamp, to_timestamp
 from sui_bot.users.availability import UNREACHABLE
 
@@ -102,3 +110,38 @@ async def issued_trials(
         # Undated genuinely issued grants count in All, but future observations do not.
         return Count((row["dated"] or 0) + (row["undated"] or 0), first, partial)
     return Count(None if undated else row["dated"] or 0, first, partial)
+
+
+async def executions(conn: aiosqlite.Connection, window: Window, administrators: str) -> Executions:
+    since = to_timestamp(window.since) if window.since else None
+    until = to_timestamp(window.until)
+    params = (administrators, since, since, until)
+    async with conn.execute(
+        "SELECT count(*) FILTER(WHERE o.kind='purchase'),count(*) FILTER(WHERE o.kind='renew'),"
+        "count(*) FILTER(WHERE o.kind='change'),count(m.order_id),"
+        "count(*) FILTER(WHERE o.amount_minor=0) FROM commercial_access_applications a "
+        "JOIN commercial_orders o ON o.id=a.order_id JOIN customers c ON "
+        "c.customer_ref=o.customer_ref LEFT JOIN manual_fulfillments m ON m.order_id=o.id "
+        "WHERE a.phase='applied' AND c."
+        + EXCLUDE
+        + " AND (? IS NULL OR a.observed_at>=?) AND a.observed_at<=?",
+        params,
+    ) as cur:
+        counts = await cur.fetchone()
+    if counts is None:
+        raise MonitoringUnavailable()
+    async with conn.execute(
+        "SELECT p.delta,p.state FROM payment_adjustments p JOIN commercial_orders o "
+        "ON p.order_id=o.id JOIN customers c ON c.customer_ref=o.customer_ref WHERE c."
+        + EXCLUDE
+        + " AND (? IS NULL OR p.observed_at>=?) AND p.observed_at<=?",
+        params,
+    ) as cur:
+        amount = adjustments = unknown = 0
+        async for row in cur:
+            amount += row[0]
+            adjustments += int(row[0] > 0)
+            unknown += int(row[1] == "review")
+    return Executions(
+        counts[0], counts[1], counts[2], counts[3], counts[4], adjustments, amount, unknown
+    )

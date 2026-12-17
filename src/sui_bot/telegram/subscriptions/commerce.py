@@ -12,6 +12,8 @@ from sui_bot.catalog.periods.values import PeriodValues
 from sui_bot.features import store as features
 from sui_bot.features.models import Feature, FeatureUnavailable
 from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.monitoring.events import Observations
+from sui_bot.monitoring.models import Event
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View, ViewState
 from sui_bot.orders.access.review import AccessReviews, Choice, Review, owner, price, window
 from sui_bot.orders.access.terms import renewable
@@ -205,21 +207,33 @@ class AccessController:
             )
             await self.restore(origin, message_id)
             return
+
+        async def capture(kind: Event) -> None:
+            if action.source_update_id is not None:
+                await Observations(self.reviews.db).record(
+                    kind, actor, action.source_update_id, now=now
+                )
+
         parent: str | None = view.token
         if view.state.route == SUBSCRIPTIONS:
             params = Options.model_validate(
                 {"kind": name, "client_id": view.state.params.get("client_id")}
             )
             screen = await self.options(actor, params)
+            await capture(Event.RENEW_OPEN if name == "renew" else Event.CHANGE_OPEN)
         elif view.state.route == OPTIONS and name.startswith("select_"):
             key, plan = await self.reviews.prepare(view, Choice.model_validate(action.params), now)
             screen = await self.review(key, plan)
+            if plan.choice.kind == "renew":
+                await capture(Event.RENEW_PREVIEW)
         elif view.state.route == OPTIONS and name in {"previous", "next"}:
             params = Options.model_validate({**view.state.params, **action.params})
             screen, parent = await self.options(actor, params), view.parent_token
         elif view.state.route == VERIFY and name == "confirm":
             key = ReviewParams.model_validate(view.state.params).request_key
             order = await self.reviews.confirm(view, key, now)
+            if order.snapshot.kind == "renew":
+                await capture(Event.RENEW_PAYMENT)
             current = await self.checkout.issue(order.id, actor)
             await self.checkout.show_order(
                 current, actor, message_id=message_id, parent=view.parent_token

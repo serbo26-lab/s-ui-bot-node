@@ -2634,3 +2634,8 @@ an explicit decision. No business service uses direct panel storage.
   trial edits and a read-only retention report. Five local native scenarios
   passed, including three moved clients. Focused trial, catalog and navigation
   checks passed (46). Keep real Telegram and concurrency acceptance open.
+
+- Added observed purchase/renewal/change activity and execution statistics,
+  cumulative refund reconciliation, referral reversals and private staff alerts.
+  Local provider transport is synthetic. The 47 to 48 migration test checks
+  historical rows before advancing to the current schema to use new readers.

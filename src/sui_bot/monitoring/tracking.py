@@ -14,6 +14,13 @@ ENTRY_EVENTS = (
     Event.TRIAL_OPEN,
     Event.PROFILE,
     Event.REFERRALS,
+    Event.PURCHASE_OPEN,
+    Event.PURCHASE_PREVIEW,
+    Event.PURCHASE_PAYMENT,
+    Event.RENEW_OPEN,
+    Event.RENEW_PREVIEW,
+    Event.RENEW_PAYMENT,
+    Event.CHANGE_OPEN,
 )
 
 
