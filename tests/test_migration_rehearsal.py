@@ -133,6 +133,7 @@ def package():
             }
         ],
         "routes": {"help": 11},
+        "instruction_pages": [11],
         "information": {"enabled": True, "feedback_enabled": False},
         "information_links": [
             {"id": "d" * 32, "value": {"label": "Example", "url": "https://example.test/"}}
@@ -222,6 +223,12 @@ async def test_offline_preview_restart_backup_and_duplicate_reminder_guard(tmp_p
     assert not target.exists()
     assert await stage(tmp_path, source, digest, target) == preview
     assert await stage(tmp_path, source, digest, target) == preview
+    assert preview["subscription_instructions"] == 1
+    assert preview["verified_orders"] == preview["applied_orders"] == 2
+    assert preview["refunded_orders"] == 1
+    assert (
+        preview["pending_application"] == preview["manual_orders"] == preview["free_changes"] == 0
+    )
     assert preview["excluded_stars"] == 1
     assert preview["trial_grants"] == 0
     assert preview["historical_orders"] == 3
@@ -254,6 +261,9 @@ async def test_offline_preview_restart_backup_and_duplicate_reminder_guard(tmp_p
         "example",
         "example_old",
     }
+    from sui_bot.faq.instructions import published
+
+    assert await published(database) == {11: "Topic"}
     copy = ContentRepository(database)
     await copy.seed({"empty": RichText("wrong"), "missing": RichText("wrong")})
     assert (await copy.get("empty")).text == ""
@@ -271,6 +281,13 @@ async def test_offline_preview_restart_backup_and_duplicate_reminder_guard(tmp_p
     "problem",
     [
         "bad_hash",
+        "unproven",
+        "future",
+        "document",
+        "incorrect_charge",
+        "missing_page",
+        "repeated_page",
+        "external_page",
         "changed",
         "orphan",
         "alias",
@@ -292,6 +309,20 @@ async def test_reject_incomplete_or_conflicting_input_without_overwrite(tmp_path
 
     payload = package()
     target = tmp_path / "stage.sqlite"
+    if problem == "future":
+        payload["orders"][0]["verified_at"] = "2099-01-01T00:00:00Z"
+    if problem == "unproven":
+        payload["orders"][0]["unresolved"] = True
+    if problem == "incorrect_charge":
+        payload["orders"][0]["verified_minor"] = 1
+    if problem == "document":
+        payload["copy_slots"].append({"key": "information.privacy.url", "text": "file:///invalid"})
+    if problem == "missing_page":
+        payload["instruction_pages"] = [12]
+    if problem == "repeated_page":
+        payload["instruction_pages"] = [11, 11]
+    if problem == "external_page":
+        payload["questions"][0]["url"] = "https://example.test/"
     if problem == "changed":
         await stage(tmp_path, *export(tmp_path, payload), target)
         payload["excluded_trials"] = 1

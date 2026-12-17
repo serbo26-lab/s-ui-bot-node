@@ -146,6 +146,16 @@ async def finances(conn: aiosqlite.Connection, data: Package) -> None:
     for order in data.orders:
         if order.provider == "test_stars":
             continue
+        moments = (
+            order.created,
+            order.manual_at,
+            order.verified_at,
+            order.refunded_at,
+            order.applied_at,
+            order.qualification_at,
+        )
+        if any(moment and moment > data.exported_at for moment in moments):
+            raise ValueError("Order evidence postdates the export")
         unknown = unresolved(order, plans)
         await conn.execute(
             "INSERT INTO historical_orders VALUES(?,?,?,?,?,?,?)",

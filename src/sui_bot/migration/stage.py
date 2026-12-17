@@ -49,6 +49,7 @@ async def populate(db: Database, data: Package, digest: str) -> dict[str, int]:
             "referral_reversals",
             "content",
             "faq_entries",
+            "subscription_instructions",
             "support_tickets",
             "support_messages",
             "telegram_proxies",
@@ -72,6 +73,23 @@ async def populate(db: Database, data: Package, digest: str) -> dict[str, int]:
             excluded_stars=len(data.orders) - len(live),
             excluded_trials=data.excluded_trials,
             verified_minor=sum(o.verified_minor or 0 for o in live),
+            verified_orders=sum(o.verified_at is not None for o in live),
+            manual_orders=sum(o.manual_at is not None for o in live),
+            applied_orders=sum(o.applied_at is not None for o in live),
+            refunded_orders=sum(o.refunded_at is not None for o in live),
+            free_changes=sum(
+                o.kind == "change"
+                and o.applied_at is not None
+                and o.charge is not None
+                and o.charge.amount_minor == 0
+                for o in live
+            ),
+            pending_application=sum(
+                o.applied_at is None
+                and (o.manual_at is not None or o.verified_at is not None)
+                and (not o.refunded_minor or o.refunded_minor != o.verified_minor)
+                for o in live
+            ),
             refunded_minor=sum(o.refunded_minor or 0 for o in live),
             unmapped=sum(data.unmapped.values()),
             media_recheck=sum(msg.kind != "text" for t in data.tickets for msg in t.messages),

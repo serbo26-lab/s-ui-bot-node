@@ -145,3 +145,11 @@ counts differences, unmarked rows preserved, existing markers and exact
 coincidences suppressed. It emits no client identifiers or raw links.
 A failed or unstable read is an error. Re-run in a quiet window on the isolated
 copy. Zero differences do not grant cutover approval.
+
+The optional instruction_pages field preserves ordered FAQ page identifiers.
+Missing pages, URL targets, duplicates and invalid nonempty editable slots fail
+the rehearsal. The report separates historical manual authorizations, verified
+payments, applications, confirmed refunds, free changes and outstanding
+applications. These counts can overlap. Do not add them together as revenue.
+Contradictory charges, unproved qualifications or evidence later than the
+export stop the import.

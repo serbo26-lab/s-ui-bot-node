@@ -116,6 +116,13 @@ class HistoricalOrder(Value):
             return self
         self.validate_funds()
         self.validate_qualification()
+        if self.verified_minor and self.charge and self.verified_minor != self.charge.amount_minor:
+            raise ValueError("Verified amount differs from the original charge")
+        authorizations = [d for d in (self.manual_at, self.verified_at) if d is not None]
+        if self.qualification_at and (
+            self.unresolved or not authorizations or self.qualification_at < min(authorizations)
+        ):
+            raise ValueError("Qualification lacks timely authority")
         return self
 
     def validate_funds(self) -> None:
@@ -238,6 +245,7 @@ class Package(Value):
     switches: dict[Feature, StrictBool]
     questions: tuple[Question, ...]
     routes: dict[Key, int | None]
+    instruction_pages: tuple[Positive, ...] = ()
     information: Visibility
     information_links: tuple[Info, ...]
     tickets: tuple[Ticket, ...]

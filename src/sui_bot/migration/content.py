@@ -5,6 +5,7 @@ import json
 import aiosqlite
 
 from sui_bot.content.codec import decode_text, encode_entities
+from sui_bot.content.templates import TEMPLATES
 from sui_bot.external_sources.models import require_capacity
 from sui_bot.faq.validation import validate_route, validate_title, validate_url
 from sui_bot.migration.business import stamp
@@ -23,6 +24,9 @@ async def interface(conn: aiosqlite.Connection, data: Package) -> None:
         raise ValueError("FAQ root cannot be deleted")
     for slot in data.copy_slots:
         value = slot.rich()
+        template = TEMPLATES.get(slot.key)
+        if template and not slot.deleted and value.text:
+            template.validate(value)
         await conn.execute(
             "INSERT INTO content(key,text,entities_json,revision,deleted) VALUES(?,?,?,?,?) "
             "ON CONFLICT(key) DO UPDATE SET text=excluded.text,"
@@ -73,6 +77,13 @@ async def faq(conn: aiosqlite.Connection, data: Package) -> None:
                 stamp(node.updated),
             ),
         )
+    pages = {node.id for node in data.questions if node.url is None}
+    if set(data.instruction_pages) - pages:
+        raise ValueError("Unknown instruction page")
+    await conn.executemany(
+        "INSERT INTO subscription_instructions VALUES(?,?)",
+        [(page, position) for position, page in enumerate(data.instruction_pages)],
+    )
     for route, entry in data.routes.items():
         validate_route(route)
         await conn.execute("INSERT INTO faq_routes VALUES(?,?)", (route, entry))

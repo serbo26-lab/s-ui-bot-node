@@ -2707,3 +2707,10 @@ All 13 opt-in scenarios passed, including five change cases for equal, higher
 and lower rates, expired and perpetual access. Replayed confirmation and two
 worker passes preserved identity, manual links and subscription endpoints.
 Actual agent traffic and enabled IP observation remain separate checks.
+
+### F32 preflight consistency
+
+Validated the ordered FAQ instruction selection, editable nonempty templates,
+source evidence dates and qualification authority. Staged reporting separates
+applications from collected money. The migration and interface slice passed
+50 cases, including rejected inputs and exact restart replay.
