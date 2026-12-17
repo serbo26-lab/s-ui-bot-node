@@ -1,0 +1,98 @@
+"""Customer status and durable invitation evidence with real Telegram deep links."""
+
+from aiogram.utils.link import create_telegram_link
+from pydantic import JsonValue
+
+from sui_bot.navigation.models import NavigationUnavailable, ViewState
+from sui_bot.quantities import decimal_ratio
+from sui_bot.referrals.service import Policy, summary
+from sui_bot.telegram import controls
+from sui_bot.telegram.copy import SqlCopy
+from sui_bot.telegram.screens import Screen, ScreenButton
+from sui_bot.users.repository import CustomerRepository
+
+ACCOUNT = "customer.account"
+INVITES = "customer.invites"
+
+
+def percent(bp: int) -> str:
+    return decimal_ratio(bp, 100, 2)
+
+
+async def conditions(copy: SqlCopy, value: Policy) -> dict[str, str]:
+    return {
+        "first": percent(value.first),
+        "step": percent(value.step),
+        "cap": percent(value.cap),
+        "mode": await copy.text("refs.mode." + value.mode),
+    }
+
+
+async def profile(copy: SqlCopy, actor: int, username: str | None, *, detail: bool) -> Screen:
+    db = copy.content.database
+    owner = await CustomerRepository(db).get(actor)
+    if owner is None:
+        raise NavigationUnavailable()
+    async with db.connect() as conn:
+        await conn.execute("BEGIN")
+        value = await summary(conn, actor)
+        async with conn.execute(
+            "SELECT b.invitee,c.username,q.invitee IS NOT NULL FROM referral_bindings b "
+            "JOIN customers c ON c.telegram_id=b.invitee "
+            "LEFT JOIN qualified_invitees q ON q.invitee=b.invitee "
+            "WHERE b.inviter=? ORDER BY b.bound_at DESC,b.invitee DESC LIMIT 30",
+            (actor,),
+        ) as cursor:
+            people = tuple(await cursor.fetchall())
+    rows: list[tuple[ScreenButton, ...]] = []
+    actions: dict[str, dict[str, JsonValue]] = {}
+    link = create_telegram_link(username, start=f"ref_{actor}") if username else None
+    if link:
+        rows.append((ScreenButton(await copy.text("refs.copy"), copy_text=link),))
+    unknown = await copy.text("admin.profile.unknown")
+    if detail:
+        lines = []
+        for person, name, qualified in people:
+            state = await copy.text("refs.qualified" if qualified else "refs.joined")
+            lines.append(
+                (
+                    await copy.fill(
+                        "refs.person",
+                        actor=str(person),
+                        name="@" + name if name else "",
+                        status=state,
+                    )
+                ).text
+            )
+        body = await copy.fill(
+            "refs.detail",
+            discount=percent(value.discount),
+            invited=str(value.invited),
+            qualified=str(value.qualified),
+            link=link or unknown,
+            people="\n".join(lines) or await copy.text("refs.empty"),
+            **await conditions(copy, value.policy),
+        )
+    else:
+        since = (
+            await copy.format_time(owner.first_seen_at, "account.date")
+            if owner.first_seen_at
+            else unknown
+        )
+        body = await copy.fill(
+            "account.body",
+            actor=str(actor),
+            date=since,
+            discount=percent(value.discount),
+            name="@" + owner.username if owner.username else unknown,
+        )
+        for action, key in (("payments", "account.payments"), ("invites", "refs.title")):
+            actions[action] = {}
+            rows.append((await controls.button(copy, key, action),))
+    await controls.tail(copy, rows, back=detail)
+    return Screen(
+        await copy.content.get("refs.title" if detail else "menu.profile"),
+        body,
+        ViewState(route=INVITES if detail else ACCOUNT, actions=actions),
+        tuple(rows),
+    )

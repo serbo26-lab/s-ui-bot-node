@@ -35,6 +35,7 @@ class CatalogController(AdminScreens):
         *,
         open_trial: Callable[[ResolvedAction, int], Awaitable[None]] | None = None,
         open_sources: Callable[[ResolvedAction, int], Awaitable[None]] | None = None,
+        open_referrals: Callable[[ResolvedAction, int], Awaitable[None]] | None = None,
         open_visibility: Callable[[ResolvedAction, int], Awaitable[str | None]] | None = None,
         open_removal: Callable[[ResolvedAction, int], Awaitable[str | None]] | None = None,
         open_preview: Callable[[ResolvedAction, int], Awaitable[str | None]] | None = None,
@@ -46,6 +47,7 @@ class CatalogController(AdminScreens):
         self.open_groups = open_groups
         self.open_trial = open_trial
         self.open_sources = open_sources
+        self.open_referrals = open_referrals
         self.open_removal = open_removal
         self.offer_actions = {
             "publish": open_visibility,
@@ -84,6 +86,12 @@ class CatalogController(AdminScreens):
                 await self.restore(action.view, message_id)
             elif offer_action is not None:
                 return await offer_action(action, message_id)
+            elif (
+                action.view.state.route == SALES
+                and action.name == "referrals"
+                and self.open_referrals
+            ):
+                await self.open_referrals(action, message_id)
             elif action.view.state.route == SALES and action.name == "trial" and self.open_trial:
                 await self.open_trial(action, message_id)
             elif (

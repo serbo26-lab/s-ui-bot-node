@@ -35,23 +35,23 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F11 | Native group selection | Code implemented | The typed adapter read native groups, node memberships and IP policy on the designated panel. End-to-end selection and reassignment remain outstanding |
 | F12 | Tariff publication and withdrawal | Connected | Confirmed visibility, all-state editing, ordering, checked removal, last-period protection and offer previews connected. Renewal-window settings and final acceptance remain outstanding |
 | F13 | Owned subscription cards | Verified on the stand | Native marker ownership, same-message arrows, restart, API failure/recovery and finite cyclic reset display exercised; existing native clients/schema preserved |
-| F14 | HAPP/Clash reveal and copy | Connected | PR #82 UI/copy/restart accepted on the dedicated bot; installed native HAPP endpoint returns 400 and requires panel-owner resolution; PR remains unmerged |
+| F14 | HAPP/Clash reveal and copy | Connected | Current native test returned HAPP and Clash for active access and rejected disabled HAPP. The previous installation discrepancy is unresolved. |
 | F15 | Subscription IP limit and active IP count | Connected | Existing client IP status is rendered for the selected paid or new-trial card. The designated panel returned a known policy with its IP module disabled. Final acceptance must also exercise an enabled module with actual observed traffic |
-| F16 | Purchase | Code implemented | Storefront and receipt-driven native purchase application are connected. New access and retained-trial conversion use native saves with durable readback. Customer confirmation, checkout, notification and full provider-to-panel acceptance remain outstanding |
+| F16 | Purchase | Connected | Configured payment runtime, current review, referral charge, grant conversion, native application and delivery are wired. Provider and client acceptance is outstanding. |
 | F17 | Renewal | Not started | End-to-end native renewal and recovery required |
 | F18 | Tariff change | Code implemented | Pricing component exists; qualified native application and UI required |
-| F19 | New trial lifecycle | Connected | Issuance, uncertain recovery, repeat history, shared cards and settings are connected. Native conversion was tested; checkout eligibility, retention and basis updates remain outstanding |
-| F20 | Customer profile | Not started | Complete real commercial/referral view required |
-| F21 | Shared administrative profile | Connected | Identity/support/directory entry works; full commercial and restriction projections required |
+| F19 | New trial lifecycle | Connected | New grants, settings, retention-aware checkout, conversion and end evidence are connected. Cleanup and inheritance updates still require safe native edits. |
+| F20 | Customer profile | Connected | Private identity, service date, discounts, invitation history and order history. Verify actual links and grouped navigation. |
+| F21 | Shared administrative profile | Connected | Directory, support and payment records return to the same customer profile with ticket, restriction, execution, money and referral facts. |
 | F22 | Administrative user directory | Connected | All/search/pages/profile return and restart exercised on the dedicated bot; candidate integrates actual new-grant reads for Active, whose complete stand acceptance remains required |
-| F23 | Administrative payment directory/actions | Code implemented | Financial reads/recovery components exist; complete administrative UI required |
+| F23 | Administrative payment directory/actions | Connected | Staff registry and reviewed manual service for eligible purchases. Unknown invoice creation, refund correction and recovery require further work. |
 | F24 | Customer restrictions | Verified on the stand | Actual reason/cancel/confirm/unblock, exact directory return, administrator protection, ordinary message/callback restriction, restart, rejected old admin callback, owned-card read after unblock and original-role restoration exercised; native clients/schema preserved |
 | F25 | Broadcasts | Connected | Checked assembled candidate and preview-reuse correction passed CI/Sonar and actual four-audience/native-formatting/URL/restart/cancel acceptance; successful nonadministrator text/photo delivery still needs the second authorized test actor |
 | F26 | Direct customer message | Verified on the stand | Actual numeric/exact/ambiguous-name search, explicit choice/cancel, native bold preview/edit, restart/refresh, confirmed delivery and terminal Telegram rejection; repeated refresh creates no new send |
-| F27 | Referrals | Not started | Qualification, rewards, discounts, reversals and UI required |
+| F27 | Referrals | Connected | Binding, distinct execution, discounts and three reviewed modes. Historical import and automatic reversal evidence remain outstanding. |
 | F28 | Expiry reminders | Connected | Combined administration/paid-delivery block passed CI/Sonar and actual template/manual/automatic/history/restart/error acceptance; real commercial CTA, genuine new-trial lifecycle acceptance and legacy-history cutover remain outstanding |
 | F29 | Telegram proxy catalog | Connected | Full CI/Sonar and combined actual metadata/paid-public/pagination/shared-switch/restart/native-error acceptance passed; genuine-new-trial rights and final deletion through Telegram remain unaccepted; no installers |
-| F30 | External subscription sources | Code implemented | Separate candidate implements confirmed catalog, text/TXT/URL input, source checks, assignment previews, navigation and bounded refresh; root activation, migration, native links application and actual acceptance remain incomplete |
+| F30 | External subscription sources | Connected | Sales, catalog, assignments and bounded refresh integrated. Safe native materialization remains outstanding. |
 | F31 | Administrative monitoring | Connected | Assembled CI/Sonar and actual admin periods, refresh, return and restart passed. Ordinary-customer actions, genuine trial, unavailable-source handling and remaining entry/application/refund projections are outstanding |
 | F32 | Legacy import and cutover rehearsal | Not started | Source-preserving import, unchanged-panel proof, reconciliation, recovery and rollback required |
 

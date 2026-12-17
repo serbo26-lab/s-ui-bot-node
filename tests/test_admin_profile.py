@@ -49,7 +49,8 @@ async def test_profile_returns_to_the_exact_history_and_directory_after_restart(
     assert profile.message_id == expected.message_id
     assert "TG ID: 100" in app.card_text()
     assert "нет данных" in app.card_text()
-    assert "будут подключены отдельно" in app.card_text()
+    assert "Заказов 0 · Исполнено 0" in app.card_text()
+    assert "Приглашено 0 · Зачтено 0" in app.card_text()
     assert await CustomerRepository(app.database).get(100) is None
     restarted = Harness(app.bot, app.database, app.settings, app.session)
     restarted.updates = app.updates

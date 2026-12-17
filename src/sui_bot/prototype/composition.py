@@ -65,6 +65,9 @@ from sui_bot.support.forms.store import cancel_context as cancel_support
 from sui_bot.support.models import Actor
 from sui_bot.support.repository import SupportRepository
 from sui_bot.telegram.access_notices import AccessNotices
+from sui_bot.telegram.accounts import controller as account_ui
+from sui_bot.telegram.accounts.history import STAFF_ENTRY
+from sui_bot.telegram.accounts.modes import MODES, ReferralModes
 from sui_bot.telegram.admin.home import HOME, AdminHome
 from sui_bot.telegram.admin.home import router as admin_router
 from sui_bot.telegram.broadcasts.params import FORM as BROADCAST_FORM
@@ -226,6 +229,9 @@ def compose(
     admin = AdminFaqController(screens, DraftViews(copy.repository), edits, locks)
 
     async def restore_profile(origin: View, message_id: int, replacing: str) -> None:
+        if origin.state.route == STAFF_ENTRY:
+            await accounts.restore(origin, message_id)
+            return
         await restore_profile_source(users.browser, support, origin, message_id, replacing)
 
     async def open_profile_tickets(
@@ -271,6 +277,18 @@ def compose(
     async def open_sources(action: ResolvedAction, message_id: int) -> None:
         await sources.admin.from_sales(action, message_id)
 
+    async def open_referrals(action: ResolvedAction, message_id: int) -> None:
+        await modes.open(action, message_id)
+
+    accounts = account_ui.Accounts(
+        SqlCopy(copy.repository),
+        publisher,
+        settings,
+        profiles,
+        locks,
+        checkout,
+        panel.settings.key if panel is not None else None,
+    )
     catalog = compose_catalog(
         database,
         publisher,
@@ -280,8 +298,11 @@ def compose(
         panel,
         open_trial=open_trial_settings,
         open_sources=open_sources,
+        open_referrals=open_referrals,
         checkout=checkout,
     )
+    modes = ReferralModes(catalog.browser, SqlCopy(copy.repository), catalog.browser.restore)
+    navigation.register(MODES, modes.act, requires_admin=True)
     subscriptions = compose_subscriptions(
         database, copy.repository, publisher, locks, settings.is_allowed_test_actor, panel
     )
@@ -370,6 +391,7 @@ def compose(
             "faq": admin.act,
             "support": support.from_admin,
             "sales": catalog.browser.from_admin,
+            "payments": accounts.from_admin,
             "texts": texts.browser.from_admin,
             "information": information.admin.from_admin,
             "menu": menu.admin.from_admin,
@@ -530,6 +552,7 @@ def compose(
     dispatcher.callback_query.outer_middleware(menu.guard)
     dispatcher.include_router(navigation_router(navigation))
     dispatcher.include_router(admin_router(home))
+    dispatcher.include_router(account_ui.register(accounts, navigation))
     dispatcher.include_router(information_router(information.browser))
     dispatcher.include_router(proxies_router(proxies.browser))
     dispatcher.include_router(storefront_router(catalog.storefront))

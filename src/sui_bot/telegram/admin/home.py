@@ -17,15 +17,16 @@ from sui_bot.telegram.screens import Screen, ScreenButton, ScreenPublisher
 HOME = "admin.home"
 ENTRIES = (
     "monitoring",
-    "faq",
+    "payments",
     "support",
-    "users",
     "sales",
-    "texts",
-    "information",
-    "menu",
     "broadcast",
     "direct_message",
+    "menu",
+    "faq",
+    "information",
+    "texts",
+    "users",
     "proxies",
 )
 

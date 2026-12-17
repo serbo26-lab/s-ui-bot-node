@@ -62,3 +62,13 @@ filter/query. Existing message rows and FAQ were preserved; viewing the unknown
 historical owner did not register a customer. Deployment and controlled restart
 had zero automatic restarts; the test panel was unchanged. This validates the
 local profile entry, not unimplemented commercial projections or mobile use.
+
+The private profile now reads first registration, earned discount and invitations
+from the customer registry and referral evidence. The personal deep link uses
+the bot username returned by Telegram. There is no guessed handle. A registered
+customer may bind later with the first accepted referral payload. The current
+profile and staff history read one ordered financial projection per page.
+Staff totals count verified gross payments separately from executed orders.
+Staff can return from a shared profile to the exact payment record. Refreshing
+an order signals the configured transaction reconciler. It never sends another
+invoice. Sales → Referrals reviews changes against the saved policy revision.

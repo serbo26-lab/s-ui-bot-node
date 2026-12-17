@@ -15,6 +15,7 @@ from sui_bot.telegram.menu.receipts.models import Reason
 from sui_bot.telegram.menu.refresh import MenuRefresh
 
 ROOT_COMMANDS = {
+    "/profile": Feature.PROFILE,
     "/catalog": Feature.CATALOG,
     "/proxy": Feature.PROXY,
     "/trial": Feature.TRIAL,

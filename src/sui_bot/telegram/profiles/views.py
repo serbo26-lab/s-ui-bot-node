@@ -2,8 +2,11 @@
 
 from pydantic import BaseModel, ConfigDict, JsonValue
 
+from sui_bot.content.models import RichText
 from sui_bot.navigation.models import ViewState
 from sui_bot.profiles.repository import ProfileRepository
+from sui_bot.quantities import decimal_ratio
+from sui_bot.referrals.service import summary
 from sui_bot.restrictions.repository import Restrictions
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.links import user_reference
@@ -27,6 +30,33 @@ class ProfileViews:
         self.profiles, self.copy = profiles, copy
         self.restrictions = restrictions
 
+    async def commerce(self, actor: int) -> RichText:
+        async with self.profiles.database.connect() as conn:
+            await conn.execute("BEGIN")
+            referrals = await summary(conn, actor)
+            async with conn.execute(
+                "SELECT count(*),count(a.order_id),"
+                "coalesce(sum(CASE WHEN p.order_id IS NOT NULL THEN o.amount_minor END),0) "
+                "FROM commercial_orders o JOIN customers c ON c.customer_ref=o.customer_ref "
+                "LEFT JOIN payment_receipts p ON p.order_id=o.id "
+                "LEFT JOIN commercial_access_applications a ON o.id=a.order_id "
+                "AND a.phase='applied' "
+                "WHERE c.telegram_id=?",
+                (actor,),
+            ) as cursor:
+                row = await cursor.fetchone()
+        if row is None:
+            return await self.copy.content.get("admin.profile.unknown")
+        return await self.copy.fill(
+            "admin.profile.commerce",
+            orders=str(row[0]),
+            applied=str(row[1]),
+            paid=decimal_ratio(row[2], 100, 2),
+            invited=str(referrals.invited),
+            qualified=str(referrals.qualified),
+            discount=decimal_ratio(referrals.discount, 100, 2),
+        )
+
     async def build(self, params: ProfileParams, *, back: bool) -> Screen:
         profile = await self.profiles.read(params.telegram_id)
         customer = profile.customer
@@ -47,7 +77,7 @@ class ProfileViews:
             tickets=str(profile.tickets),
             open_tickets=str(profile.open_tickets),
             observed=await self.copy.format_time(profile.observed_at, DATE_FORMAT),
-            availability=await self.copy.text("admin.profile.local_only"),
+            availability=await self.commerce(profile.telegram_id),
         )
         rows = [
             (ScreenButton(await self.copy.text("admin.profile.tickets"), "tickets"),),

@@ -2612,3 +2612,13 @@ migration order and remaining live checks. Combined external input and due
 refresh with Sales. Reconciled native link actions with current paid and
 trial reads and the IP display. Tested upgrade 48 → 49 → latest separately
 from checkout type checking. No historical verification status is extended.
+
+## Customer and staff commerce
+
+The integrated candidate activates accepted private referral links, profile
+and payment history through current actor registration. The staff order
+directory can open the same profile used by support and the user directory.
+Both staff commands require administrator status at the bound confirmation.
+Sales exposes referral policy. The read-only history does not create money,
+and hiding profile entry does not invalidate already-authorized obligations.
+See purchase-checkout.md and paid-order-lifecycle.md for financial boundaries.

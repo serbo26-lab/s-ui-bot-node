@@ -1,0 +1,105 @@
+"""Private entry, exact Back and shared profile tests using the composed dispatcher."""
+
+import pytest
+from aiogram.types import User
+
+from sui_bot.orders.models import OrderUnavailable
+from sui_bot.payments.reading.history import History
+from sui_bot.prototype.composition import compose
+from sui_bot.referrals.service import Mode, policy, summary
+from sui_bot.telegram.accounts.history import CONFIRM, ENTRY, REGISTRY, STAFF_ENTRY
+from sui_bot.telegram.accounts.modes import MODES
+from sui_bot.telegram.accounts.profile import ACCOUNT, INVITES
+from sui_bot.telegram.admin.home import HOME
+from sui_bot.telegram.profiles.views import PROFILE
+from tests.native_panel_fixtures import native_settings as native_settings
+from tests.support.telegram_app import create_harness
+from tests.test_catalog_visibility_browser import setup as setup
+from tests.test_customer_checkout import customer_checkout as customer_checkout
+
+
+async def test_real_private_start_binds_after_registration_and_profile_survives_restart(tmp_path):
+    app = await create_harness(tmp_path, test_users=(2,))
+    actor = User(id=2, is_bot=False, first_name="Example", username="person")
+    try:
+        await app.text("/start")
+        await app.text("/start", actor=actor)
+        for link in ("ref_2", "ref_1", "ref_1"):
+            await app.text("/start " + link, actor=actor)
+        async with app.database.connect() as conn:
+            assert (await summary(conn, 1)).invited == 1
+        await app.text("/profile")
+        assert (await app.view()).state.route == ACCOUNT
+        assert "В сервисе с" in app.card_text()
+        await app.click("invites")
+        assert (await app.view()).state.route == INVITES
+        assert "@person" in app.card_text()
+        app.dispatcher = compose(app.bot, app.database, app.settings)
+        await app.click("back")
+        assert (await app.view()).state.route == ACCOUNT
+        await app.click("payments")
+        assert "Заказов пока нет" in app.card_text()
+        await app.click("back")
+        await app.click("close")
+    finally:
+        await app.bot.session.close()
+
+
+async def test_sales_requires_confirmed_current_mode(tmp_path):
+    app = await create_harness(tmp_path)
+    try:
+        await app.text("/admin")
+        await app.click("sales")
+        await app.click("referrals")
+        assert (await app.view()).state.route == MODES
+        await app.click("paused")
+        async with app.database.connect() as conn:
+            assert (await policy(conn)).mode == Mode.ENABLED
+        data = app.button_data("save")
+        await app.click("save")
+        await app.click("save", data=data)
+        async with app.database.connect() as conn:
+            current = await policy(conn)
+            assert current.mode == Mode.PAUSED and current.revision == 2
+        await app.click("earned")
+        await app.click("back")
+        await app.click("back")
+        assert (await app.view()).state.route == "admin.sales"
+    finally:
+        await app.bot.session.close()
+
+
+async def test_both_histories_manual_authorization_and_profile_back(customer_checkout):
+    app, services, creation, wakes, panel, _ = customer_checkout
+    await app.click("confirm")
+    order = (await services.payments.active(1)).order
+    history = History(app.database, app.settings.is_administrator)
+    for staff in (False, True):
+        with pytest.raises(OrderUnavailable):
+            await history.selected(2, order.id, staff=staff)
+    await app.text("/profile")
+    await app.click("payments")
+    await app.click("order_0")
+    assert (await app.view()).state.route == ENTRY
+    assert "manual" not in (await app.view()).state.actions
+    assert order.id in app.card_text()
+    await app.click("refresh")
+    assert wakes
+    await app.click("back")
+    await app.text("/admin")
+    await app.click("payments")
+    assert (await app.view()).state.route == REGISTRY
+    await app.click("order_0")
+    await app.click("profile")
+    assert (await app.view()).state.route == PROFILE
+    await app.click("back")
+    assert (await app.view()).state.route == STAFF_ENTRY
+    await app.click("manual")
+    assert (await app.view()).state.route == CONFIRM
+    assert (await services.payments.active(1)).manual_at is None
+    await app.click("save")
+    assert (await services.payments.active(1)).manual_actor == 1
+    assert len(creation.calls) == 1
+    await app.click("back")
+    await app.click("back")
+    assert (await app.view()).state.route == HOME
