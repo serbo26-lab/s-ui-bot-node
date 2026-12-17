@@ -2402,3 +2402,18 @@ Targeted native source inspection also confirmed the existing read-only
 `subConvert` capability and its fetching limits. It allows native local/redirect
 fetching; bot checks must not be presented as a guarantee of later panel fetches
 or of loopback equivalence across separate hosts.
+
+The existing converter was subsequently verified through one read-only actual
+test-stand call using an ephemeral local synthetic feed. It returned one outbound
+and left the native service/binary unchanged; the feed was closed. The adapter now
+uses the native form operation and discards returned keys. Native-sub checks use
+that adapter instead of a bot-host loopback fetch. Fourteen native adapter cases
+and three directly affected native-check cases passed. No panel code changed.
+
+Shared source preparation accepts text/TXT/BOM/Base64 keys, expands a URL only
+in External Link delivery and preserves one URL after native-sub validation.
+Prepared creation/replacement commits content with its successful observation in
+one bot transaction. A replacement keeps its stable identity, switch and audience.
+Fourteen preparation cases and fourteen directly affected non-native check cases
+passed; source mypy/Ruff passed. These are internal assembly components, not
+another runtime deployment.

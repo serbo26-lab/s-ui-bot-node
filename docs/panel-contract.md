@@ -100,6 +100,13 @@ states the exact limits. They are not exceptions authorizing new panel state.
 
 ## API extension rule
 
+External Subscription validation already exists as `POST subConvert` with the
+normal `link` form field. The bot uses that native parser and retains only a
+bounded outbound count, not returned credentials. A read-only test-stand probe
+confirmed panel-side loopback fetching. It neither edits a client nor fills the
+separate links-write preservation gap. No extra panel method is needed for this
+conversion. See [the source boundary](external-sources.md).
+
 For each missing exposure, identify the existing native functionality and the
 specific service call first. A minimal method may expose that capability while
 preserving normal behavior. Do not add a new paid command engine, registry,

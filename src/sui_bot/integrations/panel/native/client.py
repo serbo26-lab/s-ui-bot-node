@@ -98,6 +98,21 @@ class NativePanelClient:
         # the attempt in the bot and correlate a separate native read.
         envelope(reply.content)
 
+    async def check_external_subscription(self, url: str) -> int:
+        """Use existing conversion without retaining outbound keys or saving a client."""
+        reply = await self._connection.exchange("POST", "subConvert", {}, form={"link": url})
+        if reply.status != 200:
+            raise PanelError("unexpected_response", status=reply.status)
+        value = envelope(reply.content)
+        if not isinstance(value, list) or not 1 <= len(value) <= 1000:
+            raise PanelError("protocol_error", status=200)
+        if any(
+            not isinstance(row, dict) or not isinstance(row.get("type"), str) or not row["type"]
+            for row in value
+        ):
+            raise PanelError("protocol_error", status=200)
+        return len(value)
+
     async def client(self, client_id: int) -> NativeClient:
         identifier = IDENTIFIER.validate_python(client_id)
         try:

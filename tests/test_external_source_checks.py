@@ -21,6 +21,7 @@ from sui_bot.external_sources.models import (
     SourceUnavailable,
 )
 from sui_bot.external_sources.repository import SourceCatalog
+from sui_bot.integrations.panel.errors import PanelError
 from tests.test_external_source_catalog import NOW, input_value
 from tests.test_external_source_catalog import catalog as catalog
 from tests.test_external_source_input import PROXY, VLESS
@@ -108,12 +109,45 @@ async def test_native_sub_check_validates_body_but_keeps_exact_single_url(catalo
     identifier = await setup_source(catalog, Delivery.SUB)
 
     async def download(url):
-        return (VLESS + "\n" + PROXY).encode()
+        pytest.fail("A native subscription must be checked from the panel's host")
 
-    assert await check(catalog, identifier, clock=lambda: NOW, download=download) is None
+    async def native_validate(url):
+        assert url == URL
+        return 2
+
+    assert (
+        await check(
+            catalog,
+            identifier,
+            clock=lambda: NOW,
+            download=download,
+            validate_subscription=native_validate,
+        )
+        is None
+    )
     current = await catalog.get(identifier)
     assert current.value.links == (Link(type=LinkKind.SUB, uri=URL),)
     assert current.check_ok and (await catalog.read()).revision == 2
+
+
+async def test_native_sub_without_its_api_checker_never_claims_bot_loopback_validation(catalog):
+    identifier = await setup_source(catalog, Delivery.SUB)
+    with pytest.raises(SourceUnavailable):
+        await check(catalog, identifier, clock=lambda: NOW)
+    assert (await catalog.get(identifier)).checked_at is None
+
+
+async def test_failed_native_conversion_keeps_last_single_url(catalog):
+    identifier = await setup_source(catalog, Delivery.SUB)
+
+    async def failed(url):
+        raise PanelError("native_operation_failed", status=200)
+
+    result = await check(catalog, identifier, clock=lambda: NOW, validate_subscription=failed)
+    assert result == FetchProblem.NETWORK
+    current = await catalog.get(identifier)
+    assert current.value.links == (Link(type=LinkKind.SUB, uri=URL),)
+    assert current.check_ok is False
 
 
 @pytest.mark.parametrize("change", ["metadata", "input", "deleted"])

@@ -119,6 +119,12 @@ class Definition(SourceInput):
 
 
 @dataclass(frozen=True)
+class PreparedSource:
+    value: SourceInput = field(repr=False)
+    checked_at: datetime
+
+
+@dataclass(frozen=True)
 class Source:
     id: int
     revision: int

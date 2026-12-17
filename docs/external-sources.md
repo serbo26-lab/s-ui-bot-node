@@ -7,8 +7,9 @@ source may contain individual keys or a feed URL. Native External Subscription
 delivery stores one URL; the panel fetches it when producing subscriptions.
 
 The functional block is not connected yet. Internal components cover bounded
-input/downloads, revisioned catalog persistence, last-good checks and pure native
-link projection. Its schema is not registered or applied; no synchronization
+input/downloads, shared text/TXT preparation, revisioned catalog persistence,
+last-good checks, existing native conversion and pure link projection.
+Its schema is not registered or applied; no synchronization
 worker, panel write or deployment is included.
 F30 remains Not started until its actual catalog/application exists.
 
@@ -49,8 +50,11 @@ eight-MiB body bound, but follows redirects and allows local destinations. A bot
 precheck cannot guarantee subsequent native DNS/redirect behavior. Loopback refers
 to the host doing the fetch: the bot for expanded External Links, the panel for
 native subscriptions. Separate-host deployments must not treat a successful bot
-loopback check as proof that the panel can read that file. Native conversion
-conformance remains part of functional assembly and stand acceptance.
+loopback check as proof that the panel can read that file. A bounded read-only
+stand probe verified existing `POST subConvert`: the panel read an ephemeral
+loopback feed and returned its synthetic outbound without changing a client or
+the native service/binary. The temporary server was closed. This capability probe
+is not full user acceptance or authorization for client writes.
 
 ## Catalog persistence component
 
@@ -82,8 +86,10 @@ valid links and assignment. An edit, deletion or a newer completed check fences
 out an older response; a deleted source cannot be resurrected. A changed link set
 advances the catalog revision, invalidating stale assignment previews. Unchanged
 success/failure only updates the source check revision and observation, avoiding
-needless invalidation of metadata previews. Native-sub checks retain their exact
-single URL instead of replacing it with the downloaded keys. Text checks are
+needless invalidation of metadata previews. Native-sub checks use this existing
+panel converter, discard outbound credentials and retain their exact single URL.
+They do not download on the bot host or replace the URL with returned keys. An
+unavailable converter fails closed; no bot-side loopback fallback is used. Text checks are
 syntactic and never claim a real VPN connection test.
 
 Pure projection selects enabled sources for one known commercial audience or the
@@ -94,6 +100,13 @@ is owned. Merge preserves all other maps, their extra fields, order and manual
 duplicates without reparsing their URI. An identical manual row is never claimed;
 removing a source therefore leaves that row intact. Malformed native maps fail
 closed. Projection has no native read, write or financial side effect.
+
+Text and TXT document bytes share one preparation path: literal keys never start
+a fetch, URL expansion produces External Links, and native-sub delivery invokes
+the native converter. Prepared creation/input replacement commits the successful
+check and source content in one bot transaction after validation, preserving the
+source ID, enabled state and assignments on replacement. Stale confirmation fails
+without changing the previous catalog.
 
 Source input forms, impact preview, confirmed assignments, periodic scheduling
 and native application still require functional assembly.
