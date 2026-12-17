@@ -128,3 +128,22 @@ async def test_unknown_provider_creation_never_reoffers_invoice_or_resends(custo
     await app.text("/payment")
     assert len(creation.calls) == 1
     assert wakes == []
+
+
+@pytest.mark.parametrize(
+    "field,bad",
+    [
+        ("agent_protocol", 1),
+        ("assignment_mode", ""),
+        ("template_target_version", 0),
+        ("enable", False),
+    ],
+)
+async def test_member_without_native_assignment_readiness_blocks_confirm(
+    customer_checkout, field, bad
+):
+    app, services, creation, _, _, server = customer_checkout
+    server.nodes[0][field] = bad
+    await app.click("confirm")
+    assert not creation.calls
+    assert await services.payments.active(1) is None

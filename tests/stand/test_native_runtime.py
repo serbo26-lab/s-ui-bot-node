@@ -35,6 +35,10 @@ def seed(database, settings, token):
         db.executemany("DELETE FROM settings WHERE key=?", [(key,) for key in settings])
         db.executemany("INSERT INTO settings (key,value) VALUES (?,?)", settings.items())
         db.execute("INSERT INTO tokens (token,expiry,user_id) VALUES (?,0,1)", (token,))
+        db.execute("""INSERT INTO nodes (id,name,enable,config,
+                    assignment_mode,agent_protocol,template_target_version)
+                    VALUES (1,'Synthetic',1,CAST('{}' AS BLOB),'node',2,1)""")
+        db.execute("""INSERT INTO node_groups (node_id,"group") VALUES (1,'Example')""")
         db.executemany(
             """INSERT INTO clients (name,enable,config,inbounds,links,desc,"group",expiry,volume,
             created_at,up,down,online_at,total_up,total_down,auto_reset,reset_days,next_reset,
@@ -140,6 +144,8 @@ async def test_real_native_contract(local_panel):
         settings, transport=httpx.AsyncHTTPTransport(verify=trust)
     ) as panel:
         assert len(await panel.clients()) == 5
+        group = await panel.group_facts("Example")
+        assert group.node_ids == (1,) and group.ready
         assert (await panel.client(1)).total_down == 4
         assert await panel.subscription_base() == base
         target = NewClient(
@@ -165,3 +171,64 @@ async def test_real_native_contract(local_panel):
         assert (
             await http.get(SubscriptionURLs.from_native(base, "paused").happ)
         ).status_code == 400
+
+
+@pytest.mark.parametrize("trial", [False, True])
+async def test_real_panel_and_composed_private_purchase(tmp_path, local_panel, trial):
+    from types import SimpleNamespace
+    from uuid import UUID
+
+    from sui_bot.orders.application.service import PaidPurchase
+    from sui_bot.orders.application.worker import PaidPurchaseWorker
+    from sui_bot.prototype.checkout import checkout_services
+    from sui_bot.prototype.composition import compose
+    from sui_bot.trials.issuance import TrialIssuance
+    from tests.support.telegram_app import NOW, create_harness
+    from tests.test_customer_checkout import Creator
+    from tests.test_native_paid_application import fund
+    from tests.test_payment_evidence import MERCHANT
+    from tests.trial_fixtures import offer
+
+    settings, trust, _ = local_panel
+    async with NativePanelClient(
+        settings, transport=httpx.AsyncHTTPTransport(verify=trust)
+    ) as panel:
+        app = await create_harness(tmp_path, panel=panel)
+        db = app.database
+        await offer(db, "example")
+        async with db.transaction() as conn:
+            await conn.execute("UPDATE catalog_native_group_bindings SET group_name='Example'")
+        fake = Creator()
+        fake.merchant_id = UUID(MERCHANT)
+        payments = SimpleNamespace(client=fake, worker=SimpleNamespace(wake=lambda _: None))
+        services = checkout_services(db, panel, payments, app.settings, "example_bot")
+        app.dispatcher = compose(app.bot, db, app.settings, panel=panel, checkout=services)
+        try:
+            await app.text("/start")
+            if trial:
+                issued = await TrialIssuance(
+                    db, panel, settings.key, app.settings.is_allowed_test_actor
+                ).issue(1)
+            await app.text("/catalog")
+            await app.click("offer_0")
+            await app.click("purchase_0")
+            replay = app.button_data("confirm")
+            await app.click("confirm")
+            await app.click("confirm", data=replay)
+            assert len(fake.calls) == 1
+            order = (await services.payments.active(1)).order
+            await fund(
+                SimpleNamespace(database=db, clock=SimpleNamespace(now=max(NOW, order.created_at))),
+                order,
+            )
+            for _ in range(2):
+                await PaidPurchaseWorker(PaidPurchase(db, panel, settings.key)).apply_pending()
+            saved = await services.payments.read(1, order.id)
+            assert saved.application.client_id is not None
+            if trial:
+                assert saved.application.client_id == issued.client_id
+            assert len(await panel.clients()) == 6
+            await app.text("/subscriptions")
+            assert "Synthetic example" in app.card_text(focused=True)
+        finally:
+            await app.bot.session.close()

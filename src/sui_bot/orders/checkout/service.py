@@ -61,7 +61,7 @@ class PurchaseCheckout:
         if selected.binding.panel_key != self.panel_key:
             raise PurchaseUnavailable()
         group = await verified_group(self.reader, self.panel_key, selected.binding.group_name)
-        if not group.node_ids:
+        if not group.ready:
             raise PurchaseUnavailable()
         trial = await remote.retained_trial(self.admission, selected.customer_ref, self.panel_key)
         await self.admission.require_available(self.panel_key, convert_trial=trial is not None)

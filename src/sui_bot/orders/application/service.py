@@ -116,7 +116,7 @@ class PaidPurchase:
         self, selected: PurchaseSource, name: str
     ) -> TrialConversion | None:
         group = await verified_group(self.panel, self.panel_key, selected.binding.group_name)
-        if not group.node_ids:
+        if not group.ready:
             raise ApplicationUnavailable()
         if selected.snapshot.target.client_id is not None:
             return await self.conversion_source(selected)

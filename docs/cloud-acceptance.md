@@ -40,3 +40,19 @@ panel verify traffic, IP observations, native node effects and trial retention.
 Use the designated merchant sandbox to compare verified amount, currency,
 transaction, reconciliation and refunds. Never infer live verification from
 component checks or paid status. No cutover is authorized by this document.
+
+## Native membership and integrated checkout
+
+A synthetic node with group membership but no whole-node compatibility
+returned unknown_node during native Save. At this panel revision,
+nodes/client_assignments.go validateWholeNodeSelection requires assignment
+mode node, protocol 2 and a positive template target version for every member.
+The existing GET nodes response supplies those fields. Require at least one
+enabled member for new sales and trial issuance. Membership count alone is
+informational. This does not certify remote traffic or agent health.
+
+The opt-in suite now combines aiogram updates and bot SQL with the real
+native HTTPS API. Both a new purchase and a retained trial use a fake
+merchant transaction and fake Telegram delivery, repeated confirmation
+and two separate worker instances. Assert one provider request, one
+resulting client, retained identity where applicable and a visible card.

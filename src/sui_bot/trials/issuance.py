@@ -168,7 +168,7 @@ class TrialIssuance:
         group = await verified_group(self.panel, self.panel_key, name)
         # Native generation is implemented for whole-node/group assignment.
         # Do not fabricate VPN credentials for an empty or local-only group.
-        if not group.node_ids:
+        if not group.ready:
             raise TrialUnavailable()
 
     async def issue(self, telegram_id: int) -> Grant:
