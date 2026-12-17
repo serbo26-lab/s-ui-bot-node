@@ -2397,3 +2397,19 @@ combined actual Telegram/stand rehearsal. Commercial application/refund and
 unimplemented entry sources remain explicit dependencies. F31 advances to
 Connected, not Verified. The independent F30 implementation remains separate;
 its code is not silently included in this branch. Production is unchanged.
+
+## 2026-12-17: publication follow-on read component
+
+While the assembled monitoring head runs its full Actions checks, the next
+catalog block proceeds on a separate branch. The current directory/header are
+explicitly draft-only; attaching publication without another read path would
+make the saved offer disappear from administration. Bounded all-state reads now
+retain published and hidden offers, their state and stable pagination. Existing
+draft-only contracts and write restrictions are unchanged.
+
+Eight changed/direct cases passed, including actual visibility-service publish
+and hide transitions, mixed-state tied-position traversal, missing entries and
+page bounds. Changed-source Ruff/format/mypy passed. No helper-only full CI,
+runtime activation or new live rehearsal was performed. F12 remains Code
+implemented until its complete administrative scenario is connected; real
+native group conformance and accepted publishing remain outstanding.

@@ -1,5 +1,19 @@
 # Commercial catalog
 
+## Native publication follow-on candidate
+
+Administrative reads now have a bounded all-state directory and header, so an
+offer remains addressable after publication or withdrawal. Both include the
+actual draft/hidden/published state and preserve stable keyset order. They reuse
+the existing row decoder and one-snapshot period count without loading every
+period or description for a directory page. The earlier explicitly draft-only
+read/mutation contracts retain their restriction.
+
+This is the read component of the publication block, not a connected publishing
+workflow. Confirmation/navigation, current-state copy, safe editing/usage guards
+and actual native group conformance remain required. It registers no migration,
+changes no panel data and does not activate a new runtime.
+
 Status: hidden-draft storage, metadata and independent period editing are
 merged and accepted on the dedicated Telegram bot. Applied schemas 1–25 are
 immutable. Publication, real group selection and commercial subscription

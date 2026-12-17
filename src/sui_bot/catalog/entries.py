@@ -8,9 +8,9 @@ from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import from_timestamp
 
 
-async def load(
+async def require(
     connection: aiosqlite.Connection, key: str, *, state: SaleState | None = None
-) -> Offer:
+) -> aiosqlite.Row:
     identifier = draft_store.KEY.validate_python(key)
     async with connection.execute(
         "SELECT * FROM catalog_offers WHERE key=?", (identifier,)
@@ -18,6 +18,14 @@ async def load(
         row = await cursor.fetchone()
     if row is None or (state is not None and row["state"] != state):
         raise CatalogUnavailable()
+    return row
+
+
+async def load(
+    connection: aiosqlite.Connection, key: str, *, state: SaleState | None = None
+) -> Offer:
+    row = await require(connection, key, state=state)
+    identifier = row["key"]
     async with connection.execute(
         "SELECT * FROM catalog_periods WHERE offer_key=? ORDER BY position,key", (identifier,)
     ) as cursor:
