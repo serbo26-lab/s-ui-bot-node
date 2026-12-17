@@ -249,5 +249,5 @@ automatic source application is connected. See [the boundary](external-sources.m
 The [service lifecycle](service.md) uses one composition root with distinct
 dedicated-test and public admission. The historical package name prototype
 remains for compatibility. Both process entry points connect real application
-controllers and workers. Test-only card fixtures require explicit opt-in in
+controllers and workers. Test-only card fixtures are packaged solely with
 isolated unit tests. Run no parallel intake during a transition.

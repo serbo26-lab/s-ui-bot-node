@@ -2714,3 +2714,10 @@ Validated the ordered FAQ instruction selection, editable nonempty templates,
 source evidence dates and qualification authority. Staged reporting separates
 applications from collected money. The migration and interface slice passed
 50 cases, including rejected inputs and exact restart replay.
+
+### Production package inventory
+
+Moved the example card implementations, callbacks, fake order, sample URL and
+demo copy from the service package into tests/support. The shared welcome and
+menu path remains under the historical prototype package. Old customer buttons
+are still handled by the real feature guards. 152 affected tests passed.

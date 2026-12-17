@@ -13,13 +13,13 @@ from aiogram.types import CallbackQuery, Chat, Message, Update, User
 from sui_bot.config import TelegramSettings
 from sui_bot.content.models import Entity, RichText
 from sui_bot.content.repository import ContentRepository
-from sui_bot.prototype import cards
 from sui_bot.prototype.copy import Copy
-from sui_bot.prototype.handlers import Handlers, router
-from sui_bot.prototype.presenter import Presenter
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
 from sui_bot.telegram.links import can_copy
+from tests.support import cards
+from tests.support.legacy_cards import Handlers, router
+from tests.support.legacy_presenter import Presenter
 
 
 @pytest.fixture
@@ -29,6 +29,11 @@ async def presentation(tmp_path: Path) -> tuple[Presenter, AsyncMock]:
     store = ContentRepository(database)
     path = Path(__file__).parent.parent / "resources" / "prototype.ru.json"
     resources = json.loads(path.read_text(encoding="utf-8"))
+    resources.update(
+        json.loads(
+            (Path(__file__).parent / "support" / "cards.ru.json").read_text(encoding="utf-8")
+        )
+    )
     await store.seed({key: RichText(value["text"]) for key, value in resources.items()})
     bot = AsyncMock(spec=Bot)
     bot.me.return_value = User(id=123456789, is_bot=True, first_name="Example Bot")
@@ -210,5 +215,5 @@ async def test_native_handlers_dispatch_and_unknown_actions_are_inert(
     query.data = "demo:invoice:month"
     await handlers.callback(query, Update(update_id=3))
     assert bot.send_rich_message.await_count >= 5
-    routes = router(presenter, settings, fixtures=True)
+    routes = router(presenter, settings)
     assert routes.resolve_used_update_types() == ["callback_query", "message"]
