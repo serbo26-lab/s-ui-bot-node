@@ -38,7 +38,8 @@ def seed(database, settings, token):
         db.executemany(
             """INSERT INTO clients (name,enable,config,inbounds,links,desc,"group",expiry,volume,
             created_at,up,down,online_at,total_up,total_down,auto_reset,reset_days,next_reset,
-            remark,delay_start) VALUES (?,?,CAST('{}' AS BLOB),CAST('[]' AS BLOB),CAST(? AS BLOB),?,'Example',?,0,1,1,2,0,3,4,0,0,0,'',0)""",
+            remark,delay_start) VALUES (?,?,CAST('{}' AS BLOB),CAST('[]' AS BLOB),
+            CAST(? AS BLOB),?,'Example',?,0,1,1,2,0,3,4,0,0,0,'',0)""",
             [
                 (name, enabled, json.dumps([{"type": "external", "uri": LINK}]), desc, expiry)
                 for name, enabled, desc, expiry in [
