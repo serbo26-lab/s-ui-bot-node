@@ -51,7 +51,12 @@ async def test_shared_admin_home_opens_real_support_and_restores_the_same_source
     assert (await app.view()).state.params == directory.state.params
     await app.click("back")
     assert (await app.view()).state.route == "admin.home"
+    assert app.button_data("support")
+    await app.click("interface")
     assert app.button_data("faq")
+    await app.click("back")
+    assert app.button_data("support")
+    assert app.session.card_id == source
 
 
 async def test_owner_view_filters_private_notes_even_when_the_owner_is_an_administrator(browser):
