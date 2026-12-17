@@ -37,7 +37,7 @@ class SourceInput(ReviewInput):
         form = await self.edits.get(context.reference, context.actor_id, now=datetime.now(UTC))
         try:
             value = await incoming(message, document_allowed=form.phase == "payload")
-        except TelegramAPIError, TimeoutError, OSError, ValueError:
+        except TelegramAPIError, OSError, ValueError:
             await self.edits.capture(context, None, update.update_id, now=datetime.now(UTC))
             await self._notice(
                 context.actor_id,

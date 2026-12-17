@@ -2721,3 +2721,13 @@ Moved the example card implementations, callbacks, fake order, sample URL and
 demo copy from the service package into tests/support. The shared welcome and
 menu path remains under the historical prototype package. Old customer buttons
 are still handled by the real feature guards. 152 affected tests passed.
+
+### F30 resolver review
+
+Added separate exact approvals for the panel resolver and for bot-local
+downloads. Kept public HTTPS expansion on the bounded DNS/TLS transport.
+The assembled slice passed 290 cases, including all 14 native scenarios.
+The real converter read the approved disposable feed once, retained no
+expanded keys in the bot and left the native client inventory unchanged.
+An altered query failed before a resolver call. Updated new-install copy
+to distinguish a saved assignment from client link delivery.

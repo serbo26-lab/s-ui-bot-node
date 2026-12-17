@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from pydantic import SecretStr
 
+from sui_bot.external_sources.trust import SourceTrust
 from sui_bot.information.contacts import PublicContacts
 from sui_bot.prototype.runtime import run_prototype
 
@@ -29,6 +30,7 @@ async def test_runtime_checks_identity_before_polling(case: str) -> None:
         panel=None,
         payments=None,
         public_contacts=PublicContacts(),
+        source_trust=SourceTrust(),
     )
     bot = AsyncMock()
     bot.me.return_value = SimpleNamespace(id=TEST_BOT_ID if case != "wrong_identity" else 123)

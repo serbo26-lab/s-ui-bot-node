@@ -6,6 +6,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
+from sui_bot.external_sources.trust import SourceTrust
 from sui_bot.information.contacts import PublicContacts
 from sui_bot.integrations.panel.native.settings import NativePanelSettings
 from sui_bot.payments.runtime.settings import PaymentRuntimeSettings
@@ -53,6 +54,7 @@ class Settings(BaseModel):
     content_file: Path
     panel: NativePanelSettings | None = None
     payments: PaymentRuntimeSettings | None = None
+    source_trust: SourceTrust = Field(default_factory=SourceTrust)
     public_contacts: PublicContacts = Field(default_factory=PublicContacts)
 
 

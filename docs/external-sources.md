@@ -172,3 +172,20 @@ links. A conditional patch preserving counters and concurrent manual rows would
 need a new panel behavior, outside this bot change. No automatic write or
 removal is enabled. Recheck both a coincident manual URI and independent
 concurrent edits before any future activation.
+
+## Destination policy in the service
+
+Native validation sends an address to a resolver running on a different host.
+Only exact, privately reviewed addresses in source_trust.native_feeds are
+eligible, including the query string. The service denies all such calls by
+default. A changed path, port or query requires a new review. Approve only a
+controlled endpoint whose resolution, redirects and response size are trusted
+from the panel host. The allowlist cannot constrain a remote redirection after
+the panel has accepted a URL.
+
+The bot downloader accepts public HTTPS with the bounded local transport.
+Its numeric loopback HTTP exception additionally requires an exact entry in
+source_trust.local_downloads. Local download approval does not grant panel
+access and vice versa. The same policy runs for add, replacement, manual check
+and scheduled expansion. Keep both lists private and empty unless needed.
+An invalid destination leaves the prior published data in place.

@@ -596,3 +596,41 @@ async def test_real_native_change_and_replay(tmp_path, local_panel, client_id, p
             urls = SubscriptionURLs.from_native(base, before.name)
             assert (await http.get(urls.happ)).status_code == 200
             assert (await http.get(urls.clash)).status_code == 200
+
+
+async def test_real_native_converter_reads_only_approved_disposable_feed(
+    local_panel, unused_tcp_port
+):
+    from aiohttp import web
+
+    from sui_bot.external_sources.fetch import SourceFetchError
+    from sui_bot.external_sources.trust import SourceTrust
+
+    settings, trust, _ = local_panel
+    calls = []
+
+    async def feed(request):
+        calls.append(request.path)
+        return web.Response(text=LINK)
+
+    app = web.Application()
+    app.router.add_get("/sample", feed)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    try:
+        await web.TCPSite(runner, HOST, unused_tcp_port).start()
+        url = f"http://{HOST}:{unused_tcp_port}/sample"
+        policy = SourceTrust(native_feeds=(url,))
+        async with NativePanelClient(
+            settings, transport=httpx.AsyncHTTPTransport(verify=trust)
+        ) as panel:
+            before = await panel.clients()
+            validate = policy.validator(panel.check_external_subscription)
+            with pytest.raises(SourceFetchError):
+                await validate(url + "?other")
+            assert not calls
+            assert await validate(url) == 1
+            assert calls == ["/sample"]
+            assert await panel.clients() == before
+    finally:
+        await runner.cleanup()

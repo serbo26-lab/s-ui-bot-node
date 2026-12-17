@@ -88,6 +88,7 @@ async def run(settings: Settings, *, preflight: bool) -> None:
             panel=panel,
             checkout=checkout,
             public_contacts=settings.public_contacts,
+            source_trust=settings.source_trust,
         )
         await dispatcher.start_polling(
             bot,

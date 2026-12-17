@@ -15,6 +15,7 @@ from sui_bot.content.models import RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.external_sources import form_store
 from sui_bot.external_sources.repository import SourceCatalog
+from sui_bot.external_sources.trust import SourceTrust
 from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import ViewState
@@ -144,7 +145,14 @@ async def app(tmp_path, native_settings):
             )
 
         feature = compose_sources(
-            database, publisher, settings, locks, inputs, panel, restore_parent
+            database,
+            publisher,
+            settings,
+            locks,
+            inputs,
+            panel,
+            restore_parent,
+            SourceTrust(native_feeds=(URL,)),
         )
         navigation = NavigationController(
             publisher, content, locks, settings.is_allowed_test_actor, settings.is_administrator
@@ -247,3 +255,36 @@ async def test_assignment_review_acknowledges_before_native_population_read_and_
         )
         for call in app.session.calls[probe.manual_offset :]
     )
+
+
+async def test_unapproved_feed_cannot_reach_the_native_resolver(app):
+    app, probe = app
+    await app.click("sources")
+    await app.click("add")
+    await app.click("sub")
+    await app.text("Example source")
+    await app.text(URL + "?different")
+    assert not probe.calls
+    assert not (await SourceCatalog(app.database).read()).sources
+
+
+async def test_each_local_resolver_has_its_own_exact_destinations(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from sui_bot.external_sources.fetch import SourceFetchError
+
+    other = URL + "?different"
+    trust = SourceTrust(local_downloads=(URL,), native_feeds=(other,))
+    assert URL not in repr(trust)
+    download = AsyncMock(return_value=b"synthetic")
+    native = AsyncMock(return_value=2)
+    monkeypatch.setattr("sui_bot.external_sources.trust.fetch", download)
+    for url in (other, URL + "/extra", URL.replace("http", "HTTP")):
+        with pytest.raises(SourceFetchError):
+            await trust.download(url)
+    with pytest.raises(SourceFetchError):
+        await trust.validator(native)(URL)
+    download.assert_not_called()
+    native.assert_not_called()
+    assert await trust.download(URL) == b"synthetic"
+    assert await trust.validator(native)(other) == 2

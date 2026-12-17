@@ -104,7 +104,7 @@ async def fetch(url: str) -> bytes:
             session.get(url, allow_redirects=False) as response,
         ):
             return await response_bytes(response)
-    except aiohttp.ClientError, OSError, TimeoutError, ValueError:
+    except aiohttp.ClientError, OSError, ValueError:
         raise SourceFetchError(FetchProblem.NETWORK) from None
     finally:
         await resolver.close()

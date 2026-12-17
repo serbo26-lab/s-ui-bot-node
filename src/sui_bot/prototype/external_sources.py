@@ -15,6 +15,7 @@ from sui_bot.external_sources.editing import SourceEdits
 from sui_bot.external_sources.impact import AudienceReads
 from sui_bot.external_sources.refresh import RefreshBatch, refresh_due
 from sui_bot.external_sources.repository import SourceCatalog
+from sui_bot.external_sources.trust import SourceTrust
 from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.jobs.periodic import PeriodicWorker
@@ -35,9 +36,12 @@ from sui_bot.trials.reading import TrialReads
 class SourceFeature:
     admin: SourceAdmin
     forms: SourceForms
+    trust: SourceTrust
 
     async def refresh(self) -> RefreshBatch:
-        return await refresh_due(self.admin.views.catalog, clock=lambda: datetime.now(UTC))
+        return await refresh_due(
+            self.admin.views.catalog, clock=lambda: datetime.now(UTC), download=self.trust.download
+        )
 
     def schedule(self, dispatcher: Dispatcher) -> None:
         async def scan() -> None:
@@ -75,9 +79,11 @@ def compose_sources(
     inputs: InputCoordinator,
     panel: NativePanelClient | None,
     restore_parent: Callable[[View, int], Awaitable[None]],
+    source_trust: SourceTrust | None = None,
 ) -> SourceFeature:
     catalog, copy = SourceCatalog(database), SqlCopy(ContentRepository(database))
-    validator = getattr(panel, "check_external_subscription", None)
+    trust = source_trust or SourceTrust()
+    validator = trust.validator(getattr(panel, "check_external_subscription", None))
     audience = AudienceReads(
         panel,
         CatalogMarkers(database),
@@ -89,7 +95,11 @@ def compose_sources(
 
     async def check_source(identifier: int) -> None:
         await check(
-            catalog, identifier, clock=lambda: datetime.now(UTC), validate_subscription=validator
+            catalog,
+            identifier,
+            clock=lambda: datetime.now(UTC),
+            download=trust.download,
+            validate_subscription=validator,
         )
 
     admin = SourceAdmin(
@@ -101,8 +111,13 @@ def compose_sources(
         restore_parent,
     )
     forms = SourceForms(
-        SourceEdits(inputs, settings.is_administrator, validate_subscription=validator),
+        SourceEdits(
+            inputs,
+            settings.is_administrator,
+            download=trust.download,
+            validate_subscription=validator,
+        ),
         admin,
         locks,
     )
-    return SourceFeature(admin, forms)
+    return SourceFeature(admin, forms, trust)

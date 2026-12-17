@@ -138,3 +138,18 @@ configuration and tested database together with no stale sidecars. Do not
 roll back payment evidence or resubmit ambiguous effects. Confirm provider and
 native outcomes for outstanding work before resuming one owner. See
 [migration](migration.md) for the stricter historical cutover gate.
+
+### Optional feed approvals
+
+Both lists default to empty. Edit the private configuration only after the
+resolver-specific checks in [external sources](external-sources.md). Example
+with no approved endpoints follows.
+
+```toml
+[source_trust]
+native_feeds = []
+local_downloads = []
+```
+
+Public HTTPS expansion by the bot retains independent DNS, TLS, response
+and redirect checks. Protect URLs in backup files as carefully as credentials.

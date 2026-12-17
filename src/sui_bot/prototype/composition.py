@@ -1,4 +1,4 @@
-"""Assemble the dedicated test application without starting network intake."""
+"""Assemble the shared application without starting network intake."""
 
 from datetime import UTC, datetime
 
@@ -19,6 +19,7 @@ from sui_bot.content.editing.store import cancel_context as cancel_text
 from sui_bot.content.repository import ContentRepository
 from sui_bot.direct_messages.store import FEATURE as DIRECT_MESSAGE_INPUT
 from sui_bot.external_sources import form_store as source_forms
+from sui_bot.external_sources.trust import SourceTrust
 from sui_bot.faq.editing.interaction import FEATURE, FaqInputs, cancel_context
 from sui_bot.faq.repository import FaqRepository
 from sui_bot.information.contacts import PublicContacts
@@ -172,6 +173,7 @@ def compose(
     panel: NativePanelClient | None = None,
     public_contacts: PublicContacts | None = None,
     checkout: CheckoutServices | None = None,
+    source_trust: SourceTrust | None = None,
 ) -> Dispatcher:
     copy = Copy(ContentRepository(database))
     dispatcher = Dispatcher()
@@ -412,7 +414,7 @@ def compose(
     profiles.views.direct = True
     direct_messages.controller.profiles = profiles
     sources = compose_sources(
-        database, publisher, settings, locks, inputs, panel, catalog.browser.restore
+        database, publisher, settings, locks, inputs, panel, catalog.browser.restore, source_trust
     )
     sources.register(navigation)
     proxies = compose_proxies(database, publisher, settings, locks, inputs, panel)

@@ -9,6 +9,7 @@ from uuid import UUID
 import pytest
 from pydantic import SecretStr
 
+from sui_bot.external_sources.trust import SourceTrust
 from sui_bot.information.contacts import PublicContacts
 from sui_bot.prototype.runtime import run_prototype
 
@@ -21,6 +22,7 @@ async def test_payment_context_obeys_identity_guard_and_polling_lifecycle(mode, 
         database=Path("unused.sqlite"),
         panel=None,
         public_contacts=PublicContacts(),
+        source_trust=SourceTrust(),
         payments=object(),
     )
     bot = AsyncMock()
@@ -76,6 +78,7 @@ async def test_application_worker_uses_the_open_panel_and_stops_before_it_closes
         database=Path("unused.sqlite"),
         panel=SimpleNamespace(key="test-panel"),
         public_contacts=PublicContacts(),
+        source_trust=SourceTrust(),
         payments=object(),
     )
     bot = AsyncMock()
