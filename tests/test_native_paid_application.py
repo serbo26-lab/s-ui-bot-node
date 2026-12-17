@@ -89,7 +89,8 @@ async def test_exact_paid_terms_current_group_and_one_hold_release(checkout):
     assert applied.target.group == "Changed group"
     assert applied.target.desc == "TGID=100 PLAN=example PERIOD=month PERIOD_DAYS=30"
     assert applied.target.volume == order.snapshot.terms.quota_bytes
-    assert applied.target.auto_reset and applied.target.reset_days == 5
+    assert applied.target.auto_reset
+    assert applied.target.reset_days == 5
     assert applied.target.next_reset == int((checkout.clock.now + timedelta(days=5)).timestamp())
     assert applied.target.expiry == int((checkout.clock.now + timedelta(days=30)).timestamp())
     assert await checkout.ledger.active(order.customer_ref) is None
@@ -128,7 +129,9 @@ async def test_existing_trial_target_stays_funded_without_an_unrequested_new_car
     with pytest.raises(ApplicationUnavailable):
         await application.run(order.id, order.customer_ref)
     saved = await FinancialOrders(checkout.database).get(order.id, order.customer_ref)
-    assert saved.receipt == receipt and saved.held and saved.application is None
+    assert saved.receipt == receipt
+    assert saved.held
+    assert saved.application is None
     assert panel.writes == []
 
 
@@ -174,7 +177,8 @@ async def test_retained_trial_conversion_keeps_identity_and_lifetime_after_lost_
     assert applied.target.name == card.name
     assert applied.target.expiry == int((checkout.clock.now + timedelta(days=30)).timestamp())
     assert "TEST" not in applied.target.desc.split()
-    assert len(panel.writes) == 1 and len(converted) == 1
+    assert len(panel.writes) == 1
+    assert len(converted) == 1
     restored = await panel.client(card.id)
     assert restored.up == restored.down == 0
     assert restored.total_up >= card.total_up + card.up

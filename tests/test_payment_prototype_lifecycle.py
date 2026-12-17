@@ -115,7 +115,8 @@ async def test_application_worker_uses_the_open_panel_and_stops_before_it_closes
     ):
         await run_prototype(Path("fixture.toml"))
     application = built.call_args.args[0]
-    assert application.panel is panel and application.panel_key == "test-panel"
+    assert application.panel is panel
+    assert application.panel_key == "test-panel"
     assert events == [
         "panel-open",
         "payment-open",
