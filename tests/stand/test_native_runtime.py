@@ -348,7 +348,7 @@ def panel_image(path):
         )
 
 
-async def test_migration_and_native_identity_unchanged(tmp_path, local_panel):
+async def test_migration_and_native_identity_unchanged(tmp_path, local_panel, monkeypatch):
     from sui_bot.catalog.markers.repository import CatalogMarkers
     from sui_bot.migration.audit import audit
     from sui_bot.migration.stage import stage
@@ -357,7 +357,7 @@ async def test_migration_and_native_identity_unchanged(tmp_path, local_panel):
     from tests.test_migration_rehearsal import export, package
 
     settings, trust, base = local_panel
-    destination = tmp_path / "rehearsal.sqlite"
+    destination = tmp_path / "candidate.sqlite"
     async with NativePanelClient(
         settings, transport=httpx.AsyncHTTPTransport(verify=trust)
     ) as panel:
@@ -387,6 +387,39 @@ async def test_migration_and_native_identity_unchanged(tmp_path, local_panel):
         async with httpx.AsyncClient(verify=trust, trust_env=False) as http:
             assert (await http.get(links.happ)).status_code == 200
             assert (await http.get(links.clash)).status_code == 200
+        from sui_bot.config import Settings
+        from sui_bot.migration import inspection
+
+        config = Settings(
+            panel=settings,
+            database=destination,
+            content_file=tmp_path / "unused",
+            telegram={
+                "expected_bot_id": 1,
+                "administrators": [1],
+                "token_file": tmp_path / "unused",
+            },
+        )
+        settings.token_file.chmod(0o600)
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setattr(inspection, "load_settings", lambda _: config)
+        monkeypatch.setattr(
+            inspection,
+            "NativePanelClient",
+            lambda cfg: NativePanelClient(cfg, transport=httpx.AsyncHTTPTransport(verify=trust)),
+        )
+        snapshot = destination.read_bytes()
+        result = await inspection.inspect_candidate(tmp_path / "unused")
+        assert result["links"] == {
+            "eligible": 1,
+            "differences": 1,
+            "preserved_rows": 1,
+            "marked_rows": 0,
+            "coincident_rows": 0,
+        }
+        assert not result["cutover_allowed"]
+        assert LINK not in repr(result)
+        assert destination.read_bytes() == snapshot
         assert panel_image(tmp_path / "s-ui.db") == before
 
 
@@ -462,3 +495,21 @@ async def test_release_startup_restart_and_real_dispatch(local_panel, tmp_path, 
         await asyncio.sleep(0)
         assert not {t.get_name() for t in asyncio.all_tasks() - initial}
     assert len(sessions) == 2
+
+
+async def test_real_native_bulk_keeps_manual_links_and_ignores_submitted_links(local_panel):
+    from sui_bot.catalog.binding.maintenance import preserve
+    from sui_bot.integrations.panel.native.client import EDITABLE_TRIALS
+
+    settings, trust, _ = local_panel
+    async with NativePanelClient(
+        settings, transport=httpx.AsyncHTTPTransport(verify=trust)
+    ) as panel:
+        before = await panel.linked_client(1)
+        assert before.links == [{"type": "external", "uri": LINK}]
+        assert LINK not in repr(before)
+        card = await panel._client(1, EDITABLE_TRIALS)
+        wire = preserve(card, card.group).wire(card)
+        wire["links"] = [{"type": "external", "uri": LINK + "2", "remark": "bot_external_source:8"}]
+        await panel._save_client("editbulk", [wire])
+        assert await panel.linked_client(1) == before

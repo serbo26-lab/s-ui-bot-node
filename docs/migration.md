@@ -124,3 +124,24 @@ old service may resume from its unchanged checkpoint. After any new financial
 or native operation, stop both paths, preserve the new journal and reconcile
 its delta with the owner before rollback. Never restore over new receipts or
 reissue an unknown request. No production switch or rollback was performed.
+
+### Read-only panel comparison
+
+Repeat stage against the approved digest first. In the closed rehearsal directory
+set the separate TOML database path to that directory's absolute candidate.sqlite,
+and configure only the isolated native panel for inspection. Use private files
+and the normal configuration root. The Telegram identity fields are required by
+the TOML schema, but neither Telegram nor the merchant is contacted.
+
+```sh
+sui-bot inspect-native --config "$REHEARSAL_CONFIG"
+```
+
+This opens the staged database read-only, checks the checkpoint and compares
+database fingerprints across the run. The native calls are GETs. Review counts
+for missing owners, wrong or changed groups, unready groups and unmatched
+clients. The link projection covers the current eligible audience only. It
+counts differences, unmarked rows preserved, existing markers and exact
+coincidences suppressed. It emits no client identifiers or raw links.
+A failed or unstable read is an error. Re-run in a quiet window on the isolated
+copy. Zero differences do not grant cutover approval.

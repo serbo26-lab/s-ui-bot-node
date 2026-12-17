@@ -134,10 +134,11 @@ Literal text and native External Subscription URLs are excluded. Failures retain
 the previous keys and postpone another scheduled check; cancellation is not a
 failed-source observation. A changed source revision is skipped before fetching.
 
-Root runtime registration, scheduled activation, migration registration and
-native client application remain incomplete. The component composition tests
-use synthetic Telegram/native HTTP transports; no new UI or worker has been
-activated on the stand. They do not constitute actual Telegram acceptance.
+The runtime includes the Sales entry, migration 51 and a bounded refresh job.
+A source check updates the bot cache only. The administrator must not infer
+delivery to a subscription from a successful check. Use the staged inspection
+described in migration.md to measure differences on an isolated panel.
+Real Telegram navigation and scheduled feeds require separate acceptance.
 
 ## Existing native API and preservation limit
 
@@ -160,5 +161,14 @@ All catalog, assignment, last-valid-cache and attempt/recovery state belongs in
 bot SQL. Source ownership must remain explicit through stable imported IDs and
 native source markers, preserving manual and unrelated links. Existing API
 capabilities are reused first; any demonstrated exposure gap requires a separate
-minimal panel PR, with no autonomous merge or deployment. Legacy source catalog
-import and stable-ID/history preservation remain part of F32.
+minimal panel PR, with no autonomous merge or deployment. Staging imports reviewed source IDs, definitions and check metadata.
+
+On backend 1104c5929694 the disposable test submitted a different marked link
+through editbulk. The detail read returned the unchanged manual row. See
+service/client.go (editbulk and findInboundsChanges with fillOmitted), which
+restores the original Links and Config. Ordinary edit takes a full credential
+configuration. Neither operation exposes an atomic compare of identity and old
+links. A conditional patch preserving counters and concurrent manual rows would
+need a new panel behavior, outside this bot change. No automatic write or
+removal is enabled. Recheck both a coincident manual URI and independent
+concurrent edits before any future activation.

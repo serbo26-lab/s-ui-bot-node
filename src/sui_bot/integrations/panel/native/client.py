@@ -5,7 +5,7 @@ import json
 from types import TracebackType
 
 import httpx
-from pydantic import TypeAdapter, ValidationError
+from pydantic import Field, TypeAdapter, ValidationError
 
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.changes import ExistingEdit
@@ -29,6 +29,12 @@ from sui_bot.integrations.panel.native.trial_conversion import (
 )
 from sui_bot.integrations.panel.transport import PanelTransport
 
+
+class LinkedClient(NativeClient):
+    links: list[dict[str, str]] = Field(repr=False)
+
+
+LINKED = TypeAdapter(list[LinkedClient])
 MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 IDENTIFIER = TypeAdapter(ClientID)
 SUMMARIES = TypeAdapter(list[NativeClientSummary])
@@ -142,6 +148,10 @@ class NativePanelClient:
         # Native load already computes GetFinalSubURI. Its other fields are
         # discarded; no settings, credentials or subscription body are copied.
         return subscription_base(await self._get("load", {}))
+
+    async def linked_client(self, client_id: int) -> LinkedClient:
+        """Read link rows only for a controlled inventory. Do not retain native config."""
+        return await self._client(client_id, LINKED)
 
     async def client(self, client_id: int) -> NativeClient:
         return await self._client(client_id, CLIENTS)

@@ -2692,3 +2692,10 @@ an explicit decision. No business service uses direct panel storage.
 Connected two independently editable document URLs and customer buttons without
 rewriting the optional custom list. The affected editor and browser slice passed
 125 cases. Previous live observations do not cover the new buttons.
+
+### F30 and F32 native inspection
+
+Added an opt-in reduced links projection and closed candidate comparison.
+294 local cases passed plus eight scenarios against the disposable panel.
+A real bulk edit retained the old manual link and discarded the supplied
+replacement. The supported runtime performs no native source writes.
