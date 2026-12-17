@@ -184,3 +184,21 @@ itself needs a review wherever the affected right or preservation is uncertain.
 The summary uses order principal for receipts and confirmed cumulative deltas for
 refunds. It counts by observation date and excludes configured administrators.
 Refreshed cards read local evidence. Manual authorizations never generate cash.
+
+### Staff operations
+
+Use the payment register for a 15-row newest-first page or open it from a
+customer profile. Search by numeric Telegram ID or prefix the full 32-digit
+hexadecimal order ID with # or №. The filters are independent. Fulfillment,
+money and adjustments can overlap. Use the event history to distinguish
+invoice creation from service delivery, manual authorization and verified cash.
+
+Refresh only rereads SQL. Check payment requests a durable, rate-limited GET.
+For an ambiguous creation, use the transaction UUID obtained independently
+from the merchant. The read must match the immutable order and merchant before
+it can register a reference. Never create a replacement invoice. Retry uses
+the same application path. Once a native claim exists it only rereads the
+stored target. An unsent invoice may be abandoned after confirmation. The
+decision stores the actual administrator separately from the owner. Created
+provider invoices require independent cancellation evidence. Late payments
+retain their original order identity. There is no provider refund command.

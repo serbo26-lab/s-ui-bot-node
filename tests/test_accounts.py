@@ -83,8 +83,11 @@ async def test_both_histories_manual_authorization_and_profile_back(customer_che
     assert (await app.view()).state.route == ENTRY
     assert "manual" not in (await app.view()).state.actions
     assert order.id in app.card_text()
+    before = len(wakes)
     await app.click("refresh")
-    assert wakes
+    assert len(wakes) == before
+    await app.click("check")
+    assert len(wakes) > before
     await app.click("back")
     await app.text("/admin")
     await app.click("payments")
@@ -125,3 +128,63 @@ async def test_window_review_cancel_and_apply(tmp_path):
             assert await window(conn) == (2, 0)
     finally:
         await app.bot.session.close()
+
+
+async def test_payment_directory_filters_search_details_and_scope(customer_checkout):
+    app, services, *_ = customer_checkout
+    await app.click("confirm")
+    order = (await services.payments.active(1)).order
+    await app.text("/admin")
+    await app.click("payments")
+    await app.click("filter_closed")
+    assert "order_0" not in (await app.view()).state.actions
+    await app.click("filter_awaiting")
+    await app.click("search")
+    await app.text("invalid")
+    await app.text("№" + order.id)
+    assert (await app.view()).state.params["order_id"] == order.id
+    await app.click("order_0")
+    for action in ("details", "events"):
+        await app.click(action)
+        assert (await app.view()).state.route == (
+            "admin.payment_events" if action == "events" else "admin.payment_info"
+        )
+        await app.click("back")
+    await app.click("profile")
+    await app.click("payments")
+    assert (await app.view()).state.params["owner"] == 1
+    await app.click("back")
+    assert (await app.view()).state.route == PROFILE
+    await app.click("back")
+    await app.click("back")
+    await app.click("back")
+    assert (await app.view()).state.params["mode"] == "awaiting"
+    await app.click("search")
+    await app.text("2")
+    assert "order_0" not in (await app.view()).state.actions
+
+
+async def test_recover_known_transaction_after_unknown_invoice_without_resend(customer_checkout):
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from tests.recovery_fixtures import observation
+    from tests.test_payment_evidence import TRANSACTION, Reader
+
+    app, services, creator, _, panel, _ = customer_checkout
+    creator.failure = True
+    await app.click("confirm")
+    current = await services.payments.active(1)
+    reader = Reader(observation(SimpleNamespace(prepared=current.creation)))
+    app.dispatcher = compose(
+        app.bot, app.database, app.settings, panel=panel, checkout=replace(services, reader=reader)
+    )
+    await app.text("/admin")
+    await app.click("payments")
+    await app.click("order_0")
+    await app.click("recover")
+    await app.text("invalid")
+    await app.text(TRANSACTION)
+    assert (await app.view()).state.route == STAFF_ENTRY
+    assert (await services.payments.active(1)).receipt
+    assert len(creator.calls) == len(reader.calls) == 1

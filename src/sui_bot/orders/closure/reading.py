@@ -52,7 +52,14 @@ async def read(connection: aiosqlite.Connection, order: Order) -> OrderClosure |
     if row["closed_at"] < to_timestamp(order.created_at):
         raise StoredDataError("Stored order closure is inconsistent")
     if row["reason"] == "not_requested":
-        if row["actor_id"] != row["owner_id"] or row["provider_read_id"] is not None:
+        if row["actor_id"] != row["owner_id"]:
+            async with connection.execute(
+                "SELECT 1 FROM staff_abandonment WHERE order_id=? AND actor_id=? AND approved_at=?",
+                (order.id, row["actor_id"], row["closed_at"]),
+            ) as cur:
+                if not await cur.fetchone():
+                    raise StoredDataError("Stored order closure is missing a staff decision")
+        if row["provider_read_id"] is not None:
             raise StoredDataError("Stored order closure is inconsistent")
     elif row["reason"] == "provider_canceled":
         await require_provider_proof(connection, order, row)

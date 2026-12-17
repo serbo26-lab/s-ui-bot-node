@@ -24,6 +24,7 @@ from sui_bot.orders.closure.models import OrderClosureUnsafe
 from sui_bot.orders.closure.service import LocalOrderClosure
 from sui_bot.orders.models import ActiveOrderConflict, OrderDisabled, OrderUnavailable
 from sui_bot.payments.issuance.models import InvoiceConflict, InvoiceUnavailable
+from sui_bot.payments.models import PaymentReader
 from sui_bot.payments.reading.models import FinancialOrder
 from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.catalog.checkout_views import (
@@ -45,6 +46,7 @@ PERIOD_KEY = TypeAdapter(CatalogKey)
 class CheckoutServices:
     purchase: PurchaseCheckout
     payments: PurchasePayments
+    reader: PaymentReader | None = None
 
 
 class CheckoutController:

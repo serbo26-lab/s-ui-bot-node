@@ -6,38 +6,62 @@ from aiogram import F, Router
 from aiogram.filters import BaseFilter, Command
 from aiogram.types import Message
 
+from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.config import TelegramSettings
+from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.integrations.panel.native.client import NativePanelClient
+from sui_bot.integrations.platega.errors import PaymentConflict, PlategaError
+from sui_bot.integrations.platega.models import identifier
+from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.monitoring.events import Observations
 from sui_bot.monitoring.models import Event
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
+from sui_bot.orders.access.apply import AccessWorker
 from sui_bot.orders.application.manual import ManualFulfillment, eligible
 from sui_bot.orders.application.models import ApplicationUnavailable
+from sui_bot.orders.application.service import PaidPurchase
 from sui_bot.orders.checkout.models import PurchaseUnavailable
+from sui_bot.orders.checkout.payment import can_request
+from sui_bot.orders.closure.models import OrderClosureUnsafe
+from sui_bot.orders.closure.staff import close
 from sui_bot.orders.models import ActiveOrderConflict, OrderUnavailable
+from sui_bot.payments.models import PaymentReferenceConflict
 from sui_bot.payments.obligations.models import PaidObligationConflict
-from sui_bot.payments.reading.history import History
+from sui_bot.payments.reading.history import History, search_query
+from sui_bot.payments.recovery.models import RecoveryUnavailable
+from sui_bot.payments.recovery.service import PaymentRecovery
 from sui_bot.telegram.accounts.history import (
+    ABANDON,
     CONFIRM,
+    DETAIL,
     DIRECTORY,
     ENTRY,
+    RECOVER,
     REGISTRY,
+    SEARCH,
     STAFF_ENTRY,
+    TIMELINE,
+    Events,
     PaymentViews,
     Position,
     Selected,
+    retryable,
 )
 from sui_bot.telegram.accounts.profile import ACCOUNT, INVITES, profile
 from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.admin.home import HOME, home_screen
+from sui_bot.telegram.admin.search import DirectorySearch
 from sui_bot.telegram.catalog.checkout import CheckoutServices
+from sui_bot.telegram.content import send_text
 from sui_bot.telegram.copy import SqlCopy
+from sui_bot.telegram.form_input import TextFormRuntime
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.navigation import NavigationController
 from sui_bot.telegram.profiles.controller import ProfileController
-from sui_bot.telegram.profiles.views import ProfileParams
+from sui_bot.telegram.profiles.views import PROFILE, ProfileParams
 from sui_bot.telegram.screens import Screen, ScreenPublisher
 
-STAFF = {REGISTRY, STAFF_ENTRY, CONFIRM}
+STAFF = {REGISTRY, STAFF_ENTRY, CONFIRM, ABANDON, DETAIL, TIMELINE}
 
 
 class Accounts:
@@ -49,17 +73,100 @@ class Accounts:
         profiles: ProfileController,
         locks: ActorLocks,
         checkout: CheckoutServices | None,
-        panel_key: str | None,
+        panel: NativePanelClient | None,
+        inputs: InputCoordinator,
     ) -> None:
         self.copy, self.publisher, self.settings = copy, publisher, settings
         self.profiles, self.locks, self.checkout = profiles, locks, checkout
         db = copy.content.database
+        self.panel = panel
+        panel_key = panel.settings.key if panel else None
+        profiles.open_payments = self.for_customer
+        inputs.register(SEARCH)
+        self.search = DirectorySearch(
+            TextFormRuntime(publisher, copy, inputs, locks, settings.is_administrator),
+            directory=REGISTRY,
+            feature=SEARCH,
+            search=SEARCH,
+            prefix="history",
+            parse=search_query,
+            present=self.results,
+            restore=self.restore,
+        )
+        inputs.register(RECOVER)
+        self.recovery = DirectorySearch(
+            TextFormRuntime(publisher, copy, inputs, locks, settings.is_administrator),
+            directory=STAFF_ENTRY,
+            action_name="recover",
+            feature=RECOVER,
+            search=RECOVER,
+            prefix="recovery",
+            parse=lambda raw: str(identifier(raw.strip())),
+            present=self.recover,
+            restore=self.restore,
+        )
         self.manual = (
             ManualFulfillment(db, settings.is_administrator, panel_key) if panel_key else None
         )
         self.views = PaymentViews(
-            History(db, settings.is_administrator), copy, manual=self.manual is not None
+            History(db, settings.is_administrator),
+            copy,
+            manual=self.manual is not None,
+            recovery=bool(checkout and checkout.reader),
         )
+
+    async def for_customer(self, actor: int, owner: int, token: str, message_id: int) -> None:
+        origin = await self.publisher.navigation.origin(
+            token, actor, actor, now=datetime.now(UTC), administrator=True
+        )
+        if (
+            not self.settings.is_administrator(actor)
+            or not origin.requires_admin
+            or origin.state.route != PROFILE
+            or ProfileParams.model_validate(origin.state.params).telegram_id != owner
+        ):
+            raise NavigationUnavailable()
+        await self.present(
+            origin,
+            await self.views.directory(actor, True, Position(owner=owner)),
+            token,
+            message_id,
+        )
+
+    async def recover(self, origin: View, query: str, message_id: int) -> None:
+        if (
+            not self.checkout
+            or not self.checkout.reader
+            or not origin.requires_admin
+            or origin.state.route != STAFF_ENTRY
+        ):
+            raise NavigationUnavailable()
+        actor = origin.actor_id
+        key = Selected.model_validate(origin.state.params).order_id
+        item = await self.views.history.selected(actor, key, staff=True)
+        try:
+            if item.value.knowledge != "outcome_unknown":
+                raise RecoveryUnavailable()
+            await PaymentRecovery(self.views.history.db, self.settings.is_administrator).recover(
+                actor,
+                key,
+                item.value.order.customer_ref,
+                query,
+                self.checkout.reader,
+                now=datetime.now(UTC),
+            )
+        except RecoveryUnavailable, PaymentConflict, PaymentReferenceConflict, PlategaError:
+            await send_text(
+                self.publisher.bot, actor, await self.copy.content.get("recovery.unverified")
+            )
+        await self.restore(origin, message_id)
+
+    async def results(self, origin: View, query: str, message_id: int) -> None:
+        if not origin.requires_admin or origin.state.route != REGISTRY:
+            raise NavigationUnavailable()
+        pos = Position(order_id=query[1:]) if query.startswith("#") else Position(owner=int(query))
+        screen = await self.views.directory(origin.actor_id, True, pos)
+        await self.present(origin, screen, origin.token, message_id)
 
     async def open(self, message: Message) -> None:
         actor = private_actor(message)
@@ -95,6 +202,9 @@ class Accounts:
 
     async def restore(self, origin: View, message_id: int) -> None:
         route = origin.state.route
+        if route == PROFILE and origin.requires_admin:
+            await self.profiles.restore(origin, message_id)
+            return
         if route == HOME and origin.requires_admin:
             screen = await home_screen(self.copy.content)
         elif route == ACCOUNT and not origin.requires_admin:
@@ -138,6 +248,9 @@ class Accounts:
             else:
                 await self.inspect(action, message_id)
         except (
+            OrderClosureUnsafe,
+            PanelError,
+            GroupUnavailable,
             OrderUnavailable,
             ApplicationUnavailable,
             ActiveOrderConflict,
@@ -148,6 +261,25 @@ class Accounts:
         return None
 
     async def authorize(self, view: View, origin: View) -> None:
+        if (
+            view.state.route == ABANDON
+            and origin.state.route == STAFF_ENTRY
+            and origin.requires_admin
+            and origin.state.params == view.state.params
+        ):
+            key = Selected.model_validate(view.state.params).order_id
+            item = await self.views.history.selected(view.actor_id, key, staff=True)
+            if not can_request(item.value):
+                raise NavigationUnavailable()
+            await close(
+                self.views.history.db,
+                self.settings.is_administrator,
+                view.actor_id,
+                key,
+                item.value.order.customer_ref,
+                datetime.now(UTC),
+            )
+            return
         if (
             self.manual is None
             or view.state.route != CONFIRM
@@ -163,6 +295,9 @@ class Accounts:
         view, name = action.view, action.name
         actor, staff = view.actor_id, view.requires_admin
         parent: str | None
+        if name == "search" and staff:
+            await self.search.begin(action)
+            return
         if name == "invites":
             if action.source_update_id is not None:
                 await Observations(self.copy.content.database).record(
@@ -182,9 +317,19 @@ class Accounts:
     async def inspect(self, action: ResolvedAction, message_id: int) -> None:
         view, name = action.view, action.name
         actor, staff = view.actor_id, view.requires_admin
+        if view.state.route == TIMELINE and name in ("next", "previous") and staff:
+            params = Events.model_validate({**view.state.params, **action.params})
+            item = await self.views.history.selected(actor, params.order_id, staff=True)
+            await self.present(
+                view, await self.views.more(item, params.page), view.parent_token, message_id
+            )
+            return
         key = Selected.model_validate(view.state.params).order_id
         item = await self.views.history.selected(actor, key, staff=staff)
         parent: str | None
+        if staff and name == "recover" and item.value.knowledge == "outcome_unknown":
+            await self.recovery.begin(action)
+            return
         if staff and name == "profile":
             await self.profiles.show(
                 actor,
@@ -195,9 +340,26 @@ class Accounts:
             return
         if name == "manual" and staff and self.manual and eligible(item.value):
             screen, parent = await self.views.record(item, True, confirm=True), view.token
-        elif name == "refresh":
-            if self.checkout and item.value.reference:
-                self.checkout.payments.wake(item.value.reference.expected.transaction_id)
+        elif staff and name == "abandon" and can_request(item.value):
+            screen, parent = await self.views.record(item, True, abandon=True), view.token
+        elif staff and name in ("events", "details"):
+            screen, parent = (
+                await self.views.more(item, 0 if name == "events" else None),
+                view.token,
+            )
+        elif staff and name == "retry" and self.panel and retryable(item.value):
+            db = self.views.history.db
+            if item.value.order.snapshot.kind == "purchase":
+                await PaidPurchase(db, self.panel, self.panel.settings.key).run(
+                    key, item.value.order.customer_ref
+                )
+            else:
+                await AccessWorker(db, self.panel, self.panel.settings.key).apply(key)
+            item = await self.views.history.selected(actor, key, staff=True)
+            screen, parent = await self.views.record(item, True), view.parent_token
+        elif name in ("refresh", "check"):
+            if name == "check" and self.checkout and item.value.reference:
+                await self.checkout.payments.check(item.value)
             screen, parent = await self.views.record(item, staff), view.parent_token
         else:
             raise NavigationUnavailable()
@@ -213,8 +375,32 @@ class AccountLabel(BaseFilter):
 
 
 def register(accounts: Accounts, navigation: NavigationController) -> Router:
-    for route in (ACCOUNT, INVITES, DIRECTORY, ENTRY, REGISTRY, STAFF_ENTRY, CONFIRM):
-        navigation.register(route, accounts.act, requires_admin=route in STAFF)
+    for route in (
+        ACCOUNT,
+        INVITES,
+        DIRECTORY,
+        ENTRY,
+        REGISTRY,
+        STAFF_ENTRY,
+        CONFIRM,
+        ABANDON,
+        DETAIL,
+        TIMELINE,
+    ):
+        navigation.register(
+            route,
+            accounts.act,
+            requires_admin=route in STAFF,
+            input_actions={"search"}
+            if route == REGISTRY
+            else {"recover"}
+            if route == STAFF_ENTRY
+            else set(),
+        )
+    navigation.register(
+        RECOVER, accounts.recovery.cancel, requires_admin=True, preserves_input=True
+    )
+    navigation.register(SEARCH, accounts.search.cancel, requires_admin=True, preserves_input=True)
     router = Router(name="accounts")
     router.message.filter(F.chat.type == "private")
     for guard in (Command("profile"), AccountLabel(accounts.copy)):

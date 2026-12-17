@@ -17,7 +17,9 @@ from sui_bot.payments.issuance.models import (
 from sui_bot.payments.issuance.service import InvoiceIssuer
 from sui_bot.payments.reading.models import FinancialOrder, PaymentKnowledge
 from sui_bot.payments.reading.repository import FinancialOrders
+from sui_bot.payments.reconciliation.queue import MIN_GAP
 from sui_bot.storage.database import Database
+from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.users.store import reference_for_actor
 
 
@@ -78,8 +80,26 @@ class PurchasePayments:
             await self.issuer.issue(order.id, order.customer_ref)
         return await self.read(actor_id, order_id)
 
+    async def check(self, current: FinancialOrder) -> None:
+        if current.reference is None or current.reference.expected.merchant_id != self.merchant_id:
+            raise OrderUnavailable()
+        transaction = current.reference.expected.transaction_id
+        now = to_timestamp(self.clock())
+        gap = int(MIN_GAP.total_seconds() * 1_000_000)
+        async with self.database.transaction() as conn:
+            await conn.execute(
+                "UPDATE platega_reconciliation_signals SET "
+                "requested_generation=requested_generation+1,requested_at=max(requested_at,?),"
+                "next_attempt_at=min(next_attempt_at,max(?,coalesce(last_finished_at+?,?))) "
+                "WHERE merchant_id=? AND transaction_id=? "
+                "AND (requested_generation=completed_generation OR "
+                "lease_generation=requested_generation)",
+                (now, now, gap, now, str(self.merchant_id), str(transaction)),
+            )
+        self.wake(transaction)
+
     async def refresh(self, actor_id: int, order_id: str) -> FinancialOrder:
         current = await self.read(actor_id, order_id)
         if current.reference is not None and current.receipt is None:
-            self.wake(current.reference.expected.transaction_id)
+            await self.check(current)
         return current

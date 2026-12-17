@@ -88,6 +88,8 @@ class ProfileViews:
             self.copy, self.restrictions, profile.telegram_id, customer is not None, body, unknown
         )
         actions.update(extra)
+        actions["payments"] = {}
+        rows.insert(1, (ScreenButton(await self.copy.text("admin.payments"), "payments"),))
         if restriction_button is not None:
             rows.insert(1, (restriction_button,))
         if back:

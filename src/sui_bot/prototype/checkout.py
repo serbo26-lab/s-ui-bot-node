@@ -42,4 +42,5 @@ def checkout_services(
             create_telegram_link(username),
             payments.worker.wake,
         ),
+        payments.client,
     )

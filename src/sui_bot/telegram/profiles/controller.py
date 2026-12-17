@@ -24,6 +24,7 @@ class ProfileController:
         self.views, self.publisher, self.administrator = views, publisher, administrator
         self.restore_source, self.open_tickets = restore, open_tickets
         self.begin_restriction = begin_restriction
+        self.open_payments: OpenTickets | None = None
 
     def require(self, actor_id: int) -> None:
         if not self.administrator(actor_id):
@@ -72,6 +73,10 @@ class ProfileController:
                 administrator=True,
             )
             await self.restore_source(origin, message_id, action.view.token)
+        elif action.name == "payments" and self.open_payments:
+            await self.open_payments(
+                action.view.actor_id, params.telegram_id, action.view.token, message_id
+            )
         elif action.name == "tickets":
             await self.open_tickets(
                 action.view.actor_id, params.telegram_id, action.view.token, message_id

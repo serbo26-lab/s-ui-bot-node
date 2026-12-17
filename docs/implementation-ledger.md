@@ -2639,3 +2639,9 @@ an explicit decision. No business service uses direct panel storage.
   cumulative refund reconciliation, referral reversals and private staff alerts.
   Local provider transport is synthetic. The 47 to 48 migration test checks
   historical rows before advancing to the current schema to use new readers.
+
+- Added staff payment filters and scoped profiles, shared one-shot search,
+  full event/history pages, recovery of a lost creation result, persistent
+  recheck requests and staff closure evidence (57). Preserved provider and
+  manual settlement separation. Python quality and Sonar checks passed on
+  the commerce and existing-access candidates.

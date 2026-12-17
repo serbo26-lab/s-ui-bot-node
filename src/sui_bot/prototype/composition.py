@@ -69,7 +69,8 @@ from sui_bot.support.models import Actor
 from sui_bot.support.repository import SupportRepository
 from sui_bot.telegram.access_notices import AccessNotices
 from sui_bot.telegram.accounts import controller as account_ui
-from sui_bot.telegram.accounts.history import STAFF_ENTRY
+from sui_bot.telegram.accounts.history import RECOVER, STAFF_ENTRY
+from sui_bot.telegram.accounts.history import SEARCH as PAYMENT_SEARCH
 from sui_bot.telegram.accounts.modes import MODES, ReferralModes
 from sui_bot.telegram.admin.home import HOME, AdminHome
 from sui_bot.telegram.admin.home import router as admin_router
@@ -293,7 +294,8 @@ def compose(
         profiles,
         locks,
         checkout,
-        panel.settings.key if panel is not None else None,
+        panel,
+        inputs,
     )
     catalog = compose_catalog(
         database,
@@ -621,6 +623,8 @@ def compose(
                 INFORMATION_INPUT: information.forms.capture,
                 DIRECT_MESSAGE_INPUT: direct_messages.controller.capture,
                 USER_SEARCH_INPUT: users.search.capture,
+                PAYMENT_SEARCH: accounts.search.capture,
+                RECOVER: accounts.recovery.capture,
                 RESTRICTION_INPUT: restriction_forms.input.capture,
                 TRIAL_SETTINGS_INPUT: trial_settings.input.capture,
                 REMINDER_INPUT: reminders.policy.input.capture,

@@ -323,3 +323,19 @@ async def test_corrupted_closure_cannot_be_exposed_as_an_owned_valid_fact(orders
     repository = FinancialOrders(orders.database)
     with pytest.raises(StoredDataError, match="Stored order closure"):
         await repository.get(selected.id, orders.customer)
+
+
+async def test_staff_unsent_decision_records_real_actor(orders):
+    from sui_bot.orders.closure import staff
+    from sui_bot.users.models import TelegramIdentity
+    from sui_bot.users.repository import CustomerRepository
+
+    await CustomerRepository(orders.database).observe(
+        TelegramIdentity(telegram_id=222, username=None, first_name="Staff"), NOW
+    )
+    item = await reserve(orders)
+    with pytest.raises(OrderClosureUnsafe):
+        await staff.close(orders.database, lambda _: False, 222, item.id, orders.customer, NOW)
+    await staff.close(orders.database, lambda x: x == 222, 222, item.id, orders.customer, NOW)
+    value = await FinancialOrders(orders.database).get(item.id, orders.customer)
+    assert value.closure.actor_id == 222 and not value.held and not value.receipt

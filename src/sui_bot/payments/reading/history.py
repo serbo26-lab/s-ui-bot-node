@@ -1,9 +1,11 @@
 """One order history projection, explicitly scoped to a customer or authorized staff."""
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from enum import StrEnum
 
-from sui_bot.identifiers import positive
+from sui_bot.identifiers import SQLITE_INTEGER_MAX, positive
 from sui_bot.orders import store as orders
 from sui_bot.orders.models import OrderUnavailable
 from sui_bot.payments.reading.models import FinancialOrder
@@ -11,10 +13,41 @@ from sui_bot.payments.reading.store import read
 from sui_bot.storage.database import Database
 
 
+class Mode(StrEnum):
+    ALL = "all"
+    AWAITING = "awaiting"
+    APPLIED = "applied"
+    CLOSED = "closed"
+    PROBLEMS = "problems"
+    REFUNDS = "refunds"
+
+
+FILTERS = {
+    Mode.ALL: "1",
+    Mode.AWAITING: "o.amount_minor>0 AND s.order_id IS NULL AND x.order_id IS NULL "
+    "AND NOT EXISTS (SELECT 1 FROM payment_adjustments p WHERE p.order_id=o.id)",
+    Mode.APPLIED: "a.phase='applied'",
+    Mode.CLOSED: "x.order_id IS NOT NULL AND s.order_id IS NULL",
+    Mode.PROBLEMS: "s.order_id IS NOT NULL AND coalesce(a.phase,'')!='applied'",
+    Mode.REFUNDS: "EXISTS (SELECT 1 FROM payment_adjustments p WHERE p.order_id=o.id)",
+}
+
+
+def search_query(raw: str) -> str:
+    value = raw.strip()
+    if re.fullmatch(r"[#№][a-fA-F0-9]{32}", value):
+        return "#" + value[1:].lower()
+    if re.fullmatch(r"[1-9][0-9]{0,18}", value) and int(value) <= SQLITE_INTEGER_MAX:
+        return value
+    raise ValueError("Invalid payment search")
+
+
 @dataclass(frozen=True, repr=False)
 class Record:
     owner: int
     value: FinancialOrder
+    username: str | None = None
+    source_title: str | None = None
 
 
 @dataclass(frozen=True)
@@ -28,7 +61,14 @@ class History:
         self.db, self.administrator = database, administrator
 
     async def page(
-        self, actor: int, *, staff: bool, page: int = 0, order_id: str | None = None
+        self,
+        actor: int,
+        *,
+        staff: bool,
+        page: int = 0,
+        order_id: str | None = None,
+        mode: Mode = Mode.ALL,
+        owner: int | None = None,
     ) -> Page:
         positive(actor)
         if (
@@ -37,11 +77,18 @@ class History:
             or (staff and not self.administrator(actor))
         ):
             raise OrderUnavailable()
+        if (not staff and (owner is not None or mode != Mode.ALL)) or not isinstance(mode, Mode):
+            raise OrderUnavailable()
+        size = 15 if staff else 6
         query = (
             " FROM commercial_orders o JOIN customers c ON o.customer_ref=c.customer_ref "
-            "WHERE (? OR c.telegram_id=?) AND (? IS NULL OR o.id=?)"
+            "LEFT JOIN service_authorizations s ON s.order_id=o.id "
+            "LEFT JOIN commercial_order_closures x ON x.order_id=o.id "
+            "LEFT JOIN commercial_access_applications a ON a.order_id=o.id "
+            "WHERE (? OR c.telegram_id=?) AND (? IS NULL OR o.id=?) "
+            "AND (? IS NULL OR c.telegram_id=?) AND " + FILTERS[mode]
         )
-        params = (int(staff), actor, order_id, order_id)
+        params = (int(staff), actor, order_id, order_id, owner, owner)
         async with self.db.connect() as conn:
             await conn.execute("BEGIN")
             async with conn.execute("SELECT COUNT(*)" + query, params) as cursor:
@@ -49,17 +96,19 @@ class History:
             if row is None:
                 raise OrderUnavailable()
             async with conn.execute(
-                "SELECT o.id,o.customer_ref,c.telegram_id"
+                "SELECT o.id,o.customer_ref,c.telegram_id,c.username,"
+                "(SELECT json_extract(r.proposal,'$.source_title') FROM access_reviews r "
+                "WHERE r.request_key=o.request_key)"
                 + query
-                + " ORDER BY o.created_at DESC,o.id DESC LIMIT 6 OFFSET ?",
-                (*params, page * 6),
+                + " ORDER BY o.created_at DESC,o.id DESC LIMIT ? OFFSET ?",
+                (*params, size, page * size),
             ) as cursor:
                 rows = await cursor.fetchall()
             items = []
-            for key, customer, owner in rows:
+            for key, customer, person, username, title in rows:
                 order = await orders.get(conn, key, customer)
-                items.append(Record(owner, await read(conn, order)))
-        return Page(tuple(items), (int(row[0]) + 5) // 6)
+                items.append(Record(person, await read(conn, order), username, title))
+        return Page(tuple(items), (int(row[0]) + size - 1) // size)
 
     async def selected(self, actor: int, order_id: str, *, staff: bool) -> Record:
         records = (await self.page(actor, staff=staff, order_id=order_id)).records
