@@ -1,0 +1,42 @@
+# Integrated bot candidate
+
+## Reproducible baseline
+
+The review order is #96, #97 and then the integration branch. The latter
+includes the native-link work of #82 and the external catalog at f1a530e.
+Review those diffs once. Do not separately reapply overlapping migrations.
+Upgrade through the original 1–50 checksums. The integrated catalog and
+input schema start at 51. A pilot database made from an unpublished
+external-only branch is not an accepted migration baseline.
+
+The opt-in test in tests/stand uses an independently compiled panel binary.
+Use backend 1104c5929694359a0c5997ab8b3b71536a4082e1 and its recorded UI
+gitlink c0454f0c783c1ed8a36bb3b0bfae40510800d488. The independently checked
+frontend main was 4753e2010034bacd70a6293bc2c8a270ec59e720. Build the pinned
+UI with npm ci and npm run build, place dist contents in web/html, source
+build-tags.sh in the backend checkout and build main.go with the test tags
+and ldflags. Set SUI_TEST_BINARY to the absolute resulting binary path and
+run pytest -q tests/stand. The harness requires openssl and free loopback
+ports. Only test setup knows the disposable SQLite fixture. The application
+has no access to the panel filesystem. Use an isolated environment.
+
+## Observations
+
+The real fork served the synthetic enabled subscription through HAPP and
+Clash, both HTTP 200. HAPP returned 400 for a disabled client. The URL base,
+directory, individual read, create and readback used the real native API.
+This does not identify the cause of the historical deployed failure. Inspect
+the enabled flag, name, effective subscription base and exact format on the
+authorized test installation during later acceptance, without logging URLs.
+No panel patch was needed for these reads.
+
+## Gates
+
+No credentialed Telegram, provider, or deployed panel calls in this run.
+The grouped Telegram pass must use the dedicated bot, two authorized
+customers and an admin. Check private routing, stale buttons, native entity
+rendering, copy limits and restart behavior on actual clients. On a disposable
+panel verify traffic, IP observations, native node effects and trial retention.
+Use the designated merchant sandbox to compare verified amount, currency,
+transaction, reconciliation and refunds. Never infer live verification from
+component checks or paid status. No cutover is authorized by this document.

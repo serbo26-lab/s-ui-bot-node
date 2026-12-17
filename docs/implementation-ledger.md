@@ -2604,3 +2604,11 @@ F30 advances to Code implemented under the existing register definition: relevan
 administrative/application code now exists, while root connection and complete
 functional acceptance remain outstanding. The fixed candidate counts are 12
 Verified, 8 Connected, 6 Code implemented and 6 Not started.
+
+## Integrated cloud candidate
+
+See [cloud acceptance](cloud-acceptance.md) for exact revisions, build,
+migration order and remaining live checks. Combined external input and due
+refresh with Sales. Reconciled native link actions with current paid and
+trial reads and the IP display. Tested upgrade 48 → 49 → latest separately
+from checkout type checking. No historical verification status is extended.
