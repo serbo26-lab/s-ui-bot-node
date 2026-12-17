@@ -3,8 +3,21 @@
 Telegram sales and customer support for S-UI Node. The panel remains the
 authority for VPN credentials, access and subscription content.
 
-The legacy production service remains frozen. This project is being built and
-tested separately before an explicitly approved migration.
+The new bot is developed independently of the legacy service. Migration and
+activation require a separate release decision.
+
+## Review candidate
+
+Start with the [candidate audit](docs/final-audit.md), [review sequence](docs/status.md)
+and [F01–F32 register](docs/acceptance.md). The service includes real sales,
+support, native reads, payment reconciliation and access application. Only use
+isolated infrastructure for testing. The dedicated test entry point can also
+send requests and change technical access.
+
+Automatic retention deletion, native installation of external sources and
+legacy cutover are blocked. The current service must not replace the legacy
+installation. Follow the [operating guide](docs/service.md) for private
+configuration, owned polling and rollback.
 
 ## Project documentation
 
@@ -19,7 +32,8 @@ See [repository rules](AGENTS.md) before making changes.
 
 ## Development
 
-Install Python 3.14 and uv, then run:
+Use Python 3.14 and uv. The complete CI commands follow. For local changes
+run the affected slices as described in AGENTS.md.
 
 ```sh
 uv sync --frozen --extra dev
@@ -29,5 +43,6 @@ uv run mypy
 uv run pytest --cov --cov-report=xml
 ```
 
-Runtime initialization is explicit: `sui-bot initialize --config /path/to/config.toml`.
+See [local integration](docs/cloud-acceptance.md) for the opt-in panel suite.
+Use `sui-bot initialize --config FILE` for offline initialization.
 Importing the package does not connect to Telegram or initialize a database.

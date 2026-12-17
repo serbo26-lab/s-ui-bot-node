@@ -2739,3 +2739,14 @@ fixtures. All original contract cases remain in the suite. The application
 keeps only the stable local key type, native adapter, redacted errors and
 transport. Immutable snapshot readers and migration checksums are unchanged.
 537 affected cases passed. No panel files were modified.
+
+### Assembled review checkpoint
+
+Pinned the combined application tree at 3d5536807dcc. A clean local wheel
+import confirmed 1,128 copy records, 60 migrations and no demo or rejected
+panel client. Ruff, strict typing and the data guard passed. All 14 native
+cases passed. The volume cases cover concurrent writes, 10,000 synthetic
+cards, queued broadcasts, two reminder stages and worker reconstruction.
+See [candidate audit](final-audit.md) for proof boundaries, native methods
+and the ordered external acceptance run. Review the current head checks on
+GitHub before any approval. This record grants no release or merge authority.

@@ -48,3 +48,13 @@ Payment HTTP and scheduled reconciliation have an explicit, optional lifecycle.
 See [payment-runtime.md](payment-runtime.md) for default-off configuration,
 callback limits, credential rotation and shutdown. Tests use local TCP, native
 SQLite and synthetic provider responses; they never need production credentials.
+
+## Candidate verification
+
+Use [the integrated baseline](status.md) to review ancestry, then follow
+[the isolated harness guide](cloud-acceptance.md). Keep generated identities
+and mock external services separate from operational records. The GitHub
+workflow skips only opt-in native tests when the panel binary is absent.
+Record their outcome separately. Use the complete reviewed head for quality
+checks. Track every stated boundary in [acceptance](acceptance.md) and attach
+a new revision and method to any later live evidence.

@@ -114,11 +114,12 @@ has been issued; earlier profiles and native clients remain unchanged.
 
 ## Remaining work
 
-F19 still needs retention/protected-order cleanup, in-place paid conversion and
-immediate basis updates. Administrator settings/editor are connected in the
-follow-on candidate; actual stand acceptance remains required. Repeat history
-and eligibility now have a candidate implementation; their complete actual
-Telegram/API lifecycle acceptance is outstanding.
+The assembled branch connects administration, in-place paid conversion,
+repeat eligibility and a bounded worker for inherited technical terms. Basis
+updates are asynchronous and can defer during commercial work. Retention
+assessment has no destructive action because the native API cannot condition
+deletion on unchanged identity. See [local results](cloud-acceptance.md).
+Complete Telegram and real agent lifecycle acceptance remains outstanding.
 
 Installed group routes and credential generation must pass native conformance.
 Actual dedicated Telegram/API tests must cover first grant, repeated/concurrent

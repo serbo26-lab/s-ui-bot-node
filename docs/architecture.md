@@ -49,7 +49,7 @@ use case and present its result. Business rules do not import aiogram.
 | `information` | Explicit public-section visibility, ordered links and configured feedback contacts |
 | `features` | Shared root-entry visibility and independent new-action policy |
 | `faq` | SQL article tree, stable routes and owner-bound editing drafts |
-| `integrations.panel` | Bounded native API adapter, validated projections and redacted errors and stable local references |
+| `integrations.panel` | Bounded native API adapter, validated projections, redacted errors and stable local references |
 | `integrations.platega` | Authenticated payment verification and provider events |
 | `users` | One Telegram identity registry, keyset directory and complete paid/new-trial access observations |
 | `profiles` | Read-only assembly of actual customer and support facts |

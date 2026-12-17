@@ -27,7 +27,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F03 | Main-menu visibility | Verified on the stand | Confirmation, existing data preservation and withdrawn-entry guards |
 | F04 | Customer FAQ | Verified on the stand | Tree browsing and contextual return. New subscription selector and routes checked offline only |
 | F05 | FAQ administration | Verified on the stand | Pages, links, order, visibility, editing and confirmation |
-| F06 | Information section | Verified on the stand | Content, links, visibility and configured feedback |
+| F06 | Information section | Verified on the stand | Content, links, visibility and configured feedback. New fixed document slots tested locally only. |
 | F07 | Customer support | Verified on the stand | Creation, replies, history, attachments and albums |
 | F08 | Support administration | Verified on the stand | Directory/search, reply, notes, lifecycle, notices and shared profile entry |
 | F09 | Informational text editor | Connected | Shared editor and grouped section inventory connected. See sql-text-editing.md. Real client review remains outstanding |
@@ -51,7 +51,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F27 | Referrals | Connected | Binding, distinct execution, discounts and three reviewed modes. Full adjustments reverse the affected contribution. Verify import and merchant evidence separately. |
 | F28 | Expiry reminders | Connected | Combined administration/paid-delivery block passed CI/Sonar and actual template/manual/automatic/history/restart/error acceptance; renewal and purchase actions wired and checked offline. Live commercial delivery, new-trial lifecycle acceptance and legacy-history cutover remain outstanding |
 | F29 | Telegram proxy catalog | Connected | Full CI/Sonar and combined actual metadata/paid-public/pagination/shared-switch/restart/native-error acceptance passed; genuine-new-trial rights and final deletion through Telegram remain unaccepted; no installers |
-| F30 | External subscription sources | Connected | Sales, catalog, assignments and bounded refresh integrated. Safe native materialization remains outstanding. |
+| F30 | External subscription sources | Connected | Sales, assignments, refresh, controlled native conversion and read-only comparison. Automatic writes and removal are blocked. |
 | F31 | Administrative monitoring | Connected | Assembled CI/Sonar and actual admin periods, refresh, return and restart passed. Entry, application and adjustment projections are connected. Verify them with ordinary users on the current stand |
 | F32 | Legacy import and cutover rehearsal | Code implemented | Normalized offline import, rollback, rehearsal and native identity comparison passed. Source-specific extraction, working historical projections and cutover remain open. |
 
@@ -59,7 +59,7 @@ The table follows implementation across the candidate branches. Earlier stand
 results describe the recorded runs on those branches. Recheck the combined
 candidate before release. Local native evidence is in cloud-acceptance.md.
 
-## Delivery order
+## Original delivery order (historical)
 
 1. Finish the panel PR disposition and remove the rejected integration target.
 2. Prove unchanged-panel migration and marker recognition on an isolated copy.
