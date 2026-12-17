@@ -77,7 +77,7 @@ def compose_sources(
     restore_parent: Callable[[View, int], Awaitable[None]],
 ) -> SourceFeature:
     catalog, copy = SourceCatalog(database), SqlCopy(ContentRepository(database))
-    validator = panel.check_external_subscription if panel else None
+    validator = getattr(panel, "check_external_subscription", None)
     audience = AudienceReads(
         panel,
         CatalogMarkers(database),

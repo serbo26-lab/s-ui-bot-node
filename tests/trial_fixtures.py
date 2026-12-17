@@ -29,6 +29,9 @@ class Panel:
         self.settings = SimpleNamespace(key="primary")
         self.ip_observation: ClientIP | None = None
 
+    async def subscription_base(self):
+        return "https://subscriptions.example.test/sub/"
+
     async def clients(self):
         if self.failure:
             raise self.failure
