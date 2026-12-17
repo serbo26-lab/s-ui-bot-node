@@ -111,18 +111,25 @@ def replay(path: Path, digest: str) -> tuple[dict[str, int], bytes]:
         conn.close()
 
 
+def checked_destination(root: Path, destination: Path) -> Path:
+    selected = root / destination.name
+    if destination.absolute() != selected or selected.is_symlink() or selected.parent != root:
+        raise ValueError("Invalid stage location")
+    for suffix in ("-wal", "-shm", "-journal"):
+        if os.path.lexists(str(selected) + suffix):
+            raise ValueError("Active or uncheckpointed file")
+    if selected.exists() and (not selected.is_file() or selected.stat().st_nlink != 1):
+        raise ValueError("Invalid stage target")
+    return selected
+
+
 async def stage(
     directory: Path, source: Path, digest: str, destination: Path | None
 ) -> dict[str, int]:
     root = directory.resolve(strict=True)
     data = load(root, source, digest)
-    if destination:
-        if destination.parent.resolve(strict=True) != root or destination.is_symlink():
-            raise ValueError("Stage must be a new local file in the import directory")
-        if any(Path(str(destination) + suffix).exists() for suffix in ("-wal", "-shm", "-journal")):
-            raise ValueError("Active or uncheckpointed file")
-        if destination.exists() and not destination.is_file():
-            raise ValueError("Invalid stage target")
+    if destination is not None:
+        destination = checked_destination(root, destination)
     with tempfile.TemporaryDirectory(dir=root) as run:
         candidate = Path(run) / "stage.sqlite"
         report = await populate(Database(candidate), data, digest)

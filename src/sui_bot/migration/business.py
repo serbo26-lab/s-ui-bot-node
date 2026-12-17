@@ -9,7 +9,7 @@ from sui_bot.catalog import draft_store
 from sui_bot.catalog.markers.repository import add
 from sui_bot.catalog.models import OfferMetadata, SaleState
 from sui_bot.features.models import Feature
-from sui_bot.migration.exchange import Package
+from sui_bot.migration.exchange import HistoricalOrder, Package
 from sui_bot.reminders.models import Kind, QueueItem, Target
 from sui_bot.reminders.settings import configure, snapshot
 from sui_bot.storage.timestamps import to_timestamp
@@ -111,6 +111,26 @@ async def catalog(conn: aiosqlite.Connection, data: Package) -> None:
         await conn.execute("UPDATE catalog_offers SET state=? WHERE key=?", (plan.state, plan.key))
 
 
+def unresolved(order: HistoricalOrder, plans: set[str]) -> bool:
+    return (
+        order.unresolved
+        or not order.charge
+        or not order.terms
+        or order.offer not in plans
+        or bool(
+            (order.verified_at or order.manual_at)
+            and not order.applied_at
+            and (not order.refunded_minor or order.verified_minor != order.refunded_minor)
+        )
+        or (
+            order.provider == "platega"
+            and not order.verified_at
+            and not order.manual_at
+            and order.status != "CANCELED"
+        )
+    )
+
+
 async def finances(conn: aiosqlite.Connection, data: Package) -> None:
     cfg = data.referral_policy
     await conn.execute(
@@ -126,23 +146,7 @@ async def finances(conn: aiosqlite.Connection, data: Package) -> None:
     for order in data.orders:
         if order.provider == "test_stars":
             continue
-        unknown = (
-            order.unresolved
-            or not order.charge
-            or not order.terms
-            or order.offer not in plans
-            or bool(
-                (order.verified_at or order.manual_at)
-                and not order.applied_at
-                and (not order.refunded_minor or order.verified_minor != order.refunded_minor)
-            )
-            or (
-                order.provider == "platega"
-                and not order.verified_at
-                and not order.manual_at
-                and order.status != "CANCELED"
-            )
-        )
+        unknown = unresolved(order, plans)
         await conn.execute(
             "INSERT INTO historical_orders VALUES(?,?,?,?,?,?,?)",
             (

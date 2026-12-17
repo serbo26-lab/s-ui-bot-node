@@ -73,7 +73,7 @@ legacy database, starts a worker or loads a bot token.
    64 MiB limit is on normalized JSON. Preserve attachment IDs and album
    membership, never inline media. The file, directory and database are private.
 3. Run `sui-bot stage --source export.json --sha256 "$DIGEST" --destination candidate.sqlite`.
-   Use a new destination in the same private directory. A short-lived database
+   Run from a private working directory containing the export. Only the fixed candidate.sqlite name in that directory is accepted. A short-lived database
    receives all bot migrations, followed by one immediate business transaction.
    The final link is exclusive and is created only after the closed database
    passes integrity, foreign key, checkpoint and replay checks. On restart a

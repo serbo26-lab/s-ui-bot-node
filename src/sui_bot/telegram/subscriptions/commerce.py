@@ -195,6 +195,12 @@ class AccessController:
             return await self.copy.text("access.cannot_bill")
         return None
 
+    async def record(self, action: ResolvedAction, now: datetime, kind: Event) -> None:
+        if action.source_update_id is not None:
+            await Observations(self.reviews.db).record(
+                kind, action.view.actor_id, action.source_update_id, now=now
+            )
+
     async def handle(self, action: ResolvedAction, data: str, message_id: int) -> None:
         view, name = action.view, action.name
         self.reviews.require(view)
@@ -209,24 +215,20 @@ class AccessController:
             await self.restore(origin, message_id)
             return
 
-        async def capture(kind: Event) -> None:
-            if action.source_update_id is not None:
-                await Observations(self.reviews.db).record(
-                    kind, actor, action.source_update_id, now=now
-                )
-
         parent: str | None = view.token
         if view.state.route == SUBSCRIPTIONS or (view.state.route == NOTICE and name == "renew"):
             params = Options.model_validate(
                 {"kind": name, "client_id": view.state.params.get("client_id")}
             )
             screen = await self.options(actor, params)
-            await capture(Event.RENEW_OPEN if name == "renew" else Event.CHANGE_OPEN)
+            await self.record(
+                action, now, Event.RENEW_OPEN if name == "renew" else Event.CHANGE_OPEN
+            )
         elif view.state.route == OPTIONS and name.startswith("select_"):
             key, plan = await self.reviews.prepare(view, Choice.model_validate(action.params), now)
             screen = await self.review(key, plan)
             if plan.choice.kind == "renew":
-                await capture(Event.RENEW_PREVIEW)
+                await self.record(action, now, Event.RENEW_PREVIEW)
         elif view.state.route == OPTIONS and name in {"previous", "next"}:
             params = Options.model_validate({**view.state.params, **action.params})
             screen, parent = await self.options(actor, params), view.parent_token
@@ -234,7 +236,7 @@ class AccessController:
             key = ReviewParams.model_validate(view.state.params).request_key
             order = await self.reviews.confirm(view, key, now)
             if order.snapshot.kind == "renew":
-                await capture(Event.RENEW_PAYMENT)
+                await self.record(action, now, Event.RENEW_PAYMENT)
             current = await self.checkout.issue(order.id, actor)
             await self.checkout.show_order(
                 current, actor, message_id=message_id, parent=view.parent_token
