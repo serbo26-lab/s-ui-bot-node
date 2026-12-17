@@ -9,12 +9,21 @@ the existing row decoder and one-snapshot period count without loading every
 period or description for a directory page. The earlier explicitly draft-only
 read/mutation contracts retain their restriction.
 
-This is the read component of the publication block, not a connected publishing
-workflow. Confirmation/navigation, current-state copy, safe editing/usage guards
-and actual native group conformance remain required. It registers no migration,
-changes no panel data and does not activate a new runtime.
+The candidate now connects a SQL-backed publication/withdrawal review from the
+offer card. Confirmation reuses `CatalogVisibility`, rechecks native group facts
+and commits only bot sale state after the current source/revision checks. Cancel,
+close, stale/foreign controls and restart retain their existing navigation
+semantics. The exact persisted proposal is decoded as JSON so strict native
+tuple/time validation is preserved. No new form table or migration is required.
 
-Status: hidden-draft storage, metadata and independent period editing are
+Published/hidden offers and their period terms remain viewable; mutations that
+are still explicitly draft-only are not silently enabled. Complete non-draft
+metadata/period editing, usage guards, actual native group conformance, assembled
+CI/Sonar and combined stand acceptance remain outstanding. This candidate changes
+no panel data and has not activated a new runtime. The earlier saved copy is not
+overwritten: the new state-aware screens use new SQL template keys.
+
+Earlier accepted boundary: hidden-draft storage, metadata and independent period editing are
 merged and accepted on the dedicated Telegram bot. Applied schemas 1–25 are
 immutable. Publication, real group selection and commercial subscription
 operations remain unfinished.
@@ -52,10 +61,11 @@ enabled positive-price period. Make the network read outside the local write
 transaction; verify the offer revision and unchanged group reference again when
 committing. Checkout must independently recheck current eligibility. A missing
 or failed panel read is an unavailable source, never a zero limit or a valid
-publication proof. The coordinated proposed group projection now includes
-assigned-location count and effective group IP policy, with explicit unknown
-states and a fresh selected-profile read. It remains fixture-verified only;
-the actual panel namespace is not implemented or connected to this runtime.
+publication proof. The native group reader uses existing group, node-membership
+and IP-configuration GET operations. Its projection retains actual location
+count and effective IP policy; a failed installed route is unavailable, not an
+invented zero. Installed group/IP conformance remains unresolved; a rejected
+integration namespace is not the deployment target.
 
 Hidden offers remain serviceable for their existing subscriptions. They are
 unavailable as new purchases or plan-change targets. Disabled periods cannot
@@ -76,8 +86,10 @@ including disabled/expired access, and preserves identity, URLs, expiry, enable,
 paid quota/reset and counters. It must not move unrelated clients that happen
 to share the old group. Report partial propagation honestly and resume toward
 the offer's one current group mapping. An older paid invoice must not restore
-the superseded group. This requires a narrow panel operation, not a local client
-full-save workaround.
+the superseded group. This flow remains unimplemented. Use an existing native
+operation where it supplies the required preservation semantics. Any demonstrated
+missing API exposure must call existing panel logic; it cannot introduce new
+panel behavior. A reduced-client full save is not a preservation workaround.
 
 Trial basis selection uses the lowest absolute public price among enabled
 periods of saleable offers, before personal discounts. Catalog order resolves

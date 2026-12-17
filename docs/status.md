@@ -6,11 +6,17 @@ withdrawn; it did not describe completed customer functions.
 
 The authoritative function states are in [the acceptance register](acceptance.md).
 The current counts across candidates are 12 functions verified on the stand,
-9 connected, 6 with implementation and 5 not started. Each row states its actual
+10 connected, 5 with implementation and 5 not started. Each row states its actual
 boundary. Code
 and green checks alone do not count as complete user acceptance.
 
 ## Current stage
+
+The [publication follow-on](catalog.md#native-publication-follow-on-candidate)
+connects reviewed bot-only publication/withdrawal and bounded all-state offer and
+period browsing. The old draft mutation guards remain in place. Complete
+non-draft editing/usage guards, native conformance, assembled CI/Sonar and actual
+acceptance are pending; no panel changes or runtime activation are included.
 
 The assembled [reminder candidate](expiry-reminders.md) passed full CI/Sonar and
 combined actual template, manual/automatic delivery, history, restart and native

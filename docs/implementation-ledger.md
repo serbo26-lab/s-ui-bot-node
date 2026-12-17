@@ -2413,3 +2413,24 @@ page bounds. Changed-source Ruff/format/mypy passed. No helper-only full CI,
 runtime activation or new live rehearsal was performed. F12 remains Code
 implemented until its complete administrative scenario is connected; real
 native group conformance and accepted publishing remain outstanding.
+
+## 2026-12-17: reviewed native catalog visibility connected
+
+The independent catalog block connects publication and withdrawal reviews using
+the existing visibility service and durable navigation. Current group facts,
+offer revision and mapping are checked again at confirmation. An unavailable
+native read cannot publish; withdrawal remains a bot-only action and works
+without native availability. Cancel/close do not mutate sale state. SQL-backed
+state-aware cards keep published and hidden offers and their periods reachable.
+
+Eight composed cases cover confirm/cancel, stale replay, restart, changed group,
+concurrent metadata, another actor, native failure before/after review, last
+period withdrawal and closed controls. Twenty-nine directly affected previous UI
+cases also passed. Strict nested native facts use JSON decoding after persisted
+navigation reconstruction; validation was not weakened. Earlier read components
+passed eight catalog and six period cases. Changed-source static checks passed.
+
+F12 is Connected, not accepted on the stand. Non-draft mutation/usage guards and
+installed native group conformance remain outstanding. There is no panel write,
+new schema, helper-only full CI or live activation. The assembled candidate still
+requires full Actions/Sonar and one combined actual acceptance.

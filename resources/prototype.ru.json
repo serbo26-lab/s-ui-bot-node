@@ -912,5 +912,25 @@
   },
   "monitoring.capture_unavailable": {
     "text": "Не удалось обработать вход в раздел. Действие не выполнялось. Повторите запрос немного позже."
-  }
+  },
+  "catalog.state.draft": {"text": "Черновик — ещё не продаётся"},
+  "catalog.state.hidden": {"text": "Скрыт из продажи"},
+  "catalog.state.published": {"text": "В продаже"},
+  "catalog.overview.title": {"text": "Тарифы"},
+  "catalog.overview.directory": {"text": "Всего тарифов: {count}\nСтраница: {page}\n\nЗдесь показаны черновики, опубликованные и скрытые тарифы. Выберите тариф или создайте новый."},
+  "catalog.overview.row": {"text": "{title} · {status} · периодов: {periods}"},
+  "catalog.overview.offer": {"text": "Статус: {status}\nПериодов: {periods}\n\nОписание · {page}/{pages}\n{description}\n\nИзменение видимости тарифа не отменяет подписки и уже оформленные заказы."},
+  "catalog.overview.periods": {"text": "Тариф: {title}\nСтатус: {status}\nПериодов: {count}\nСтраница: {page}\n\nУ каждого периода свои срок, цена и трафик. Выберите период для просмотра условий."},
+  "catalog.overview.period": {"text": "Тариф: {title}\nСтатус: {status}\nСрок: {days} дн.\nЦена: {price} ₽\nТрафик: {quota}\nАвто-сброс: {reset}\nПериод: {availability}"},
+  "catalog.visibility.publish": {"text": "👁 Опубликовать"},
+  "catalog.visibility.hide": {"text": "🙈 Скрыть из продажи"},
+  "catalog.visibility.title": {"text": "Видимость тарифа"},
+  "catalog.visibility.confirm.published": {"text": "✅ Опубликовать тариф"},
+  "catalog.visibility.confirm.hidden": {"text": "✅ Скрыть тариф"},
+  "catalog.visibility.cancel": {"text": "↩️ Отмена — к тарифу"},
+  "catalog.visibility.no_native_check": {"text": "Для скрытия тарифа проверка доступности панели не требуется."},
+  "catalog.visibility.review.published": {"text": "Тариф: {title}\nСейчас: {previous}\nПосле подтверждения: {target}\nПериодов: {periods}\n\n{group}\n\nТариф появится в новой покупке и среди доступных вариантов смены тарифа. Уже оформленные заказы сохранят свои условия. Доступ клиентов панели не изменится."},
+  "catalog.visibility.review.hidden": {"text": "Тариф: {title}\nСейчас: {previous}\nПосле подтверждения: {target}\nПериодов: {periods}\n\n{group}\n\nНовые пользователи не смогут выбрать этот тариф для покупки или перехода. Владельцы сохранят свои подписки и возможность продления. Уже оформленные заказы не отменяются."},
+  "catalog.visibility.changed": {"text": "Условия тарифа или группы изменились. Вернитесь к тарифу и проверьте действие заново."},
+  "catalog.visibility.unavailable": {"text": "Изменить видимость не удалось. Для публикации нужны доступный период и проверенная группа панели. Подписки и заказы сохранены."}
 }

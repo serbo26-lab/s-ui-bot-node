@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from sui_bot.catalog.binding.directory import GroupDirectory
 from sui_bot.catalog.binding.interaction import GroupBindings
 from sui_bot.catalog.editing.interaction import CatalogEdits
+from sui_bot.catalog.publication.service import CatalogVisibility
 from sui_bot.catalog.queries import CatalogQueries
 from sui_bot.config import TelegramSettings
 from sui_bot.content.repository import ContentRepository
@@ -20,6 +21,8 @@ from sui_bot.telegram.catalog.forms import CatalogForms
 from sui_bot.telegram.catalog.groups.controller import GroupController
 from sui_bot.telegram.catalog.groups.views import GroupViews
 from sui_bot.telegram.catalog.views import CatalogViews
+from sui_bot.telegram.catalog.visibility_controller import VisibilityController
+from sui_bot.telegram.catalog.visibility_views import VisibilityViews
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.screens import ScreenPublisher
@@ -31,6 +34,7 @@ class CatalogFeature:
     forms: CatalogForms
     periods: PeriodFeature
     groups: GroupController
+    visibility: VisibilityController
 
 
 def compose_catalog(
@@ -54,6 +58,9 @@ def compose_catalog(
     async def open_groups(action: ResolvedAction, message_id: int) -> None:
         await groups.from_offer(action, message_id)
 
+    async def open_visibility(action: ResolvedAction, message_id: int) -> str | None:
+        return await visibility.from_offer(action, message_id)
+
     browser = CatalogController(
         views,
         publisher,
@@ -62,6 +69,7 @@ def compose_catalog(
         open_periods,
         open_groups,
         open_trial=open_trial,
+        open_visibility=open_visibility,
     )
     forms = CatalogForms(CatalogEdits(inputs), FormViews(views), browser, locks)
     periods = compose_periods(database, browser, locks, inputs)
@@ -69,4 +77,7 @@ def compose_catalog(
     bindings = GroupBindings(inputs, panel, panel_key)
     directory = GroupDirectory(panel, panel_key) if panel is not None and panel_key else None
     groups = GroupController(GroupViews(views, bindings, directory), bindings, browser, locks)
-    return CatalogFeature(browser, forms, periods, groups)
+    visibility = VisibilityController(
+        VisibilityViews(views, groups.views), CatalogVisibility(database, panel, panel_key), browser
+    )
+    return CatalogFeature(browser, forms, periods, groups, visibility)

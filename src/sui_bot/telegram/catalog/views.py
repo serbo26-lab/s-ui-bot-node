@@ -2,6 +2,7 @@
 
 from pydantic import JsonValue
 
+from sui_bot.catalog.models import SaleState
 from sui_bot.catalog.queries import CatalogQueries
 from sui_bot.content.models import RichText
 from sui_bot.content.splitting import split
@@ -38,14 +39,17 @@ class CatalogViews:
         )
 
     async def directory(self, params: DirectoryParams, *, back: bool) -> Screen:
-        page = await self.queries.drafts(after=params.after.value() if params.after else None)
+        page = await self.queries.offers(after=params.after.value() if params.after else None)
         actions: dict[str, dict[str, JsonValue]] = {"new": {}, "refresh": {}}
         rows: list[tuple[ScreenButton, ...]] = [(await self.button("catalog.new", "new"),)]
         for index, item in enumerate(page.items):
             action = "offer_" + str(index)
             actions[action] = {"key": item.key, "revision": item.revision}
             label = await self.copy.fill(
-                "catalog.directory.row", title=item.title, periods=str(item.period_count)
+                "catalog.overview.row",
+                title=item.title,
+                periods=str(item.period_count),
+                status=await self.copy.text("catalog.state." + item.state),
             )
             rows.append((ScreenButton(label.text, action),))
         if page.next_position:
@@ -55,42 +59,43 @@ class CatalogViews:
         rows.append((await self.button("catalog.refresh", "refresh"),))
         await self.tail(rows, back=back)
         return Screen(
-            await self.copy.content.get("catalog.directory.title"),
+            await self.copy.content.get("catalog.overview.title"),
             await self.copy.fill(
-                "catalog.directory.body", count=str(page.total), page=str(params.page)
+                "catalog.overview.directory", count=str(page.total), page=str(params.page)
             ),
             ViewState(route=DIRECTORY, params=params.model_dump(), actions=actions),
             tuple(rows),
         )
 
     async def offer(self, params: OfferParams, *, back: bool) -> Screen:
-        offer = await self.queries.header(params.key)
+        offer = await self.queries.offer_header(params.key)
         parts = split(offer.metadata.description, 3000) or (
             await self.copy.content.get("catalog.description.empty"),
         )
         page = min(params.text_page, len(parts) - 1)
-        actions: dict[str, dict[str, JsonValue]] = {
-            "title": {},
-            "description": {},
-            "periods": {},
-            "groups": {},
-            "refresh": {},
-        }
-        rows: list[tuple[ScreenButton, ...]] = [
-            (
-                await self.button("catalog.edit.title", "title"),
-                await self.button("catalog.edit.description", "description"),
+        actions: dict[str, dict[str, JsonValue]] = {"periods": {}, "refresh": {}}
+        rows: list[tuple[ScreenButton, ...]] = []
+        if offer.state == SaleState.DRAFT:
+            actions.update(title={}, description={}, groups={})
+            rows.append(
+                (
+                    await self.button("catalog.edit.title", "title"),
+                    await self.button("catalog.edit.description", "description"),
+                )
             )
-        ]
+            rows.append((await self.button("catalog.group.menu", "groups"),))
         rows.append((await self.button("catalog.period.menu", "periods"),))
-        rows.append((await self.button("catalog.group.menu", "groups"),))
+        visibility = "hide" if offer.state == SaleState.PUBLISHED else "publish"
+        actions[visibility] = {}
+        rows.append((await self.button("catalog.visibility." + visibility, visibility),))
         await self.text_pages(page, len(parts), actions, rows)
         rows.append((await self.button("catalog.refresh", "refresh"),))
         await self.tail(rows, back=back)
         return Screen(
             RichText(offer.metadata.title),
             await self.copy.fill(
-                "catalog.offer.body",
+                "catalog.overview.offer",
+                status=await self.copy.text("catalog.state." + offer.state),
                 periods=str(offer.period_count),
                 description=parts[page],
                 page=str(page + 1),

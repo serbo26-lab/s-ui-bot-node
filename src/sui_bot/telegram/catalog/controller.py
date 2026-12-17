@@ -26,12 +26,14 @@ class CatalogController(AdminScreens):
         open_groups: Callable[[ResolvedAction, int], Awaitable[None]],
         *,
         open_trial: Callable[[ResolvedAction, int], Awaitable[None]] | None = None,
+        open_visibility: Callable[[ResolvedAction, int], Awaitable[str | None]] | None = None,
     ) -> None:
         super().__init__(publisher, administrator)
         self.views, self.begin_edit = views, begin_edit
         self.open_periods = open_periods
         self.open_groups = open_groups
         self.open_trial = open_trial
+        self.open_visibility = open_visibility
 
     async def from_admin(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
         self.require(action.view)
@@ -70,6 +72,12 @@ class CatalogController(AdminScreens):
                 await self.open_periods(action, message_id)
             elif action.name == "groups":
                 await self.open_groups(action, message_id)
+            elif (
+                action.view.state.route == OFFER
+                and action.name in {"publish", "hide"}
+                and self.open_visibility
+            ):
+                return await self.open_visibility(action, message_id)
             elif action.view.state.route == SALES and action.name == "trial" and self.open_trial:
                 await self.open_trial(action, message_id)
             else:

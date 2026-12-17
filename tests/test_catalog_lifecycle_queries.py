@@ -3,6 +3,7 @@
 import pytest
 
 from sui_bot.catalog.models import CatalogUnavailable, OfferMetadata, SaleState
+from sui_bot.catalog.periods.queries import PeriodQueries
 from sui_bot.catalog.queries import CatalogQueries
 from tests.test_catalog_publication import catalog as catalog
 from tests.test_catalog_publication import preview
@@ -54,3 +55,27 @@ async def test_missing_offer_and_invalid_page_size_remain_explicit(catalog):
     for limit in (0, 101, True):
         with pytest.raises(ValueError):
             await queries.offers(limit=limit)
+
+
+async def test_live_period_reads_preserve_terms_without_permitting_draft_only_writes(catalog):
+    original = await catalog.entries.get("example")
+    await catalog.service.confirm(catalog.origin, await preview(catalog))
+    queries = PeriodQueries(catalog.database)
+    page = await queries.offer_page("example")
+    assert page.state == SaleState.PUBLISHED
+    assert page.items == original.periods
+    details = await queries.offer_details("example", original.periods[0].key)
+    assert details.state == SaleState.PUBLISHED
+    assert details.period == original.periods[0]
+    with pytest.raises(CatalogUnavailable):
+        await queries.page("example")
+    with pytest.raises(CatalogUnavailable):
+        await catalog.drafts.edit_period(
+            "example",
+            original.periods[0].key,
+            original.periods[0].terms,
+            expected_revision=page.offer_revision,
+            enabled=False,
+            now=catalog.clock.now,
+        )
+    assert (await queries.offer_page("example")).items == original.periods
