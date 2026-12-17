@@ -2379,3 +2379,26 @@ checks. Its schema is deliberately unregistered until the block is assembled.
 Eleven real-SQLite/model cases and one additional UTF-8 capacity case passed;
 changed-source mypy/Ruff passed. No source was fetched, no native client changed,
 and the dedicated bot still runs checked proxy revision `f417eba` at schema 47.
+
+## 2026-12-17: external-source download, last-good check and ownership components
+
+The source downloader uses the existing locked aiohttp dependency with verified
+TLS, validated/pinned resolver answers, redirects disabled, environment proxies
+disabled and an eighteen-second deadline. Wire and decompressed gzip/DEFLATE
+sizes are bounded independently. Generic failures redact source material and
+cancellation remains cancellation. Twenty-five focused transport cases passed.
+
+Last-good check publication occurs outside network calls and under a source
+revision fence. Failure/capacity rejection retains prior content; edits, deletion
+and a newer check defeat a delayed response. Fifteen check/cache cases passed.
+Seventeen pure projection cases verify type-aware assignment deduplication,
+exact-marker ownership and preservation of manual/local/future link maps. Changed
+source mypy and Ruff passed. This is component evidence, not actual functional
+acceptance. The pending source schema is still unregistered; no UI, worker,
+native write, full component-only CI or deployment was introduced. F30 remains
+Not started until assembly. Native links-write guarantees remain pending.
+
+Targeted native source inspection also confirmed the existing read-only
+`subConvert` capability and its fetching limits. It allows native local/redirect
+fetching; bot checks must not be presented as a guarantee of later panel fetches
+or of loopback equivalence across separate hosts.

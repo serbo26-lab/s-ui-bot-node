@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated: 2026-12-16. The project remains in development and is not ready to
+Updated: 2026-12-17. The project remains in development and is not ready to
 replace the legacy production service. The weighted progress percentage is
 withdrawn; it did not describe completed customer functions.
 
@@ -33,8 +33,10 @@ synthetic fixtures removed. Applied bot migrations 1–47 are immutable. Genuine
 new-trial rights and final deletion through Telegram remain unaccepted, so F29
 stays Connected. Proxy-server infrastructure and native schema stay outside the bot.
 
-The next [external-source block](external-sources.md) starts with bounded input
-validation only. No panel write or runtime activation exists. Normal native
+The next [external-source block](external-sources.md) has internal bounded input,
+download, last-good check, catalog and pure link-projection components. They do
+not constitute the completed function: its migration, interface and native
+application are not connected. No panel write or runtime activation exists. Normal native
 full-card saving cannot promise links-only preservation under concurrent changes;
 its narrow-write API disposition is pending before synchronization is connected.
 

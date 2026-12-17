@@ -2,8 +2,8 @@
 
 from datetime import datetime
 
-from sui_bot.external_sources import store
-from sui_bot.external_sources.models import Catalog, Definition, Source, SourceInput
+from sui_bot.external_sources import check_store, store
+from sui_bot.external_sources.models import Catalog, Definition, Link, Source, SourceInput
 from sui_bot.storage.database import Database
 
 
@@ -33,3 +33,14 @@ class SourceCatalog:
     async def remove(self, identifier: int, *, revision: int, now: datetime) -> None:
         async with self.database.transaction() as connection:
             await store.remove(connection, identifier, revision, now)
+
+    async def checked(
+        self,
+        identifier: int,
+        links: tuple[Link, ...] | None,
+        *,
+        revision: int,
+        now: datetime,
+    ) -> bool:
+        async with self.database.transaction() as connection:
+            return await check_store.checked(connection, identifier, links, revision, now)

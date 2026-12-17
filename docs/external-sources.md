@@ -6,9 +6,10 @@ It does not create VPN providers, remote users, nodes or server files. A text/TX
 source may contain individual keys or a feed URL. Native External Subscription
 delivery stores one URL; the panel fetches it when producing subscriptions.
 
-The functional block is not connected yet. Current internal implementation covers
-bounded input and revisioned catalog persistence. Its schema is not registered
-or applied; no synchronization worker, panel write or deployment is included.
+The functional block is not connected yet. Internal components cover bounded
+input/downloads, revisioned catalog persistence, last-good checks and pure native
+link projection. Its schema is not registered or applied; no synchronization
+worker, panel write or deployment is included.
 F30 remains Not started until its actual catalog/application exists.
 
 ## Input boundary
@@ -32,10 +33,24 @@ Feeds allow public HTTPS and the existing explicit exception
 `http://127.0.0.1:18080/example.txt`: numeric loopback, explicit port and non-root
 path. Localhost names, alternate private HTTP destinations, userinfo, fragments,
 whitespace/control characters and overlong URLs are rejected. Parsing makes no
-network request. A future fetcher must validate every resolved address, pin that
-resolution for the request, verify TLS, reject redirects, ignore environment
-proxies and stream within the byte/deadline limits. Syntactic URL acceptance is
-not a completed SSRF-safe fetch implementation or a claim about native fetching.
+network request. The downloader rejects the entire DNS answer if any address is
+nonpublic and returns those validated answers directly to the connector. It uses
+verified TLS, rejects redirects, ignores environment proxies and has an 18-second
+deadline. Wire and decoded bodies are independently bounded to 256 KiB. Gzip and
+both wrapped/headerless DEFLATE require complete bounded decompression; malformed,
+truncated and unsupported encoding responses fail. No individual connection key
+is fetched. A source URL or credentials are never included in public exceptions.
+Cancellation propagates instead of being recorded as a source failure.
+
+This policy describes bot downloads, not the panel's later native fetching. The
+existing native `subConvert` operation already exposes External Subscription
+parsing. Current native source uses verified TLS, a ten-second timeout and an
+eight-MiB body bound, but follows redirects and allows local destinations. A bot
+precheck cannot guarantee subsequent native DNS/redirect behavior. Loopback refers
+to the host doing the fetch: the bot for expanded External Links, the panel for
+native subscriptions. Separate-host deployments must not treat a successful bot
+loopback check as proof that the panel can read that file. Native conversion
+conformance remains part of functional assembly and stand acceptance.
 
 ## Catalog persistence component
 
@@ -58,8 +73,30 @@ in these transactions.
 Stored definitions are validated on read; corrupt source material is unavailable,
 not a successful empty source. Metadata-only changes preserve the last check;
 replacing input invalidates that check. Syntax validation does not fabricate a
-successful network check. Last-valid refresh, source input forms, impact preview,
-confirmed assignments and native application still require functional assembly.
+successful network check.
+
+Checks download and validate the complete input outside SQL transactions. A
+short source-revision compare-and-set then commits the result. Errors and
+assignment-capacity rejection record a failed check while preserving the previous
+valid links and assignment. An edit, deletion or a newer completed check fences
+out an older response; a deleted source cannot be resurrected. A changed link set
+advances the catalog revision, invalidating stale assignment previews. Unchanged
+success/failure only updates the source check revision and observation, avoiding
+needless invalidation of metadata previews. Native-sub checks retain their exact
+single URL instead of replacing it with the downloaded keys. Text checks are
+syntactic and never claim a real VPN connection test.
+
+Pure projection selects enabled sources for one known commercial audience or the
+genuine new-trial audience. The caller must establish current managed access
+first. Deduplication uses native type plus URI and stable source order. Only an
+`external` or `sub` row with an exact positive `bot_external_source:<id>` remark
+is owned. Merge preserves all other maps, their extra fields, order and manual
+duplicates without reparsing their URI. An identical manual row is never claimed;
+removing a source therefore leaves that row intact. Malformed native maps fail
+closed. Projection has no native read, write or financial side effect.
+
+Source input forms, impact preview, confirmed assignments, periodic scheduling
+and native application still require functional assembly.
 
 ## Existing native API and preservation limit
 
