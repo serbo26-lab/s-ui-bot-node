@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 
 from aiogram.types import Message, Update
 
-from sui_bot.catalog.models import CatalogConflict, CatalogUnavailable
+from sui_bot.catalog.models import CatalogConflict, CatalogUnavailable, LastAvailablePeriod
 from sui_bot.catalog.periods.interaction import PeriodEdits
 from sui_bot.catalog.periods.models import PeriodEditUnavailable, PeriodForm
 from sui_bot.catalog.periods.values import PeriodField, PeriodValues
@@ -105,6 +105,8 @@ class PeriodForms:
                 await self._change(action, message_id, params)
         except CatalogConflict:
             return await self.copy.text("catalog.period.conflict")
+        except LastAvailablePeriod:
+            return await self.copy.text("catalog.period.last_available")
         except CatalogUnavailable, PeriodEditUnavailable, InputUnavailable:
             return await self.copy.text("catalog.unavailable")
         return None

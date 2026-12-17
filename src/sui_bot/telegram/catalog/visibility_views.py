@@ -34,7 +34,7 @@ class VisibilityViews:
                 title=header.metadata.title,
                 previous=await self.copy.text("catalog.state." + proposal.previous),
                 target=await self.copy.text("catalog.state." + proposal.target),
-                periods=str(header.period_count),
+                periods=str(header.available_periods),
                 group=group,
             ),
             ViewState(

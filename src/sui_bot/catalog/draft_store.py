@@ -1,4 +1,4 @@
-"""Transaction-local draft mutations shared by repositories and input workflows."""
+"""Transaction-local catalog mutations shared by repositories and admin forms."""
 
 from datetime import datetime
 
@@ -9,8 +9,10 @@ from sui_bot.catalog.models import (
     CatalogConflict,
     CatalogKey,
     CatalogUnavailable,
+    LastAvailablePeriod,
     OfferMetadata,
     PeriodTerms,
+    SaleState,
 )
 from sui_bot.content.codec import encode_entities
 from sui_bot.identifiers import positive
@@ -19,26 +21,35 @@ from sui_bot.storage.timestamps import to_timestamp
 KEY = TypeAdapter(CatalogKey)
 
 
-async def require_draft(connection: aiosqlite.Connection, key: str) -> aiosqlite.Row:
+async def require_offer(connection: aiosqlite.Connection, key: str) -> aiosqlite.Row:
     async with connection.execute("SELECT * FROM catalog_offers WHERE key=?", (key,)) as cursor:
         row = await cursor.fetchone()
-    if row is None or row["state"] != "draft":
+    if row is None:
+        raise CatalogUnavailable()
+    return row
+
+
+async def require_draft(connection: aiosqlite.Connection, key: str) -> aiosqlite.Row:
+    row = await require_offer(connection, key)
+    if row["state"] != SaleState.DRAFT:
         raise CatalogUnavailable()
     return row
 
 
 async def touch(
     connection: aiosqlite.Connection, key: str, expected_revision: int, timestamp: int
-) -> None:
+) -> SaleState:
     positive(expected_revision)
-    await require_draft(connection, key)
-    cursor = await connection.execute(
+    await require_offer(connection, key)
+    async with connection.execute(
         "UPDATE catalog_offers SET revision=revision+1,updated_at=MAX(updated_at,?) "
-        "WHERE key=? AND state='draft' AND revision=?",
+        "WHERE key=? AND revision=? RETURNING state",
         (timestamp, key, expected_revision),
-    )
-    if cursor.rowcount != 1:
+    ) as cursor:
+        row = await cursor.fetchone()
+    if row is None:
         raise CatalogConflict()
+    return SaleState(row["state"])
 
 
 async def create(
@@ -139,7 +150,9 @@ async def edit_period(
     timestamp = to_timestamp(now)
     if type(enabled) is not bool:
         raise ValueError("An explicit period availability flag is required")
-    await touch(connection, identifier, expected_revision, timestamp)
+    state = await touch(connection, identifier, expected_revision, timestamp)
+    if not enabled and state != SaleState.DRAFT:
+        await require_renewable_period(connection, identifier, period)
     cursor = await connection.execute(
         "UPDATE catalog_periods SET days=?,price_minor=?,quota_bytes=?,auto_reset=?,"
         "reset_days=?,enabled=?,revision=revision+1 WHERE offer_key=? AND key=?",
@@ -156,3 +169,15 @@ async def edit_period(
     )
     if cursor.rowcount != 1:
         raise CatalogUnavailable()
+
+
+async def require_renewable_period(
+    connection: aiosqlite.Connection, offer_key: str, period_key: str
+) -> None:
+    async with connection.execute(
+        "SELECT key FROM catalog_periods WHERE offer_key=? AND enabled=1 LIMIT 2",
+        (offer_key,),
+    ) as cursor:
+        active = list(await cursor.fetchall())
+    if len(active) == 1 and active[0]["key"] == period_key:
+        raise LastAvailablePeriod()

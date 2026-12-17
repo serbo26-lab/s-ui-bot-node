@@ -2434,3 +2434,31 @@ F12 is Connected, not accepted on the stand. Non-draft mutation/usage guards and
 installed native group conformance remain outstanding. There is no panel write,
 new schema, helper-only full CI or live activation. The assembled candidate still
 requires full Actions/Sonar and one combined actual acceptance.
+
+## 2026-12-17: monitoring report accepted on Telegram Desktop
+
+PR #94 revision `7bbf0c7` passed 3,129 Actions tests at 94% coverage, both required
+checks and strict Sonar with zero unresolved issues. Its isolated bot migration 48
+preserved 79 predecessor tables, their previous profile and the native client
+records/schema. The real Telegram admin report accepted all four periods, refresh,
+saved period after a service restart and return to the original menu in the same
+message. The test service reported zero automatic restarts.
+
+F31 remains Connected. The live rehearsal covered administrator navigation and
+rendering. Ordinary-customer observations, genuine trial completion, unavailable
+sources and remaining business projections retain their outstanding status.
+
+## 2026-12-17: published and hidden tariffs can be edited
+
+The existing administrative forms now edit metadata and periods in every sale
+state. The saved group and enabled/total periods appear in the catalog. A failed
+attempt to disable the last available period rolls back the offer revision and
+keeps the staged form available. Adding an enabled period allows the former one
+to be disabled while preserving its key and terms. Group binding changes stay
+limited to drafts while the existing-client reassignment contract is open.
+
+The directly affected form, draft repository and binding set passed 89 cases.
+An additional 12 cases passed after the catalog projection changed, including
+the saved group, enabled-period count and contextual returns. Targeted type,
+format and lint checks passed. Ordering, unused-record removal and combined
+acceptance are still open.

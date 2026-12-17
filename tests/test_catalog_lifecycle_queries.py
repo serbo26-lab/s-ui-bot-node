@@ -57,6 +57,26 @@ async def test_missing_offer_and_invalid_page_size_remain_explicit(catalog):
             await queries.offers(limit=limit)
 
 
+async def test_catalog_lists_the_saved_group_and_counts_available_periods(catalog):
+    original = await catalog.entries.get("example")
+    await catalog.drafts.add_period(
+        "example",
+        "retired",
+        original.periods[0].terms,
+        expected_revision=original.revision,
+        now=catalog.clock.now,
+        enabled=False,
+    )
+    await catalog.service.confirm(catalog.origin, await preview(catalog))
+    queries = CatalogQueries(catalog.database)
+    summary = (await queries.offers()).items[0]
+    header = await queries.offer_header("example")
+    for item in (summary, header):
+        assert item.group_name == "Exact group"
+        assert item.period_count == 2
+        assert item.available_periods == 1
+
+
 async def test_live_period_reads_preserve_terms_without_permitting_draft_only_writes(catalog):
     original = await catalog.entries.get("example")
     await catalog.service.confirm(catalog.origin, await preview(catalog))

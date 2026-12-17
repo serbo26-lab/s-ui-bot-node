@@ -2,7 +2,6 @@
 
 from pydantic import JsonValue
 
-from sui_bot.catalog.models import SaleState
 from sui_bot.catalog.periods.queries import PeriodQueries
 from sui_bot.catalog.periods.values import PeriodValues
 from sui_bot.navigation.models import ViewState
@@ -20,11 +19,13 @@ class PeriodViews:
         page = await self.queries.offer_page(
             params.key, after=params.after.value() if params.after else None
         )
-        actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
-        rows: list[tuple[ScreenButton, ...]] = []
-        if page.state == SaleState.DRAFT:
-            actions["new"] = {"revision": page.offer_revision}
-            rows.append((await self.catalog.button("catalog.period.new", "new"),))
+        actions: dict[str, dict[str, JsonValue]] = {
+            "new": {"revision": page.offer_revision},
+            "refresh": {},
+        }
+        rows: list[tuple[ScreenButton, ...]] = [
+            (await self.catalog.button("catalog.period.new", "new"),),
+        ]
         for index, item in enumerate(page.items):
             action = "period_" + str(index)
             actions[action] = {
@@ -62,11 +63,9 @@ class PeriodViews:
     async def details(self, params: PeriodParams, *, back: bool) -> Screen:
         details = await self.queries.offer_details(params.key, params.period_key)
         values = PeriodValues.from_period(details.period)
-        rows: list[tuple[ScreenButton, ...]] = []
-        actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
-        if details.state == SaleState.DRAFT:
-            actions["edit"] = {}
-            rows.append((await self.catalog.button("catalog.period.edit", "edit"),))
+        rows: list[tuple[ScreenButton, ...]] = [
+            (await self.catalog.button("catalog.period.edit", "edit"),),
+        ]
         rows.append((await self.catalog.button("catalog.refresh", "refresh"),))
         await self.catalog.tail(rows, back=back)
         return Screen(
@@ -82,7 +81,7 @@ class PeriodViews:
                 params=PeriodParams(
                     key=params.key, period_key=params.period_key, revision=details.offer_revision
                 ).model_dump(),
-                actions=actions,
+                actions={"edit": {}, "refresh": {}},
             ),
             tuple(rows),
         )

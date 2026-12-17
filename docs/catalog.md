@@ -16,12 +16,17 @@ close, stale/foreign controls and restart retain their existing navigation
 semantics. The exact persisted proposal is decoded as JSON so strict native
 tuple/time validation is preserved. No new form table or migration is required.
 
-Published/hidden offers and their period terms remain viewable; mutations that
-are still explicitly draft-only are not silently enabled. Complete non-draft
-metadata/period editing, usage guards, actual native group conformance, assembled
-CI/Sonar and combined stand acceptance remain outstanding. This candidate changes
-no panel data and has not activated a new runtime. The earlier saved copy is not
-overwritten: the new state-aware screens use new SQL template keys.
+Published and hidden offers now use the same confirmed metadata and period
+editors as drafts. Saving checks the reviewed offer revision. A published or
+hidden offer must retain an enabled period for renewal. The guard runs in the
+same write transaction as the revision, period and form receipt, so a failed
+save leaves all three intact. Disabled periods retain their keys and historical
+terms. The directory shows the saved group and the enabled/total period count.
+
+Existing group changes remain restricted to drafts. Ordering controls, unused
+record removal, installed native group conformance, full CI/Sonar and combined
+stand acceptance are still pending. State-aware screens use new SQL template
+keys so earlier edited content is retained by seeding.
 
 Earlier accepted boundary: hidden-draft storage, metadata and independent period editing are
 merged and accepted on the dedicated Telegram bot. Applied schemas 1–25 are

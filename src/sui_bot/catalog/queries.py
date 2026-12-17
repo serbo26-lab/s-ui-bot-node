@@ -27,6 +27,8 @@ class Summary:
     position: int
     period_count: int
     state: SaleState = SaleState.DRAFT
+    available_periods: int = 0
+    group_name: str | None = None
 
 
 @dataclass(frozen=True)
@@ -43,6 +45,8 @@ class OfferHeader:
     revision: int
     period_count: int
     state: SaleState = SaleState.DRAFT
+    available_periods: int = 0
+    group_name: str | None = None
 
 
 def page_limit(limit: int) -> None:
@@ -78,9 +82,13 @@ class CatalogQueries:
             ) as cursor:
                 counted = await cursor.fetchone()
             async with connection.execute(
-                "SELECT o.key,o.title,o.position,o.revision,o.state,"
+                "SELECT o.key,o.title,o.position,o.revision,o.state,b.group_name,"
                 "(SELECT COUNT(*) FROM catalog_periods p "
-                "WHERE p.offer_key=o.key) AS periods FROM catalog_offers o WHERE "
+                "WHERE p.offer_key=o.key) AS periods,"
+                "(SELECT COUNT(*) FROM catalog_periods p "
+                "WHERE p.offer_key=o.key AND p.enabled=1) AS available "
+                "FROM catalog_offers o LEFT JOIN catalog_native_group_bindings b "
+                "ON b.offer_key=o.key WHERE "
                 + selected
                 + position
                 + " ORDER BY o.position,o.key LIMIT ?",
@@ -97,6 +105,8 @@ class CatalogQueries:
                 r["position"],
                 r["periods"],
                 SaleState(r["state"]),
+                available_periods=r["available"],
+                group_name=r["group_name"],
             )
             for r in rows[:limit]
         )
@@ -115,7 +125,10 @@ class CatalogQueries:
             await connection.execute("BEGIN")
             row = await entries.require(connection, identifier, state=state)
             async with connection.execute(
-                "SELECT COUNT(*) FROM catalog_periods WHERE offer_key=?", (identifier,)
+                "SELECT COUNT(*),COUNT(*) FILTER (WHERE enabled=1),"
+                "(SELECT group_name FROM catalog_native_group_bindings WHERE offer_key=?) "
+                "FROM catalog_periods WHERE offer_key=?",
+                (identifier, identifier),
             ) as cursor:
                 counted = await cursor.fetchone()
         if counted is None:
@@ -126,4 +139,6 @@ class CatalogQueries:
             row["revision"],
             counted[0],
             SaleState(row["state"]),
+            available_periods=counted[1],
+            group_name=counted[2],
         )

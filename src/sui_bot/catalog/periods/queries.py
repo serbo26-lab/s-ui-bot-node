@@ -52,7 +52,7 @@ class PeriodQueries:
     async def title(self, key: str) -> str:
         identifier = draft_store.KEY.validate_python(key)
         async with self.database.connect() as connection:
-            return str((await _label(connection, identifier))["title"])
+            return str((await _label(connection, identifier, None))["title"])
 
     async def page(
         self, key: str, *, limit: int = 10, after: CatalogPosition | None = None

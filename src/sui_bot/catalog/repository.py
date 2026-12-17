@@ -29,6 +29,7 @@ class CatalogDrafts:
         self, key: str, metadata: OfferMetadata, *, expected_revision: int, now: datetime
     ) -> None:
         async with self.database.transaction() as connection:
+            await draft_store.require_draft(connection, key)
             await draft_store.edit_metadata(
                 connection, key, metadata, expected_revision=expected_revision, now=now
             )
@@ -44,6 +45,7 @@ class CatalogDrafts:
         enabled: bool = True,
     ) -> None:
         async with self.database.transaction() as connection:
+            await draft_store.require_draft(connection, key)
             await draft_store.add_period(
                 connection,
                 key,
@@ -65,6 +67,7 @@ class CatalogDrafts:
         enabled: bool,
     ) -> None:
         async with self.database.transaction() as connection:
+            await draft_store.require_draft(connection, key)
             await draft_store.edit_period(
                 connection,
                 key,

@@ -27,6 +27,9 @@ class CatalogViews:
     async def button(self, key: str, action: str) -> ScreenButton:
         return await controls.button(self.copy, key, action)
 
+    async def group_name(self, value: str | None) -> str:
+        return value if value is not None else await self.copy.text("catalog.overview.no_group")
+
     async def sales(self, *, back: bool) -> Screen:
         rows: list[tuple[ScreenButton, ...]] = [(await self.button("catalog.menu", "catalog"),)]
         rows.append((await self.button("trial.admin.title", "trial"),))
@@ -49,6 +52,8 @@ class CatalogViews:
                 "catalog.overview.row",
                 title=item.title,
                 periods=str(item.period_count),
+                available=str(item.available_periods),
+                group=await self.group_name(item.group_name),
                 status=await self.copy.text("catalog.state." + item.state),
             )
             rows.append((ScreenButton(label.text, action),))
@@ -73,16 +78,20 @@ class CatalogViews:
             await self.copy.content.get("catalog.description.empty"),
         )
         page = min(params.text_page, len(parts) - 1)
-        actions: dict[str, dict[str, JsonValue]] = {"periods": {}, "refresh": {}}
-        rows: list[tuple[ScreenButton, ...]] = []
-        if offer.state == SaleState.DRAFT:
-            actions.update(title={}, description={}, groups={})
-            rows.append(
-                (
-                    await self.button("catalog.edit.title", "title"),
-                    await self.button("catalog.edit.description", "description"),
-                )
+        actions: dict[str, dict[str, JsonValue]] = {
+            "title": {},
+            "description": {},
+            "periods": {},
+            "refresh": {},
+        }
+        rows: list[tuple[ScreenButton, ...]] = [
+            (
+                await self.button("catalog.edit.title", "title"),
+                await self.button("catalog.edit.description", "description"),
             )
+        ]
+        if offer.state == SaleState.DRAFT:
+            actions["groups"] = {}
             rows.append((await self.button("catalog.group.menu", "groups"),))
         rows.append((await self.button("catalog.period.menu", "periods"),))
         visibility = "hide" if offer.state == SaleState.PUBLISHED else "publish"
@@ -97,6 +106,8 @@ class CatalogViews:
                 "catalog.overview.offer",
                 status=await self.copy.text("catalog.state." + offer.state),
                 periods=str(offer.period_count),
+                available=str(offer.available_periods),
+                group=await self.group_name(offer.group_name),
                 description=parts[page],
                 page=str(page + 1),
                 pages=str(len(parts)),

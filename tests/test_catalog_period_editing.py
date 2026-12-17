@@ -228,16 +228,12 @@ async def test_owner_expiry_and_foreign_feature_are_enforced(editor):
         await edits.select(form.id, 100, form.revision, 2, PeriodField.RESET_DAYS, now=NOW)
 
 
-async def test_missing_or_live_offer_is_unavailable_and_unknown_period_does_not_start_input(editor):
+async def test_missing_offer_or_unknown_period_does_not_start_input(editor):
     edits, drafts, origin = editor
     with pytest.raises(CatalogUnavailable):
         await edits.begin(origin, "missing", 1, 1, now=NOW)
     with pytest.raises(CatalogUnavailable):
         await edits.begin(origin, "example", 1, 1, period_key="missing", now=NOW)
-    async with drafts.database.transaction() as connection:
-        await connection.execute("UPDATE catalog_offers SET state='published' WHERE key='example'")
-    with pytest.raises(CatalogUnavailable):
-        await edits.begin(origin, "example", 1, 1, now=NOW)
     assert await edits.inputs.current(100, now=NOW) is None
 
 

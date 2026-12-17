@@ -8,9 +8,10 @@ payment directory.
 
 The assembled candidate connects period calculation, observed-action storage,
 existing user/verified-money reads and one SQL-backed administrative card. It
-registers additive bot migration 48; that migration has not been applied on the
-stand. Component tests are not actual Telegram acceptance. The external-source
-candidate is developed separately and is not included in this branch.
+adds bot migration 48. Revision `7bbf0c7` applied it on the isolated stand after
+3,129 tests passed in Actions at 94% coverage and Sonar reported zero unresolved
+issues with an OK gate. The upgrade preserved 79 predecessor bot tables,
+the prior profile, native clients and the panel schema.
 
 ## Periods and identity
 
@@ -102,9 +103,12 @@ No authoritative refund amount source is implemented yet. Do not infer a full
 refund from a later dispute/negative provider status or silently display zero.
 Display the missing projection explicitly until the refund work supplies facts.
 
-Focused composed tests cover routes, guards, periods, SQL entities, restart,
-unavailable sources and 47-to-48 preservation. Remaining work includes the
-unimplemented entry sources, commercial/refund projections, full candidate
-CI/Sonar and combined Telegram/stand acceptance. F31 is Connected, not accepted as
-a complete function. Applied bot migrations 1–47 remain unchanged. No native panel
-operation or schema modification is needed for the implemented reads.
+The Telegram Desktop rehearsal exercised the first admin entry, all four periods,
+in-place refresh, the saved All period after a service restart and return to the
+original menu in the same message. The service reported zero automatic restarts.
+Focused tests also cover unavailable sources, SQL entities and permissions.
+
+F31 remains Connected. Ordinary-customer action counts, genuine trial completion
+and unavailable-source behavior still need live acceptance. Unimplemented entry,
+commercial application and refund projections are still pending. Bot migrations
+1–48 are now applied and immutable.

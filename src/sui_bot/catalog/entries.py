@@ -12,11 +12,8 @@ async def require(
     connection: aiosqlite.Connection, key: str, *, state: SaleState | None = None
 ) -> aiosqlite.Row:
     identifier = draft_store.KEY.validate_python(key)
-    async with connection.execute(
-        "SELECT * FROM catalog_offers WHERE key=?", (identifier,)
-    ) as cursor:
-        row = await cursor.fetchone()
-    if row is None or (state is not None and row["state"] != state):
+    row = await draft_store.require_offer(connection, identifier)
+    if state is not None and row["state"] != state:
         raise CatalogUnavailable()
     return row
 

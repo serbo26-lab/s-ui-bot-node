@@ -14,9 +14,9 @@ and green checks alone do not count as complete user acceptance.
 
 The [publication follow-on](catalog.md#native-publication-follow-on-candidate)
 connects reviewed bot-only publication/withdrawal and bounded all-state offer and
-period browsing. The old draft mutation guards remain in place. Complete
-non-draft editing/usage guards, native conformance, assembled CI/Sonar and actual
-acceptance are pending; no panel changes or runtime activation are included.
+period browsing. Published and hidden offers support confirmed metadata and
+period edits, with protection for the last available renewal period. Ordering,
+unused-record removal, native conformance, CI/Sonar and stand acceptance remain.
 
 The assembled [reminder candidate](expiry-reminders.md) passed full CI/Sonar and
 combined actual template, manual/automatic delivery, history, restart and native
@@ -38,11 +38,11 @@ and adds bot migration 47 only. Genuine-new-trial rights and final deletion
 through Telegram remain unaccepted. Proxy server infrastructure and the native
 schema remain outside this bot.
 
-The [monitoring candidate](monitoring.md) connects one business card, calendar
-periods, real entry observations, confirmed trial dates and existing users/money.
-Migration 48 is registered but not yet applied on the stand. Full CI/Sonar and
-combined actual acceptance are pending; unimplemented commercial/refund and
-entry sources remain explicitly unavailable. The independent external-source
+The [monitoring candidate](monitoring.md) passed full CI and strict Sonar and is
+active on the isolated stand. Telegram Desktop accepted the admin report periods,
+refresh, return and service restart. Ordinary-customer and genuine-trial evidence,
+unavailable-source behavior and remaining business projections are still pending.
+The independent external-source
 candidate has code for administration and inputs but is not part of this branch;
 its root activation, migration and native write guarantee remain incomplete.
 
@@ -111,8 +111,8 @@ justified for their identified operations. Native scenario acceptance continues.
 
 ## Verified runtime
 
-The last checked dedicated test runtime is PR #93 code revision `f417eba`,
-schema 47, using an isolated profile. Its predecessor databases/configurations
+The last checked dedicated test runtime is PR #94 code revision `7bbf0c7`,
+schema 48, using an isolated profile. Its predecessor databases/configurations
 remain unchanged. Candidate code passed the full existing Actions workflow,
 both required checks and strict Sonar with zero unresolved findings/gate OK.
 Partial actual Active/profile-return/unavailable-trial acceptance is recorded
@@ -126,7 +126,7 @@ confirmation-only changes, service restarts, saved receipts and restoration of
 the original test settings and copy. Previous rehearsal fixtures are finished;
 they must not be reseeded or restored as if still pending.
 
-Migrations 1–47 have been applied on the stand and are immutable. Future schema changes
+Migrations 1–48 have been applied on the stand and are immutable. Future schema changes
 append new migrations. The latest guarded online snapshot/upgrade preserved all
 70 earlier tables and migration checksums. F26's isolated profile added bot migration 37
 without changing the original subscription rehearsal database. The optional

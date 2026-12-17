@@ -31,6 +31,11 @@ class CatalogUnavailable(RuntimeError):
         super().__init__("Catalog offer is unavailable")
 
 
+class LastAvailablePeriod(RuntimeError):
+    def __init__(self) -> None:
+        super().__init__("A published or hidden offer needs an available renewal period")
+
+
 class Value(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
 

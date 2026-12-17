@@ -33,7 +33,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F09 | Informational text editor | Connected | Shared SQL editor works; the full agreed editable-slot set is incomplete |
 | F10 | Tariff drafts and independent periods | Verified on the stand | Metadata, price, days, quota and reset parameters; no live sale claim |
 | F11 | Native group selection | Code implemented | Native replacement merged; installed group/IP-route conformance remains unresolved |
-| F12 | Tariff publication and withdrawal | Connected | Confirmed visibility changes, all-state catalog and period browsing connected; native conformance, non-draft editing/usage guards, assembled CI/Sonar and actual acceptance remain outstanding |
+| F12 | Tariff publication and withdrawal | Connected | Confirmed visibility, all-state catalog, metadata and period editing, and last-period protection connected. Ordering, unused-record removal, native conformance, CI/Sonar and stand acceptance remain outstanding |
 | F13 | Owned subscription cards | Verified on the stand | Native marker ownership, same-message arrows, restart, API failure/recovery and finite cyclic reset display exercised; existing native clients/schema preserved |
 | F14 | HAPP/Clash reveal and copy | Connected | PR #82 UI/copy/restart accepted on the dedicated bot; installed native HAPP endpoint returns 400 and requires panel-owner resolution; PR remains unmerged |
 | F15 | Subscription IP limit and active IP count | Not started | Native per-client projection and presentation required |
@@ -52,7 +52,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F28 | Expiry reminders | Connected | Combined administration/paid-delivery block passed CI/Sonar and actual template/manual/automatic/history/restart/error acceptance; real commercial CTA, genuine new-trial lifecycle acceptance and legacy-history cutover remain outstanding |
 | F29 | Telegram proxy catalog | Connected | Full CI/Sonar and combined actual metadata/paid-public/pagination/shared-switch/restart/native-error acceptance passed; genuine-new-trial rights and final deletion through Telegram remain unaccepted; no installers |
 | F30 | External subscription sources | Code implemented | Separate candidate implements confirmed catalog, text/TXT/URL input, source checks, assignment previews, navigation and bounded refresh; root activation, migration, native links application and actual acceptance remain incomplete |
-| F31 | Administrative monitoring | Connected | First administrative card, four calendar periods, admitted real-entry observations, user/verified-money reads and confirmed trial dates connected; missing entry/application/refund sources and combined actual acceptance remain required |
+| F31 | Administrative monitoring | Connected | Assembled CI/Sonar and actual admin periods, refresh, return and restart passed. Ordinary-customer actions, genuine trial, unavailable-source handling and remaining entry/application/refund projections are outstanding |
 | F32 | Legacy import and cutover rehearsal | Not started | Source-preserving import, unchanged-panel proof, reconciliation, recovery and rollback required |
 
 Current recorded distribution: 12 verified on the stand, 10 connected, 5 code

@@ -15,6 +15,7 @@ from tests.native_panel_fixtures import native_settings as native_settings
 from tests.support.panel_groups import GroupServer
 from tests.support.telegram_app import NOW, create_harness
 from tests.test_catalog_drafts import TERMS
+from tests.test_catalog_period_browser import configure, field
 
 
 @pytest.fixture
@@ -136,20 +137,64 @@ async def test_concurrent_offer_edit_invalidates_review_and_other_actor_cannot_c
     assert "Changed example" in app.card_text(focused=True)
 
 
-async def test_published_periods_remain_viewable_without_bypassing_draft_only_mutations(setup):
+async def test_published_metadata_and_period_price_can_be_edited_through_existing_forms(setup):
     app, _, _ = setup
     await app.click("publish")
     await app.click("save")
+    await app.click("title")
+    await app.text("Updated example offer")
+    await app.click("save")
+    assert "Updated example offer" in app.card_text(focused=True)
+    assert "groups" not in (await app.view()).state.actions
     await app.click("periods")
-    assert "new" not in (await app.view()).state.actions
     assert "В продаже" in app.card_text(focused=True)
     await app.click("period_0")
-    assert "edit" not in (await app.view()).state.actions
-    assert "Цена:" in app.card_text(focused=True)
+    await app.click("edit")
+    await field(app, "price", "123,45")
+    await app.click("save")
+    current = await CatalogEntries(app.database).get("example")
+    assert current.state == SaleState.PUBLISHED
+    assert current.periods[0].terms.price_minor == 12345
+    assert current.periods[0].terms.days == TERMS.days
     await app.click("back")
     await app.click("back")
     assert (await app.view()).state.route == OFFER
     assert app.button_data("hide")
+
+
+@pytest.mark.parametrize("hidden", [False, True])
+async def test_last_renewal_period_cannot_be_disabled_and_failed_save_rolls_back(setup, hidden):
+    app, server, _ = setup
+    await app.click("publish")
+    await app.click("save")
+    if hidden:
+        await app.click("hide")
+        await app.click("save")
+    entries = CatalogEntries(app.database)
+    original = await entries.get("example")
+    server.failure = True
+    await app.click("periods")
+    await app.click("period_0")
+    await app.click("edit")
+    await app.click("disable")
+    await app.click("save")
+    assert "хотя бы один период" in alert(app)
+    assert await entries.get("example") == original
+    await app.click("back")
+    await app.click("back")
+    await app.click("new")
+    await configure(app, quota=None)
+    await app.click("save")
+    await app.click("back")
+    await app.click("period_0")
+    await app.click("edit")
+    await app.click("disable")
+    await app.click("save")
+    updated = await entries.get("example")
+    assert updated.state == original.state
+    assert [period.enabled for period in updated.periods] == [False, True]
+    assert updated.periods[0].key == original.periods[0].key
+    assert updated.periods[0].terms == original.periods[0].terms
 
 
 async def test_last_period_withdrawn_before_review_cannot_publish_empty_offer(setup):
