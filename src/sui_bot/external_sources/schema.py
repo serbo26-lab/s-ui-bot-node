@@ -1,4 +1,4 @@
-"""Pending bot-owned metadata schema; not registered or applied on import."""
+"""Bot-owned external source metadata introduced in migration 51."""
 
 SCHEMA = (
     """CREATE TABLE external_source_settings (

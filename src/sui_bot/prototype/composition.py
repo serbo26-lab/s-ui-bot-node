@@ -16,6 +16,7 @@ from sui_bot.content.editing.interaction import FEATURE as TEXT_INPUT
 from sui_bot.content.editing.store import cancel_context as cancel_text
 from sui_bot.content.repository import ContentRepository
 from sui_bot.direct_messages.store import FEATURE as DIRECT_MESSAGE_INPUT
+from sui_bot.external_sources import form_store as source_forms
 from sui_bot.faq.editing.interaction import FEATURE, FaqInputs, cancel_context
 from sui_bot.faq.repository import FaqRepository
 from sui_bot.information.contacts import PublicContacts
@@ -31,6 +32,7 @@ from sui_bot.prototype.broadcasts import compose_broadcasts
 from sui_bot.prototype.catalog import compose_catalog
 from sui_bot.prototype.copy import Copy
 from sui_bot.prototype.direct_messages import compose_direct_messages
+from sui_bot.prototype.external_sources import compose_sources
 from sui_bot.prototype.handlers import router
 from sui_bot.prototype.information import compose_information
 from sui_bot.prototype.menu import compose_menu
@@ -189,6 +191,7 @@ def compose(
     inputs.register(RESTRICTION_INPUT, cancel_restriction)
     inputs.register(TRIAL_SETTINGS_INPUT, cancel_trial_settings)
     inputs.register(PROXY_INPUT, cancel_proxy)
+    inputs.register(source_forms.FEATURE, source_forms.cancel_context)
     edits = FaqInputs(inputs)
 
     async def cancel_input(actor_id: int, update_id: int) -> None:
@@ -264,6 +267,9 @@ def compose(
     async def open_trial_settings(action: ResolvedAction, message_id: int) -> None:
         await trial_settings.from_sales(action, message_id)
 
+    async def open_sources(action: ResolvedAction, message_id: int) -> None:
+        await sources.admin.from_sales(action, message_id)
+
     catalog = compose_catalog(
         database,
         publisher,
@@ -272,6 +278,7 @@ def compose(
         inputs,
         panel,
         open_trial=open_trial_settings,
+        open_sources=open_sources,
         checkout=checkout,
     )
     subscriptions = compose_subscriptions(
@@ -337,6 +344,11 @@ def compose(
     )
     menu = compose_menu(database, publisher, settings, locks, inputs, trials.available)
     direct_messages = compose_direct_messages(bot, database, settings, publisher, locks, inputs)
+    sources = compose_sources(
+        database, publisher, settings, locks, inputs, panel, catalog.browser.restore
+    )
+    sources.register(navigation)
+    sources.schedule(dispatcher)
     proxies = compose_proxies(database, publisher, settings, locks, inputs, panel)
     broadcasts = compose_broadcasts(
         database,
@@ -547,6 +559,7 @@ def compose(
                 TRIAL_SETTINGS_INPUT: trial_settings.input.capture,
                 REMINDER_INPUT: reminders.policy.input.capture,
                 PROXY_INPUT: proxies.forms.input.capture,
+                source_forms.FEATURE: sources.forms.input.capture,
             },
         )
     )

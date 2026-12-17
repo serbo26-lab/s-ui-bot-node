@@ -291,10 +291,14 @@ async def test_upgrade_48_preserves_paid_order_and_does_not_infer_fulfilment(tmp
     receipt = await fund(fixture, order)
     before = await versions(legacy.database)
 
-    await migrations.migrate(legacy.database)
+    with monkeypatch.context() as upgrade:
+        upgrade.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:49])
+        await migrations.migrate(legacy.database)
     after = await versions(legacy.database)
     assert after[:48] == before
     assert after[-1][0] == 49
+    await migrations.migrate(legacy.database)
+    assert (await versions(legacy.database))[:49] == after
     saved = await FinancialOrders(legacy.database).get(order.id, order.customer_ref)
     assert saved.order == order
     assert saved.receipt == receipt

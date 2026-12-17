@@ -69,6 +69,7 @@ def compose_catalog(
     panel: NativePanelClient | None = None,
     *,
     open_trial: Callable[[ResolvedAction, int], Awaitable[None]] | None = None,
+    open_sources: Callable[[ResolvedAction, int], Awaitable[None]] | None = None,
     checkout: CheckoutServices | None = None,
 ) -> CatalogFeature:
     views = CatalogViews(CatalogQueries(database), SqlCopy(ContentRepository(database)))
@@ -100,6 +101,7 @@ def compose_catalog(
         open_periods,
         open_groups,
         open_trial=open_trial,
+        open_sources=open_sources,
         open_visibility=open_visibility,
         open_removal=open_removal,
         open_preview=open_preview,

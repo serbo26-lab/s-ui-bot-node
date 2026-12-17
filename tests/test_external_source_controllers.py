@@ -15,7 +15,6 @@ from sui_bot.content.models import RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.external_sources import form_store
 from sui_bot.external_sources.repository import SourceCatalog
-from sui_bot.external_sources.schema import SCHEMA
 from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import ViewState
@@ -97,9 +96,6 @@ class App:
 async def app(tmp_path, native_settings):
     database = Database(tmp_path / "source-ui.sqlite")
     await migrate(database)
-    async with database.transaction() as connection:
-        for statement in (*SCHEMA, *form_store.SCHEMA):
-            await connection.execute(statement)
     content = ContentRepository(database)
     resource = json.loads(
         (Path(__file__).parents[1] / "resources/prototype.ru.json").read_text(encoding="utf-8")

@@ -12,6 +12,8 @@ from sui_bot.catalog.periods.schema import SCHEMA as CATALOG_PERIOD_SCHEMA
 from sui_bot.catalog.schema import SCHEMA as CATALOG_SCHEMA
 from sui_bot.content.editing.schema import SCHEMA as CONTENT_EDIT_SCHEMA
 from sui_bot.direct_messages.schema import SCHEMA as DIRECT_MESSAGE_SCHEMA
+from sui_bot.external_sources.form_store import SCHEMA as SOURCE_FORMS
+from sui_bot.external_sources.schema import SCHEMA as SOURCE_CATALOG
 from sui_bot.faq.editing.schema import SCHEMA as FAQ_EDIT_SCHEMA
 from sui_bot.faq.schema import SCHEMA as FAQ_SCHEMA
 from sui_bot.features.schema import SCHEMA as FEATURE_SCHEMA
@@ -184,6 +186,7 @@ MIGRATIONS = (
     Migration(48, MONITORING_SCHEMA),
     Migration(49, ACCESS_APPLICATION_SCHEMA),
     Migration(50, PURCHASE_REVIEW_SCHEMA),
+    Migration(51, SOURCE_CATALOG + SOURCE_FORMS),
 )
 
 

@@ -1,8 +1,11 @@
-"""Assemble source administration; root activation waits for the complete functional block."""
+"""Compose the administrator-only source catalog and bounded refresh."""
 
+import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+
+from aiogram import Dispatcher
 
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.config import TelegramSettings
@@ -14,6 +17,7 @@ from sui_bot.external_sources.refresh import RefreshBatch, refresh_due
 from sui_bot.external_sources.repository import SourceCatalog
 from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.interaction.repository import InputCoordinator
+from sui_bot.jobs.periodic import PeriodicWorker
 from sui_bot.navigation.models import ResolvedAction, View
 from sui_bot.storage.database import Database
 from sui_bot.telegram.copy import SqlCopy
@@ -34,6 +38,16 @@ class SourceFeature:
 
     async def refresh(self) -> RefreshBatch:
         return await refresh_due(self.admin.views.catalog, clock=lambda: datetime.now(UTC))
+
+    def schedule(self, dispatcher: Dispatcher) -> None:
+        async def scan() -> None:
+            await self.refresh()
+
+        worker = PeriodicWorker(
+            scan, name="source-refresh", interval=60, logger=logging.getLogger(__name__)
+        )
+        dispatcher.startup.register(worker.start)
+        dispatcher.shutdown.register(worker.stop)
 
     def register(self, navigation: NavigationController) -> None:
         for route in (DIRECTORY, DETAIL):

@@ -20,7 +20,6 @@ from sui_bot.external_sources.models import (
     require_capacity,
 )
 from sui_bot.external_sources.repository import SourceCatalog
-from sui_bot.external_sources.schema import SCHEMA
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
 from sui_bot.storage.timestamps import to_timestamp
@@ -53,10 +52,6 @@ def assigned(uris, *, enabled=True, offer_keys=("sample",), trial=False):
 async def catalog(tmp_path):
     database = Database(tmp_path / "sources.sqlite")
     await migrate(database)
-    # This internal component is not an assembled migration candidate yet.
-    async with database.transaction() as connection:
-        for statement in SCHEMA:
-            await connection.execute(statement)
     return SourceCatalog(database)
 
 

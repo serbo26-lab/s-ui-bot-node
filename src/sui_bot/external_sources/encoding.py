@@ -10,6 +10,7 @@ def decode_base64(value: str) -> bytes:
     if not value or len(value) > MAX_BYTES:
         raise ValueError(INVALID_ENCODING)
     try:
-        return base64.b64decode(value + "=" * (-len(value) % 4), altchars=b"-_", validate=True)
+        normalized = value.replace("-", "+").replace("_", "/")
+        return base64.b64decode(normalized + "=" * (-len(value) % 4), validate=True)
     except ValueError:
         raise ValueError(INVALID_ENCODING) from None

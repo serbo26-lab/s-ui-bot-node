@@ -13,7 +13,6 @@ from sui_bot.external_sources.editing import SourceEdits
 from sui_bot.external_sources.fetch import FetchProblem, SourceFetchError
 from sui_bot.external_sources.models import Assignment, SourceConflict
 from sui_bot.external_sources.repository import SourceCatalog
-from sui_bot.external_sources.schema import SCHEMA
 from sui_bot.interaction.models import InputUnavailable
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import NavigationUnavailable
@@ -29,9 +28,6 @@ from tests.test_external_source_input import PROXY, VLESS
 async def editor(tmp_path):
     database = Database(tmp_path / "source-forms.sqlite")
     await migrate(database)
-    async with database.transaction() as connection:
-        for statement in (*SCHEMA, *form_store.SCHEMA):
-            await connection.execute(statement)
     inputs = InputCoordinator(database)
     inputs.register(form_store.FEATURE, form_store.cancel_context)
     admins = {100, 200}
