@@ -14,12 +14,12 @@ entry can resume an open order after losing the original message.
 The controller uses the existing invoice intent and single-send issuer. A
 provider timeout retains the order for reconciliation. The status rendered
 after a verified receipt reflects pending access application at this delivery
-boundary. Production composition of the controller with the live provider,
-native trial admission and referral pricing is still pending.
+boundary. The shared runtime connects the existing provider client, native
+trial admission and referral pricing. Real merchant validation remains open.
 
 `PurchaseCheckout` connects a reviewed catalog choice to the immutable order
 ledger. It performs scoped panel reads and local SQL writes only. It creates no
-provider transaction or technical client and is not exposed through Telegram yet.
+provider transaction or technical client. Telegram delegates those steps to separate services.
 
 ## Admission before preview
 
@@ -79,7 +79,7 @@ TGID/PLAN markers, including valid manually created clients, rather than payment
 or creation provenance or a shared technical group alone. Those qualified flows
 and the new trial implementation remain separate work.
 
-## Delivery state
+## Historical checks before runtime integration
 
 The first composed checkout/order set passed 56 local cases. The following
 checkout/order/catalog/panel-client/pricing set passed 164 cases; the final

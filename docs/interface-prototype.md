@@ -1,8 +1,12 @@
-# Interface prototype
+# Dedicated test runtime and historical prototype evidence
+
+Use [the service guide](service.md) for current startup. Both entry points can
+perform real writes. The old demonstration and visual observations below are
+historical. Only the test suite retains the sample card implementation.
 
 The interface runtime is restricted to the designated test bot. It composes
 application feature modules against an isolated bot database and an optional
-native panel API. Connected scenarios and remaining demonstration entries are
+native panel API. Current acceptance boundaries are
 tracked in [the acceptance register](acceptance.md); a visible screen does not
 establish a complete commercial workflow.
 

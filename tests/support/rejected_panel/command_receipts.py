@@ -1,8 +1,8 @@
 """Bind a native decision to the exact persisted intention and execution fence."""
 
-from sui_bot.integrations.panel.command_requests import CommandRequest
-from sui_bot.integrations.panel.command_results import CommandResult
 from sui_bot.integrations.panel.errors import PanelError
+from tests.support.rejected_panel.command_requests import CommandRequest
+from tests.support.rejected_panel.command_results import CommandResult
 
 
 def verify_command_result(request: CommandRequest, result: CommandResult) -> CommandResult:

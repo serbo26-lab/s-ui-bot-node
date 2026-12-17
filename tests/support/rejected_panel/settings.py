@@ -4,8 +4,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
-from sui_bot.integrations.panel.models import Reference
 from sui_bot.integrations.urls import https_url
+from tests.support.rejected_panel.models import Reference
 
 
 class PanelSettings(BaseModel):

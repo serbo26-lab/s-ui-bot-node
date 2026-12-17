@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import ConfigDict, Field, model_validator
 
-from sui_bot.integrations.panel.models import Projection, Reference
+from tests.support.rejected_panel.models import Projection, Reference
 
 PositiveInt64 = Annotated[int, Field(strict=True, gt=0, le=9_223_372_036_854_775_807)]
 NonnegativeInt64 = Annotated[int, Field(strict=True, ge=0, le=9_223_372_036_854_775_807)]

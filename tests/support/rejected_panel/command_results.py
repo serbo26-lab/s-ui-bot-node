@@ -4,14 +4,14 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field, StringConstraints, model_validator
 
-from sui_bot.integrations.panel.command_requests import (
+from tests.support.rejected_panel.command_requests import (
     CommandKind,
     CommandValue,
     NonnegativeInt64,
     PositiveInt64,
     Timestamp,
 )
-from sui_bot.integrations.panel.models import Reference
+from tests.support.rejected_panel.models import Reference
 
 Digest = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 RejectionCode = Literal[

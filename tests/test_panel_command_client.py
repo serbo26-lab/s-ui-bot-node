@@ -7,9 +7,9 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from sui_bot.integrations.panel.client import MAX_RESPONSE_BYTES, PanelClient
-from sui_bot.integrations.panel.command_requests import CommandRequest
 from sui_bot.integrations.panel.errors import PanelCommandOutcomeUnknown, PanelError
+from tests.support.rejected_panel.client import MAX_RESPONSE_BYTES, PanelClient
+from tests.support.rejected_panel.command_requests import CommandRequest
 from tests.test_panel_client import fixture as fixture
 from tests.test_panel_client import settings as settings
 from tests.test_panel_command_requests import command_request_data as command_request_data

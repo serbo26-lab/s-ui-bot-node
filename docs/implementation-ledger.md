@@ -2731,3 +2731,11 @@ The real converter read the approved disposable feed once, retained no
 expanded keys in the bot and left the native client inventory unchanged.
 An altered query failed before a resolver call. Updated new-install copy
 to distinguish a saved assignment from client link delivery.
+
+### Retire the rejected panel path
+
+Moved the rejected settings, projections, client and command codecs to test
+fixtures. All original contract cases remain in the suite. The application
+keeps only the stable local key type, native adapter, redacted errors and
+transport. Immutable snapshot readers and migration checksums are unchanged.
+537 affected cases passed. No panel files were modified.

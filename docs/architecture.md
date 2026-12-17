@@ -49,7 +49,7 @@ use case and present its result. Business rules do not import aiogram.
 | `information` | Explicit public-section visibility, ordered links and configured feedback contacts |
 | `features` | Shared root-entry visibility and independent new-action policy |
 | `faq` | SQL article tree, stable routes and owner-bound editing drafts |
-| `integrations.panel` | Bounded native API adapter, validated projections and redacted errors; old proposed adapter awaiting replacement |
+| `integrations.panel` | Bounded native API adapter, validated projections and redacted errors and stable local references |
 | `integrations.platega` | Authenticated payment verification and provider events |
 | `users` | One Telegram identity registry, keyset directory and complete paid/new-trial access observations |
 | `profiles` | Read-only assembly of actual customer and support facts |
@@ -138,15 +138,22 @@ integration clients and routers. Importing modules does not connect to a network
 seed data or start background jobs. Startup validates schema and configuration;
 shutdown stops intake, drains bounded work and closes clients.
 
-The optional [payment runtime](payment-runtime.md) owns bounded callback HTTP
-intake and sequential reconciliation. It is disabled without payment settings
-and starts after the dedicated prototype identity and webhook guards. HTTP
-acceptance commits events before responding; provider reads run outside SQL
-writers. It adds no infrastructure management or entitlement application.
+The [payment runtime](payment-runtime.md) owns callback HTTP intake and
+sequential reconciliation. The dedicated test path can omit it. The service
+requires both commercial integrations. Callbacks commit signals before
+acknowledgement. Independent provider reads run outside SQL write transactions.
 
-The prototype uses synthetic customers and orders with no panel mutation or
-payment collection. Production use cases are introduced as separate PRs after
-the corresponding panel capabilities are implemented and tested.
+A reviewed snapshot can enter the application queue through verified payment,
+a qualified manual authorization or a confirmed equal-rate change. A native
+claim is single-use. The purchase and existing-access workers reconcile by
+reading the exact target. Delivery has a separate receipt. A proven full
+refund can initiate only a proof-backed correction. See
+[paid lifecycle](paid-order-lifecycle.md) and [existing access](existing-access.md).
+
+Both entry points can issue real requests when connected. The wheel excludes
+the former card demonstrations and the rejected proposal. Protocol regression
+fixtures live under tests/support. The application preserves versioned snapshots
+and published migrations. No service loads a separate integration client.
 
 The administrative home owns entry-point delegation rather than borrowing a
 feature-specific router. FAQ and support use that one root screen. Read-only

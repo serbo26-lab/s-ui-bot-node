@@ -5,11 +5,12 @@ from types import TracebackType
 import httpx
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
-from sui_bot.integrations.panel.command_receipts import verify_command_result
-from sui_bot.integrations.panel.command_requests import CommandRequest, validated_request
-from sui_bot.integrations.panel.command_results import CommandResult, EntitlementContext
 from sui_bot.integrations.panel.errors import PanelCommandOutcomeUnknown, PanelError
-from sui_bot.integrations.panel.models import (
+from sui_bot.integrations.panel.transport import PanelTransport
+from tests.support.rejected_panel.command_receipts import verify_command_result
+from tests.support.rejected_panel.command_requests import CommandRequest, validated_request
+from tests.support.rejected_panel.command_results import CommandResult, EntitlementContext
+from tests.support.rejected_panel.models import (
     AccessProfile,
     Capabilities,
     ErrorResponse,
@@ -18,8 +19,7 @@ from sui_bot.integrations.panel.models import (
     Subscription,
     SubscriptionSummary,
 )
-from sui_bot.integrations.panel.settings import PanelSettings
-from sui_bot.integrations.panel.transport import PanelTransport
+from tests.support.rejected_panel.settings import PanelSettings
 
 MAX_RESPONSE_BYTES = 512 * 1024
 REFERENCE = TypeAdapter(Reference)

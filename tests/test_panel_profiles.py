@@ -6,9 +6,9 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from sui_bot.integrations.panel.client import PanelClient
 from sui_bot.integrations.panel.errors import PanelError
-from sui_bot.integrations.panel.models import AccessProfile, AssignedLocations, IPLimit
+from tests.support.rejected_panel.client import PanelClient
+from tests.support.rejected_panel.models import AccessProfile, AssignedLocations, IPLimit
 from tests.test_panel_client import fixture as fixture
 from tests.test_panel_client import settings as settings
 
