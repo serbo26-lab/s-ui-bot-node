@@ -58,7 +58,8 @@ async def test_real_entry_flags_count_customer_events_and_summary_excludes_admin
         now=datetime.now(UTC),
         timezone=SqlCopy(ContentRepository(app.database)).timezone,
     )
-    assert current.users.total == 1 and current.users.active == 1
+    assert current.users.total == 1
+    assert current.users.active == 1
     counts = dict(current.events)
     assert [counts[key].value for key in (Event.START, Event.MENU, Event.FAQ, Event.SUPPORT)] == [
         1,
@@ -68,7 +69,8 @@ async def test_real_entry_flags_count_customer_events_and_summary_excludes_admin
     ]
     assert counts[Event.PURCHASE_OPEN].value is None
     assert counts[Event.PROFILE].value is None
-    assert counts[Event.TRIAL_OPEN].value == 1 and current.trials_issued.value == 0
+    assert counts[Event.TRIAL_OPEN].value == 1
+    assert current.trials_issued.value == 0
     assert current.money.payments == 0
 
 
@@ -110,7 +112,8 @@ async def test_missing_database_source_renders_unavailable_without_zero_statisti
     await app.click("monitoring")
     body = app.card_text(focused=True)
     assert "Не удалось получить" in body
-    assert "Всего в базе: 0" not in body and "Подтверждённые оплаты: 0" not in body
+    assert "Всего в базе: 0" not in body
+    assert "Подтверждённые оплаты: 0" not in body
 
 
 async def test_withdrawn_entry_is_not_counted_as_an_admitted_action(app):
@@ -133,7 +136,8 @@ async def test_unallowed_actor_does_not_enter_registry_or_counter(app):
         now=datetime.now(UTC),
         timezone=SqlCopy(ContentRepository(app.database)).timezone,
     )
-    assert report.users.total == 0 and dict(report.events)[Event.START].value == 0
+    assert report.users.total == 0
+    assert dict(report.events)[Event.START].value == 0
 
 
 async def test_failed_counter_admission_does_not_run_the_section_handler(app):

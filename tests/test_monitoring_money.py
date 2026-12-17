@@ -53,7 +53,8 @@ async def test_customer_fee_and_rounding_are_not_mislabeled_as_order_revenue(jou
     )
     receipt = await verify(journal, reader=reader)
     assert receipt.evidence.received_amount_minor == 10200
-    assert receipt.evidence.customer_fee_minor == 1125 and receipt.evidence.rounding_minor == 75
+    assert receipt.evidence.customer_fee_minor == 1125
+    assert receipt.evidence.rounding_minor == 75
     assert (await read(database)).money.order_minor == 9000
 
 

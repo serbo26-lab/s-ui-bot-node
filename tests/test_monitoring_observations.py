@@ -46,7 +46,8 @@ async def test_user_metrics_reuse_registry_and_unreachable_predicate_and_exclude
     today, all_time = await report(registry), await report(registry, Period.ALL)
     assert today.users.total == all_time.users.total == 4
     assert today.users.unreachable == all_time.users.unreachable == 1
-    assert today.users.new == 1 and today.users.active == 2
+    assert today.users.new == 1
+    assert today.users.active == 2
     assert all_time.users.new is all_time.users.active is None
     assert today.users.unknown_first_seen == 1
     known = await KnownUsers(registry).read()
@@ -67,8 +68,10 @@ async def test_idempotent_observation_counts_events_not_unique_users_and_survive
     await observations.record(Event.START, 999, 3, now=NOW)
     snapshot = await report(Database(registry.path))
     counts = dict(snapshot.events)
-    assert counts[Event.START].value == 2 and not counts[Event.START].partial
-    assert counts[Event.FAQ].value is None and counts[Event.FAQ].partial
+    assert counts[Event.START].value == 2
+    assert not counts[Event.START].partial
+    assert counts[Event.FAQ].value is None
+    assert counts[Event.FAQ].partial
     assert snapshot.money.payments == snapshot.money.order_minor == 0
 
 
@@ -79,14 +82,17 @@ async def test_missing_source_is_not_zero_and_partial_history_remains_explicit(r
     await observations.activate((Event.FAQ,), now=NOW)
     await observations.activate((Event.FAQ,), now=NOW - timedelta(days=30))
     value = dict((await report(registry)).events)[Event.FAQ]
-    assert value.value == 0 and value.partial and value.since == NOW
+    assert value.value == 0
+    assert value.partial
+    assert value.since == NOW
     assert dict((await report(registry, Period.ALL)).events)[Event.FAQ].partial
 
 
 async def test_future_activation_does_not_claim_available_observations(registry):
     await Observations(registry).activate((Event.MENU,), now=NOW + timedelta(days=1))
     value = dict((await report(registry)).events)[Event.MENU]
-    assert value.value is None and value.partial
+    assert value.value is None
+    assert value.partial
 
 
 @pytest.mark.parametrize("actor,update", [(100, -1), (100, True), (True, 1)])

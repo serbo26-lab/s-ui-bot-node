@@ -47,16 +47,19 @@ async def test_47_to_48_preserves_old_grant_and_checksums_without_fabricating_co
             "SELECT * FROM trial_grants WHERE id=?", (source.id,)
         ) as cursor:
             row = await cursor.fetchone()
-        assert row["issued_at"] is None and row["client_id"] == source.client_id
+        assert row["issued_at"] is None
+        assert row["client_id"] == source.client_id
         assert row["target_json"] == source.target.model_dump_json(by_alias=True)
         async with connection.execute(
             "SELECT version,checksum FROM schema_migrations ORDER BY version"
         ) as cursor:
             after = [tuple(row) for row in await cursor.fetchall()]
-    assert after[:47] == before and after[-1][0] == 48
+    assert after[:47] == before
+    assert after[-1][0] == 48
     monitor = Monitoring(database, (999,))
     assert (
         await monitor.read(Period.TODAY, now=NOW, timezone=ZoneInfo("UTC"))
     ).trials_issued.value is None
     all_time = await monitor.read(Period.ALL, now=NOW, timezone=ZoneInfo("UTC"))
-    assert all_time.trials_issued.value == 1 and all_time.trials_issued.partial
+    assert all_time.trials_issued.value == 1
+    assert all_time.trials_issued.partial

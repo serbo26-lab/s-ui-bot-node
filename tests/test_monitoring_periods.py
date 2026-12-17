@@ -21,7 +21,8 @@ from sui_bot.monitoring.periods import window
 def test_current_calendar_day_is_included_and_all_has_no_invented_start(period, since):
     now = datetime(2026, 12, 17, 10, 30, tzinfo=UTC)
     result = window(period, now, ZoneInfo("Europe/Moscow"))
-    assert result.since == since and result.until == now
+    assert result.since == since
+    assert result.until == now
     assert result.timezone == "Europe/Moscow"
 
 
