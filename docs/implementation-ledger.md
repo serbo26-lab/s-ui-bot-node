@@ -2699,3 +2699,11 @@ Added an opt-in reduced links projection and closed candidate comparison.
 294 local cases passed plus eight scenarios against the disposable panel.
 A real bulk edit retained the old manual link and discarded the supplied
 replacement. The supported runtime performs no native source writes.
+
+### Native change conformance
+
+The isolated build returned known IP policy with observation disabled.
+All 13 opt-in scenarios passed, including five change cases for equal, higher
+and lower rates, expired and perpetual access. Replayed confirmation and two
+worker passes preserved identity, manual links and subscription endpoints.
+Actual agent traffic and enabled IP observation remain separate checks.

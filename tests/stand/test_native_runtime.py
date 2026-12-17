@@ -148,6 +148,8 @@ async def test_real_native_contract(local_panel):
         group = await panel.group_facts("Example")
         assert group.node_ids == (1,) and group.ready
         assert (await panel.client(1)).total_down == 4
+        policy = await panel.client_ip(1)
+        assert policy is not None and not policy.enabled and policy.active_count is None
         assert await panel.subscription_base() == base
         target = NewClient(
             name="sub_" + secrets.token_hex(16),
@@ -513,3 +515,84 @@ async def test_real_native_bulk_keeps_manual_links_and_ignores_submitted_links(l
         wire["links"] = [{"type": "external", "uri": LINK + "2", "remark": "bot_external_source:8"}]
         await panel._save_client("editbulk", [wire])
         assert await panel.linked_client(1) == before
+
+
+@pytest.mark.parametrize(
+    "client_id,price,charge",
+    [(1, 10000, 0), (1, 13000, 100), (1, 9000, None), (2, 12000, 12000), (3, 12000, 12000)],
+)
+async def test_real_native_change_and_replay(tmp_path, local_panel, client_id, price, charge):
+    from datetime import UTC, datetime
+    from types import SimpleNamespace
+
+    from sui_bot.orders.access.apply import AccessWorker
+    from sui_bot.orders.access.review import AccessReviews, Choice
+    from sui_bot.orders.application.models import ApplicationUnavailable
+    from sui_bot.orders.models import OrderKind
+    from sui_bot.storage.database import Database
+    from sui_bot.storage.migrations import migrate
+    from sui_bot.users.models import TelegramIdentity
+    from sui_bot.users.repository import CustomerRepository
+    from tests.test_access_lifecycle import frame
+    from tests.test_native_paid_application import fund
+    from tests.trial_fixtures import offer
+
+    settings, trust, base = local_panel
+    db = Database(tmp_path / "change.sqlite")
+    await migrate(db)
+    await offer(db, "example")
+    await offer(db, "second", price=price)
+    now = datetime.now(UTC)
+    await CustomerRepository(db).observe(
+        TelegramIdentity(telegram_id=101, first_name="Example", username=None), now
+    )
+    async with db.transaction() as conn:
+        await conn.execute(
+            "UPDATE catalog_native_group_bindings SET group_name="
+            "CASE offer_key WHEN 'example' THEN 'Example' ELSE 'Destination' END"
+        )
+    async with NativePanelClient(
+        settings, transport=httpx.AsyncHTTPTransport(verify=trust)
+    ) as panel:
+        review = AccessReviews(db, panel, settings.key, lambda actor: actor == 101)
+        before = await panel.linked_client(client_id)
+        origin = await frame(db, now, actor=101)
+        full = before.expiry <= int(now.timestamp())
+        choice = Choice(
+            kind=OrderKind.CHANGE,
+            client_id=client_id,
+            offer="second",
+            period="period" if full else None,
+        )
+        if charge is None:
+            with pytest.raises(ApplicationUnavailable):
+                await review.prepare(origin, choice, now)
+            assert await panel.linked_client(client_id) == before
+            return
+        key, plan = await review.prepare(origin, choice, now)
+        assert plan.snapshot.charge.amount_minor == charge
+        view = await frame(db, now, origin.token, 101)
+        order = await review.confirm(view, key, now)
+        assert await review.confirm(view, key, now) == order
+        if charge:
+            await fund(SimpleNamespace(database=db, clock=SimpleNamespace(now=now)), order)
+        worker = AccessWorker(db, panel, settings.key, lambda: now)
+        await worker.scan()
+        after = await panel.linked_client(client_id)
+        await worker.scan()
+        assert await panel.linked_client(client_id) == after
+        assert (after.id, after.created_at, after.name, after.links) == (
+            before.id,
+            before.created_at,
+            before.name,
+            before.links,
+        )
+        assert after.group == "Destination" and "PLAN=second" in after.desc and after.enable
+        assert after.expiry == (int(now.timestamp()) + 30 * 86400 if full else before.expiry)
+        assert (after.up, after.down, after.total_up, after.total_down) == (
+            (0, 0, 4, 6) if full else (1, 2, 3, 4)
+        )
+        async with httpx.AsyncClient(verify=trust, trust_env=False) as http:
+            urls = SubscriptionURLs.from_native(base, before.name)
+            assert (await http.get(urls.happ)).status_code == 200
+            assert (await http.get(urls.clash)).status_code == 200
