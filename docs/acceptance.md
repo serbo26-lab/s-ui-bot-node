@@ -52,7 +52,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F28 | Expiry reminders | Connected | Combined administration/paid-delivery block passed CI/Sonar and actual template/manual/automatic/history/restart/error acceptance; real commercial CTA, genuine new-trial lifecycle acceptance and legacy-history cutover remain outstanding |
 | F29 | Telegram proxy catalog | Connected | Confirmed metadata/access administration, shared menu switch and current-rights customer browsing connected; assembled-head CI/Sonar and combined actual acceptance pending; no installers |
 | F30 | External subscription sources | Not started | Source administration and tariff/trial assignment through panel capabilities required |
-| F31 | Administrative monitoring | Not started | Agreed business/technical observations and actual UI required |
+| F31 | Administrative monitoring | Not started | Business-only registry, period, action and verified-money components are in progress; application/refund projections, complete card and actual acceptance required |
 | F32 | Legacy import and cutover rehearsal | Not started | Source-preserving import, unchanged-panel proof, reconciliation, recovery and rollback required |
 
 Current recorded distribution: 12 verified on the stand, 8 connected, 5 code

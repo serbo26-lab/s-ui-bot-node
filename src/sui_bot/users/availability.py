@@ -21,6 +21,10 @@ UPDATES = {
     "MAX(COALESCE(message_unreachable_at,?),?) WHERE telegram_id=?",
 }
 
+UNREACHABLE = (
+    "COALESCE(message_unreachable_at,0)>MAX(last_seen_at,COALESCE(message_reachable_at,0))"
+)
+
 
 @dataclass(frozen=True)
 class KnownRecipient:
@@ -52,9 +56,7 @@ class KnownUsers:
         async with (
             self.database.connect() as connection,
             connection.execute(
-                "SELECT telegram_id,COALESCE(message_unreachable_at,0)>"
-                "MAX(last_seen_at,COALESCE(message_reachable_at,0)) "
-                "FROM customers ORDER BY telegram_id"
+                "SELECT telegram_id," + UNREACHABLE + " FROM customers ORDER BY telegram_id"
             ) as cursor,
         ):
             return tuple(KnownRecipient(row[0], bool(row[1])) for row in await cursor.fetchall())

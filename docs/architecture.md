@@ -219,6 +219,12 @@ An immutable confirmed recipient list and per-part delivery receipts drive the
 result card. Current sender/recipient permissions guard API entry; audience
 observations never alter native access or create another panel identity registry.
 
+Administrative [monitoring](monitoring.md) reads the existing customer registry
+and immutable verified-money source. Calendar periods follow the display timezone;
+accepted entry events remain separate from application outcomes. Missing history
+or an unavailable source is never silently replaced by zero. The initial
+components introduce no panel operation, second user registry or financial engine.
+
 
 The [Telegram proxy catalog](telegram-proxies.md) stores URL metadata in bot SQL.
 It shares the existing menu visibility flag and common confirmed forms. Current

@@ -2350,3 +2350,26 @@ no server management or panel write. Additive bot migration 47 preserves applied
 1–46. Focused composed, shared-policy and direct-upgrade checks passed; full
 latest-head CI/Sonar and combined actual acceptance remain outstanding. F29 is
 Connected, not live-accepted. Legacy catalog import remains part of F32.
+
+## 2026-12-17: independent business-monitoring data component
+
+The agreed monitoring scope was checked against its functional and final visual
+definition. It is one business card with four periods, without technical
+subsystem dashboards. A separate branch from the checked proxy candidate adds
+calendar windows, explicit source coverage, idempotent entry observations and
+one-snapshot user/verified-money reads. It reuses the known-user registry and
+messaging predicate; no second registry, panel operation or financial writer was
+introduced. The observation schema remains unregistered.
+
+Twenty targeted cases passed: calendar/DST boundaries, user/admin/availability
+semantics, event replay/reopen, unknown/future coverage, source failure, actual
+verified receipts, fee/rounding separation, receipt date and inconsistent restored
+evidence. The initial monetary fixture lacked its imported dependency and complete
+rounding provenance; these fixture errors were corrected without weakening payment
+verification, and only the affected cases rerun. Source mypy and Ruff passed.
+
+No route hooks, new card, migration, stand activation, PR or full component-only
+CI was performed. Trial reservation time is not issuance time. Executed-order and
+refund metrics require their authoritative business sources; no zero or invented
+execution/refund record fills that gap. F31 remains incomplete and Not started in
+this candidate's application register.
