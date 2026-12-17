@@ -5,6 +5,7 @@ from types import MappingProxyType
 
 from sui_bot.content.models import RichText, utf16_length
 from sui_bot.content.rendering import VARIABLE, render
+from sui_bot.content.urls import validate_displayed_url
 from sui_bot.reminders.templates import TEMPLATES as REMINDER_TEMPLATES
 from sui_bot.reminders.templates import VARIABLES as REMINDER_VARIABLES
 
@@ -28,6 +29,12 @@ class TextTemplate:
         return key + "." + self.copy_namespace if self.copy_namespace else key
 
     def validate(self, value: RichText) -> RichText:
+        if self.copy_namespace == "document" and value.text:
+            if not value.text.lower().startswith(("https://", "http://")) or any(
+                e.type != "url" for e in value.entities
+            ):
+                raise ValueError("Provide the original plain web address")
+            validate_displayed_url(value.text)
         if not self.allow_empty and not value.text.strip():
             raise ValueError("An enabled slot requires nonempty text")
         if utf16_length(value.text) > self.limit:
@@ -64,6 +71,17 @@ TEMPLATES = MappingProxyType(
                 for key in REMINDER_TEMPLATES
             ),
             TextTemplate("proxy.body", frozenset({"bot_name"})),
+            *(
+                TextTemplate(
+                    "information." + name + ".url",
+                    frozenset(),
+                    "document",
+                    directory_visible=False,
+                    prompt_copy="texts.prompt.document",
+                    limit=2048,
+                )
+                for name in ("privacy", "agreement")
+            ),
             TextTemplate(
                 "catalog.public.choose",
                 frozenset([]),

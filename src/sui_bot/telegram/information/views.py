@@ -5,6 +5,7 @@ from pydantic import JsonValue
 
 from sui_bot.content.models import Entity, RichText, utf16_length
 from sui_bot.content.splitting import split
+from sui_bot.content.templates import TEMPLATES
 from sui_bot.information.contacts import PublicContacts
 from sui_bot.information.models import Information, InformationUnavailable
 from sui_bot.information.repository import InformationRepository
@@ -22,6 +23,7 @@ from sui_bot.telegram.information.params import (
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.telegram.templates import bot_template
 
+DOCUMENTS = ("privacy", "agreement")
 REFRESH_COPY = "texts.refresh"
 
 
@@ -98,6 +100,16 @@ class InformationViews:
         actions: dict[str, dict[str, JsonValue]],
         rows: list[tuple[ScreenButton, ...]],
     ) -> None:
+        for name in DOCUMENTS:
+            key = "information." + name + ".url"
+            try:
+                address = TEMPLATES[key].validate(await self.copy.content.get(key))
+            except KeyError, ValueError:
+                continue
+            if address.text:
+                rows.append(
+                    (ScreenButton(await self.copy.text("information." + name), url=address.text),)
+                )
         rows.extend(
             (ScreenButton(item.value.label, url=item.value.url),)
             for item in current.links[page * 8 : (page + 1) * 8]
@@ -149,6 +161,8 @@ class InformationViews:
         params = SettingsParams(revision=current.revision, visibility=current.visibility)
         rows: list[tuple[ScreenButton, ...]] = [
             (await controls.button(self.copy, "information.link.menu", "links"),),
+            (await controls.button(self.copy, "information.privacy", "privacy"),),
+            (await controls.button(self.copy, "information.agreement", "agreement"),),
             (await controls.button(self.copy, "information.setting.menu", "menu"),),
             (await controls.button(self.copy, "information.setting.feedback", "feedback"),),
             (await controls.button(self.copy, "texts.slot.information.body", "body"),),
@@ -173,7 +187,15 @@ class InformationViews:
                 params=params.model_dump(),
                 actions={
                     key: {}
-                    for key in ("links", "menu", "feedback", "body", "feedback_body", "refresh")
+                    for key in (
+                        *DOCUMENTS,
+                        "links",
+                        "menu",
+                        "feedback",
+                        "body",
+                        "feedback_body",
+                        "refresh",
+                    )
                 },
             ),
             tuple(rows),

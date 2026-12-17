@@ -99,6 +99,9 @@ class InformationAdmin(AdminScreens):
         if action.name == "links":
             await self.open_links(view, message_id)
             return
+        if action.name in {"privacy", "agreement"}:
+            await self.open_text(view, "information." + action.name + ".url", message_id)
+            return
         if action.name in {"body", "feedback_body"}:
             key = "information.body" if action.name == "body" else "information.feedback.body"
             await self.open_text(view, key, message_id)

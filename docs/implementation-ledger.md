@@ -2686,3 +2686,9 @@ an explicit decision. No business service uses direct panel storage.
   full returns (60). Rechecked 120 targeted cases including preserved
   manual-client renewal and inverse on a local native server, unbound groups,
   changed owners, partial evidence and restart following a committed edit.
+
+### F06 document slots
+
+Connected two independently editable document URLs and customer buttons without
+rewriting the optional custom list. The affected editor and browser slice passed
+125 cases. Previous live observations do not cover the new buttons.

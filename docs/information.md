@@ -174,3 +174,12 @@ syntax, not ownership or deliverability. Settings changes take effect after the
 normal controlled bot restart. Contact values are not included in representations
 or validation-error input. With no contacts configured, feedback displays the
 SQL-backed empty state and directs access questions to the existing support entry.
+
+## Fixed document slots
+
+Privacy policy and agreement are independent optional SQL URL slots in the
+information editor. Use the existing editor to set, preview, confirm or clear a
+plain URL. An empty value omits the corresponding button. These slots do not
+replace the administrator's ordered custom links. Validation, version checks,
+navigation and cancellation use the same path as the other information edits.
+Existing installations start with both slots empty.

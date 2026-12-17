@@ -1392,5 +1392,20 @@
   "correction.corrected": {"text": "изменения подтверждены панелью"},
   "correction.review": {"text": "требуется ручная проверка"},
   "correction.claimed": {"text": "ожидается подтверждение панели"},
-  "correction.pending": {"text": "изменения не подтверждены"}
+  "correction.pending": {"text": "изменения не подтверждены"},
+  "information.privacy.url": {"text": ""},
+  "information.agreement.url": {"text": ""},
+  "information.privacy": {"text": "Политика конфиденциальности"},
+  "information.agreement": {"text": "Пользовательское соглашение"},
+  "texts.slot.information.privacy.url": {"text": "Адрес политики конфиденциальности"},
+  "texts.slot.information.agreement.url": {"text": "Адрес пользовательского соглашения"},
+  "texts.input.title.document": {"text": "Адрес документа"},
+  "texts.prompt.document": {"text": "Пришлите полный адрес документа с https:// или http:// без форматирования. Перед сохранением проверьте ссылку."},
+  "texts.slot.body.document": {"text": "{mode}\n\n{value}\n\nКнопка документа появится в разделе «Информация» после сохранения адреса."},
+  "texts.invalid_existing.document": {"text": "Проверьте сохранённый адрес."},
+  "texts.invalid.input.document": {"text": "Нужна открытая ссылка HTTP или HTTPS без логина, пароля и пробелов."},
+  "texts.preview.body.document": {"text": "{mode}\n\n{value}\n\nПроверьте адрес перед сохранением."},
+  "texts.empty.document": {"text": "Адрес не указан. Кнопка скрыта."},
+  "texts.save.document": {"text": "Сохранить адрес"},
+  "texts.empty_action.document": {"text": "Убрать адрес"}
 }

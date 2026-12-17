@@ -85,6 +85,8 @@ class TextViews:
 
     async def render(self, value: RichText, slot: str) -> RichText:
         spec = template(slot)
+        if spec.copy_namespace == "document":
+            return spec.validate(value)
         if spec.group:
             spec.validate(value)
             facts = {
