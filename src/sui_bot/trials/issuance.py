@@ -13,8 +13,9 @@ from sui_bot.catalog.models import CatalogUnavailable
 from sui_bot.features.models import FeatureUnavailable
 from sui_bot.identifiers import positive
 from sui_bot.integrations.panel.errors import PanelError
-from sui_bot.integrations.panel.native.creation import NewClient
+from sui_bot.integrations.panel.native.creation import NewClient, matches_created
 from sui_bot.integrations.panel.native.models import NativeClient, NativeClientSummary
+from sui_bot.orders.application.store import pending_for_actor
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.subscriptions.reading import observe_clients
@@ -58,23 +59,6 @@ def target_for(
 def require_absent(values: tuple[NativeClientSummary, ...], telegram_id: int) -> None:
     if any(has_owner(value.desc, telegram_id) for value in values):
         raise TrialUnavailable()
-
-
-def matches(value: NativeClient, target: NewClient) -> bool:
-    # Current counters may legitimately advance before readback. They are not
-    # an operation receipt and are never reset by reconciliation.
-    return (
-        value.name == target.name
-        and value.desc == target.desc
-        and value.group == target.group
-        and value.expiry == target.expiry
-        and value.volume == target.volume
-        and value.enable
-        and not value.delay_start
-        and value.auto_reset == target.auto_reset
-        and value.reset_days == target.reset_days
-        and value.next_reset == target.next_reset
-    )
 
 
 class TrialIssuance:
@@ -213,6 +197,8 @@ class TrialIssuance:
             target = target_for(telegram_id, config, selected, now, target.name)
         async with self.database.transaction() as connection:
             self.authorize(telegram_id)
+            if await pending_for_actor(connection, telegram_id, self.panel_key):
+                raise TrialUnavailable()
             if selected_source != store.source_json(
                 *(await store.source(connection, self.panel_key))
             ):
@@ -255,7 +241,7 @@ class TrialIssuance:
             ]
             if len(named) == 1:
                 client = NativeClient.model_validate(await self.panel.client(named[0].id))
-                if client.id == named[0].id and matches(client, grant.target):
+                if client.id == named[0].id and matches_created(client, grant.target):
                     client_id = client.id
         except PanelError:
             pass

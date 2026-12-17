@@ -78,9 +78,21 @@ that it was never sent. Both invoices and any later receipts remain recoverable;
 neither is discarded and no newer hold is deleted. Network calls remain outside
 SQL writers.
 
-Future committed-application proof must resolve these admission barriers
-coherently and release only its matching hold. Panel commit, node propagation,
-notification and referral effects must remain independent.
+For a verified purchase with no retained trial target, the application service
+loads the current native group binding and the immutable purchased terms. It
+commits one send claim before using the existing native client create operation.
+The saved target includes a random client name and the normal TGID and period
+markers. Only a separate native read of the exact matching card records applied
+access. A crash or timeout leaves the claim available for read-only recovery.
+If the card cannot be confirmed, the paid obligation remains open for review.
+Only a proven application releases its order's hold and restores admission to
+later orders. Panel commit, node propagation, notification and referral effects
+remain independent.
+
+A purchase that names a retained trial cannot enter this new-client path. It
+requires the existing-client application path and must retain the trial identity
+and subscription URL. Renewal, tariff changes, and checkout-to-application
+wiring remain separate parts of the commercial implementation.
 
 ## Storage and deployment
 
@@ -88,6 +100,11 @@ Migration 34 appends paid-obligation storage and rebuilds closure storage while
 preserving schema-33 owner closures. It backfills application identities from
 existing verified receipts. It neither closes old canceled observations nor
 applies access or starts jobs. Migrations 1–33 are unchanged.
+
+Migration 49 adds native application state and updates the bot's admission
+triggers to recognize a proven application. It keeps existing orders, holds,
+receipts, and migration checksums through version 48. It infers no application
+from an existing receipt and performs no panel write.
 
 The accepted dedicated test service remains revision `1443494`, schema 32, with
 payment configuration absent. Neither migration 33 nor 34 is deployed. Production

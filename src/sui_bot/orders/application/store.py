@@ -1,0 +1,89 @@
+"""Persist one send claim; release only its matching commercial hold after proof."""
+
+from datetime import datetime
+
+import aiosqlite
+
+from sui_bot.integrations.panel.native.creation import NewClient
+from sui_bot.orders.application.models import Application, ApplicationPhase, ApplicationUnavailable
+from sui_bot.orders.models import Order
+from sui_bot.storage.timestamps import from_timestamp, to_timestamp
+
+
+async def read(connection: aiosqlite.Connection, order_id: str) -> Application | None:
+    async with connection.execute(
+        "SELECT * FROM commercial_access_applications WHERE order_id=?", (order_id,)
+    ) as cursor:
+        row = await cursor.fetchone()
+    if row is None:
+        return None
+    return Application(
+        row["order_id"],
+        row["panel_key"],
+        NewClient.model_validate_json(row["target_json"]),
+        from_timestamp(row["claimed_at"]),
+        ApplicationPhase(row["phase"]),
+        row["native_client_id"],
+        from_timestamp(row["observed_at"]) if row["observed_at"] is not None else None,
+    )
+
+
+async def pending_for_actor(
+    connection: aiosqlite.Connection, actor_id: int, panel_key: str
+) -> bool:
+    async with connection.execute(
+        "SELECT 1 FROM customers c JOIN commercial_orders o ON o.customer_ref=c.customer_ref "
+        "JOIN commercial_access_applications a ON a.order_id=o.id "
+        "WHERE c.telegram_id=? AND a.panel_key=? AND a.phase!='applied' LIMIT 1",
+        (actor_id, panel_key),
+    ) as cursor:
+        return await cursor.fetchone() is not None
+
+
+async def claim(
+    connection: aiosqlite.Connection,
+    order: Order,
+    actor_id: int,
+    panel_key: str,
+    target: NewClient,
+    *,
+    at: datetime,
+) -> Application:
+    if await pending_for_actor(connection, actor_id, panel_key):
+        raise ApplicationUnavailable()
+    await connection.execute(
+        "INSERT INTO commercial_access_applications "
+        "(order_id,panel_key,target_json,claimed_at,phase) "
+        "VALUES(?,?,?,?,'claimed')",
+        (order.id, panel_key, target.model_dump_json(by_alias=True), to_timestamp(at)),
+    )
+    return await require(connection, order.id)
+
+
+async def require(connection: aiosqlite.Connection, order_id: str) -> Application:
+    saved = await read(connection, order_id)
+    if saved is None:
+        raise ApplicationUnavailable()
+    return saved
+
+
+async def result(
+    connection: aiosqlite.Connection, order: Order, client_id: int | None, *, at: datetime
+) -> Application:
+    if client_id is None:
+        await connection.execute(
+            "UPDATE commercial_access_applications SET phase='needs_review' "
+            "WHERE order_id=? AND phase='claimed'",
+            (order.id,),
+        )
+    else:
+        await connection.execute(
+            "UPDATE commercial_access_applications SET phase='applied',native_client_id=?,"
+            "observed_at=MAX(claimed_at,?) WHERE order_id=? AND phase!='applied'",
+            (client_id, to_timestamp(at), order.id),
+        )
+        await connection.execute(
+            "DELETE FROM commercial_order_holds WHERE order_id=? AND customer_ref=?",
+            (order.id, order.customer_ref),
+        )
+    return await require(connection, order.id)

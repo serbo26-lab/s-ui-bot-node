@@ -19,7 +19,9 @@ async def require_clear(
         "SELECT o.id,p.order_id IS NOT NULL AS paid FROM commercial_orders o "
         "LEFT JOIN payment_receipts p ON p.order_id=o.id "
         "LEFT JOIN commercial_order_closures c ON c.order_id=o.id "
+        "LEFT JOIN commercial_access_applications a ON a.order_id=o.id AND a.phase='applied' "
         "WHERE o.customer_ref=? AND (? IS NULL OR o.id!=?) "
+        "AND a.order_id IS NULL "
         "AND (p.order_id IS NOT NULL OR c.order_id IS NULL) "
         "ORDER BY o.created_at,o.id LIMIT 1",
         (customer_ref, excluding, excluding),

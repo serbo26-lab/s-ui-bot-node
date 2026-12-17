@@ -1,0 +1,29 @@
+"""The application phase records panel delivery separately from money."""
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import StrEnum
+
+from sui_bot.integrations.panel.native.creation import NewClient
+
+
+class ApplicationUnavailable(RuntimeError):
+    def __init__(self) -> None:
+        super().__init__("Paid access application needs a current native target")
+
+
+class ApplicationPhase(StrEnum):
+    CLAIMED = "claimed"
+    NEEDS_REVIEW = "needs_review"
+    APPLIED = "applied"
+
+
+@dataclass(frozen=True)
+class Application:
+    order_id: str = field(repr=False)
+    panel_key: str
+    target: NewClient = field(repr=False)
+    claimed_at: datetime
+    phase: ApplicationPhase
+    client_id: int | None = field(repr=False)
+    observed_at: datetime | None

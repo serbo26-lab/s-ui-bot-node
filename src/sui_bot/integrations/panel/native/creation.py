@@ -2,7 +2,7 @@
 
 from pydantic import ConfigDict, Field, model_validator
 
-from sui_bot.integrations.panel.native.models import Counter, Int64, NativeValue
+from sui_bot.integrations.panel.native.models import Counter, Int64, NativeClient, NativeValue
 
 
 class NewClient(NativeValue):
@@ -39,3 +39,20 @@ class NewClient(NativeValue):
             "totalUp": 0,
             "totalDown": 0,
         }
+
+
+def matches_created(value: NativeClient, target: NewClient) -> bool:
+    # Current counters may legitimately advance before readback. They are not
+    # an operation receipt and are never reset by reconciliation.
+    return (
+        value.name == target.name
+        and value.desc == target.desc
+        and value.group == target.group
+        and value.expiry == target.expiry
+        and value.volume == target.volume
+        and value.enable
+        and not value.delay_start
+        and value.auto_reset == target.auto_reset
+        and value.reset_days == target.reset_days
+        and value.next_reset == target.next_reset
+    )

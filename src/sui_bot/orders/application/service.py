@@ -1,0 +1,141 @@
+"""Create new paid access once and recover through native reads after a lost reply."""
+
+import secrets
+from collections.abc import Callable
+from contextlib import suppress
+from datetime import UTC, datetime
+from typing import Protocol
+
+from pydantic import ValidationError
+
+from sui_bot.catalog.binding.models import GroupReader
+from sui_bot.catalog.group_facts import REFERENCE, verified_group
+from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.integrations.panel.native.creation import NewClient, matches_created
+from sui_bot.orders.application import source, store
+from sui_bot.orders.application.models import Application, ApplicationPhase, ApplicationUnavailable
+from sui_bot.orders.application.source import PurchaseSource
+from sui_bot.orders.models import Order
+from sui_bot.storage.database import Database
+from sui_bot.subscriptions.reading import NativeSubscriptions, observe_clients
+from sui_bot.trials.models import Phase
+from sui_bot.trials.reading import owned
+
+DAY = 86400
+
+
+class PurchasePanel(NativeSubscriptions, GroupReader, Protocol):
+    async def create_client(self, value: NewClient) -> None: ...
+
+
+def utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+def new_client(selected: PurchaseSource, name: str, now: datetime) -> NewClient:
+    purchased = selected.snapshot
+    terms = purchased.terms
+    starts = int(now.timestamp())
+    try:
+        return NewClient(
+            name=name,
+            desc=(
+                f"TGID={selected.actor_id} PLAN={purchased.offer_key} "
+                f"PERIOD={purchased.period_key} PERIOD_DAYS={terms.days}"
+            ),
+            group=selected.binding.group_name,
+            expiry=starts + terms.days * DAY,
+            volume=terms.quota_bytes or 0,
+            autoReset=terms.auto_reset,
+            resetDays=terms.reset_days or 0,
+            nextReset=starts + terms.reset_days * DAY if terms.reset_days else 0,
+        )
+    except ValidationError:
+        raise ApplicationUnavailable() from None
+
+
+class PaidPurchase:
+    def __init__(
+        self,
+        database: Database,
+        panel: PurchasePanel,
+        panel_key: str,
+        *,
+        clock: Callable[[], datetime] = utc_now,
+    ) -> None:
+        self.database, self.panel, self.clock = database, panel, clock
+        self.panel_key = REFERENCE.validate_python(panel_key)
+
+    async def run(self, order_id: str, customer_ref: str) -> Application:
+        async with self.database.connect() as connection:
+            await connection.execute("BEGIN")
+            order = await source.funded_order(connection, order_id, customer_ref)
+            existing = await store.read(connection, order.id)
+            selected = (
+                await source.new_purchase(connection, order, self.panel_key)
+                if existing is None
+                else None
+            )
+        if selected is None:
+            if existing is None or existing.panel_key != self.panel_key:
+                raise ApplicationUnavailable()
+            return await self.recover(order, existing)
+
+        name = "sub_" + secrets.token_hex(16)
+        await self.check_destination(selected, name)
+        async with self.database.transaction() as connection:
+            saved = await store.read(connection, order.id)
+            send = saved is None
+            if saved is None:
+                if await source.new_purchase(connection, order, self.panel_key) != selected:
+                    raise ApplicationUnavailable()
+                now = self.clock()
+                saved = await store.claim(
+                    connection,
+                    order,
+                    selected.actor_id,
+                    self.panel_key,
+                    new_client(selected, name, now),
+                    at=now,
+                )
+        if send:
+            # A transport error may follow a committed Save. The persisted claim
+            # grants exactly one send and recovery can only read the client.
+            with suppress(PanelError):
+                await self.panel.create_client(saved.target)
+        return await self.recover(order, saved)
+
+    async def check_destination(self, selected: PurchaseSource, name: str) -> None:
+        group = await verified_group(self.panel, self.panel_key, selected.binding.group_name)
+        if not group.node_ids:
+            raise ApplicationUnavailable()
+        trial = selected.last_trial
+        if trial is not None and trial.phase in {Phase.STARTED, Phase.RECOVERY}:
+            raise ApplicationUnavailable()
+        listed = await observe_clients(self.panel)
+        if any(
+            value.name == name or (trial is not None and owned(value, trial)) for value in listed
+        ):
+            raise ApplicationUnavailable()
+
+    async def recover(self, order: Order, saved: Application) -> Application:
+        if saved.panel_key != self.panel_key:
+            raise ApplicationUnavailable()
+        if saved.phase == ApplicationPhase.APPLIED:
+            return saved
+        client_id = await self.observed_client(saved.target)
+        async with self.database.transaction() as connection:
+            return await store.result(connection, order, client_id, at=self.clock())
+
+    async def observed_client(self, target: NewClient) -> int | None:
+        try:
+            identifiers = [
+                value.id for value in await observe_clients(self.panel) if value.name == target.name
+            ]
+            if len(identifiers) == 1:
+                client = await self.panel.client(identifiers[0])
+                if client.id == identifiers[0] and matches_created(client, target):
+                    return client.id
+        except PanelError:
+            pass
+        return None
