@@ -18,6 +18,10 @@ from sui_bot.telegram.delivery.runner import DeliveryRunner
 
 SCOPE = "access.executed"
 OPEN = "access:current"
+PENDING = (
+    "n.state IN ('pending','claimed') AND NOT EXISTS ("
+    "SELECT 1 FROM payment_adjustments p WHERE p.order_id=n.order_id AND p.state='full')"
+)
 
 
 class AccessNotices(PeriodicWorker):
@@ -33,7 +37,18 @@ class AccessNotices(PeriodicWorker):
         )
 
     async def eligible(self, job: Job) -> bool:
-        return job.scope == SCOPE and self.allowed(job.recipient_id)
+        if job.scope != SCOPE or not self.allowed(job.recipient_id):
+            return False
+        async with (
+            self.db.connect() as conn,
+            conn.execute(
+                "SELECT 1 FROM delivery_notices n JOIN commercial_orders o ON o.id=n.order_id "
+                "JOIN customers c ON c.customer_ref=o.customer_ref "
+                "WHERE n.order_id=? AND c.telegram_id=? AND " + PENDING,
+                (job.reference, job.recipient_id),
+            ) as cursor,
+        ):
+            return await cursor.fetchone() is not None
 
     async def deliver(self) -> None:
         async with (
@@ -43,7 +58,7 @@ class AccessNotices(PeriodicWorker):
                 "JOIN commercial_orders o ON o.id=n.order_id "
                 "JOIN customers c ON c.customer_ref=o.customer_ref "
                 "LEFT JOIN telegram_delivery_jobs j ON j.scope=? AND j.reference=n.order_id "
-                "WHERE n.order_id>? AND n.state IN ('pending','claimed') ORDER BY 1 LIMIT 8",
+                "WHERE n.order_id>? AND " + PENDING + " ORDER BY 1 LIMIT 8",
                 (SCOPE, self.after),
             ) as cursor,
         ):

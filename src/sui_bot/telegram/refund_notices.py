@@ -32,7 +32,17 @@ class RefundNotices(PeriodicWorker):
         )
 
     async def eligible(self, job: Job) -> bool:
-        return job.scope == SCOPE and job.recipient_id in self.administrators
+        if job.scope != SCOPE or job.recipient_id not in self.administrators:
+            return False
+        index, _, recipient = job.reference.partition(".")
+        if recipient != str(job.recipient_id):
+            return False
+        async with (
+            self.db.connect() as conn,
+            conn.execute("SELECT id FROM payment_adjustments WHERE id=?", (index,)) as cur,
+        ):
+            identified = await cur.fetchone()
+            return identified is not None and str(identified[0]) == index
 
     async def deliver(self) -> None:
         for actor in self.administrators:

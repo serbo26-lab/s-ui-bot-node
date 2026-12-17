@@ -140,3 +140,37 @@ async def test_exact_finite_quota_reversal_after_crash_before_readback(issuance,
         approved = await cur.fetchall()
     assert len(approved) == 2
     assert all("synthetic-vpn-key" not in row[0] for row in approved)
+
+
+async def test_refund_suppresses_prepared_access_notice_after_restart(checkout, tmp_path):
+    from dataclasses import replace
+
+    from sui_bot.content.models import RichText
+    from sui_bot.content.repository import ContentRepository
+    from sui_bot.telegram.access_notices import AccessNotices
+    from sui_bot.telegram.copy import SqlCopy
+    from tests.support.telegram_app import create_harness
+
+    db = checkout.database
+    order = await order_for(checkout)
+    await fund(checkout, order)
+    _, application = service_for(checkout)
+    await application.run(order.id, order.customer_ref)
+    content = ContentRepository(db)
+    await content.seed(
+        {"menu.subscriptions": RichText("Cards"), "checkout.status.applied": RichText("Done")}
+    )
+    app = await create_harness(tmp_path)
+    try:
+        notices = AccessNotices(app.bot, db, SqlCopy(content), lambda actor: True)
+        job_id = await notices.plan(order.id, 100)
+        job = await notices.repository.get(job_id)
+        assert await notices.eligible(job)
+        assert not await notices.eligible(replace(job, recipient_id=101))
+        await refund(db, order, checkout.clock.now)
+        assert not await notices.eligible(job)
+        await notices.runner.next(job_id)
+        await AccessNotices(app.bot, db, SqlCopy(content), lambda actor: True).deliver()
+        assert not app.session.calls
+    finally:
+        await app.bot.session.close()
