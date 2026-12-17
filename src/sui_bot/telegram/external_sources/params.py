@@ -2,6 +2,7 @@
 
 from pydantic import Field
 
+from sui_bot.catalog.models import CatalogKey
 from sui_bot.identifiers import Positive
 from sui_bot.telegram.form_params import Params
 
@@ -18,3 +19,7 @@ class PageParams(Params):
 class DetailParams(Params):
     identifier: Positive
     revision: Positive
+
+
+class ChoiceParams(PageParams):
+    key: CatalogKey | None = None

@@ -2429,3 +2429,27 @@ test-fixture mismatches were corrected and only those failed cases rerun.
 The source schema and UI are not registered or activated yet; controller wiring,
 bounded Telegram document transport, scheduled checks and native application are
 still incomplete. No whole-function completion or live acceptance is claimed.
+
+Source controllers and their composition factory now connect the internal form
+and browsing paths, including the sales return, rename/cancel/remove and native
+URL checks. Three composed tests passed with actual bot SQLite and synthetic
+Telegram/native HTTP transports. They do not exercise the root runtime or count
+as actual user acceptance. The shared navigation policy can acknowledge declared
+long checks before HTTP work; default behavior and authorization stay intact.
+Population-dependent previews also acknowledge early and publish a refreshable
+progress card before reading the panel. This path was exercised through native
+rich-message plans, not an assumed plain-text fallback.
+The changed navigation and new bounded TXT transport module passed 22 directly
+affected cases. Actual file bytes are limited even when metadata understates
+their size; deadlines and cancellation are covered.
+
+Six refresh cases passed: four-item sequential batches, only enabled expanded
+URLs, exact persisted fifteen-minute boundary, failure backoff with last-good
+retention, changed-revision skip and cancellation. The composition exposes this
+operation but does not schedule it yet. Source mypy/Ruff passed. No panel write,
+panel PR/deployment, migration 48, root activation or full component-only CI was
+performed. Native application still depends on the pending API guarantee decision.
+F30 advances to Code implemented under the existing register definition: relevant
+administrative/application code now exists, while root connection and complete
+functional acceptance remain outstanding. The fixed candidate counts are 12
+Verified, 8 Connected, 6 Code implemented and 6 Not started.

@@ -9,6 +9,7 @@ from sui_bot.external_sources.models import (
     Kind,
     Link,
     LinkKind,
+    SourceConflict,
     SourceInput,
     SourceUnavailable,
 )
@@ -51,8 +52,11 @@ async def check(
     clock: Callable[[], datetime],
     download: Downloader = fetch,
     validate_subscription: SubscriptionValidator | None = None,
+    expected_revision: int | None = None,
 ) -> FetchProblem | None:
     current = await catalog.get(identifier)
+    if expected_revision is not None and current.revision != expected_revision:
+        raise SourceConflict()
     value = current.value
     if value is None:
         raise SourceUnavailable()

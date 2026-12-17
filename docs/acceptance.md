@@ -51,12 +51,12 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F27 | Referrals | Not started | Qualification, rewards, discounts, reversals and UI required |
 | F28 | Expiry reminders | Connected | Combined administration/paid-delivery block passed CI/Sonar and actual template/manual/automatic/history/restart/error acceptance; real commercial CTA, genuine new-trial lifecycle acceptance and legacy-history cutover remain outstanding |
 | F29 | Telegram proxy catalog | Connected | Full CI/Sonar and combined actual metadata/paid-public/pagination/shared-switch/restart/native-error acceptance passed; genuine-new-trial rights and final deletion through Telegram remain unaccepted; no installers |
-| F30 | External subscription sources | Not started | Source administration and tariff/trial assignment through panel capabilities required |
+| F30 | External subscription sources | Code implemented | Confirmed catalog, text/TXT/URL input, source checks, assignment previews, contextual navigation and bounded refresh implemented; root activation, migration, native links application and actual acceptance remain incomplete |
 | F31 | Administrative monitoring | Not started | Agreed business/technical observations and actual UI required |
 | F32 | Legacy import and cutover rehearsal | Not started | Source-preserving import, unchanged-panel proof, reconciliation, recovery and rollback required |
 
-Current recorded distribution: 12 verified on the stand, 8 connected, 5 code
-implemented and 7 not started. These are counts of the defined functions, not
+Current recorded distribution: 12 verified on the stand, 8 connected, 6 code
+implemented and 6 not started. These are counts of the defined functions, not
 an effort estimate or a production-readiness percentage. A green check does not
 advance a row without its corresponding scenario evidence.
 

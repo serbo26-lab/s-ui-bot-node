@@ -5,8 +5,8 @@ replace the legacy production service. The weighted progress percentage is
 withdrawn; it did not describe completed customer functions.
 
 The authoritative function states are in [the acceptance register](acceptance.md).
-The current counts are 12 functions verified on the stand, 8 connected, 5 with
-implementation and 7 not started. Each row states its actual boundary. Code
+The current counts are 12 functions verified on the stand, 8 connected, 6 with
+implementation and 6 not started. Each row states its actual boundary. Code
 and green checks alone do not count as complete user acceptance.
 
 ## Current stage
@@ -33,10 +33,12 @@ synthetic fixtures removed. Applied bot migrations 1–47 are immutable. Genuine
 new-trial rights and final deletion through Telegram remain unaccepted, so F29
 stays Connected. Proxy-server infrastructure and native schema stay outside the bot.
 
-The next [external-source block](external-sources.md) has internal bounded input,
-download, last-good check, catalog and pure link-projection components. They do
-not constitute the completed function: its migration, interface and native
-application are not connected. No panel write or runtime activation exists. Normal native
+The next [external-source block](external-sources.md) has a confirmed catalog
+editor, text/TXT/URL preparation, SQL cards, assignment previews, contextual
+navigation and bounded source checks/refresh. Its component composition is tested
+with synthetic transports. F30 is Code implemented: root activation, migration
+registration, native links application and actual acceptance remain incomplete.
+No panel write or runtime activation exists. Normal native
 full-card saving cannot promise links-only preservation under concurrent changes;
 its narrow-write API disposition is pending before synchronization is connected.
 

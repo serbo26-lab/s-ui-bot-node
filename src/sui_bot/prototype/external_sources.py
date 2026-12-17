@@ -1,0 +1,94 @@
+"""Assemble source administration; root activation waits for the complete functional block."""
+
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+
+from sui_bot.catalog.markers.repository import CatalogMarkers
+from sui_bot.config import TelegramSettings
+from sui_bot.content.repository import ContentRepository
+from sui_bot.external_sources.checks import check
+from sui_bot.external_sources.editing import SourceEdits
+from sui_bot.external_sources.impact import AudienceReads
+from sui_bot.external_sources.refresh import RefreshBatch, refresh_due
+from sui_bot.external_sources.repository import SourceCatalog
+from sui_bot.integrations.panel.native.client import NativePanelClient
+from sui_bot.interaction.repository import InputCoordinator
+from sui_bot.navigation.models import ResolvedAction, View
+from sui_bot.storage.database import Database
+from sui_bot.telegram.copy import SqlCopy
+from sui_bot.telegram.external_sources.admin import COMMANDS, SourceAdmin
+from sui_bot.telegram.external_sources.forms import SourceForms
+from sui_bot.telegram.external_sources.params import DETAIL, DIRECTORY, FORM
+from sui_bot.telegram.external_sources.views import SourceViews
+from sui_bot.telegram.locks import ActorLocks
+from sui_bot.telegram.navigation import NavigationController
+from sui_bot.telegram.screens import ScreenPublisher
+from sui_bot.trials.reading import TrialReads
+
+
+@dataclass(frozen=True)
+class SourceFeature:
+    admin: SourceAdmin
+    forms: SourceForms
+
+    async def refresh(self) -> RefreshBatch:
+        return await refresh_due(self.admin.views.catalog, clock=lambda: datetime.now(UTC))
+
+    def register(self, navigation: NavigationController) -> None:
+        for route in (DIRECTORY, DETAIL):
+            navigation.register(
+                route,
+                self.admin.act,
+                requires_admin=True,
+                input_actions=COMMANDS,
+                acknowledge_early={"check", "enabled", "remove"},
+            )
+        navigation.register(
+            FORM,
+            self.forms.act,
+            requires_admin=True,
+            preserves_input=True,
+            acknowledge_early={"review", "refresh"},
+        )
+
+
+def compose_sources(
+    database: Database,
+    publisher: ScreenPublisher,
+    settings: TelegramSettings,
+    locks: ActorLocks,
+    inputs: InputCoordinator,
+    panel: NativePanelClient | None,
+    restore_parent: Callable[[View, int], Awaitable[None]],
+) -> SourceFeature:
+    catalog, copy = SourceCatalog(database), SqlCopy(ContentRepository(database))
+    validator = panel.check_external_subscription if panel else None
+    audience = AudienceReads(
+        panel,
+        CatalogMarkers(database),
+        TrialReads(database, panel, panel.settings.key) if panel else None,
+    )
+
+    async def begin(action: ResolvedAction) -> None:
+        await forms.begin(action)
+
+    async def check_source(identifier: int) -> None:
+        await check(
+            catalog, identifier, clock=lambda: datetime.now(UTC), validate_subscription=validator
+        )
+
+    admin = SourceAdmin(
+        SourceViews(catalog, copy, audience),
+        publisher,
+        settings.is_administrator,
+        begin,
+        check_source,
+        restore_parent,
+    )
+    forms = SourceForms(
+        SourceEdits(inputs, settings.is_administrator, validate_subscription=validator),
+        admin,
+        locks,
+    )
+    return SourceFeature(admin, forms)

@@ -11,7 +11,8 @@ input/downloads, shared text/TXT preparation, revisioned catalog persistence,
 last-good checks, existing native conversion and pure link projection.
 Its schema is not registered or applied; no synchronization
 worker, panel write or deployment is included.
-F30 remains Not started until its actual catalog/application exists.
+F30 is Code implemented. Root activation and native application remain incomplete;
+this is not a Connected or Verified function.
 
 ## Input boundary
 
@@ -119,9 +120,24 @@ Unavailable native observations hide confirmation instead of claiming zero.
 The count is candidate subscriptions under the old/new assignment, not people or
 proof of native application. Capacity is checked before displaying confirmation.
 
-Telegram controller/runtime integration, bounded TXT document download, periodic
-scheduling and native application still require functional assembly. No new UI
-has been activated on the stand; migration registration remains deferred.
+Telegram controllers now compose these cards and forms with the sales-parent
+restoration callback. Bounded TXT transport checks metadata and actual in-memory
+bytes under one deadline; it never creates a server file. A declared long
+navigation action acknowledges its Telegram callback before network work.
+Existing destinations keep their previous acknowledgment policy. The manual
+source check refreshes the same card after its result. Restarting during a
+read-only check leaves a refreshable card, not an authorized access mutation.
+
+The refresh operation checks at most four enabled expanded URL sources
+sequentially, oldest first, using a persisted fifteen-minute due boundary.
+Literal text and native External Subscription URLs are excluded. Failures retain
+the previous keys and postpone another scheduled check; cancellation is not a
+failed-source observation. A changed source revision is skipped before fetching.
+
+Root runtime registration, scheduled activation, migration registration and
+native client application remain incomplete. The component composition tests
+use synthetic Telegram/native HTTP transports; no new UI or worker has been
+activated on the stand. They do not constitute actual Telegram acceptance.
 
 ## Existing native API and preservation limit
 

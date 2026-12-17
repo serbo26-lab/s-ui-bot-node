@@ -209,3 +209,19 @@ class SourceViews:
             ),
             tuple(rows),
         )
+
+    async def waiting(self, form: Form, key: str) -> Screen:
+        rows: list[tuple[ScreenButton, ...]] = [
+            (await controls.button(self.copy, "texts.refresh", "refresh"),)
+        ]
+        await controls.tail(self.copy, rows, back=True, back_key="texts.cancel")
+        return Screen(
+            await self.copy.content.get("source.form.title"),
+            await self.copy.content.get(key),
+            ViewState(
+                route=FORM,
+                params=InputFormParams(form_id=form.id, revision=form.revision).model_dump(),
+                actions={"refresh": {}},
+            ),
+            tuple(rows),
+        )
