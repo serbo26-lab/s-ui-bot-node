@@ -12,12 +12,14 @@ from sui_bot.service import PrivateLog, ownership, release
 from tests.test_payment_evidence import MERCHANT
 
 
-def configuration(tmp_path, monkeypatch, api_url="https://example.test/apiv2", token=None):
+def configuration(
+    tmp_path, monkeypatch, api_url="https://example.test/apiv2", token=None, *, identity=123456789
+):
     monkeypatch.setattr("sui_bot.config.CONFIG_DIRECTORY", tmp_path)
     monkeypatch.delenv("SUI_BOT_TEST_BOT_ID", raising=False)
     panel = token or tmp_path / "native"
     for name, value in (
-        ("telegram", "123456789:" + 36 * "x"),
+        ("telegram", f"{identity}:" + 36 * "x"),
         ("merchant", MERCHANT),
         ("secret", "fixture"),
     ):
@@ -32,7 +34,7 @@ def configuration(tmp_path, monkeypatch, api_url="https://example.test/apiv2", t
     config.write_text(f'''database="{tmp_path}/customer.sqlite"
 content_file="{content}"
 [telegram]
-expected_bot_id=123456789
+expected_bot_id={identity}
 token_file="{tmp_path}/telegram"
 administrators=[1]
 [panel]

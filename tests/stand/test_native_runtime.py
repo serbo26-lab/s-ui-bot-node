@@ -440,7 +440,10 @@ async def test_release_startup_restart_and_real_dispatch(local_panel, tmp_path, 
     from tests.test_service import configuration
 
     panel, trust, _ = local_panel
-    config = configuration(tmp_path, monkeypatch, panel.api_url, panel.token_file)
+    identity = 100_000_000 + os.getpid()
+    config = configuration(
+        tmp_path, monkeypatch, panel.api_url, panel.token_file, identity=identity
+    )
     db = tmp_path / "customer.sqlite"
     sessions = []
 
@@ -450,7 +453,7 @@ async def test_release_startup_restart_and_real_dispatch(local_panel, tmp_path, 
                 return WebhookInfo(url="", has_custom_certificate=False, pending_update_count=0)
             result = await super().make_request(bot, method, timeout)
             if method.__api_method__ == "getMe":
-                return result.model_copy(update={"username": "example_bot"})
+                return result.model_copy(update={"username": "example_bot", "id": identity})
             return result
 
     def telegram(token):
@@ -461,7 +464,7 @@ async def test_release_startup_restart_and_real_dispatch(local_panel, tmp_path, 
     async def intake(self, bot, **kw):
         assert "message" in kw["allowed_updates"]
         assert "callback_query" in kw["allowed_updates"]
-        with pytest.raises(RuntimeError), ownership(db, 123456789):
+        with pytest.raises(RuntimeError), ownership(db, identity):
             pytest.fail()
         await self.emit_startup(bot=bot)
         try:
@@ -480,6 +483,10 @@ async def test_release_startup_restart_and_real_dispatch(local_panel, tmp_path, 
             assert any(
                 m.__api_method__ == "sendMessage" and m.chat_id == 20 for m in bot.session.calls
             )
+            if os.environ.get("SUI_SOAK_SECONDS"):
+                from tests.stand.soak import exercise
+
+                await exercise(self, bot, message, db, len(sessions))
         finally:
             await self.emit_shutdown(bot=bot)
 
