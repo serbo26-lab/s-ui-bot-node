@@ -19,6 +19,8 @@ from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.telegram.subscriptions import links, values
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionParams
 
+NO_ACCESS = "access.none"
+
 
 class SubscriptionViews:
     def __init__(self, copy: SqlCopy, subscriptions: CustomerSubscriptions | None) -> None:
@@ -33,7 +35,7 @@ class SubscriptionViews:
         except PanelError, SubscriptionUnavailable, CatalogChanged:
             return await self.notice(params, "access.unavailable")
         if card is None:
-            return await self.notice(params, "access.none")
+            return await self.notice(params, NO_ACCESS)
         return await self.card(card, params)
 
     async def notice(self, params: SubscriptionParams, key: str) -> Screen:
@@ -42,13 +44,13 @@ class SubscriptionViews:
         ]
         actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
         if (
-            key == "access.none"
+            key == NO_ACCESS
             and self.commerce
             and (await FeatureRepository(self.copy.content.database).get()).enabled(Feature.CATALOG)
         ):
             actions["buy"] = {}
             rows.append((await controls.button(self.copy, "menu.catalog", "buy"),))
-        if key == "access.none":
+        if key == NO_ACCESS:
             await self.guides(params, actions, rows)
         await controls.tail(self.copy, rows, back=False)
         return Screen(

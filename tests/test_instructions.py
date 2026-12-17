@@ -87,8 +87,9 @@ async def test_conflict_requires_refresh_and_rejects_url_leaf(admin):
     link = await article(admin, "Link", url="https://example.test")
     await admin.click("save")
     assert await instructions.published(admin.database) == {}
+    revision = await admin.faq.current_revision()
     with pytest.raises(FaqInvalid):
-        await instructions.replace(admin.database, (link.id,), await admin.faq.current_revision())
+        await instructions.replace(admin.database, (link.id,), revision)
     await admin.click("refresh")
     assert not (await admin.view()).state.params["ids"]
 

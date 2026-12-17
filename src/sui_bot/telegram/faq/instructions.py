@@ -81,6 +81,26 @@ class Instructions(AdminScreens):
         await self.show(view.actor_id, frame, parent=view.parent_token, message_id=message_id)
         return None
 
+    async def save(self, state: Selection) -> None:
+        if state.route:
+            await FaqRoutes(self.db).bind(
+                state.route,
+                state.ids[0] if state.ids else None,
+                expected_revision=state.revision,
+            )
+        else:
+            await instructions.replace(self.db, state.ids, state.revision)
+
+    @staticmethod
+    def select_route(action: ResolvedAction, pages: instructions.Pages) -> Selection:
+        route = action.params.get("route")
+        if not isinstance(route, str) or route not in pages.bindings:
+            raise NavigationUnavailable()
+        current = pages.bindings[route]
+        return Selection(
+            revision=pages.revision, ids=() if current is None else (current,), route=route
+        )
+
     async def step(self, action: ResolvedAction) -> Screen:
         pages = await instructions.snapshot(self.db)
         state = Selection.model_validate(action.view.state.params)
@@ -89,14 +109,7 @@ class Instructions(AdminScreens):
         elif pages.revision != state.revision:
             raise FaqConflict()
         elif action.name == "save" and state.preview:
-            if state.route:
-                await FaqRoutes(self.db).bind(
-                    state.route,
-                    state.ids[0] if state.ids else None,
-                    expected_revision=state.revision,
-                )
-            else:
-                await instructions.replace(self.db, state.ids, state.revision)
+            await self.save(state)
             pages = await instructions.snapshot(self.db)
             state = Selection(
                 revision=pages.revision, ids=pages.selected, directory=bool(state.route)
@@ -107,13 +120,7 @@ class Instructions(AdminScreens):
                 raise NavigationUnavailable()
             state = state.toggle(entry)
         elif action.name.startswith("route_"):
-            route = action.params.get("route")
-            if not isinstance(route, str) or route not in pages.bindings:
-                raise NavigationUnavailable()
-            current = pages.bindings[route]
-            state = Selection(
-                revision=pages.revision, ids=() if current is None else (current,), route=route
-            )
+            state = self.select_route(action, pages)
         elif action.name in {"previous", "next", "edit", "preview", "clear", "bindings"}:
             state = Selection.model_validate({**state.model_dump(), **action.params})
         else:

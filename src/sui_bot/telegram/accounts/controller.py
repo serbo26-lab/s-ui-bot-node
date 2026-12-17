@@ -221,6 +221,18 @@ class Accounts:
             raise NavigationUnavailable()
         await self.present(origin, screen, origin.parent_token, message_id)
 
+    async def return_to_parent(self, action: ResolvedAction, message_id: int) -> None:
+        view = action.view
+        actor, staff = view.actor_id, view.requires_admin
+        if view.parent_token is None:
+            raise NavigationUnavailable()
+        origin = await self.publisher.navigation.origin(
+            view.parent_token, actor, actor, now=datetime.now(UTC), administrator=staff
+        )
+        if action.name == "save":
+            await self.authorize(view, origin)
+        await self.restore(origin, message_id)
+
     async def act(self, action: ResolvedAction, data: str, message_id: int) -> str | None:
         view = action.view
         actor, staff = view.actor_id, view.requires_admin
@@ -234,14 +246,7 @@ class Accounts:
                     data, actor, message_id, now=datetime.now(UTC), administrator=staff
                 )
             elif action.name in {"back", "save"}:
-                if view.parent_token is None:
-                    raise NavigationUnavailable()
-                origin = await self.publisher.navigation.origin(
-                    view.parent_token, actor, actor, now=datetime.now(UTC), administrator=staff
-                )
-                if action.name == "save":
-                    await self.authorize(view, origin)
-                await self.restore(origin, message_id)
+                await self.return_to_parent(action, message_id)
             elif view.state.route == INVITES and action.name in {"previous", "next"}:
                 page = action.params.get("page")
                 if type(page) is not int:

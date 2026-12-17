@@ -1,5 +1,7 @@
 """Private entry, exact Back and shared profile tests using the composed dispatcher."""
 
+from unittest.mock import AsyncMock
+
 import pytest
 from aiogram.types import User
 
@@ -9,7 +11,7 @@ from sui_bot.prototype.composition import compose
 from sui_bot.referrals.service import Mode, policy, summary
 from sui_bot.telegram.accounts.history import CONFIRM, ENTRY, REGISTRY, STAFF_ENTRY
 from sui_bot.telegram.accounts.modes import MODES
-from sui_bot.telegram.accounts.profile import ACCOUNT, INVITES
+from sui_bot.telegram.accounts.profile import ACCOUNT, INVITES, invitees
 from sui_bot.telegram.admin.home import HOME
 from sui_bot.telegram.profiles.views import PROFILE
 from tests.native_panel_fixtures import native_settings as native_settings
@@ -18,7 +20,11 @@ from tests.test_catalog_visibility_browser import setup as setup
 from tests.test_customer_checkout import customer_checkout as customer_checkout
 
 
-async def test_real_private_start_binds_after_registration_and_profile_survives_restart(tmp_path):
+async def test_real_private_start_binds_after_registration_and_profile_survives_restart(
+    tmp_path, monkeypatch
+):
+    reads = AsyncMock(wraps=invitees)
+    monkeypatch.setattr("sui_bot.telegram.accounts.profile.invitees", reads)
     app = await create_harness(tmp_path, test_users=(2,))
     actor = User(id=2, is_bot=False, first_name="Example", username="person")
     try:
@@ -31,7 +37,9 @@ async def test_real_private_start_binds_after_registration_and_profile_survives_
         await app.text("/profile")
         assert (await app.view()).state.route == ACCOUNT
         assert "В сервисе с" in app.card_text()
+        reads.assert_not_awaited()
         await app.click("invites")
+        reads.assert_awaited_once()
         assert (await app.view()).state.route == INVITES
         assert "@person" in app.card_text()
         app.dispatcher = compose(app.bot, app.database, app.settings)

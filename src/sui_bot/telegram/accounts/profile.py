@@ -1,5 +1,6 @@
 """Customer status and durable invitation evidence with real Telegram deep links."""
 
+import aiosqlite
 from aiogram.utils.link import create_telegram_link
 from pydantic import JsonValue
 
@@ -28,6 +29,34 @@ async def conditions(copy: SqlCopy, value: Policy) -> dict[str, str]:
     }
 
 
+async def invitees(conn: aiosqlite.Connection, actor: int, page: int) -> tuple[aiosqlite.Row, ...]:
+    async with conn.execute(
+        "SELECT b.invitee,c.username,q.invitee IS NOT NULL FROM referral_bindings b "
+        "JOIN customers c ON c.telegram_id=b.invitee "
+        "LEFT JOIN qualified_invitees q ON q.invitee=b.invitee "
+        "WHERE b.inviter=? ORDER BY b.bound_at DESC,b.invitee DESC LIMIT 10 OFFSET ?",
+        (actor, 10 * page),
+    ) as cursor:
+        return tuple(await cursor.fetchall())
+
+
+async def invited_names(copy: SqlCopy, people: tuple[aiosqlite.Row, ...]) -> str:
+    lines = []
+    for person, name, qualified in people:
+        state = await copy.text("refs.qualified" if qualified else "refs.joined")
+        lines.append(
+            (
+                await copy.fill(
+                    "refs.person",
+                    actor=str(person),
+                    name="@" + name if name else "",
+                    status=state,
+                )
+            ).text
+        )
+    return "\n".join(lines) or await copy.text("refs.empty")
+
+
 async def profile(
     copy: SqlCopy, actor: int, username: str | None, *, detail: bool, page: int = 0
 ) -> Screen:
@@ -39,45 +68,28 @@ async def profile(
         await conn.execute("BEGIN")
         value = await summary(conn, actor)
         page = min(max(0, (value.invited - 1) // 10), max(0, page))
-        async with conn.execute(
-            "SELECT b.invitee,c.username,q.invitee IS NOT NULL FROM referral_bindings b "
-            "JOIN customers c ON c.telegram_id=b.invitee "
-            "LEFT JOIN qualified_invitees q ON q.invitee=b.invitee "
-            "WHERE b.inviter=? ORDER BY b.bound_at DESC,b.invitee DESC LIMIT 10 OFFSET ?",
-            (actor, 10 * page),
-        ) as cursor:
-            people = tuple(await cursor.fetchall())
+        people = await invitees(conn, actor, page) if detail else ()
     rows: list[tuple[ScreenButton, ...]] = []
     actions: dict[str, dict[str, JsonValue]] = {}
     link = create_telegram_link(username, start=f"ref_{actor}") if username else None
     if link:
         rows.append((ScreenButton(await copy.text("refs.copy"), copy_text=link),))
     unknown = await copy.text("admin.profile.unknown")
+    params: dict[str, JsonValue]
     if detail:
+        title, route, params = "refs.title", INVITES, {"page": page}
         await controls.pages(copy, page, (value.invited + 9) // 10, actions, rows, prefix="refs.")
-        lines = []
-        for person, name, qualified in people:
-            state = await copy.text("refs.qualified" if qualified else "refs.joined")
-            lines.append(
-                (
-                    await copy.fill(
-                        "refs.person",
-                        actor=str(person),
-                        name="@" + name if name else "",
-                        status=state,
-                    )
-                ).text
-            )
         body = await copy.fill(
             "refs.detail",
             discount=percent(value.discount),
             invited=str(value.invited),
             qualified=str(value.qualified),
             link=link or unknown,
-            people="\n".join(lines) or await copy.text("refs.empty"),
+            people=await invited_names(copy, people),
             **await conditions(copy, value.policy),
         )
     else:
+        title, route, params = "menu.profile", ACCOUNT, {}
         since = (
             await copy.format_time(owner.first_seen_at, "account.date")
             if owner.first_seen_at
@@ -95,11 +107,11 @@ async def profile(
             rows.append((await controls.button(copy, key, action),))
     await controls.tail(copy, rows, back=detail)
     return Screen(
-        await copy.content.get("refs.title" if detail else "menu.profile"),
+        await copy.content.get(title),
         body,
         ViewState(
-            route=INVITES if detail else ACCOUNT,
-            params={"page": page} if detail else {},
+            route=route,
+            params=params,
             actions=actions,
         ),
         tuple(rows),

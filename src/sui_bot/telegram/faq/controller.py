@@ -15,6 +15,7 @@ from sui_bot.telegram.faq.views import FAQ_VIEW, BrowseParams, FaqViews
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.screens import ScreenPublisher
 
+UNAVAILABLE = "faq.unavailable"
 RestoreOrigin = Callable[[View, int], Awaitable[None]]
 
 
@@ -51,7 +52,7 @@ class FaqController:
         if not self.allowed(origin.actor_id) or type(identifier) is not int:
             raise NavigationUnavailable()
         if identifier not in await published(self.views.faq.database):
-            return await self.views.label("faq.unavailable")
+            return await self.views.label(UNAVAILABLE)
         try:
             if action.source_update_id is not None:
                 await Observations(self.views.faq.database).record(
@@ -63,7 +64,7 @@ class FaqController:
             params = BrowseParams(entry_id=identifier, home_parent=origin.token)
             await self._show(origin.actor_id, params, origin.token, message_id)
         except FaqUnavailable:
-            return await self.views.label("faq.unavailable")
+            return await self.views.label(UNAVAILABLE)
         return None
 
     async def _show(
@@ -84,7 +85,7 @@ class FaqController:
         try:
             await self._act(action, data, message_id)
         except FaqUnavailable:
-            return await self.views.label("faq.unavailable")
+            return await self.views.label(UNAVAILABLE)
         return None
 
     async def _act(self, action: ResolvedAction, data: str, message_id: int) -> None:

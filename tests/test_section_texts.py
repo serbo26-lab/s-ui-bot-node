@@ -26,8 +26,9 @@ async def test_every_enabled_slot_has_help_and_safe_examples(admin):
         if spec.variables:
             with pytest.raises(ValueError):
                 spec.validate(RichText("Missing information"))
+            repeated = RichText((await content.get(key)).text * 2)
             with pytest.raises(ValueError):
-                spec.validate(RichText((await content.get(key)).text * 2))
+                spec.validate(repeated)
 
 
 async def test_native_preview_confirm_context_and_reopen(admin):
