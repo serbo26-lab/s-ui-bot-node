@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
+from uuid import UUID
 
 import pytest
 from pydantic import SecretStr
@@ -67,17 +68,24 @@ async def test_payment_context_obeys_identity_guard_and_polling_lifecycle(mode, 
 async def test_application_worker_uses_the_open_panel_and_stops_before_it_closes(monkeypatch):
     events = []
     settings = SimpleNamespace(
-        telegram=SimpleNamespace(expected_bot_id=100, token=lambda: SecretStr("synthetic")),
+        telegram=SimpleNamespace(
+            expected_bot_id=100,
+            is_allowed_test_actor=lambda _: True,
+            token=lambda: SecretStr("synthetic"),
+        ),
         database=Path("unused.sqlite"),
         panel=SimpleNamespace(key="test-panel"),
         public_contacts=PublicContacts(),
         payments=object(),
     )
     bot = AsyncMock()
-    bot.me.return_value = SimpleNamespace(id=100)
+    bot.me.return_value = SimpleNamespace(id=100, username="example_bot")
     bot.get_webhook_info.return_value = SimpleNamespace(url="")
     manager = MagicMock()
-    manager.__aenter__, manager.__aexit__ = AsyncMock(return_value=bot), AsyncMock()
+    manager.__aenter__, manager.__aexit__ = (
+        AsyncMock(return_value=bot),
+        AsyncMock(return_value=False),
+    )
     panel = SimpleNamespace(settings=settings.panel)
 
     @asynccontextmanager
@@ -89,7 +97,10 @@ async def test_application_worker_uses_the_open_panel_and_stops_before_it_closes
     @asynccontextmanager
     async def payment_context(*_):
         events.append("payment-open")
-        yield object()
+        yield SimpleNamespace(
+            client=SimpleNamespace(merchant_id=UUID(int=10)),
+            worker=SimpleNamespace(wake=MagicMock()),
+        )
         events.append("payment-closed")
 
     async def starting():
@@ -109,11 +120,14 @@ async def test_application_worker_uses_the_open_panel_and_stops_before_it_closes
         patch("sui_bot.prototype.runtime.initialize", AsyncMock()),
         patch("sui_bot.prototype.runtime.Bot", return_value=manager),
         patch("sui_bot.prototype.runtime.NativePanelClient", return_value=panel_context()),
-        patch("sui_bot.prototype.runtime.compose", return_value=dispatcher),
+        patch("sui_bot.prototype.runtime.compose", return_value=dispatcher) as composition,
         patch("sui_bot.prototype.runtime.payment_runtime", payment_context),
         patch("sui_bot.prototype.runtime.PaidPurchaseWorker", return_value=worker) as built,
     ):
         await run_prototype(Path("fixture.toml"))
+    services = composition.call_args.kwargs["checkout"]
+    assert services.purchase.reader is panel
+    assert services.payments.merchant_id == UUID(int=10)
     application = built.call_args.args[0]
     assert application.panel is panel
     assert application.panel_key == "test-panel"
