@@ -22,6 +22,7 @@ simulated dependencies, unsolved implementation gaps and later acceptance.
 | #103 | 1c567362072a | FAQ bindings, interface and staff account navigation |
 | [#104](https://github.com/serbo26-lab/s-ui-bot-node/pull/104) | 562c07a075a9 | Application tree, release guards, corrections, inspections and volume cases |
 | Cumulative review | 425f11a59c7c | Refund admission, retention, late payment and real native regression cases |
+| [#105](https://github.com/serbo26-lab/s-ui-bot-node/pull/105) | 4ffd1b27c3f9 | Resolve the five findings from the first cumulative analysis against main |
 
 The last entry identifies the code tested before the final documentation pass.
 Use the tip's CI and analysis results as a separate review gate. Check ancestry

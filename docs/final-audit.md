@@ -5,7 +5,7 @@
 Review the assembled bot before deployment. This candidate is unsuitable for
 an unattended migration or public sale. The [stack](status.md) is cumulative.
 Application code, resources and tests at
-`425f11a59c7c398b31d4d116853aa4f8685e9146` were exercised with stock
+`4ffd1b27c3f91f14ef62f73db14123d9917b5acd` were exercised with stock
 [backend 1104c5929694](https://github.com/serbo26-lab/s-ui-node/tree/1104c5929694359a0c5997ab8b3b71536a4082e1)
 and its frontend gitlink `c0454f0c783c1ed8a36bb3b0bfae40510800d488`.
 Use the reviewed branch head for documentation and GitHub checks. A later
@@ -26,8 +26,8 @@ and example cards are regression fixtures only.
   files and the repository data guard. The installed wheel passed dependency
   validation and imported the shared runtime, 61 ordered migrations and 1,133
   copy records without development dependencies. The locally built wheel
-  SHA-256 was `9480d40ba9b272b61dd15554ada3934a71dff3dbc9efa77ab9ce83dc2d3ddc1e`.
-- All 16 opt-in cases and 67 related regressions passed in 36.37 seconds.
+  SHA-256 was `2d30d02a834d73a0d73d574a5f9df25c789206620c74a0c510ac31828cf1f016`.
+- All 16 opt-in cases and 177 related regressions passed in 64.64 seconds.
   Two added native cases verify a fresh invoice after a pre-claim refund
   and a separate paid client alongside the unchanged expired trial. The
   [harness instructions](cloud-acceptance.md) cover build, invented records,

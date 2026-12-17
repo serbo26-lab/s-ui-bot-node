@@ -2825,3 +2825,11 @@ and card identity drift. Both installed-package upgrade rehearsals passed.
 These slices overlap. See final-audit.md for package and evidence boundaries.
 Use the cumulative PR versus main for final CI and analysis. Earlier PR
 results describe their individual comparisons only.
+
+The first analysis of #105 against main reported five findings at
+9cb95e944c6f. At 4ffd1b27c3f9, registration of information and commercial
+actions, remaining-time pricing and the access preview have separate
+functions. Removed a redundant CLI return and separated two independent
+source assertions. No analysis settings changed. The 193-case focused
+suite, installed wheel checks and both repeated v50 upgrades passed.
+The PR tracks the CI and Sonar results for the latest head.
