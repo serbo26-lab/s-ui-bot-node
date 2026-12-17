@@ -21,7 +21,6 @@ from sui_bot.orders.application.models import ApplicationUnavailable
 from sui_bot.orders.checkout.models import PurchaseUnavailable
 from sui_bot.orders.models import ActiveOrderConflict, OrderDisabled, OrderKind
 from sui_bot.orders.pricing import PricingUnavailable
-from sui_bot.payments.obligations.models import PaidObligationConflict
 from sui_bot.quantities import decimal_ratio
 from sui_bot.telegram import controls
 from sui_bot.telegram.catalog.checkout import CheckoutController
@@ -190,7 +189,6 @@ class AccessController:
             PurchaseUnavailable,
             ActiveOrderConflict,
             OrderDisabled,
-            PaidObligationConflict,
         ):
             return await self.copy.text("access.cannot_bill")
         return None

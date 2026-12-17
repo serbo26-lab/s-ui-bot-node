@@ -149,7 +149,9 @@ async def test_real_native_contract(local_panel):
         assert group.node_ids == (1,) and group.ready
         assert (await panel.client(1)).total_down == 4
         policy = await panel.client_ip(1)
-        assert policy is not None and not policy.enabled and policy.active_count is None
+        assert policy is not None
+        assert not policy.enabled
+        assert policy.active_count is None
         assert await panel.subscription_base() == base
         target = NewClient(
             name="sub_" + secrets.token_hex(16),
@@ -587,11 +589,13 @@ async def test_real_native_change_and_replay(tmp_path, local_panel, client_id, p
             before.name,
             before.links,
         )
-        assert after.group == "Destination" and "PLAN=second" in after.desc and after.enable
+        assert after.group == "Destination"
+        assert "PLAN=second" in after.desc
+        assert after.enable
         assert after.expiry == (int(now.timestamp()) + 30 * 86400 if full else before.expiry)
-        assert (after.up, after.down, after.total_up, after.total_down) == (
-            (0, 0, 4, 6) if full else (1, 2, 3, 4)
-        )
+        expected = (0, 0, 4, 6) if full else (1, 2, 3, 4)
+        observed = (after.up, after.down, after.total_up, after.total_down)
+        assert observed == expected
         async with httpx.AsyncClient(verify=trust, trust_env=False) as http:
             urls = SubscriptionURLs.from_native(base, before.name)
             assert (await http.get(urls.happ)).status_code == 200

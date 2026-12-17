@@ -88,6 +88,20 @@ def rehearse(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> 
     return
 
 
+def inspect_panel(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
+    from sui_bot.migration.inspection import inspect_candidate
+    from sui_bot.service import private_logging
+
+    if arguments.source:
+        parser.error("Unexpected source")
+    private_logging()
+    try:
+        print(json.dumps(asyncio.run(inspect_candidate(arguments.config)), sort_keys=True))
+    except Exception:
+        parser.error("Inspection failed. Check isolated candidate and native read configuration.")
+    return
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="S-UI Node Bot maintenance")
     parser.add_argument(
@@ -116,18 +130,7 @@ def main() -> None:
     if arguments.config is None or arguments.destination or arguments.sha256:
         parser.error("Expected configuration")
     if arguments.command == "inspect-native":
-        from sui_bot.migration.inspection import inspect_candidate
-        from sui_bot.service import private_logging
-
-        if arguments.source:
-            parser.error("Unexpected source")
-        private_logging()
-        try:
-            print(json.dumps(asyncio.run(inspect_candidate(arguments.config)), sort_keys=True))
-        except Exception:
-            parser.error(
-                "Inspection failed. Check isolated candidate and native read configuration."
-            )
+        inspect_panel(parser, arguments)
         return
     if arguments.command == "serve":
         if arguments.source is not None:

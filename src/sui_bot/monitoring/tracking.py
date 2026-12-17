@@ -10,6 +10,7 @@ ENTRY_EVENTS = (
     Event.START,
     Event.MENU,
     Event.FAQ,
+    Event.CONNECTION,
     Event.SUPPORT,
     Event.TRIAL_OPEN,
     Event.PROFILE,

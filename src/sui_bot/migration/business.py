@@ -131,6 +131,19 @@ def unresolved(order: HistoricalOrder, plans: set[str]) -> bool:
     )
 
 
+def check_dates(order: HistoricalOrder, exported_at: datetime) -> None:
+    moments = (
+        order.created,
+        order.manual_at,
+        order.verified_at,
+        order.refunded_at,
+        order.applied_at,
+        order.qualification_at,
+    )
+    if any(moment and moment > exported_at for moment in moments):
+        raise ValueError("Order evidence postdates the export")
+
+
 async def finances(conn: aiosqlite.Connection, data: Package) -> None:
     cfg = data.referral_policy
     await conn.execute(
@@ -146,16 +159,7 @@ async def finances(conn: aiosqlite.Connection, data: Package) -> None:
     for order in data.orders:
         if order.provider == "test_stars":
             continue
-        moments = (
-            order.created,
-            order.manual_at,
-            order.verified_at,
-            order.refunded_at,
-            order.applied_at,
-            order.qualification_at,
-        )
-        if any(moment and moment > data.exported_at for moment in moments):
-            raise ValueError("Order evidence postdates the export")
+        check_dates(order, data.exported_at)
         unknown = unresolved(order, plans)
         await conn.execute(
             "INSERT INTO historical_orders VALUES(?,?,?,?,?,?,?)",

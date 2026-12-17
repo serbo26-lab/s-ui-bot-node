@@ -77,6 +77,10 @@ async def faq(conn: aiosqlite.Connection, data: Package) -> None:
                 stamp(node.updated),
             ),
         )
+    await pages_and_links(conn, data)
+
+
+async def pages_and_links(conn: aiosqlite.Connection, data: Package) -> None:
     pages = {node.id for node in data.questions if node.url is None}
     if set(data.instruction_pages) - pages:
         raise ValueError("Unknown instruction page")

@@ -279,7 +279,8 @@ async def test_sensitive_link_projection_is_opt_in_and_strict(native_settings, l
         assert not hasattr(await client.client(10), "links")
         if links == [{"uri": "example"}]:
             card = await client.linked_client(10)
-            assert card.links == links and "links=" not in repr(card)
+            assert card.links == links
+            assert "links=" not in repr(card)
             assert "synthetic-vpn-key" not in card.model_dump_json()
         else:
             with pytest.raises(PanelError):

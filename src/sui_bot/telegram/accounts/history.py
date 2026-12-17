@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 
 from pydantic import Field, JsonValue
 
+from sui_bot.content.models import RichText
 from sui_bot.identifiers import Positive
 from sui_bot.navigation.models import ViewState
 from sui_bot.orders.application.manual import eligible
@@ -140,47 +141,62 @@ class PaymentViews:
             tuple(rows),
         )
 
+    def staff_actions(self, value: FinancialOrder) -> list[tuple[str, str]]:
+        options = [("profile", "admin.profile.title")]
+        if self.manual and eligible(value):
+            options.append(("manual", "history.manual"))
+        options.extend([("details", "history.details"), ("events", "history.events")])
+        if self.manual and retryable(value):
+            options.append(("retry", "history.retry"))
+        if value.knowledge == "outcome_unknown" and self.recovery:
+            options.append(("recover", "recovery.search.title"))
+        if can_request(value):
+            options.append(("abandon", "history.abandon"))
+        return options
+
     async def record(
         self, item: Record, staff: bool, *, confirm: bool = False, abandon: bool = False
     ) -> Screen:
         value = item.value
-        order = value.order
-        terms = order.snapshot
         url = payment_url(value, datetime.now(UTC))
-        actions: dict[str, dict[str, JsonValue]] = {}
         rows: list[tuple[ScreenButton, ...]] = []
+        title = "checkout.order"
+        route = STAFF_ENTRY if staff else ENTRY
+        if abandon:
+            title, route = "history.abandon_confirm", ABANDON
+        elif confirm:
+            title, route = "history.confirm", CONFIRM
         if confirm or abandon:
-            actions["save"] = {}
-            rows.append((await controls.button(self.copy, "history.save", "save"),))
+            options = [("save", "history.save")]
         else:
-            if staff:
-                actions["profile"] = {}
-                rows.append((await controls.button(self.copy, "admin.profile.title", "profile"),))
-                if self.manual and eligible(value):
-                    actions["manual"] = {}
-                    rows.append((await controls.button(self.copy, "history.manual", "manual"),))
-                for command in ("details", "events"):
-                    actions[command] = {}
-                    rows.append((await controls.button(self.copy, "history." + command, command),))
-                if self.manual and retryable(value):
-                    actions["retry"] = {}
-                    rows.append((await controls.button(self.copy, "history.retry", "retry"),))
-                if value.knowledge == "outcome_unknown" and self.recovery:
-                    actions["recover"] = {}
-                    rows.append(
-                        (await controls.button(self.copy, "recovery.search.title", "recover"),)
-                    )
-                if can_request(value):
-                    actions["abandon"] = {}
-                    rows.append((await controls.button(self.copy, "history.abandon", "abandon"),))
+            options = self.staff_actions(value) if staff else []
             if value.reference:
-                actions["check"] = {}
-                rows.append((await controls.button(self.copy, "history.check", "check"),))
+                options.append(("check", "history.check"))
+        for action, label in options:
+            rows.append((await controls.button(self.copy, label, action),))
+        actions: dict[str, dict[str, JsonValue]] = {action: {} for action, _ in options}
+        if not (confirm or abandon):
             if url:
                 rows.append((ScreenButton(await self.copy.text("checkout.pay"), url=url),))
             actions["refresh"] = {}
             rows.append((await controls.button(self.copy, "catalog.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=True)
+        detail = await self.order_detail(item, staff, url)
+        if staff:
+            detail = await self.staff_detail(item, detail)
+        return Screen(
+            await self.copy.content.get(title),
+            await self.adjusted(value, detail, staff),
+            ViewState(
+                route=route, params=Selected(order_id=value.order.id).model_dump(), actions=actions
+            ),
+            tuple(rows),
+        )
+
+    async def order_detail(self, item: Record, staff: bool, url: str | None) -> RichText:
+        value = item.value
+        order = value.order
+        terms = order.snapshot
         missing = await self.copy.text("admin.profile.unknown")
         last = value.last_reconciliation
         provider = last.evidence.provider_status if last and last.evidence else missing
@@ -194,7 +210,7 @@ class PaymentViews:
             manual = (
                 await self.copy.fill("history.author", date=manual, actor=str(value.manual_actor))
             ).text
-        detail = await self.copy.fill(
+        return await self.copy.fill(
             "history.detail",
             actor=str(item.owner),
             order=order.id,
@@ -213,26 +229,32 @@ class PaymentViews:
             manual=manual,
             status=await self.copy.content.get("checkout.status." + status_key(value, url)),
         )
-        if staff:
-            target = terms.target if isinstance(terms, NativeOrderSnapshot) else None
-            client = value.application
-            detail = await self.copy.fill(
-                "history.staff",
-                body=detail,
-                username="@" + item.username if item.username else missing,
-                source=item.source_title or missing,
-                name=client.target.name
-                if client
-                else (target.client_name if target else None) or missing,
-                client=str(
-                    (client.client_id if client else None)
-                    or (target.client_id if target else None)
-                    or missing
-                ),
-                received=rub(value.receipt.evidence.received_amount_minor)
-                if value.receipt
-                else missing,
-            )
+
+    async def staff_detail(self, item: Record, detail: RichText) -> RichText:
+        value = item.value
+        terms = value.order.snapshot
+        missing = await self.copy.text("admin.profile.unknown")
+        target = terms.target if isinstance(terms, NativeOrderSnapshot) else None
+        client = value.application
+        name = target.client_name if target else None
+        return await self.copy.fill(
+            "history.staff",
+            body=detail,
+            username="@" + item.username if item.username else missing,
+            source=item.source_title or missing,
+            name=client.target.name if client else name or missing,
+            client=str(
+                (client.client_id if client else None)
+                or (target.client_id if target else None)
+                or missing
+            ),
+            received=rub(value.receipt.evidence.received_amount_minor)
+            if value.receipt
+            else missing,
+        )
+
+    async def adjusted(self, value: FinancialOrder, detail: RichText, staff: bool) -> RichText:
+        order = value.order
         if value.adjustment:
             adjustment = value.adjustment
             detail = await self.copy.fill(
@@ -257,28 +279,7 @@ class PaymentViews:
                         "correction." + (correction[0] if correction else "pending")
                     ),
                 )
-        return Screen(
-            await self.copy.content.get(
-                "history.abandon_confirm"
-                if abandon
-                else "history.confirm"
-                if confirm
-                else "checkout.order"
-            ),
-            detail,
-            ViewState(
-                route=ABANDON
-                if abandon
-                else CONFIRM
-                if confirm
-                else STAFF_ENTRY
-                if staff
-                else ENTRY,
-                params=Selected(order_id=order.id).model_dump(),
-                actions=actions,
-            ),
-            tuple(rows),
-        )
+        return detail
 
     async def more(self, item: Record, page: int | None) -> Screen:
         value = item.value

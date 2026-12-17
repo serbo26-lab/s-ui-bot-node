@@ -342,6 +342,11 @@ async def test_contextual_help_returns_to_the_same_card_and_respects_withdrawal(
     assert (await bot.view()).state.route == SUBSCRIPTIONS
     await bot.click("refresh")
     assert "guide_0" not in (await bot.view()).state.actions
+    async with (
+        bot.database.connect() as conn,
+        conn.execute("SELECT telegram_id FROM monitoring_events WHERE kind='connection'") as cur,
+    ):
+        assert [row[0] for row in await cur.fetchall()] == [1]
 
 
 async def test_staff_profile_pages_native_cards_without_revealing_links(app):

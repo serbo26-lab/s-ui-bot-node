@@ -17,7 +17,6 @@ from sui_bot.orders import admission
 from sui_bot.orders.access.review import Panel, bound, owner, require_idle
 from sui_bot.orders.application.models import ApplicationUnavailable
 from sui_bot.orders.models import ActiveOrderConflict
-from sui_bot.payments.obligations.models import PaidObligationConflict
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
 
@@ -171,7 +170,6 @@ class Corrections(PeriodicWorker):
             except (
                 ApplicationUnavailable,
                 ActiveOrderConflict,
-                PaidObligationConflict,
                 GroupUnavailable,
                 PanelError,
                 ValueError,

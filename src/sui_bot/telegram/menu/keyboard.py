@@ -8,6 +8,8 @@ from sui_bot.content.repository import ContentRepository
 from sui_bot.features.models import MENU_FEATURES, Feature, FeatureUnavailable
 from sui_bot.features.repository import FeatureRepository
 
+MENU_PREFIX = "menu."
+
 
 class MenuKeyboard:
     def __init__(
@@ -32,7 +34,7 @@ class MenuKeyboard:
             and not await self.trial_available(actor_id)
         ):
             selected.remove(Feature.TRIAL)
-        keys = ["menu." + item.value for item in selected]
+        keys = [MENU_PREFIX + item.value for item in selected]
         if self.administrator(actor_id):
             keys.append("menu.admin")
         if not keys:
@@ -50,9 +52,9 @@ class MenuKeyboard:
         )
         for group in layout:
             buttons = [
-                KeyboardButton(text=captions["menu." + name])
+                KeyboardButton(text=captions[MENU_PREFIX + name])
                 for name in group
-                if captions.get("menu." + name)
+                if captions.get(MENU_PREFIX + name)
             ]
             if buttons:
                 rows.append(buttons)

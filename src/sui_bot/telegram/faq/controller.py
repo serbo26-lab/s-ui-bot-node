@@ -7,6 +7,8 @@ from aiogram.types import Message
 
 from sui_bot.faq.instructions import published
 from sui_bot.faq.models import FaqUnavailable
+from sui_bot.monitoring.events import Observations
+from sui_bot.monitoring.models import Event
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.faq.views import FAQ_VIEW, BrowseParams, FaqViews
@@ -51,6 +53,13 @@ class FaqController:
         if identifier not in await published(self.views.faq.database):
             return await self.views.label("faq.unavailable")
         try:
+            if action.source_update_id is not None:
+                await Observations(self.views.faq.database).record(
+                    Event.CONNECTION,
+                    origin.actor_id,
+                    action.source_update_id,
+                    now=datetime.now(UTC),
+                )
             params = BrowseParams(entry_id=identifier, home_parent=origin.token)
             await self._show(origin.actor_id, params, origin.token, message_id)
         except FaqUnavailable:

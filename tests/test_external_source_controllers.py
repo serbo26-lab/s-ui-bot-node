@@ -282,9 +282,10 @@ async def test_each_local_resolver_has_its_own_exact_destinations(monkeypatch):
     for url in (other, URL + "/extra", URL.replace("http", "HTTP")):
         with pytest.raises(SourceFetchError):
             await trust.download(url)
+    validate = trust.validator(native)
     with pytest.raises(SourceFetchError):
-        await trust.validator(native)(URL)
+        await validate(URL)
     download.assert_not_called()
     native.assert_not_called()
     assert await trust.download(URL) == b"synthetic"
-    assert await trust.validator(native)(other) == 2
+    assert await validate(other) == 2

@@ -18,7 +18,6 @@ from sui_bot.integrations.panel.native.models import NativeClient, NativeClientS
 from sui_bot.orders.admission import require_clear
 from sui_bot.orders.application.store import pending_for_actor
 from sui_bot.orders.models import ActiveOrderConflict
-from sui_bot.payments.obligations.models import PaidObligationConflict
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.subscriptions.reading import observe_clients
@@ -152,7 +151,7 @@ class TrialIssuance:
                 raise TrialUnavailable()
             try:
                 await require_clear(connection, owner)
-            except ActiveOrderConflict, PaidObligationConflict:
+            except ActiveOrderConflict:
                 raise TrialUnavailable() from None
             return await store.reserve(
                 connection,

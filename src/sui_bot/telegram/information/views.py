@@ -23,6 +23,8 @@ from sui_bot.telegram.information.params import (
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.telegram.templates import bot_template
 
+INFO_PREFIX = "information."
+
 DOCUMENTS = ("privacy", "agreement")
 REFRESH_COPY = "texts.refresh"
 
@@ -101,14 +103,14 @@ class InformationViews:
         rows: list[tuple[ScreenButton, ...]],
     ) -> None:
         for name in DOCUMENTS:
-            key = "information." + name + ".url"
+            key = INFO_PREFIX + name + ".url"
             try:
                 address = TEMPLATES[key].validate(await self.copy.content.get(key))
             except KeyError, ValueError:
                 continue
             if address.text:
                 rows.append(
-                    (ScreenButton(await self.copy.text("information." + name), url=address.text),)
+                    (ScreenButton(await self.copy.text(INFO_PREFIX + name), url=address.text),)
                 )
         rows.extend(
             (ScreenButton(item.value.label, url=item.value.url),)
@@ -117,7 +119,7 @@ class InformationViews:
         for name, target in (("links_previous", page - 1), ("links_next", page + 1)):
             if 0 <= target < pages:
                 actions[name] = {"links_page": target}
-                rows.append((await controls.button(self.copy, "information." + name, name),))
+                rows.append((await controls.button(self.copy, INFO_PREFIX + name, name),))
         if current.visibility.feedback_enabled:
             actions["feedback"] = {}
             rows.append((await controls.button(self.copy, "information.feedback", "feedback"),))
