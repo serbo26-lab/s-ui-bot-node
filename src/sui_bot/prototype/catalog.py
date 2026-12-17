@@ -1,4 +1,4 @@
-"""Construct the administrative draft feature with explicit source restoration callbacks."""
+"""Build the catalog with shared commercial projections and native group reads."""
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from sui_bot.catalog.binding.directory import GroupDirectory
 from sui_bot.catalog.binding.interaction import GroupBindings
 from sui_bot.catalog.editing.interaction import CatalogEdits
+from sui_bot.catalog.preview import OfferPreviews
 from sui_bot.catalog.publication.service import CatalogVisibility
 from sui_bot.catalog.queries import CatalogQueries
 from sui_bot.catalog.removal import CatalogRemoval
@@ -21,6 +22,9 @@ from sui_bot.telegram.catalog.form_views import FormViews
 from sui_bot.telegram.catalog.forms import CatalogForms
 from sui_bot.telegram.catalog.groups.controller import GroupController
 from sui_bot.telegram.catalog.groups.views import GroupViews
+from sui_bot.telegram.catalog.preview import PreviewViews
+from sui_bot.telegram.catalog.preview_controller import PreviewController
+from sui_bot.telegram.catalog.public import PublicCatalog
 from sui_bot.telegram.catalog.removal import RemovalController
 from sui_bot.telegram.catalog.views import CatalogViews
 from sui_bot.telegram.catalog.visibility_controller import VisibilityController
@@ -38,6 +42,8 @@ class CatalogFeature:
     groups: GroupController
     visibility: VisibilityController
     removal: RemovalController
+    preview: PreviewController
+    storefront: PublicCatalog
 
 
 def compose_catalog(
@@ -51,6 +57,7 @@ def compose_catalog(
     open_trial: Callable[[ResolvedAction, int], Awaitable[None]] | None = None,
 ) -> CatalogFeature:
     views = CatalogViews(CatalogQueries(database), SqlCopy(ContentRepository(database)))
+    panel_key = panel.settings.key if panel is not None else None
 
     async def begin(action: ResolvedAction) -> None:
         await forms.begin(action)
@@ -67,6 +74,9 @@ def compose_catalog(
     async def open_removal(action: ResolvedAction, message_id: int) -> str | None:
         return await removal.from_card(action, message_id)
 
+    async def open_preview(action: ResolvedAction, message_id: int) -> str | None:
+        return await preview.open(action, message_id)
+
     browser = CatalogController(
         views,
         publisher,
@@ -77,10 +87,10 @@ def compose_catalog(
         open_trial=open_trial,
         open_visibility=open_visibility,
         open_removal=open_removal,
+        open_preview=open_preview,
     )
     forms = CatalogForms(CatalogEdits(inputs), FormViews(views), browser, locks)
     periods = compose_periods(database, browser, locks, inputs)
-    panel_key = panel.settings.key if panel is not None else None
     bindings = GroupBindings(inputs, panel, panel_key)
     directory = GroupDirectory(panel, panel_key) if panel is not None and panel_key else None
     groups = GroupController(GroupViews(views, bindings, directory), bindings, browser, locks)
@@ -90,4 +100,9 @@ def compose_catalog(
     removal = RemovalController(
         CatalogRemoval(database, panel, panel_key), browser, periods.browser
     )
-    return CatalogFeature(browser, forms, periods, groups, visibility, removal)
+    previews = PreviewViews(OfferPreviews(database, panel, panel_key), views.copy)
+    preview = PreviewController(previews, publisher, settings.is_administrator, browser.restore)
+    storefront = PublicCatalog(
+        views.queries, previews, publisher, settings.is_allowed_test_actor, locks
+    )
+    return CatalogFeature(browser, forms, periods, groups, visibility, removal, preview, storefront)

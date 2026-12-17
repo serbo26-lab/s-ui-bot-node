@@ -94,7 +94,10 @@ async def test_hidden_reply_button_is_rejected_and_returns_current_keyboard(app,
     assert len(app.session.calls) > before
 
 
-@pytest.mark.parametrize("feature,command", [(Feature.FAQ, "/faq"), (Feature.SUPPORT, "/support")])
+@pytest.mark.parametrize(
+    "feature,command",
+    [(Feature.FAQ, "/faq"), (Feature.SUPPORT, "/support"), (Feature.CATALOG, "/catalog")],
+)
 async def test_hidden_root_commands_do_not_open_the_feature(app, feature, command):
     await configure(app, feature, False)
     await app.text(command)
@@ -138,21 +141,8 @@ async def test_existing_support_card_survives_hidden_support_root(app):
 
 
 async def test_obsolete_purchase_preview_is_blocked_without_claiming_an_invoice(app):
-    await app.text("🛍 Купить подписку")
-    displayed = next(
-        call for call in reversed(app.session.calls) if call.__api_method__ == "sendRichMessage"
-    )
-    buttons = [
-        button
-        for block in displayed.rich_message.blocks
-        for button in getattr(block, "buttons", [])
-    ]
-    callback = next(
-        button.callback_data for button in buttons if button.callback_data == "demo:invoice:month"
-    )
-    message_id = app.session.counter
     await configure(app, Feature.CATALOG, False)
-    await app.click("invoice:month", data=callback, message_id=message_id)
+    await app.click("invoice:month", data="demo:invoice:month", message_id=10)
     assert "сейчас выключен" in app.session.calls[-1].text
     assert app.session.calls[-1].show_alert
 

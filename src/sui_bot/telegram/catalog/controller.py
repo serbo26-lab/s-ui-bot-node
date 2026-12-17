@@ -36,6 +36,7 @@ class CatalogController(AdminScreens):
         open_trial: Callable[[ResolvedAction, int], Awaitable[None]] | None = None,
         open_visibility: Callable[[ResolvedAction, int], Awaitable[str | None]] | None = None,
         open_removal: Callable[[ResolvedAction, int], Awaitable[str | None]] | None = None,
+        open_preview: Callable[[ResolvedAction, int], Awaitable[str | None]] | None = None,
     ) -> None:
         super().__init__(publisher, administrator)
         self.views, self.begin_edit = views, begin_edit
@@ -43,8 +44,13 @@ class CatalogController(AdminScreens):
         self.open_periods = open_periods
         self.open_groups = open_groups
         self.open_trial = open_trial
-        self.open_visibility = open_visibility
         self.open_removal = open_removal
+        self.offer_actions = {
+            "publish": open_visibility,
+            "hide": open_visibility,
+            "remove": open_removal,
+            "preview": open_preview,
+        }
 
     async def from_admin(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
         self.require(action.view)
@@ -58,6 +64,9 @@ class CatalogController(AdminScreens):
 
     async def act(self, action: ResolvedAction, data: str, message_id: int) -> str | None:
         self.require(action.view)
+        offer_action = (
+            self.offer_actions.get(action.name) if action.view.state.route == OFFER else None
+        )
         try:
             if action.name in {"back", "close"}:
                 await self._leave(action, data, message_id)
@@ -71,14 +80,8 @@ class CatalogController(AdminScreens):
                 params = OfferParams.model_validate(action.view.state.params)
                 await self.move(action, params.key, params.revision)
                 await self.restore(action.view, message_id)
-            elif action.view.state.route == OFFER and action.name == "remove" and self.open_removal:
-                return await self.open_removal(action, message_id)
-            elif (
-                action.view.state.route == OFFER
-                and action.name in {"publish", "hide"}
-                and self.open_visibility
-            ):
-                return await self.open_visibility(action, message_id)
+            elif offer_action is not None:
+                return await offer_action(action, message_id)
             elif action.view.state.route == SALES and action.name == "trial" and self.open_trial:
                 await self.open_trial(action, message_id)
             else:

@@ -73,6 +73,10 @@ from sui_bot.telegram.catalog.params import PERIOD, PERIOD_FORM, PERIODS
 from sui_bot.telegram.catalog.params import REMOVE as CATALOG_REMOVE
 from sui_bot.telegram.catalog.params import SALES as CATALOG_SALES
 from sui_bot.telegram.catalog.params import VISIBILITY as CATALOG_VISIBILITY
+from sui_bot.telegram.catalog.preview import PREVIEW as CATALOG_PREVIEW
+from sui_bot.telegram.catalog.preview import SALE_CARD
+from sui_bot.telegram.catalog.public import PUBLIC as PUBLIC_CATALOG
+from sui_bot.telegram.catalog.public import router as storefront_router
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.customers import CustomerMiddleware
 from sui_bot.telegram.direct_messages.params import FORM as DIRECT_MESSAGE_FORM
@@ -412,6 +416,9 @@ def compose(
     register_reminders(navigation, reminders)
     navigation.register(CATALOG_VISIBILITY, catalog.visibility.act, requires_admin=True)
     navigation.register(CATALOG_REMOVE, catalog.removal.act, requires_admin=True)
+    navigation.register(CATALOG_PREVIEW, catalog.preview.act, requires_admin=True)
+    for selected in (PUBLIC_CATALOG, SALE_CARD):
+        navigation.register(selected, catalog.storefront.act)
     for selected in (CATALOG_SALES, CATALOG_DIRECTORY, CATALOG_OFFER):
         navigation.register(
             selected,
@@ -497,6 +504,7 @@ def compose(
     dispatcher.include_router(admin_router(home))
     dispatcher.include_router(information_router(information.browser))
     dispatcher.include_router(proxies_router(proxies.browser))
+    dispatcher.include_router(storefront_router(catalog.storefront))
     dispatcher.include_router(subscriptions_router(subscriptions))
     dispatcher.include_router(trials_router(trials))
     dispatcher.include_router(support_router(support))

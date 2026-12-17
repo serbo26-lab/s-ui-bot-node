@@ -6,6 +6,8 @@ from sui_bot.catalog import draft_store, entries
 from sui_bot.catalog import rows as catalog_rows
 from sui_bot.catalog.models import OfferMetadata, SaleState
 from sui_bot.catalog.ordering import Neighbors, neighbors
+from sui_bot.features import store as features
+from sui_bot.features.models import Feature
 from sui_bot.storage.database import Database
 
 
@@ -66,19 +68,43 @@ class CatalogQueries:
     async def offers(self, *, limit: int = 10, after: CatalogPosition | None = None) -> Page:
         return await self._page(None, limit=limit, after=after)
 
+    async def saleable(
+        self, panel_key: str | None, *, limit: int = 10, after: CatalogPosition | None = None
+    ) -> Page:
+        if panel_key is None:
+            return Page((), 0, None)
+        return await self._page(SaleState.PUBLISHED, limit=limit, after=after, panel_key=panel_key)
+
     async def _page(
-        self, state: SaleState | None, *, limit: int, after: CatalogPosition | None
+        self,
+        state: SaleState | None,
+        *,
+        limit: int,
+        after: CatalogPosition | None,
+        panel_key: str | None = None,
     ) -> Page:
         page_limit(limit)
         selected = "o.state=?" if state is not None else "1=1"
         position = ""
         selected_args: tuple[int | str, ...] = (state.value,) if state is not None else ()
+        if panel_key is not None:
+            selected += (
+                " AND EXISTS (SELECT 1 FROM catalog_native_group_bindings b "
+                "WHERE b.offer_key=o.key AND b.panel_key=?) "
+                "AND EXISTS (SELECT 1 FROM catalog_periods p "
+                "WHERE p.offer_key=o.key AND p.enabled=1)"
+            )
+            selected_args += (panel_key,)
         args = selected_args
         if after is not None:
             position = " AND (o.position>? OR (o.position=? AND o.key>?))"
             args = (*selected_args, after.position, after.position, after.key)
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
+            if panel_key is not None and not (await features.snapshot(connection)).enabled(
+                Feature.CATALOG
+            ):
+                return Page((), 0, None)
             async with connection.execute(
                 "SELECT COUNT(*) FROM catalog_offers o WHERE " + selected, selected_args
             ) as cursor:
