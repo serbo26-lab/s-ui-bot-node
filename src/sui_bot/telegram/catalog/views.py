@@ -99,6 +99,8 @@ class CatalogViews:
         actions[visibility] = {}
         rows.append((await self.button("catalog.visibility." + visibility, visibility),))
         await self.order_buttons(offer.neighbors, actions, rows)
+        actions["remove"] = {}
+        rows.append((await self.button("catalog.remove.button", "remove"),))
         await self.text_pages(page, len(parts), actions, rows)
         rows.append((await self.button("catalog.refresh", "refresh"),))
         await self.tail(rows, back=back)

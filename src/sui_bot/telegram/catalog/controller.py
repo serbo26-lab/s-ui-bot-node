@@ -35,6 +35,7 @@ class CatalogController(AdminScreens):
         *,
         open_trial: Callable[[ResolvedAction, int], Awaitable[None]] | None = None,
         open_visibility: Callable[[ResolvedAction, int], Awaitable[str | None]] | None = None,
+        open_removal: Callable[[ResolvedAction, int], Awaitable[str | None]] | None = None,
     ) -> None:
         super().__init__(publisher, administrator)
         self.views, self.begin_edit = views, begin_edit
@@ -43,6 +44,7 @@ class CatalogController(AdminScreens):
         self.open_groups = open_groups
         self.open_trial = open_trial
         self.open_visibility = open_visibility
+        self.open_removal = open_removal
 
     async def from_admin(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
         self.require(action.view)
@@ -85,6 +87,8 @@ class CatalogController(AdminScreens):
                 params = OfferParams.model_validate(action.view.state.params)
                 await self.move(action, params.key, params.revision)
                 await self.restore(action.view, message_id)
+            elif action.view.state.route == OFFER and action.name == "remove" and self.open_removal:
+                return await self.open_removal(action, message_id)
             elif (
                 action.view.state.route == OFFER
                 and action.name in {"publish", "hide"}

@@ -63,11 +63,12 @@ class PeriodViews:
     async def details(self, params: PeriodParams, *, back: bool) -> Screen:
         details = await self.queries.offer_details(params.key, params.period_key)
         values = PeriodValues.from_period(details.period)
-        actions: dict[str, dict[str, JsonValue]] = {"edit": {}, "refresh": {}}
+        actions: dict[str, dict[str, JsonValue]] = {"edit": {}, "remove": {}, "refresh": {}}
         rows: list[tuple[ScreenButton, ...]] = [
             (await self.catalog.button("catalog.period.edit", "edit"),),
         ]
         await self.catalog.order_buttons(details.neighbors, actions, rows)
+        rows.append((await self.catalog.button("catalog.remove.button", "remove"),))
         rows.append((await self.catalog.button("catalog.refresh", "refresh"),))
         await self.catalog.tail(rows, back=back)
         return Screen(

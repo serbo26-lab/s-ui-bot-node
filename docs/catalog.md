@@ -28,10 +28,23 @@ the adjacent record. Saving checks that neighbor and the current offer revision
 in the same transaction. Old lists with equal positions are normalized when
 moving through a tie. Record keys, sale state and purchased terms are preserved.
 
-Existing group changes remain restricted to drafts. Unused-record removal,
-installed native group conformance, full CI/Sonar and combined
-stand acceptance are still pending. State-aware screens use new SQL template
-keys so earlier edited content is retained by seeding.
+Removal opens an explicit confirmation. Both preview and confirmation check the
+bot's order and trial history and read current native clients through the existing
+API. Recognized access protects its offer even if expired or disabled. A legacy
+client whose period cannot be identified prevents period deletion. Imported offer
+aliases retain their historical mapping. A live or hidden offer must keep an
+enabled renewal period. Local checks run again in the delete transaction, so an
+order created during the panel read still protects its period. Used offers can be
+hidden, and used periods can be disabled when another renewal period is available.
+
+The native client read and local commit are separate. A concurrent manual panel
+edit after the final observation is outside the bot's transaction. Keep an offer
+hidden if administrators are concurrently attaching native clients to it.
+
+Existing group changes remain restricted to drafts. The customer preview,
+renewal-window settings, installed native group conformance and combined stand
+acceptance are tracked separately in the remaining catalog and commercial work.
+State-aware screens use new SQL template keys to preserve earlier edited content.
 
 Earlier accepted boundary: hidden-draft storage, metadata and independent period editing are
 merged and accepted on the dedicated Telegram bot. Applied schemas 1–25 are

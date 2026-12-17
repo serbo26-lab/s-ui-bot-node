@@ -72,6 +72,12 @@ class PeriodController:
                     action, params.key, params.revision, period_key=params.period_key
                 )
                 await self.restore(action.view, message_id)
+            elif (
+                action.view.state.route == PERIOD
+                and action.name == "remove"
+                and self.catalog.open_removal
+            ):
+                return await self.catalog.open_removal(action, message_id)
             else:
                 await self._browse(action, message_id)
         except CatalogConflict:

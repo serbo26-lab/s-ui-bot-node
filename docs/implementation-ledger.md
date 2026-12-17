@@ -2460,5 +2460,23 @@ limited to drafts while the existing-client reassignment contract is open.
 The directly affected form, draft repository and binding set passed 89 cases.
 An additional 12 cases passed after the catalog projection changed, including
 the saved group, enabled-period count and contextual returns. Targeted type,
-format and lint checks passed. Ordering, unused-record removal and combined
-acceptance are still open.
+format and lint checks passed. At that stage, ordering, unused-record removal and
+combined acceptance were still open.
+
+## 2026-12-17: catalog order and checked removal connected
+
+The offer and period cards move a record through its reviewed neighbor. A stale
+neighbor, offer revision or callback cannot move a different record. Tied legacy
+positions use stable key order and are normalized when moving through a tie.
+Thirteen changed and direct query cases passed.
+
+Physical removal checks retained orders and trials, historical alias references,
+current native access and the last enabled renewal period. Confirmation repeats
+the native observation. Local checks and deletion run together, including when
+an order is created during the native read. The panel retains its normal schema
+and operations. Nine distinct composed removal cases passed, including cancel,
+restart, replay and unavailable native usage. The native observation cannot fence
+a concurrent manual operation in the panel.
+
+Customer preview, renewal-window settings, installed group conformance and full
+stand acceptance remain open. The function register stays at Connected.

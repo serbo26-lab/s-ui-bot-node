@@ -15,8 +15,9 @@ and green checks alone do not count as complete user acceptance.
 The [publication follow-on](catalog.md#native-publication-follow-on-candidate)
 connects reviewed bot-only publication/withdrawal and bounded all-state offer and
 period browsing. Published and hidden offers support confirmed metadata and
-period edits, with protection for the last available renewal period. Ordering,
-unused-record removal, native conformance, CI/Sonar and stand acceptance remain.
+period edits. Tariffs and periods can be moved by one place. Confirmed removal
+checks order history, trial history and current native access. Customer preview,
+renewal-window settings, native conformance and full stand acceptance are pending.
 
 The assembled [reminder candidate](expiry-reminders.md) passed full CI/Sonar and
 combined actual template, manual/automatic delivery, history, restart and native

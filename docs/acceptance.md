@@ -33,7 +33,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F09 | Informational text editor | Connected | Shared SQL editor works; the full agreed editable-slot set is incomplete |
 | F10 | Tariff drafts and independent periods | Verified on the stand | Metadata, price, days, quota and reset parameters; no live sale claim |
 | F11 | Native group selection | Code implemented | Native replacement merged; installed group/IP-route conformance remains unresolved |
-| F12 | Tariff publication and withdrawal | Connected | Confirmed visibility, all-state catalog, metadata and period editing, and last-period protection connected. Ordering, unused-record removal, native conformance, CI/Sonar and stand acceptance remain outstanding |
+| F12 | Tariff publication and withdrawal | Connected | Confirmed visibility, all-state editing, ordering, checked removal and last-period protection connected. Customer preview, renewal-window settings, native conformance and full stand acceptance remain outstanding |
 | F13 | Owned subscription cards | Verified on the stand | Native marker ownership, same-message arrows, restart, API failure/recovery and finite cyclic reset display exercised; existing native clients/schema preserved |
 | F14 | HAPP/Clash reveal and copy | Connected | PR #82 UI/copy/restart accepted on the dedicated bot; installed native HAPP endpoint returns 400 and requires panel-owner resolution; PR remains unmerged |
 | F15 | Subscription IP limit and active IP count | Not started | Native per-client projection and presentation required |

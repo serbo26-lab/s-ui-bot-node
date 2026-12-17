@@ -8,6 +8,7 @@ from sui_bot.catalog.binding.interaction import GroupBindings
 from sui_bot.catalog.editing.interaction import CatalogEdits
 from sui_bot.catalog.publication.service import CatalogVisibility
 from sui_bot.catalog.queries import CatalogQueries
+from sui_bot.catalog.removal import CatalogRemoval
 from sui_bot.config import TelegramSettings
 from sui_bot.content.repository import ContentRepository
 from sui_bot.integrations.panel.native.client import NativePanelClient
@@ -20,6 +21,7 @@ from sui_bot.telegram.catalog.form_views import FormViews
 from sui_bot.telegram.catalog.forms import CatalogForms
 from sui_bot.telegram.catalog.groups.controller import GroupController
 from sui_bot.telegram.catalog.groups.views import GroupViews
+from sui_bot.telegram.catalog.removal import RemovalController
 from sui_bot.telegram.catalog.views import CatalogViews
 from sui_bot.telegram.catalog.visibility_controller import VisibilityController
 from sui_bot.telegram.catalog.visibility_views import VisibilityViews
@@ -35,6 +37,7 @@ class CatalogFeature:
     periods: PeriodFeature
     groups: GroupController
     visibility: VisibilityController
+    removal: RemovalController
 
 
 def compose_catalog(
@@ -61,6 +64,9 @@ def compose_catalog(
     async def open_visibility(action: ResolvedAction, message_id: int) -> str | None:
         return await visibility.from_offer(action, message_id)
 
+    async def open_removal(action: ResolvedAction, message_id: int) -> str | None:
+        return await removal.from_card(action, message_id)
+
     browser = CatalogController(
         views,
         publisher,
@@ -70,6 +76,7 @@ def compose_catalog(
         open_groups,
         open_trial=open_trial,
         open_visibility=open_visibility,
+        open_removal=open_removal,
     )
     forms = CatalogForms(CatalogEdits(inputs), FormViews(views), browser, locks)
     periods = compose_periods(database, browser, locks, inputs)
@@ -80,4 +87,7 @@ def compose_catalog(
     visibility = VisibilityController(
         VisibilityViews(views, groups.views), CatalogVisibility(database, panel, panel_key), browser
     )
-    return CatalogFeature(browser, forms, periods, groups, visibility)
+    removal = RemovalController(
+        CatalogRemoval(database, panel, panel_key), browser, periods.browser
+    )
+    return CatalogFeature(browser, forms, periods, groups, visibility, removal)

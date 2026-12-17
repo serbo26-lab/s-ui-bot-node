@@ -70,6 +70,7 @@ from sui_bot.telegram.catalog.params import DIRECTORY as CATALOG_DIRECTORY
 from sui_bot.telegram.catalog.params import FORM as CATALOG_FORM
 from sui_bot.telegram.catalog.params import OFFER as CATALOG_OFFER
 from sui_bot.telegram.catalog.params import PERIOD, PERIOD_FORM, PERIODS
+from sui_bot.telegram.catalog.params import REMOVE as CATALOG_REMOVE
 from sui_bot.telegram.catalog.params import SALES as CATALOG_SALES
 from sui_bot.telegram.catalog.params import VISIBILITY as CATALOG_VISIBILITY
 from sui_bot.telegram.copy import SqlCopy
@@ -410,6 +411,7 @@ def compose(
     register_trial_settings(navigation, trial_settings)
     register_reminders(navigation, reminders)
     navigation.register(CATALOG_VISIBILITY, catalog.visibility.act, requires_admin=True)
+    navigation.register(CATALOG_REMOVE, catalog.removal.act, requires_admin=True)
     for selected in (CATALOG_SALES, CATALOG_DIRECTORY, CATALOG_OFFER):
         navigation.register(
             selected,

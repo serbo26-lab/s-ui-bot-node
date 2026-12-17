@@ -16,6 +16,7 @@ PERIODS = "admin.catalog.periods"
 PERIOD = "admin.catalog.period"
 PERIOD_FORM = "admin.catalog.period_edit"
 VISIBILITY = "admin.catalog.visibility"
+REMOVE = "admin.catalog.remove"
 
 
 class Cursor(Params):
