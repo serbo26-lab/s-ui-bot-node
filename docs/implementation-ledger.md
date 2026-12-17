@@ -2793,3 +2793,15 @@ flows and corrections. Both cross-version rehearsals passed with the
 rebuilt wheel. The previous six-minute run at e75f084f3fad handled 83
 and 84 requests with clean shutdown. Check the exact current PR head for
 full regression results and analysis.
+
+### Profile query and navigation review
+
+At 562c07a075a9, the ordinary profile uses counts and policy only. A
+paginated query for invitation identities runs only on the referral page.
+A dispatcher regression checks both transitions. Split FAQ writes from
+route selection and kept explicit screen authorization on return. During
+this review 88 cases passed across profiles, instructions, SQL text,
+subscriptions, startup and native contracts. After consolidating profile
+route selection, the 32-case profile, service and native run passed again.
+The rebuilt installed package passed dependency checks and both upgrade
+scenarios. See final-audit.md for the current code revision and wheel hash.
