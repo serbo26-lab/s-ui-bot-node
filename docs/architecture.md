@@ -233,3 +233,13 @@ It shares the existing menu visibility flag and common confirmed forms. Current
 paid/new-trial rights use native client reads and expiry, independently of enable
 or traffic counters. Failed rights observations expose only public entries.
 Browsing and editing cause no proxy-server or native-client mutation.
+
+External-source input parsing is isolated from transport, catalog persistence and
+native client application. Downloads validate and reuse DNS answers, verify TLS
+and bound both wire and decompressed data. Last-good publication uses a short
+source-revision transaction after the download; it never holds SQLite during a
+remote call. Pure ownership projection retains native/manual rows outside exact
+source markers. These components preserve the agreed source/proxy distinction and
+validate complete bounded inputs before publication. The existing native
+full-card edit's traffic/manual-link preservation limit must be resolved before
+automatic source application is connected. See [the boundary](external-sources.md).

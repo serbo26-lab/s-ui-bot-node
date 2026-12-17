@@ -60,6 +60,13 @@ native client-list observation and recognized commercial/new-trial ownership.
 There is no identified native Telegram-proxy metadata operation to wrap, and this
 function introduces no panel API, proxy installer or infrastructure control.
 
+External-source input does not imply permission to issue a full native edit for
+only links. Submitted zero counters can invoke normal reset behavior, and
+concurrent manual edits cannot be fenced by a bot-only lock. The exact
+[preservation limitation](external-sources.md#existing-native-api-and-preservation-limit)
+is unresolved before that mutation is connected; no workaround or panel registry
+is assumed.
+
 ## Membership and current ownership
 
 Current ownership comes from the existing unambiguous numeric `TGID` marker in
@@ -102,6 +109,13 @@ native client fields. The [guarantee table](panel-api-reassessment.md#guarantees
 states the exact limits. They are not exceptions authorizing new panel state.
 
 ## API extension rule
+
+External Subscription validation already exists as `POST subConvert` with the
+normal `link` form field. The bot uses that native parser and retains only a
+bounded outbound count, not returned credentials. A read-only test-stand probe
+confirmed panel-side loopback fetching. It neither edits a client nor fills the
+separate links-write preservation gap. No extra panel method is needed for this
+conversion. See [the source boundary](external-sources.md).
 
 For each missing exposure, identify the existing native functionality and the
 specific service call first. A minimal method may expose that capability while

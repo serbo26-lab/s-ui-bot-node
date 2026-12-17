@@ -2480,3 +2480,106 @@ a concurrent manual operation in the panel.
 
 Customer preview, renewal-window settings, installed group conformance and full
 stand acceptance remain open. The function register stays at Connected.
+
+## 2026-12-16: combined proxy boundary accepted; external input started
+
+Proxy revision `f417eba` passed both required checks, 3,098 Linux CI cases at 94%
+coverage and strict Sonar with zero unresolved issues. Its isolated bot 46-to-47
+activation preserved 76 previous tables/data, the old profile and native state.
+Combined actual Telegram/stand evidence covers confirmed metadata administration,
+paid/public projection, shared switch, both pagination paths, real restart,
+unavailable native reads and recovery, cancellation and contextual returns.
+Original settings were restored and synthetic fixtures removed. Genuine new-trial
+rights and final confirmed deletion through Telegram remain unaccepted; F29 stays
+Connected. Applied bot migrations 1–47 are immutable. Production is unchanged.
+
+The next agreed block begins external-source validation without network requests,
+storage migration or native mutation. UTF-8/BOM/Base64 and supported VPN/proxy
+keys retain exact source ownership boundaries, complete-input rejection, order,
+deduplication and existing feed URL policy. Current native list/detail reads were
+verified, but normal full-card save has a traffic/manual-link preservation gap.
+Its narrow-write API disposition is pending before synchronization. Eighty-three
+focused input cases and two added normalization/policy cases passed; changed
+source mypy/Ruff passed. No full component-only CI or live deployment was run.
+F30 remains Not started until the actual catalog/application is assembled.
+
+The independent source-catalog component adds typed delivery/origin/assignment
+values, stable IDs, tombstones, one transaction revision and atomic capacity
+checks. Its schema is deliberately unregistered until the block is assembled.
+Eleven real-SQLite/model cases and one additional UTF-8 capacity case passed;
+changed-source mypy/Ruff passed. No source was fetched, no native client changed,
+and the dedicated bot still runs checked proxy revision `f417eba` at schema 47.
+
+## 2026-12-17: external-source download, last-good check and ownership components
+
+The source downloader uses the existing locked aiohttp dependency with verified
+TLS, validated/pinned resolver answers, redirects disabled, environment proxies
+disabled and an eighteen-second deadline. Wire and decompressed gzip/DEFLATE
+sizes are bounded independently. Generic failures redact source material and
+cancellation remains cancellation. Twenty-five focused transport cases passed.
+
+Last-good check publication occurs outside network calls and under a source
+revision fence. Failure/capacity rejection retains prior content; edits, deletion
+and a newer check defeat a delayed response. Fifteen check/cache cases passed.
+Seventeen pure projection cases verify type-aware assignment deduplication,
+exact-marker ownership and preservation of manual/local/future link maps. Changed
+source mypy and Ruff passed. This is component evidence, not actual functional
+acceptance. The pending source schema is still unregistered; no UI, worker,
+native write, full component-only CI or deployment was introduced. F30 remains
+Not started until assembly. Native links-write guarantees remain pending.
+
+Targeted native source inspection also confirmed the existing read-only
+`subConvert` capability and its fetching limits. It allows native local/redirect
+fetching; bot checks must not be presented as a guarantee of later panel fetches
+or of loopback equivalence across separate hosts.
+
+The existing converter was subsequently verified through one read-only actual
+test-stand call using an ephemeral local synthetic feed. It returned one outbound
+and left the native service/binary unchanged; the feed was closed. The adapter now
+uses the native form operation and discards returned keys. Native-sub checks use
+that adapter instead of a bot-host loopback fetch. Fourteen native adapter cases
+and three directly affected native-check cases passed. No panel code changed.
+
+Shared source preparation accepts text/TXT/BOM/Base64 keys, expands a URL only
+in External Link delivery and preserves one URL after native-sub validation.
+Prepared creation/replacement commits content with its successful observation in
+one bot transaction. A replacement keeps its stable identity, switch and audience.
+Fourteen preparation cases and fourteen directly affected non-native check cases
+passed; source mypy/Ruff passed. These are internal assembly components, not
+another runtime deployment.
+
+The confirmed source editor now reuses the shared input coordinator and form
+receipts. Delivery/name/payload and assignment phases survive reconstruction;
+duplicate save, stale input, cancellation, ownership and permission checks retain
+the previous catalog. Sixteen focused form cases passed. SQL-backed list/detail,
+assignment pages and preview cards retain exact native keys outside the UI.
+Thirteen impact/card cases passed, including unavailable-read confirmation guards,
+native entity preservation and the shared proxy pagination contract. Three initial
+test-fixture mismatches were corrected and only those failed cases rerun.
+The source schema and UI are not registered or activated yet; controller wiring,
+bounded Telegram document transport, scheduled checks and native application are
+still incomplete. No whole-function completion or live acceptance is claimed.
+
+Source controllers and their composition factory now connect the internal form
+and browsing paths, including the sales return, rename/cancel/remove and native
+URL checks. Three composed tests passed with actual bot SQLite and synthetic
+Telegram/native HTTP transports. They do not exercise the root runtime or count
+as actual user acceptance. The shared navigation policy can acknowledge declared
+long checks before HTTP work; default behavior and authorization stay intact.
+Population-dependent previews also acknowledge early and publish a refreshable
+progress card before reading the panel. This path was exercised through native
+rich-message plans, not an assumed plain-text fallback.
+The changed navigation and new bounded TXT transport module passed 22 directly
+affected cases. Actual file bytes are limited even when metadata understates
+their size; deadlines and cancellation are covered.
+
+Six refresh cases passed: four-item sequential batches, only enabled expanded
+URLs, exact persisted fifteen-minute boundary, failure backoff with last-good
+retention, changed-revision skip and cancellation. The composition exposes this
+operation but does not schedule it yet. Source mypy/Ruff passed. No panel write,
+panel PR/deployment, migration 48, root activation or full component-only CI was
+performed. Native application still depends on the pending API guarantee decision.
+F30 advances to Code implemented under the existing register definition: relevant
+administrative/application code now exists, while root connection and complete
+functional acceptance remain outstanding. The fixed candidate counts are 12
+Verified, 8 Connected, 6 Code implemented and 6 Not started.
