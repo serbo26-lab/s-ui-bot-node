@@ -103,6 +103,22 @@ Later catalog edits cannot rewrite an invoice or an already-paid entitlement.
 Current public title/description may change independently. Preview does not
 create an order or contact a payment provider.
 
+The offer card in the administration menu opens a read-only preview with the
+stored public title and rich description and the currently enabled periods in
+catalog order. Costs, durations, quotas and reset intervals come from each
+period's stored terms. Group location counts and IP limits come from a fresh
+read of the bound native group. An unavailable group read leaves those two
+values unknown while the commercial terms remain visible. Refresh and page
+changes read the current data again. Back returns to the offer card. This preview
+is available while drafting or reviewing an offer and has no payment controls.
+
+The purchase-menu label and `/catalog` open the storefront. It lists published
+offers mapped to the configured native panel with at least one enabled period.
+It uses the same term presentation as the administrative preview. Each card is
+rechecked against the current purchase switch, publication state and mapping.
+Older demonstration callbacks open the current storefront. Order reservation and
+provider checkout remain separate from this read-only flow.
+
 Changing an existing offer's panel group is a separate confirmed reconciliation
 operation. It targets every proven subscription of that commercial offer,
 including disabled/expired access, and preserves identity, URLs, expiry, enable,

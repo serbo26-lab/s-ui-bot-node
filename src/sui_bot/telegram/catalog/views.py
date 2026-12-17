@@ -95,6 +95,8 @@ class CatalogViews:
             actions["groups"] = {}
             rows.append((await self.button("catalog.group.menu", "groups"),))
         rows.append((await self.button("catalog.period.menu", "periods"),))
+        actions["preview"] = {}
+        rows.append((await self.button("catalog.preview.open", "preview"),))
         visibility = "hide" if offer.state == SaleState.PUBLISHED else "publish"
         actions[visibility] = {}
         rows.append((await self.button("catalog.visibility." + visibility, visibility),))
