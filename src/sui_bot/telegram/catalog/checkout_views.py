@@ -2,6 +2,8 @@
 
 from datetime import datetime
 
+from pydantic import JsonValue
+
 from sui_bot.catalog.periods.values import PeriodValues
 from sui_bot.content.models import RichText
 from sui_bot.navigation.models import ViewState
@@ -66,7 +68,9 @@ class CheckoutViews:
     async def review(self, proposal: PurchaseProposal) -> Screen:
         terms = await period_fields(self.copy, PeriodValues.from_period(proposal.selection.period))
         charge = proposal.charge
-        rows = [(await controls.button(self.copy, "checkout.confirm", "confirm"),)]
+        rows: list[tuple[ScreenButton, ...]] = [
+            (await controls.button(self.copy, "checkout.confirm", "confirm"),)
+        ]
         await controls.tail(self.copy, rows, back=True)
         return Screen(
             RichText(proposal.selection.offer.metadata.title),
@@ -94,7 +98,7 @@ class CheckoutViews:
 
     async def payment(self, value: FinancialOrder, *, now: datetime, back: bool) -> Screen:
         url = payment_url(value, now)
-        actions = {"refresh": {}}
+        actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
         rows: list[tuple[ScreenButton, ...]] = []
         if url is not None:
             rows.append((ScreenButton(await self.copy.text("checkout.pay"), url=url),))
