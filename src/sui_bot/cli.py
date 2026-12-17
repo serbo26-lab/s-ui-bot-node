@@ -66,15 +66,19 @@ def main() -> None:
             or bool(arguments.destination) != (arguments.command == "stage")
         ):
             parser.error("Provide source and sha256. Only stage requires destination.")
+        root = Path.cwd().resolve(strict=True)
+        target = root / "candidate.sqlite" if arguments.command == "stage" else None
+        if target and arguments.destination not in (target, Path(target.name)):
+            parser.error("Stage only writes candidate.sqlite in the working directory")
         try:
             print(
                 json.dumps(
                     asyncio.run(
                         stage(
-                            arguments.source.parent,
+                            root,
                             arguments.source,
                             arguments.sha256,
-                            arguments.destination,
+                            target,
                         )
                     ),
                     sort_keys=True,

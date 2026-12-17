@@ -114,6 +114,11 @@ class HistoricalOrder(Value):
             if self.qualification_at:
                 raise ValueError("Test case cannot contribute")
             return self
+        self.validate_funds()
+        self.validate_qualification()
+        return self
+
+    def validate_funds(self) -> None:
         for amount, stamp in (
             (self.manual_actor, self.manual_at),
             (self.verified_minor, self.verified_at),
@@ -131,6 +136,8 @@ class HistoricalOrder(Value):
             or self.refunded_at < self.verified_at
         ):
             raise ValueError("Refund is not correlated")
+
+    def validate_qualification(self) -> None:
         if self.applied_at and self.applied_at < self.created:
             raise ValueError("Invalid execution time")
         if (self.verified_at or self.manual_at or self.applied_at) and not self.proof_sha256:
@@ -143,7 +150,6 @@ class HistoricalOrder(Value):
             and (self.verified_at or self.manual_at)
         ):
             raise ValueError("Unproved referral qualification")
-        return self
 
 
 class Question(Value):

@@ -2659,3 +2659,8 @@ an explicit decision. No business service uses direct panel storage.
   Added ordered subscription instructions, reviewed route bindings and
   contextual returns (59). Local transport and SQL checks passed for 208
   affected navigation tests and 100 FAQ/card tests including stale visibility.
+- Restricted the rehearsal command to the fixed candidate name inside the
+  operator's working directory. Rejected traversal, alternate names, hard
+  links and journal sidecars. Split the validation of payment evidence,
+  history and notice generations. The 47-case migration, reminder and local
+  panel slice passed. The operations base passed both required checks.

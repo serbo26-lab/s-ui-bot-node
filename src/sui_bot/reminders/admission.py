@@ -128,6 +128,13 @@ async def require_preparation(
             raise NoticeUnavailable()
 
 
+async def imported(connection: aiosqlite.Connection, item: QueueItem) -> bool:
+    async with connection.execute(
+        "SELECT 1 FROM historical_reminder_marks WHERE reference=?", (item.reference,)
+    ) as cur:
+        return bool(await cur.fetchone())
+
+
 async def admit(
     connection: aiosqlite.Connection,
     item: QueueItem,
@@ -139,11 +146,8 @@ async def admit(
     now: datetime,
 ) -> Generation | None:
     await require_preparation(connection, item, settings, template, view, requests, now)
-    async with connection.execute(
-        "SELECT 1 FROM historical_reminder_marks WHERE reference=?", (item.reference,)
-    ) as cur:
-        if await cur.fetchone():
-            return None
+    if await imported(connection, item):
+        return None
     old = await latest(connection, item.reference)
     number, budget = 1, UnsentBudget(0, to_timestamp(now))
     if old is not None:

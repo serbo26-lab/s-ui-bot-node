@@ -3,6 +3,7 @@
 import hashlib
 import json
 import sqlite3
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -221,12 +222,18 @@ async def test_offline_preview_restart_backup_and_duplicate_reminder_guard(tmp_p
     assert not target.exists()
     assert await stage(tmp_path, source, digest, target) == preview
     assert await stage(tmp_path, source, digest, target) == preview
-    assert preview["excluded_stars"] == 1 and preview["trial_grants"] == 0
-    assert preview["historical_orders"] == 3 and preview["unresolved_orders"] == 1
-    assert preview["verified_minor"] == 24000 and preview["refunded_minor"] == 12000
-    assert preview["cutover_allowed"] == 0 and preview["telegram_delivery_jobs"] == 0
-    assert preview["support_messages"] == 3 and preview["media_recheck"] == 1
-    assert preview["payment_receipts"] == 0 and preview["referral_reversals"] == 1
+    assert preview["excluded_stars"] == 1
+    assert preview["trial_grants"] == 0
+    assert preview["historical_orders"] == 3
+    assert preview["unresolved_orders"] == 1
+    assert preview["verified_minor"] == 24000
+    assert preview["refunded_minor"] == 12000
+    assert preview["cutover_allowed"] == 0
+    assert preview["telegram_delivery_jobs"] == 0
+    assert preview["support_messages"] == 3
+    assert preview["media_recheck"] == 1
+    assert preview["payment_receipts"] == 0
+    assert preview["referral_reversals"] == 1
     assert hashlib.sha256(source.read_bytes()).hexdigest() == digest
     restored = tmp_path / "restore.sqlite"
     with sqlite3.connect(target) as db, sqlite3.connect(restored) as backup:
@@ -327,7 +334,8 @@ def test_command_replay_and_redacted_failure(tmp_path, monkeypatch, capsys):
     from sui_bot.cli import main
 
     source, digest = export(tmp_path, package())
-    target = tmp_path / "stage.sqlite"
+    monkeypatch.chdir(tmp_path)
+    target = tmp_path / "candidate.sqlite"
     base = ["--source", str(source), "--sha256", digest]
     for args in (
         ["export-schema"],
@@ -340,13 +348,21 @@ def test_command_replay_and_redacted_failure(tmp_path, monkeypatch, capsys):
         if args[0] == "export-schema":
             assert doc["title"] == "Package"
         else:
-            assert doc["cutover_allowed"] == 0 and doc["excluded_stars"] == 1
+            assert doc["cutover_allowed"] == 0
+            assert doc["excluded_stars"] == 1
+    for path in ("../escape.sqlite", "alternate.sqlite", "nested/candidate.sqlite"):
+        monkeypatch.setattr(sys, "argv", ["sui-bot", "stage", *base, "--destination", path])
+        with pytest.raises(SystemExit):
+            main()
+        assert "only writes" in capsys.readouterr().err
+        assert not Path(path).exists()
     monkeypatch.setattr(sys, "argv", ["sui-bot", "inspect-export", *base])
     source.write_text("invalid-private-body")
     with pytest.raises(SystemExit):
         main()
     error = capsys.readouterr().err
-    assert "rejected" in error and "invalid-private-body" not in error
+    assert "rejected" in error
+    assert "invalid-private-body" not in error
 
 
 async def test_replay_rejects_changed_business_rows_and_preserves_original(tmp_path):

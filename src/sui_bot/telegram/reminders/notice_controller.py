@@ -31,7 +31,11 @@ class ReminderNoticeController:
         if action.name == "close":
             await self.sender.publisher.close(data, actor, message, now=now, administrator=False)
             return None
-        if action.name not in {"subscription", "renew", "buy"}:
+        return await self.open(action, data, message)
+
+    async def open(self, action: ResolvedAction, data: str, message: int) -> str | None:
+        actor, now = action.view.actor_id, datetime.now(UTC)
+        if self.sender is None or action.name not in {"subscription", "renew", "buy"}:
             raise NavigationUnavailable()
         async with (
             self.sender.database.connect() as connection,

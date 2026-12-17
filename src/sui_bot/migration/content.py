@@ -8,7 +8,7 @@ from sui_bot.content.codec import decode_text, encode_entities
 from sui_bot.external_sources.models import require_capacity
 from sui_bot.faq.validation import validate_route, validate_title, validate_url
 from sui_bot.migration.business import stamp
-from sui_bot.migration.exchange import Package
+from sui_bot.migration.exchange import Package, Ticket
 from sui_bot.support.media import stored_media
 from sui_bot.support.models import Payload
 
@@ -31,6 +31,11 @@ async def interface(conn: aiosqlite.Connection, data: Package) -> None:
             "WHERE content.key IN ('faq.root.title','faq.root.body') AND content.revision=1",
             (slot.key, value.text, encode_entities(value), slot.revision, slot.deleted),
         )
+    await faq(conn, data)
+
+
+async def faq(conn: aiosqlite.Connection, data: Package) -> None:
+    slots = {slot.key: slot for slot in data.copy_slots}
     for index, node in enumerate(data.questions):
         if node.updated < node.created:
             raise ValueError("FAQ dates conflict")
@@ -104,37 +109,41 @@ async def support(conn: aiosqlite.Connection, data: Package) -> None:
                 1,
             ),
         )
-        for msg in t.messages:
-            if (
-                (msg.role == "user" and msg.sender != t.customer)
-                or msg.at < t.created
-                or msg.at > t.updated
-            ):
-                raise ValueError("Unmatched support message")
-            body = decode_text(msg.text, json.dumps(msg.entities))
-            Payload(body, msg.kind, msg.file_id, msg.file_name, msg.mime_type)
-            if msg.kind != "text":
-                if not data.media_bot_id:
-                    raise ValueError("Missing media provenance")
-                stored_media(msg.kind, body, msg.file_id, msg.file_name, msg.mime_type)
-            await conn.execute(
-                "INSERT INTO support_messages VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                (
-                    msg.id,
-                    t.id,
-                    msg.sender,
-                    msg.role,
-                    msg.text,
-                    encode_entities(body),
-                    msg.role == "note",
-                    msg.kind,
-                    msg.file_id,
-                    msg.file_name,
-                    msg.mime_type,
-                    stamp(msg.at),
-                    1,
-                ),
-            )
+        await messages(conn, t, data)
+
+
+async def messages(conn: aiosqlite.Connection, t: Ticket, data: Package) -> None:
+    for msg in t.messages:
+        if (
+            (msg.role == "user" and msg.sender != t.customer)
+            or msg.at < t.created
+            or msg.at > t.updated
+        ):
+            raise ValueError("Unmatched support message")
+        body = decode_text(msg.text, json.dumps(msg.entities))
+        Payload(body, msg.kind, msg.file_id, msg.file_name, msg.mime_type)
+        if msg.kind != "text":
+            if not data.media_bot_id:
+                raise ValueError("Missing media provenance")
+            stored_media(msg.kind, body, msg.file_id, msg.file_name, msg.mime_type)
+        await conn.execute(
+            "INSERT INTO support_messages VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                msg.id,
+                t.id,
+                msg.sender,
+                msg.role,
+                msg.text,
+                encode_entities(body),
+                msg.role == "note",
+                msg.kind,
+                msg.file_id,
+                msg.file_name,
+                msg.mime_type,
+                stamp(msg.at),
+                1,
+            ),
+        )
 
 
 async def sources(conn: aiosqlite.Connection, data: Package) -> None:
