@@ -30,6 +30,7 @@ TIMELINE = "admin.payment_events"
 DETAIL = "admin.payment_info"
 SEARCH = "admin.payments.search"
 RECOVER = "admin.payment.recover"
+UNKNOWN_COPY = "admin.profile.unknown"
 ABANDON = "admin.payment_abandon"
 
 
@@ -63,6 +64,14 @@ def retryable(value: FinancialOrder) -> bool:
 
 def rub(minor: int) -> str:
     return decimal_ratio(minor, 100, 2)
+
+
+def record_route(staff: bool, confirm: bool, abandon: bool) -> tuple[str, str]:
+    if abandon:
+        return "history.abandon_confirm", ABANDON
+    if confirm:
+        return "history.confirm", CONFIRM
+    return "checkout.order", STAFF_ENTRY if staff else ENTRY
 
 
 class PaymentViews:
@@ -160,12 +169,7 @@ class PaymentViews:
         value = item.value
         url = payment_url(value, datetime.now(UTC))
         rows: list[tuple[ScreenButton, ...]] = []
-        title = "checkout.order"
-        route = STAFF_ENTRY if staff else ENTRY
-        if abandon:
-            title, route = "history.abandon_confirm", ABANDON
-        elif confirm:
-            title, route = "history.confirm", CONFIRM
+        title, route = record_route(staff, confirm, abandon)
         if confirm or abandon:
             options = [("save", "history.save")]
         else:
@@ -197,7 +201,7 @@ class PaymentViews:
         value = item.value
         order = value.order
         terms = order.snapshot
-        missing = await self.copy.text("admin.profile.unknown")
+        missing = await self.copy.text(UNKNOWN_COPY)
         last = value.last_reconciliation
         provider = last.evidence.provider_status if last and last.evidence else missing
         money = (
@@ -233,7 +237,7 @@ class PaymentViews:
     async def staff_detail(self, item: Record, detail: RichText) -> RichText:
         value = item.value
         terms = value.order.snapshot
-        missing = await self.copy.text("admin.profile.unknown")
+        missing = await self.copy.text(UNKNOWN_COPY)
         target = terms.target if isinstance(terms, NativeOrderSnapshot) else None
         client = value.application
         name = target.client_name if target else None
@@ -286,7 +290,7 @@ class PaymentViews:
         order = value.order
         actions: dict[str, dict[str, JsonValue]] = {}
         rows: list[tuple[ScreenButton, ...]] = []
-        missing = await self.copy.text("admin.profile.unknown")
+        missing = await self.copy.text(UNKNOWN_COPY)
         async with self.history.db.connect() as conn:
             await conn.execute("BEGIN")
             if page is not None:

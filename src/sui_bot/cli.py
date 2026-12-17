@@ -99,7 +99,6 @@ def inspect_panel(parser: argparse.ArgumentParser, arguments: argparse.Namespace
         print(json.dumps(asyncio.run(inspect_candidate(arguments.config)), sort_keys=True))
     except Exception:
         parser.error("Inspection failed. Check isolated candidate and native read configuration.")
-    return
 
 
 def main() -> None:

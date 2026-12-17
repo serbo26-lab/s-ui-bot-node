@@ -476,7 +476,9 @@ async def test_release_startup_restart_and_real_dispatch(local_panel, tmp_path, 
                 chat=Chat(id=20, type="private"),
                 text="/start",
             )
-            await self.feed_update(bot, Update(update_id=len(sessions), message=message))
+            await self.feed_update(
+                bot, Update(update_id=len(sessions) * 100_000 - 1, message=message)
+            )
             assert all(
                 "прототип" not in (getattr(m, "text", None) or "") for m in bot.session.calls
             )
