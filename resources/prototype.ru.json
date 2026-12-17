@@ -1381,5 +1381,10 @@
   "texts.preview.body.document": {"text": "{mode}\n\n{value}\n\nПроверьте адрес перед сохранением."},
   "texts.empty.document": {"text": "Адрес не указан. Кнопка скрыта."},
   "texts.save.document": {"text": "Сохранить адрес"},
-  "texts.empty_action.document": {"text": "Убрать адрес"}
+  "texts.empty_action.document": {"text": "Убрать адрес"},
+  "checkout.status.refunded_before_service": {"text": "Полный возврат подтверждён до выдачи доступа. По этому заказу подписка не изменится."},
+  "history.event.refunded_before_service": {"text": "Полный возврат до выдачи доступа"},
+  "history.readback": {"text": "Сверить результат с панелью"},
+  "texts.slot.checkout.status.refunded_before_service": {"text": "Возврат до выдачи доступа"},
+  "texts.prompt.checkout.status.refunded_before_service": {"text": "Пришлите текст «Возврат до выдачи доступа» с форматированием Telegram. До 450 единиц UTF-16. Без переменных."}
 }

@@ -57,6 +57,8 @@ def payment_url(value: FinancialOrder, now: datetime) -> str | None:
 
 
 def status_key(value: FinancialOrder, url: str | None) -> str:
+    if value.refunded_before_service:
+        return "refunded_before_service"
     if value.adjustment and value.adjustment.state == "full":
         return "refunded"
     if value.application is not None:
@@ -65,6 +67,10 @@ def status_key(value: FinancialOrder, url: str | None) -> str:
         )
         if phase is not None:
             return phase
+    return payment_status(value, url)
+
+
+def payment_status(value: FinancialOrder, url: str | None) -> str:
     if value.knowledge == PaymentKnowledge.NO_CHARGE:
         return "free"
     if value.manual_at is not None and value.receipt is None:

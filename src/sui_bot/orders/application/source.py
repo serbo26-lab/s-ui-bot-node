@@ -34,6 +34,11 @@ async def funded_order(connection: aiosqlite.Connection, order_id: str, customer
         ) as cursor:
             if await cursor.fetchone() is None:
                 raise ApplicationUnavailable()
+    async with connection.execute(
+        "SELECT 1 FROM refunded_before_service WHERE order_id=?", (order.id,)
+    ) as cursor:
+        if await cursor.fetchone():
+            raise ApplicationUnavailable()
     return order
 
 

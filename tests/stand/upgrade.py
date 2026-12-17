@@ -1,4 +1,4 @@
-"""Offline v50 to v60 rehearsal. Run with the pinned predecessor on PYTHONPATH."""
+"""Offline v50 to v61 rehearsal. Run with the pinned predecessor on PYTHONPATH."""
 
 import asyncio
 import json
@@ -36,7 +36,7 @@ def snapshot(file: Path):
 
 def verify_upgrade(file: Path, original):
     current = snapshot(file)
-    assert len(current["schema_migrations"]) == 60
+    assert len(current["schema_migrations"]) == 61
     for table, rows in original.items():
         assert rows <= current[table], table
     with closing(sqlite3.connect(file)) as connection:
@@ -92,7 +92,7 @@ async def rehearse(root: Path, applied: bool, executable: Path) -> None:
         runs.append(verify_upgrade(file, original))
     assert runs[0] == runs[1]
     assert snapshot(backup) == original
-    print("Schema 50 to 60 verified twice with", "applied" if applied else "funded", "order")
+    print("Schema 50 to 61 verified twice with", "applied" if applied else "funded", "order")
 
 
 async def main() -> None:

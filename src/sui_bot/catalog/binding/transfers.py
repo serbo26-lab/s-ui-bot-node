@@ -49,12 +49,8 @@ async def aliases(conn: aiosqlite.Connection, key: str) -> dict[str, str]:
 async def protected(conn: aiosqlite.Connection, client: int) -> bool:
     async with conn.execute(
         "SELECT 1 FROM commercial_orders o "
-        "LEFT JOIN commercial_order_closures x ON x.order_id=o.id "
-        "LEFT JOIN service_fences s ON s.order_id=o.id "
-        "LEFT JOIN commercial_access_applications a ON a.order_id=o.id "
+        "JOIN unresolved_service u ON u.id=o.id "
         "WHERE json_extract(o.snapshot_json,'$.target.client_id')=? "
-        "AND coalesce(a.phase,'')!='applied' "
-        "AND (s.order_id IS NOT NULL OR x.order_id IS NULL) "
         "UNION ALL SELECT 1 FROM service_corrections r JOIN commercial_access_applications a "
         "ON a.order_id=r.order_id WHERE r.phase='claimed' AND a.native_client_id=? LIMIT 1",
         (client, client),

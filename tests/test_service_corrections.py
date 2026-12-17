@@ -26,7 +26,7 @@ async def refund(db, order, now):
     value = observation(journal, status="CHARGEBACKED", refunded_amount=amount)
     context = system(SimpleNamespace(orders=SimpleNamespace(database=db)), reader=Reader(value))
     context.times[0] = now + timedelta(days=1)
-    result = await context.service.run()
+    result = await context.service.run(ref.expected.transaction_id)
     assert result.receipt
     async with (
         db.connect() as conn,

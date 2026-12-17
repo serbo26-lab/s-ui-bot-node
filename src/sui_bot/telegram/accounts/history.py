@@ -53,6 +53,10 @@ class Events(Selected):
 
 
 def retryable(value: FinancialOrder) -> bool:
+    if value.refunded_before_service:
+        return False
+    if value.adjustment and value.adjustment.state == "full" and not value.application:
+        return False
     return bool(
         (
             value.receipt
@@ -60,7 +64,6 @@ def retryable(value: FinancialOrder) -> bool:
             or (value.reviewed_change and not value.order.snapshot.charge.amount_minor)
         )
         and (not value.application or value.application.phase != "applied")
-        and (not value.adjustment or value.adjustment.state != "full")
         and isinstance(value.order.snapshot, NativeOrderSnapshot)
     )
 
@@ -162,7 +165,7 @@ class PaymentViews:
             options.append(("manual", "history.manual"))
         options.extend([("details", "history.details"), ("events", "history.events")])
         if self.manual and retryable(value):
-            options.append(("retry", "history.retry"))
+            options.append(("retry", "history.readback" if value.application else "history.retry"))
         if value.knowledge == "outcome_unknown" and self.recovery:
             options.append(("recover", "recovery.search.title"))
         if can_request(value):
@@ -274,7 +277,7 @@ class PaymentViews:
                 total=rub(adjustment.cumulative),
                 date=await self.copy.format_time(adjustment.observed_at, DATE),
             )
-            if adjustment.state == "full" and staff:
+            if adjustment.state == "full" and staff and not value.refunded_before_service:
                 async with (
                     self.copy.content.database.connect() as conn,
                     conn.execute(

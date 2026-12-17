@@ -27,6 +27,7 @@ from sui_bot.monitoring.schema import SCHEMA as MONITORING_SCHEMA
 from sui_bot.orders.access.reversal_schema import SCHEMA as REVERSALS
 from sui_bot.orders.access.schema import SCHEMA as ACCESS_DECISION_SCHEMA
 from sui_bot.orders.admission_schema import SCHEMA as ORDER_ADMISSION_SCHEMA
+from sui_bot.orders.application.refund_schema import SCHEMA as REFUND_COMPLETION
 from sui_bot.orders.application.schema import SCHEMA as ACCESS_APPLICATION_SCHEMA
 from sui_bot.orders.application.settlement_schema import SCHEMA as SERVICE_SCHEMA
 from sui_bot.orders.checkout.review_schema import SCHEMA as PURCHASE_REVIEW_SCHEMA
@@ -205,6 +206,7 @@ MIGRATIONS = (
     Migration(58, STAGE),
     Migration(59, INSTRUCTIONS),
     Migration(60, REVERSALS),
+    Migration(61, REFUND_COMPLETION),
 )
 
 

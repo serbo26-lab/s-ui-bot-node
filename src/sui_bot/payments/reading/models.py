@@ -41,6 +41,7 @@ class FinancialOrder:
     manual_actor: int | None = field(default=None, repr=False)
 
     adjustment: Adjustment | None = None
+    refunded_before_service: bool = False
 
     @property
     def knowledge(self) -> PaymentKnowledge:

@@ -23,6 +23,8 @@ EVENTS = """
  FROM commercial_access_applications WHERE order_id=:key
  UNION ALL SELECT finished_at,'notice',state FROM delivery_notices WHERE order_id=:key
  UNION ALL SELECT observed_at,'adjusted',state FROM payment_adjustments WHERE order_id=:key
+ UNION ALL SELECT p.observed_at,'refunded_before_service',NULL FROM refunded_before_service f
+ JOIN payment_adjustments p ON p.id=f.adjustment_id WHERE f.order_id=:key
 """
 
 

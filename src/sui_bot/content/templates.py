@@ -225,6 +225,15 @@ TEMPLATES = MappingProxyType(
                 limit=450,
             ),
             TextTemplate(
+                "checkout.status.refunded_before_service",
+                frozenset([]),
+                "section",
+                directory_visible=False,
+                allow_empty=False,
+                group="results",
+                limit=450,
+            ),
+            TextTemplate(
                 "checkout.status.refunded",
                 frozenset([]),
                 "section",
