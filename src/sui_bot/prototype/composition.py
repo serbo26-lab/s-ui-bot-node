@@ -29,6 +29,7 @@ from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.monitoring.events import Observations
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.navigation.repository import NavigationRepository
+from sui_bot.orders.access.reversal import Corrections
 from sui_bot.orders.access.review import AccessReviews
 from sui_bot.profiles.repository import ProfileRepository
 from sui_bot.prototype.broadcasts import compose_broadcasts
@@ -471,6 +472,9 @@ def compose(
     dispatcher.startup.register(alerts.start)
     dispatcher.shutdown.register(alerts.stop)
     if panel is not None:
+        corrections = Corrections(database, panel, panel.settings.key)
+        dispatcher.startup.register(corrections.start)
+        dispatcher.shutdown.register(corrections.stop)
         notices = AccessNotices(bot, database, SqlCopy(copy.repository), settings.allows_customer)
         dispatcher.startup.register(notices.start)
         dispatcher.shutdown.register(notices.stop)

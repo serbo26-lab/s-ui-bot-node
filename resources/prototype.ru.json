@@ -1387,5 +1387,10 @@
   "refs.previous": {"text": "← Приглашения"},
   "refs.next": {"text": "Приглашения →"},
   "sales.management": {"text": "Выберите тарифы и периоды, внешние подписки, тестовый доступ или настройки продаж."},
-  "access.commercial_actions": {"text": "Доступные действия показаны под подпиской."}
+  "access.commercial_actions": {"text": "Доступные действия показаны под подпиской."},
+  "history.correction": {"text": "{body}\nДоступ после возврата — {state}"},
+  "correction.corrected": {"text": "изменения подтверждены панелью"},
+  "correction.review": {"text": "требуется ручная проверка"},
+  "correction.claimed": {"text": "ожидается подтверждение панели"},
+  "correction.pending": {"text": "изменения не подтверждены"}
 }

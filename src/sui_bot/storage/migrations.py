@@ -24,6 +24,7 @@ from sui_bot.information.schema import SCHEMA as INFORMATION_SCHEMA
 from sui_bot.interaction.schema import SCHEMA as INPUT_SCHEMA
 from sui_bot.migration.schema import SCHEMA as STAGE
 from sui_bot.monitoring.schema import SCHEMA as MONITORING_SCHEMA
+from sui_bot.orders.access.reversal_schema import SCHEMA as REVERSALS
 from sui_bot.orders.access.schema import SCHEMA as ACCESS_DECISION_SCHEMA
 from sui_bot.orders.admission_schema import SCHEMA as ORDER_ADMISSION_SCHEMA
 from sui_bot.orders.application.schema import SCHEMA as ACCESS_APPLICATION_SCHEMA
@@ -203,6 +204,7 @@ MIGRATIONS = (
     Migration(57, STAFF_CLOSE),
     Migration(58, STAGE),
     Migration(59, INSTRUCTIONS),
+    Migration(60, REVERSALS),
 )
 
 

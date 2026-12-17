@@ -202,3 +202,23 @@ stored target. An unsent invoice may be abandoned after confirmation. The
 decision stores the actual administrator separately from the owner. Created
 provider invoices require independent cancellation evidence. Late payments
 retain their original order identity. There is no provider refund command.
+
+### Proven entitlement corrections
+
+Migration 60 records reduced before and after images in the bot database.
+They exclude VPN configuration and links. The corrections worker reads only
+independently verified full adjustments with an applied entitlement, newest
+native contribution first. An exclusive durable claim authorizes at most one
+native edit. Recovery only reads the target. An exact reversal disables a sole
+acquisition without deleting it. A reversible final renewal or change restores
+the preceding expiry, group, description, enable flag and quota with current
+traffic preserved. Subtracting a cycle as if it were prepaid volume is unsafe.
+
+The worker declines ambiguous cases including subsequent rights, unrecognized
+ownership, a missing before image, unverified group mapping, active maintenance,
+a reset during renewal/change, lost usage, both counters zero or conflicting
+state. Inspect the staff order and alert. Compare current access, paid rights,
+reviewed terms and the native result privately before an authorized manual
+correction. Do not retry a claimed effect by clearing SQL state. The panel
+provides no conditional commit against external administrators. See
+existing-access.md. No provider refund is initiated by this code.

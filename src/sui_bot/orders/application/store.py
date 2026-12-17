@@ -7,6 +7,7 @@ from pydantic import TypeAdapter
 
 from sui_bot.integrations.panel.native.changes import ExistingEdit
 from sui_bot.integrations.panel.native.creation import NewClient
+from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.integrations.panel.native.trial_conversion import TrialConversion
 from sui_bot.orders.application.models import Application, ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.models import Order
@@ -42,7 +43,9 @@ async def pending_for_actor(
     async with connection.execute(
         "SELECT 1 FROM customers c JOIN commercial_orders o ON o.customer_ref=c.customer_ref "
         "JOIN commercial_access_applications a ON a.order_id=o.id "
-        "WHERE c.telegram_id=? AND a.panel_key=? AND a.phase!='applied' LIMIT 1",
+        "LEFT JOIN service_corrections r ON r.order_id=o.id "
+        "WHERE c.telegram_id=? AND a.panel_key=? "
+        "AND (a.phase!='applied' OR r.phase='claimed') LIMIT 1",
         (actor_id, panel_key),
     ) as cursor:
         return await cursor.fetchone() is not None
@@ -88,9 +91,9 @@ async def require(connection: aiosqlite.Connection, order_id: str) -> Applicatio
 
 
 async def result(
-    connection: aiosqlite.Connection, order: Order, client_id: int | None, *, at: datetime
+    connection: aiosqlite.Connection, order: Order, card: NativeClient | None, *, at: datetime
 ) -> Application:
-    if client_id is None:
+    if card is None:
         await connection.execute(
             "UPDATE commercial_access_applications SET phase='needs_review' "
             "WHERE order_id=? AND phase='claimed'",
@@ -100,7 +103,11 @@ async def result(
         await connection.execute(
             "UPDATE commercial_access_applications SET phase='applied',native_client_id=?,"
             "observed_at=MAX(claimed_at,?) WHERE order_id=? AND phase!='applied'",
-            (client_id, to_timestamp(at), order.id),
+            (card.id, to_timestamp(at), order.id),
+        )
+        await connection.execute(
+            "INSERT INTO service_after(order_id,card) VALUES(?,?) ON CONFLICT(order_id) DO NOTHING",
+            (order.id, NativeClient.model_validate(card).model_dump_json(by_alias=True)),
         )
         await connection.execute(
             "DELETE FROM commercial_order_holds WHERE order_id=? AND customer_ref=?",

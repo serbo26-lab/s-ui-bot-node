@@ -54,8 +54,10 @@ async def protected(conn: aiosqlite.Connection, client: int) -> bool:
         "LEFT JOIN commercial_access_applications a ON a.order_id=o.id "
         "WHERE json_extract(o.snapshot_json,'$.target.client_id')=? "
         "AND coalesce(a.phase,'')!='applied' "
-        "AND (s.order_id IS NOT NULL OR x.order_id IS NULL) LIMIT 1",
-        (client,),
+        "AND (s.order_id IS NOT NULL OR x.order_id IS NULL) "
+        "UNION ALL SELECT 1 FROM service_corrections r JOIN commercial_access_applications a "
+        "ON a.order_id=r.order_id WHERE r.phase='claimed' AND a.native_client_id=? LIMIT 1",
+        (client, client),
     ) as cur:
         return await cur.fetchone() is not None
 

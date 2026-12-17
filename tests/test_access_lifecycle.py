@@ -80,12 +80,13 @@ async def frame(db, now, parent=None, actor=100):
     return await nav.origin(view.token, actor, actor, now=now)
 
 
-async def selection(issuance, kind, *, price=10000, expiry=STAMP + 20 * DAY):
+async def selection(issuance, kind, *, price=10000, expiry=STAMP + 20 * DAY, group="Example Group"):
     db, panel = issuance.database, issuance.panel
     await offer(db, "second", price=price)
     panel.cards = [
         detail(
             desc="note TGID=100 PLAN=example",
+            group=group,
             expiry=expiry,
             nextReset=STAMP + 3000,
             volume=1000,

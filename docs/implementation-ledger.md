@@ -2681,3 +2681,8 @@ an explicit decision. No business service uses direct panel storage.
   tests passed, including seven local native cases, a two-start service
   exercise with a fake Telegram session and zero remaining tasks. Verified
   offline noneditable install, CLI and wheel with seed and 59 migrations.
+
+- Added evidence-limited service correction after independently verified
+  full returns (60). Rechecked 120 targeted cases including preserved
+  manual-client renewal and inverse on a local native server, unbound groups,
+  changed owners, partial evidence and restart following a committed edit.

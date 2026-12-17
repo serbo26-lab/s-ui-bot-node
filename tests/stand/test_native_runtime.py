@@ -284,6 +284,19 @@ async def test_real_renew_manual_paid_card_preserves_link_and_counters(tmp_path,
             assert response.status_code == 200
             assert LINK in response.text or LINK.encode() in base64.b64decode(response.content)
 
+        from sui_bot.orders.access.reversal import Corrections
+        from tests.test_service_corrections import refund, state
+
+        await refund(db, order, now)
+        for _ in range(2):
+            await Corrections(db, panel, settings.key).scan()
+        assert await state(db, order) == "corrected"
+        restored = await panel.client(1)
+        assert before == restored
+        async with httpx.AsyncClient(verify=trust, trust_env=False) as http:
+            response = await http.get(SubscriptionURLs.from_native(base, restored.name).happ)
+            assert response.status_code == 200
+
 
 async def test_real_native_group_move(tmp_path, local_panel):
     from sui_bot.catalog.binding.maintenance import Maintenance

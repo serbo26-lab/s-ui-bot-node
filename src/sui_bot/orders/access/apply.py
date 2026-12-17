@@ -9,6 +9,7 @@ from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.catalog.group_facts import verified_group
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.changes import ExistingEdit
+from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.jobs.periodic import PeriodicWorker
 from sui_bot.orders import store as orders
 from sui_bot.orders.access.review import Panel, Review, bound, owner
@@ -83,7 +84,7 @@ class AccessWorker(PeriodicWorker):
         card = await self.panel.client(saved.target.client_id)
         async with self.db.transaction() as conn:
             return await store.result(
-                conn, order, card.id if saved.target.applied(card) else None, at=self.clock()
+                conn, order, card if saved.target.applied(card) else None, at=self.clock()
             )
 
     async def send(self, order: Order, actor: int, review: Review) -> Application:
@@ -109,6 +110,10 @@ class AccessWorker(PeriodicWorker):
             if edit.reset != review.reset:
                 raise ApplicationUnavailable()
             saved = await store.claim(conn, order, actor, self.key, edit, conversion=None, at=now)
+            await conn.execute(
+                "INSERT INTO service_before VALUES(?,?)",
+                (order.id, NativeClient.model_validate(card).model_dump_json(by_alias=True)),
+            )
         with suppress(PanelError):
             await self.panel.edit_access(edit)
         return saved

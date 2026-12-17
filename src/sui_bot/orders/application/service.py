@@ -12,6 +12,7 @@ from sui_bot.catalog.binding.models import GroupReader
 from sui_bot.catalog.group_facts import REFERENCE, verified_group
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.creation import NewClient, matches_created
+from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.integrations.panel.native.trial_conversion import TrialConversion, trial_fingerprint
 from sui_bot.orders.application import source, store
 from sui_bot.orders.application.models import Application, ApplicationPhase, ApplicationUnavailable
@@ -157,25 +158,25 @@ class PaidPurchase:
             raise ApplicationUnavailable()
         if saved.phase == ApplicationPhase.APPLIED:
             return saved
-        client_id = await self.observed_client(saved)
+        card = await self.observed_client(saved)
         async with self.database.transaction() as connection:
-            return await store.result(connection, order, client_id, at=self.clock())
+            return await store.result(connection, order, card, at=self.clock())
 
-    async def observed_client(self, saved: Application) -> int | None:
+    async def observed_client(self, saved: Application) -> NativeClient | None:
         target, conversion = saved.target, saved.conversion
         if not isinstance(target, NewClient):
             raise ApplicationUnavailable()
         try:
             if conversion is not None:
                 card = await self.panel.client(conversion.client_id)
-                return card.id if conversion.applied(card, target) else None
+                return card if conversion.applied(card, target) else None
             identifiers = [
                 value.id for value in await observe_clients(self.panel) if value.name == target.name
             ]
             if len(identifiers) == 1:
                 client = await self.panel.client(identifiers[0])
                 if client.id == identifiers[0] and matches_created(client, target):
-                    return client.id
+                    return client
         except PanelError:
             pass
         return None

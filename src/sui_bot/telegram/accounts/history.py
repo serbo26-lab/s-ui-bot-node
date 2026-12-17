@@ -242,6 +242,21 @@ class PaymentViews:
                 total=rub(adjustment.cumulative),
                 date=await self.copy.format_time(adjustment.observed_at, DATE),
             )
+            if adjustment.state == "full" and staff:
+                async with (
+                    self.copy.content.database.connect() as conn,
+                    conn.execute(
+                        "SELECT phase FROM service_corrections WHERE order_id=?", (order.id,)
+                    ) as cur,
+                ):
+                    correction = await cur.fetchone()
+                detail = await self.copy.fill(
+                    "history.correction",
+                    body=detail,
+                    state=await self.copy.text(
+                        "correction." + (correction[0] if correction else "pending")
+                    ),
+                )
         return Screen(
             await self.copy.content.get(
                 "history.abandon_confirm"
