@@ -45,6 +45,7 @@ class SubscriptionViews:
     async def body(self, card: SubscriptionCard) -> RichText:
         client = card.access.client
         expiry, remaining = await values.expiry_fields(self.copy, client, card.observed_at)
+        ip_limit, active_ips = await values.ip_fields(self.copy, card.client_ip)
         return await self.copy.fill(
             "access.body",
             name=client.name,
@@ -58,8 +59,8 @@ class SubscriptionViews:
             remaining=remaining,
             traffic=await values.traffic(self.copy, client),
             lifetime=values.lifetime(client),
-            ip_limit=await self.copy.text("access.unknown"),
-            active_ips=await self.copy.text("access.unknown"),
+            ip_limit=ip_limit,
+            active_ips=active_ips,
             pending=await self.copy.content.get("access.actions_pending"),
         )
 

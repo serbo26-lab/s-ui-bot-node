@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 
 from sui_bot.features.models import Feature
 from sui_bot.features.repository import FeatureRepository
+from sui_bot.integrations.panel.native.client_ip import ClientIP
 from sui_bot.prototype.composition import compose
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS
 from sui_bot.telegram.trials.views import TRIAL
@@ -81,6 +82,7 @@ async def test_trial_keyboard_visibility_uses_current_native_presence_and_new_hi
 
 async def test_preview_is_readonly_and_confirmation_opens_shared_new_trial_card(tmp_path):
     native = Panel()
+    native.ip_observation = ClientIP(True, 3, 0)
     app = await create_harness(tmp_path, panel=native)
     await offer(app.database, "example")
     await app.text("/trial")
@@ -91,6 +93,8 @@ async def test_preview_is_readonly_and_confirmation_opens_shared_new_trial_card(
     view = await app.view()
     assert view.state.route == SUBSCRIPTIONS
     assert "Тест · Synthetic example" in app.card_text()
+    assert "Лимит IP: 3" in app.card_text()
+    assert "Активных IP: 0" in app.card_text()
     assert len(native.writes) == 1
     await app.click("refresh")
     assert len(native.writes) == 1

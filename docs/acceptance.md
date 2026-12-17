@@ -36,11 +36,11 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F12 | Tariff publication and withdrawal | Connected | Confirmed visibility, all-state editing, ordering, checked removal, last-period protection and offer previews connected. Renewal-window settings and final acceptance remain outstanding |
 | F13 | Owned subscription cards | Verified on the stand | Native marker ownership, same-message arrows, restart, API failure/recovery and finite cyclic reset display exercised; existing native clients/schema preserved |
 | F14 | HAPP/Clash reveal and copy | Connected | PR #82 UI/copy/restart accepted on the dedicated bot; installed native HAPP endpoint returns 400 and requires panel-owner resolution; PR remains unmerged |
-| F15 | Subscription IP limit and active IP count | Not started | Native per-client projection and presentation required |
-| F16 | Purchase | Code implemented | The storefront reads published offers and enabled periods. Order/payment components exist; confirmation, checkout, native application and trial conversion remain outstanding |
+| F15 | Subscription IP limit and active IP count | Connected | Existing client IP status is rendered for the selected paid or new-trial card. The designated panel returned a known policy with its IP module disabled. Final acceptance must also exercise an enabled module with actual observed traffic |
+| F16 | Purchase | Code implemented | Storefront and receipt-driven native purchase application are connected. New access and retained-trial conversion use native saves with durable readback. Customer confirmation, checkout, notification and full provider-to-panel acceptance remain outstanding |
 | F17 | Renewal | Not started | End-to-end native renewal and recovery required |
 | F18 | Tariff change | Code implemented | Pricing component exists; qualified native application and UI required |
-| F19 | New trial lifecycle | Connected | Issuance, uncertain recovery, repeat history, shared cards and confirmed administrator settings/editor connected in stacked candidates; actual stand acceptance, retention/conversion/basis updates remain required |
+| F19 | New trial lifecycle | Connected | Issuance, uncertain recovery, repeat history, shared cards and settings are connected. Native conversion was tested; checkout eligibility, retention and basis updates remain outstanding |
 | F20 | Customer profile | Not started | Complete real commercial/referral view required |
 | F21 | Shared administrative profile | Connected | Identity/support/directory entry works; full commercial and restriction projections required |
 | F22 | Administrative user directory | Connected | All/search/pages/profile return and restart exercised on the dedicated bot; candidate integrates actual new-grant reads for Active, whose complete stand acceptance remains required |
@@ -55,8 +55,8 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F31 | Administrative monitoring | Connected | Assembled CI/Sonar and actual admin periods, refresh, return and restart passed. Ordinary-customer actions, genuine trial, unavailable-source handling and remaining entry/application/refund projections are outstanding |
 | F32 | Legacy import and cutover rehearsal | Not started | Source-preserving import, unchanged-panel proof, reconciliation, recovery and rollback required |
 
-Current recorded distribution: 12 verified on the stand, 10 connected, 5 code
-implemented and 5 not started. The register follows candidates across branches;
+Current recorded distribution: 12 verified on the stand, 11 connected, 5 code
+implemented and 4 not started. The register follows candidates across branches;
 F30's independent source candidate is not included in this monitoring checkout.
 These are counts of the defined functions, not
 an effort estimate or a production-readiness percentage. A green check does not

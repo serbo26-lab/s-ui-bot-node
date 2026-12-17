@@ -7,6 +7,7 @@ import pytest
 
 from sui_bot.catalog.models import OfferMetadata, PeriodTerms
 from sui_bot.catalog.repository import CatalogDrafts
+from sui_bot.integrations.panel.native.client_ip import ClientIP
 from sui_bot.integrations.panel.native.groups import NativeGroupFacts
 from sui_bot.integrations.panel.native.models import NativeClient, NativeClientSummary
 from sui_bot.storage.database import Database
@@ -26,6 +27,7 @@ class Panel:
             name="Synthetic group", node_ids=(1,), ip_limit={"mode": "unlimited", "limit": None}
         )
         self.settings = SimpleNamespace(key="primary")
+        self.ip_observation: ClientIP | None = None
 
     async def clients(self):
         if self.failure:
@@ -43,6 +45,10 @@ class Panel:
         if self.failure:
             raise self.failure
         return self.group
+
+    async def client_ip(self, identifier):
+        assert any(client["id"] == identifier for client in self.cards)
+        return self.ip_observation
 
     async def create_client(self, value):
         self.writes.append(value)

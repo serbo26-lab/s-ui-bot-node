@@ -6,6 +6,8 @@ from typing import Protocol
 
 from sui_bot.catalog.markers.models import Plan
 from sui_bot.identifiers import positive
+from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.integrations.panel.native.client_ip import ClientIP
 from sui_bot.integrations.panel.native.models import NativeClient, NativeClientSummary
 from sui_bot.subscriptions.reading import NativeSubscriptions, PaidAccess, PaidSubscriptions
 
@@ -31,6 +33,22 @@ class TrialReader(Protocol):
     async def get(self, telegram_id: int, client_id: int) -> TrialDetails: ...
 
 
+class IPReader(Protocol):
+    async def client_ip(self, client_id: int) -> ClientIP | None: ...
+
+
+def ip_identity(client: NativeClientSummary) -> tuple[int, str, str, str]:
+    return client.created_at, client.name, client.desc, client.group
+
+
+def matching_ip(
+    before: NativeClientSummary | None, after: NativeClient, observation: ClientIP | None
+) -> ClientIP | None:
+    if observation is None or before is None or ip_identity(before) != ip_identity(after):
+        return None
+    return observation
+
+
 def offer_title(plans: tuple[Plan, ...], access: PaidAccess[NativeClient] | TrialDetails) -> str:
     if isinstance(access, TrialDetails):
         return access.offer_title
@@ -47,6 +65,7 @@ class SubscriptionCard:
     next_id: int | None = field(repr=False)
     observed_at: datetime
     is_trial: bool = False
+    client_ip: ClientIP | None = None
 
 
 class CustomerSubscriptions:
@@ -55,8 +74,20 @@ class CustomerSubscriptions:
         panel: NativeSubscriptions,
         plans: PlanReader,
         trials: TrialReader | None = None,
+        *,
+        ip_reader: IPReader | None = None,
     ) -> None:
         self.panel, self.plans, self.trials = panel, plans, trials
+        self.ip_reader = ip_reader
+
+    async def observed_ip(self, client: NativeClientSummary | None) -> ClientIP | None:
+        if self.ip_reader is None or client is None:
+            return None
+        try:
+            return await self.ip_reader.client_ip(client.id)
+        except PanelError:
+            # Optional observations do not make an otherwise readable card disappear.
+            return None
 
     async def selected(
         self,
@@ -79,18 +110,21 @@ class CustomerSubscriptions:
         service = PaidSubscriptions(self.panel, {value.marker: value.offer_key for value in plans})
         paid = await service.list(actor_id)
         trials = await self.trials.list(actor_id) if self.trials is not None else ()
-        paid_ids = {value.client.id for value in paid}
-        trial_ids = {value.id for value in trials}
-        if paid_ids & trial_ids or len(trial_ids) != len(trials):
+        paid_clients = {value.client.id: value.client for value in paid}
+        trial_clients = {value.id: value for value in trials}
+        if paid_clients.keys() & trial_clients.keys() or len(trial_clients) != len(trials):
             raise CatalogChanged()
-        identifiers = sorted(paid_ids | trial_ids)
+        listed = paid_clients | trial_clients
+        identifiers = sorted(listed)
         # Recheck the exact card after listing; an old view/list is not current
         # owner proof. A stale requested ID never selects another subscription.
         identifier = client_id
         if identifier is None and identifiers:
             identifier = identifiers[0]
-        is_trial = identifier in trial_ids
-        selected = await self.selected(actor_id, identifier, trial_ids, service)
+        is_trial = identifier in trial_clients
+        before = listed.get(identifier) if identifier is not None else None
+        observed_ip = await self.observed_ip(before)
+        selected = await self.selected(actor_id, identifier, set(trial_clients), service)
         if await self.plans.read() != plans:
             raise CatalogChanged()
         if selected is None:
@@ -109,4 +143,5 @@ class CustomerSubscriptions:
             identifiers[index + 1] if index + 1 < len(identifiers) else None,
             datetime.now(UTC),
             is_trial,
+            matching_ip(before, selected.client, observed_ip),
         )
