@@ -18,7 +18,7 @@ async def test_47_to_48_preserves_old_grant_and_checksums_without_fabricating_co
 ):
     source = await issuance.service.issue(100)
     database = Database(tmp_path / "prior.sqlite")
-    current = migrations.MIGRATIONS
+    current = migrations.MIGRATIONS[:48]
     monkeypatch.setattr(migrations, "MIGRATIONS", current[:47])
     await migrations.migrate(database)
     await CustomerRepository(database).observe(
