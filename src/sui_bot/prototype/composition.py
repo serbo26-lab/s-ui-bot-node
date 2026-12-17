@@ -370,7 +370,6 @@ def compose(
         database, publisher, settings, locks, inputs, panel, catalog.browser.restore
     )
     sources.register(navigation)
-    sources.schedule(dispatcher)
     proxies = compose_proxies(database, publisher, settings, locks, inputs, panel)
     broadcasts = compose_broadcasts(
         database,
@@ -410,6 +409,7 @@ def compose(
     dispatcher.shutdown.register(direct_messages.worker.stop)
     dispatcher.startup.register(broadcasts.worker.start)
     dispatcher.shutdown.register(broadcasts.worker.stop)
+    sources.schedule(dispatcher)
     register_trial_history(dispatcher, database, panel)
     if panel is not None:
         notices = AccessNotices(
