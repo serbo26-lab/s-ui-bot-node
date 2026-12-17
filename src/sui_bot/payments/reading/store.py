@@ -16,6 +16,7 @@ from sui_bot.payments.reconciliation.models import ReadAttempt
 from sui_bot.payments.recovery.models import RecoveryObservation
 from sui_bot.payments.recovery.store import decode
 from sui_bot.storage.errors import StoredDataError
+from sui_bot.storage.timestamps import from_timestamp
 
 
 async def last_recovery(
@@ -79,7 +80,11 @@ async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder
         held = await cursor.fetchone() is not None
     closure = await closures.read(connection, order)
     obligation = await obligations.read(connection, order, receipt)
-    application = await applications.read(connection, order.id) if obligation is not None else None
+    async with connection.execute(
+        "SELECT actor_id,authorized_at FROM manual_fulfillments WHERE order_id=?", (order.id,)
+    ) as cursor:
+        manual = await cursor.fetchone()
+    application = await applications.read(connection, order.id)
     return FinancialOrder(
         order,
         creation,
@@ -91,4 +96,6 @@ async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder
         closure,
         obligation,
         application,
+        from_timestamp(manual[1]) if manual else None,
+        int(manual[0]) if manual else None,
     )

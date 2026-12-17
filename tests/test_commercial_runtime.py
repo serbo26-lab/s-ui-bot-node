@@ -152,3 +152,66 @@ async def test_retained_card_conversion_and_changed_owner(checkout):
     assert applied.client_id == grant.client_id
     assert "TEST" not in panel.cards[0]["desc"]
     assert len(panel.writes) == 1
+
+
+@pytest.mark.parametrize("closed", [True, False])
+async def test_manual_requires_role_and_later_verified_money_does_not_repeat(
+    checkout, closed, tmp_path
+):
+    from sui_bot.content.models import RichText
+    from sui_bot.content.repository import ContentRepository
+    from sui_bot.orders.application.manual import ManualFulfillment
+    from sui_bot.orders.application.models import ApplicationUnavailable
+    from sui_bot.orders.application.worker import PaidPurchaseWorker
+    from sui_bot.orders.closure.service import LocalOrderClosure
+    from sui_bot.payments.reading.repository import FinancialOrders
+    from sui_bot.telegram.access_notices import AccessNotices
+    from sui_bot.telegram.copy import SqlCopy
+    from tests.support.telegram_app import create_harness
+
+    db = checkout.database
+    now = checkout.clock.now
+    await register(checkout, 200)
+    assert await Referrals(db).accept(100, "ref_200", now)
+    panel, application = service_for(checkout)
+    order = await order_for(checkout)
+    if closed:
+        await LocalOrderClosure(db).abandon(100, order.id, now=now)
+    else:
+        from sui_bot.payments.repository import PaymentEvidenceLedger
+        from tests.test_payment_evidence import MERCHANT, TRANSACTION
+
+        await PaymentEvidenceLedger(db).register(
+            order.id, order.customer_ref, TRANSACTION, MERCHANT, now=now
+        )
+    service = ManualFulfillment(db, lambda actor: actor == 200, "panel-one")
+    with pytest.raises(ApplicationUnavailable):
+        await service.authorize(100, order, now=now)
+    await asyncio.gather(*(service.authorize(200, order, now=now) for _ in range(2)))
+    await PaidPurchaseWorker(application).apply_pending()
+    saved = await FinancialOrders(db).get(order.id, order.customer_ref)
+    assert saved.application.client_id and saved.manual_actor == 200
+    assert saved.receipt is None and saved.obligation is None
+    async with db.connect() as conn:
+        assert (await summary(conn, 200)).qualified == 1
+    if not closed:
+        await fund(checkout, order)
+        await PaidPurchaseWorker(application).apply_pending()
+        assert (await FinancialOrders(db).get(order.id, order.customer_ref)).receipt
+    assert len(panel.writes) == 1
+    app = await create_harness(tmp_path)
+    content = ContentRepository(db)
+    await content.seed(
+        {"menu.subscriptions": RichText("Cards"), "checkout.status.applied": RichText("Done")}
+    )
+    try:
+        for _ in range(2):
+            await AccessNotices(app.bot, db, SqlCopy(content), lambda actor: actor == 100).deliver()
+        assert len([c for c in app.session.calls if c.__api_method__ == "sendMessage"]) == 1
+        async with (
+            db.connect() as conn,
+            conn.execute("SELECT state FROM delivery_notices") as cursor,
+        ):
+            assert (await cursor.fetchone())[0] == "sent"
+    finally:
+        await app.bot.session.close()

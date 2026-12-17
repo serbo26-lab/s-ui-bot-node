@@ -55,6 +55,12 @@ async def unbound_active(
     connection: aiosqlite.Connection, order_id: str, customer_ref: str
 ) -> None:
     pending = await orders.active(connection, customer_ref)
+    if pending and pending.snapshot.schema_version == 2:
+        async with connection.execute(
+            "SELECT 1 FROM manual_fulfillments WHERE order_id=?", (order_id,)
+        ) as cursor:
+            if await cursor.fetchone():
+                raise InvoiceUnavailable()
     if pending is None or pending.id != order_id or pending.snapshot.charge.amount_minor <= 0:
         raise InvoiceUnavailable()
     if await payments.reference(connection, order_id, customer_ref) is not None:

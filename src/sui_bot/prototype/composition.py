@@ -64,6 +64,7 @@ from sui_bot.support.forms.store import FEATURE as SUPPORT_INPUT
 from sui_bot.support.forms.store import cancel_context as cancel_support
 from sui_bot.support.models import Actor
 from sui_bot.support.repository import SupportRepository
+from sui_bot.telegram.access_notices import AccessNotices
 from sui_bot.telegram.admin.home import HOME, AdminHome
 from sui_bot.telegram.admin.home import router as admin_router
 from sui_bot.telegram.broadcasts.params import FORM as BROADCAST_FORM
@@ -388,6 +389,12 @@ def compose(
     dispatcher.startup.register(broadcasts.worker.start)
     dispatcher.shutdown.register(broadcasts.worker.stop)
     register_trial_history(dispatcher, database, panel)
+    if panel is not None:
+        notices = AccessNotices(
+            bot, database, SqlCopy(copy.repository), settings.is_allowed_test_actor
+        )
+        dispatcher.startup.register(notices.start)
+        dispatcher.shutdown.register(notices.stop)
     register_reminder_worker(dispatcher, reminders)
     tree = TreeActions(screens)
     navigation.register(FAQ_VIEW, faq.act)

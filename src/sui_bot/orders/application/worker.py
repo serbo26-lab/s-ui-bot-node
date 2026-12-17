@@ -22,7 +22,7 @@ class PaidPurchaseWorker(PeriodicWorker):
         async with (
             self.application.database.connect() as connection,
             connection.execute(
-                "SELECT p.order_id,o.customer_ref FROM paid_order_obligations p "
+                "SELECT p.order_id,o.customer_ref FROM service_authorizations p "
                 "JOIN commercial_orders o ON o.id=p.order_id "
                 "LEFT JOIN commercial_access_applications a ON a.order_id=p.order_id "
                 "WHERE p.order_id>? AND o.kind='purchase' "

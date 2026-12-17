@@ -146,3 +146,22 @@ two preserved paid invoices, native admission bypass attempts, immutable proof,
 failed obligation enrollment, rollback after hold-release failure, historical
 proof corruption and interrupted migration after dropping the old closure table.
 Final-head CI/Sonar and complete commercial/application acceptance remain required.
+
+## Service authorization in the integrated candidate
+
+Migration 53 preserves each previous application and its proof, with a new
+foreign key to the immutable order. A trigger checks the union of separately
+authorized manual fulfillment and receipt-backed obligations before a native
+claim. Both use the same order ID. Billing fences check receipts directly so
+a damaged obligation table cannot silently release an unpaid right. A manual
+decision records the administrator and timestamp, cannot synthesize money,
+and suppresses further invoice creation. A later receipt attaches to the
+same order. Never manually fulfill an order while invoice creation has an
+unknown outcome. Only positive native purchase snapshots are eligible here.
+
+A proven application enqueues a delivery notice in the same commit and records
+the observed end for a matching converted trial unless an earlier ending was
+already established. A bounded worker freezes the SQL text and private card
+action via the shared Telegram delivery ledger. A failed or ambiguous send
+cannot repeat the entitlement or reopen payment. Use the job outcome for
+delivery investigation. Never reset a native or Telegram send claim.

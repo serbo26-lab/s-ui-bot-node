@@ -29,7 +29,11 @@ async def funded_order(connection: aiosqlite.Connection, order_id: str, customer
     reference = await payments.reference(connection, order.id, order.customer_ref)
     receipt = await payments.receipt(connection, reference) if reference is not None else None
     if await obligations.read(connection, order, receipt) is None:
-        raise ApplicationUnavailable()
+        async with connection.execute(
+            "SELECT 1 FROM manual_fulfillments WHERE order_id=?", (order.id,)
+        ) as cursor:
+            if await cursor.fetchone() is None:
+                raise ApplicationUnavailable()
     return order
 
 

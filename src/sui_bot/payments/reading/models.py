@@ -1,6 +1,7 @@
 """Financial knowledge grants no invoice, entitlement or navigation permission."""
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import StrEnum
 
 from sui_bot.orders.application.models import Application
@@ -33,6 +34,9 @@ class FinancialOrder:
     closure: OrderClosure | None = field(default=None, repr=False)
     obligation: PaidObligation | None = field(default=None, repr=False)
     application: Application | None = field(default=None, repr=False)
+
+    manual_at: datetime | None = field(default=None, repr=False)
+    manual_actor: int | None = field(default=None, repr=False)
 
     @property
     def knowledge(self) -> PaymentKnowledge:

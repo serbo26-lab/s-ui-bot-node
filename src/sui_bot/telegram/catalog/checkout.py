@@ -18,6 +18,8 @@ from sui_bot.orders.checkout.models import PurchaseUnavailable
 from sui_bot.orders.checkout.payment import PurchasePayments
 from sui_bot.orders.checkout.reviews import PurchaseReviews
 from sui_bot.orders.checkout.service import PurchaseCheckout
+from sui_bot.orders.closure.models import OrderClosureUnsafe
+from sui_bot.orders.closure.service import LocalOrderClosure
 from sui_bot.orders.models import ActiveOrderConflict, OrderDisabled, OrderUnavailable
 from sui_bot.payments.issuance.models import InvoiceConflict, InvoiceUnavailable
 from sui_bot.payments.reading.models import FinancialOrder
@@ -99,6 +101,15 @@ class CheckoutController:
             await self.leave(action, data, message_id)
         elif view.state.route == REVIEW and action.name == "confirm":
             return await self.confirm(action, message_id)
+        elif view.state.route == PAYMENT and action.name == "abandon":
+            order_id = PaymentParams.model_validate(view.state.params).order_id
+            try:
+                await LocalOrderClosure(self.services.payments.database).abandon(
+                    view.actor_id, order_id, now=datetime.now(UTC)
+                )
+            except OrderClosureUnsafe, OrderUnavailable:
+                raise NavigationUnavailable() from None
+            await self.update_payment(action, message_id)
         elif view.state.route == PAYMENT and action.name in {"issue", "refresh"}:
             await self.update_payment(action, message_id)
         else:

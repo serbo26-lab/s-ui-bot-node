@@ -23,6 +23,7 @@ from sui_bot.interaction.schema import SCHEMA as INPUT_SCHEMA
 from sui_bot.monitoring.schema import SCHEMA as MONITORING_SCHEMA
 from sui_bot.orders.admission_schema import SCHEMA as ORDER_ADMISSION_SCHEMA
 from sui_bot.orders.application.schema import SCHEMA as ACCESS_APPLICATION_SCHEMA
+from sui_bot.orders.application.settlement_schema import SCHEMA as SERVICE_SCHEMA
 from sui_bot.orders.checkout.review_schema import SCHEMA as PURCHASE_REVIEW_SCHEMA
 from sui_bot.orders.closure.provider_schema import SCHEMA as PROVIDER_CLOSURE_SCHEMA
 from sui_bot.orders.closure.schema import SCHEMA as ORDER_CLOSURE_SCHEMA
@@ -189,6 +190,7 @@ MIGRATIONS = (
     Migration(50, PURCHASE_REVIEW_SCHEMA),
     Migration(51, SOURCE_CATALOG + SOURCE_FORMS),
     Migration(52, REFERRAL_SCHEMA),
+    Migration(53, SERVICE_SCHEMA),
 )
 
 

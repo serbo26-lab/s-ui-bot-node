@@ -1179,5 +1179,7 @@
   "access.reset.none": {"text": ""},
   "access.reset.policy": {"text": "\nИнтервал сброса: {days} дн.\nСледующий сброс: {next_reset}"},
   "checkout.status.applied": {"text": "Подписка оформлена. Откройте «Мои подписки»."},
-  "checkout.status.review": {"text": "Оформление требует проверки администратором. Повторно платить не нужно."}
+  "checkout.status.review": {"text": "Оформление требует проверки администратором. Повторно платить не нужно."},
+  "checkout.status.manual": {"text": "Администратор подтвердил выдачу. Подписка оформляется."},
+  "checkout.abandon": {"text": "Отменить заказ без счёта"}
 }

@@ -4,6 +4,7 @@ from aiogram import F, Router
 from aiogram.filters import BaseFilter, Command
 from aiogram.types import Message
 
+from sui_bot.telegram.access_notices import OPEN
 from sui_bot.telegram.subscriptions.controller import SubscriptionController
 
 
@@ -24,6 +25,6 @@ def router(controller: SubscriptionController) -> Router:
     result.message.register(controller.open_message, SubscriptionLabel(controller))
     result.callback_query.register(
         controller.open_callback,
-        F.data.in_({"demo:subscription", "demo:text:subscription", "demo:links"}),
+        F.data.in_({OPEN, "demo:subscription", "demo:text:subscription", "demo:links"}),
     )
     return result

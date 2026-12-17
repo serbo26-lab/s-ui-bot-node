@@ -33,7 +33,12 @@ class PaymentParams(Params):
 
 def payment_url(value: FinancialOrder, now: datetime) -> str | None:
     intent = value.creation
-    if value.closure is not None or value.receipt is not None or intent is None:
+    if (
+        value.manual_at is not None
+        or value.closure is not None
+        or value.receipt is not None
+        or intent is None
+    ):
         return None
     invoice = intent.invoice
     if invoice is None or invoice.status != "PENDING" or intent.started_at is None:
@@ -56,6 +61,8 @@ def status_key(value: FinancialOrder, url: str | None) -> str:
             return "applied"
         if value.application.phase == ApplicationPhase.NEEDS_REVIEW:
             return "review"
+    if value.manual_at is not None and value.receipt is None:
+        return "manual"
     if value.receipt is not None:
         return "paid"
     if value.closure is not None:
@@ -110,6 +117,8 @@ class CheckoutViews:
             rows.append((ScreenButton(await self.copy.text("checkout.pay"), url=url),))
         if can_request(value):
             actions["issue"] = {}
+            actions["abandon"] = {}
+            rows.append((await controls.button(self.copy, "checkout.abandon", "abandon"),))
             rows.append((await controls.button(self.copy, "checkout.issue", "issue"),))
         rows.append((await controls.button(self.copy, "catalog.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=back)
