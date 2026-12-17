@@ -35,8 +35,10 @@ async def test_direct_upgrade_keeps_previous_data_native_entities_and_disabled_g
     async with database.transaction() as connection:
         await connection.execute("UPDATE feature_flags SET enabled=0 WHERE key='proxy'")
     definitions, contents = await prior_state(database)
-    await migrations.migrate(database)
-    await migrations.migrate(database)
+    with monkeypatch.context() as candidate:
+        candidate.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:47])
+        await migrations.migrate(database)
+        await migrations.migrate(database)
     after_definitions, after_contents = await prior_state(database)
     after_schema = dict(after_definitions)
     for name, definition in definitions:
@@ -50,6 +52,7 @@ async def test_direct_upgrade_keeps_previous_data_native_entities_and_disabled_g
         "telegram_proxies",
         "telegram_proxy_forms",
     }
+    assert [row[0] for row in after_contents["schema_migrations"]] == list(range(1, 48))
     assert await content.get("proxy.body") == description
     assert await content.get("welcome") == RichText("")
     assert not (await ProxyCatalog(database).read()).settings.enabled
