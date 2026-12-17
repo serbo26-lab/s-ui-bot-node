@@ -28,7 +28,9 @@ async def conditions(copy: SqlCopy, value: Policy) -> dict[str, str]:
     }
 
 
-async def profile(copy: SqlCopy, actor: int, username: str | None, *, detail: bool) -> Screen:
+async def profile(
+    copy: SqlCopy, actor: int, username: str | None, *, detail: bool, page: int = 0
+) -> Screen:
     db = copy.content.database
     owner = await CustomerRepository(db).get(actor)
     if owner is None:
@@ -36,12 +38,13 @@ async def profile(copy: SqlCopy, actor: int, username: str | None, *, detail: bo
     async with db.connect() as conn:
         await conn.execute("BEGIN")
         value = await summary(conn, actor)
+        page = min(max(0, (value.invited - 1) // 10), max(0, page))
         async with conn.execute(
             "SELECT b.invitee,c.username,q.invitee IS NOT NULL FROM referral_bindings b "
             "JOIN customers c ON c.telegram_id=b.invitee "
             "LEFT JOIN qualified_invitees q ON q.invitee=b.invitee "
-            "WHERE b.inviter=? ORDER BY b.bound_at DESC,b.invitee DESC LIMIT 30",
-            (actor,),
+            "WHERE b.inviter=? ORDER BY b.bound_at DESC,b.invitee DESC LIMIT 10 OFFSET ?",
+            (actor, 10 * page),
         ) as cursor:
             people = tuple(await cursor.fetchall())
     rows: list[tuple[ScreenButton, ...]] = []
@@ -51,6 +54,7 @@ async def profile(copy: SqlCopy, actor: int, username: str | None, *, detail: bo
         rows.append((ScreenButton(await copy.text("refs.copy"), copy_text=link),))
     unknown = await copy.text("admin.profile.unknown")
     if detail:
+        await controls.pages(copy, page, (value.invited + 9) // 10, actions, rows, prefix="refs.")
         lines = []
         for person, name, qualified in people:
             state = await copy.text("refs.qualified" if qualified else "refs.joined")
@@ -93,6 +97,10 @@ async def profile(copy: SqlCopy, actor: int, username: str | None, *, detail: bo
     return Screen(
         await copy.content.get("refs.title" if detail else "menu.profile"),
         body,
-        ViewState(route=INVITES if detail else ACCOUNT, actions=actions),
+        ViewState(
+            route=INVITES if detail else ACCOUNT,
+            params={"page": page} if detail else {},
+            actions=actions,
+        ),
         tuple(rows),
     )

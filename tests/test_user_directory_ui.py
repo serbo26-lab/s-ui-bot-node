@@ -251,3 +251,17 @@ async def test_search_presentation_failure_can_be_left_without_trapping_future_a
     await app.click("search")
     await app.text("15")
     assert identifiers(await app.view()) == [15]
+
+
+async def test_open_customer_directly_from_profile_cancel_without_delivery(app):
+    await all_users(app)
+    await app.click("user_1")
+    original = await app.view()
+    assert original.state.params["telegram_id"] == 2
+    await app.click("direct_message")
+    await app.text("Example review")
+    assert "confirm" in (await app.view()).state.actions
+    assert "Example2" in app.card_text()
+    await app.click("back")
+    assert (await app.view()).state.params == original.state.params
+    assert (await app.view()).state.route == PROFILE

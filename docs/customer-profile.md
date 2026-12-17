@@ -36,13 +36,8 @@ choose another owner. Search, clearing search and filter changes retain it.
 Back from that directory restores the same shared profile, whose own parent
 still leads to the originating ticket.
 
-The current profile explicitly states that subscription, payment, referral and
-bot-restriction projections are not connected. It does not invent active access,
-financial zeroes, discounts or ban state. Completion still requires those
-domain modules, the panel's verified owner-filtered access API, profile entries
-from the real customer/payment registries, and the agreed actions. Last Telegram
-interaction is never used to infer active VPN access. No legacy panel endpoints,
-panel database, SSH or credentials are used by this feature.
+The current candidate adds the projections described below. Last Telegram
+interaction never determines VPN eligibility.
 
 ## Verification
 
@@ -72,3 +67,19 @@ Staff totals count verified gross payments separately from executed orders.
 Staff can return from a shared profile to the exact payment record. Refreshing
 an order signals the configured transaction reconciler. It never sends another
 invoice. Sales → Referrals reviews changes against the saved policy revision.
+
+### Current candidate
+
+The shared staff profile shows verified gross receipts, fulfillment counts,
+qualified and invited people, current discount and an evidenced referrer.
+The native summary reuses paid marker recognition, the current genuine grant
+and the Active directory's enable and expiry rules. It lists three active
+cards at a time in descending creation order. It also shows up to five recent
+distinct plans including inactive evidence. An unavailable observation leaves
+the local identity, support and payment history usable. No subscription URLs
+or private account configuration are sent to a staff card.
+
+The message action pins the numeric recipient from the stored profile and
+enters the ordinary direct-message draft at the text step. Confirm the preview
+to send. Back restores the source profile. Private referral history pages
+through all known invitations in sets of ten.

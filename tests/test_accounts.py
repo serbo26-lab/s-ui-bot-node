@@ -188,3 +188,23 @@ async def test_recover_known_transaction_after_unknown_invoice_without_resend(cu
     assert (await app.view()).state.route == STAFF_ENTRY
     assert (await services.payments.active(1)).receipt
     assert len(creator.calls) == len(reader.calls) == 1
+
+
+async def test_invites_paginate_late_registrations_without_losing_the_profile(tmp_path):
+    app = await create_harness(tmp_path, test_users=tuple(range(2, 14)))
+    try:
+        await app.text("/start")
+        for i in range(2, 14):
+            await app.text(
+                "/start ref_1",
+                actor=User(id=i, is_bot=False, first_name="Guest", username="person" + str(i)),
+            )
+        await app.text("/profile")
+        await app.click("invites")
+        assert app.card_text().count("@person") == 10
+        await app.click("next")
+        assert app.card_text().count("@person") == 2
+        await app.click("back")
+        assert (await app.view()).state.route == ACCOUNT
+    finally:
+        await app.bot.session.close()

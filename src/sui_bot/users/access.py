@@ -6,9 +6,14 @@ from datetime import datetime
 from typing import Protocol
 
 from sui_bot.catalog.markers.models import Plan
+from sui_bot.integrations.panel.native.models import NativeClientSummary
 from sui_bot.subscriptions.catalog import CatalogChanged, PlanReader
 from sui_bot.subscriptions.reading import NativeSubscriptions, PaidSubscriptions
 from sui_bot.users.repository import TGID
+
+
+def enabled_access(client: NativeClientSummary, now: datetime) -> bool:
+    return client.enable and (client.expiry <= 0 or client.expiry > int(now.timestamp()))
 
 
 class AccessUnavailable(RuntimeError):
@@ -65,7 +70,6 @@ class ActiveAccessSource:
         selected = frozenset(
             access.markers.telegram_id
             for access in await reader.list_all()
-            if access.client.enable
-            and (access.client.expiry <= 0 or access.client.expiry > int(now.timestamp()))
+            if enabled_access(access.client, now)
         )
         return selected

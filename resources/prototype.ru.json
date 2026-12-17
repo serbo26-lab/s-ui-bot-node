@@ -1373,5 +1373,17 @@
   "texts.slot.checkout.status.refunded": {"text": "Полный возврат"},
   "texts.prompt.checkout.status.refunded": {"text": "Пришлите текст «Полный возврат» с форматированием Telegram. До 450 единиц UTF-16. Без переменных."},
   "texts.slot.checkout.status.manual": {"text": "Ручная выдача"},
-  "texts.prompt.checkout.status.manual": {"text": "Пришлите текст «Ручная выдача» с форматированием Telegram. До 450 единиц UTF-16. Без переменных."}
+  "texts.prompt.checkout.status.manual": {"text": "Пришлите текст «Ручная выдача» с форматированием Telegram. До 450 единиц UTF-16. Без переменных."},
+  "staff.access": {"text": "Активные подписки · {page}/{pages}\nПлатные {paid} · Тестовые {trial}\n{cards}\nИзвестные тарифы — {plans}\nПроверено {date}"},
+  "staff.offline": {"text": "Подписки не проверены. Нет актуального ответа панели."},
+  "staff.card": {"text": "{name} · {offer} · {kind} · {expiry}"},
+  "staff.trial": {"text": "тест"},
+  "staff.paid": {"text": "платная"},
+  "staff.next": {"text": "Подписки →"},
+  "staff.previous": {"text": "← Подписки"},
+  "staff.none": {"text": "—"},
+  "staff.complete": {"text": "{profile}\n\n{access}"},
+  "staff.inviter": {"text": "{facts}\nПригласил {inviter} · {state}"},
+  "refs.previous": {"text": "← Приглашения"},
+  "refs.next": {"text": "Приглашения →"}
 }

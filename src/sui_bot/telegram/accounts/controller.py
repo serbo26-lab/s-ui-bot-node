@@ -175,9 +175,9 @@ class Accounts:
                 screen = await self.account(actor.id, False)
                 await self.publisher.show(actor.id, screen, now=datetime.now(UTC))
 
-    async def account(self, actor: int, detail: bool) -> Screen:
+    async def account(self, actor: int, detail: bool, page: int = 0) -> Screen:
         username = (await self.publisher.bot.me()).username
-        return await profile(self.copy, actor, username, detail=detail)
+        return await profile(self.copy, actor, username, detail=detail, page=page)
 
     async def present(
         self, view: View, screen: Screen, parent: str | None, message_id: int
@@ -243,6 +243,13 @@ class Accounts:
                 if action.name == "save":
                     await self.authorize(view, origin)
                 await self.restore(origin, message_id)
+            elif view.state.route == INVITES and action.name in {"previous", "next"}:
+                page = action.params.get("page")
+                if type(page) is not int:
+                    raise NavigationUnavailable()
+                await self.present(
+                    view, await self.account(actor, True, page), view.parent_token, message_id
+                )
             elif view.state.route in {ACCOUNT, DIRECTORY, REGISTRY}:
                 await self.browse(action, message_id)
             else:

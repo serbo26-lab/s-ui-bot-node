@@ -1,15 +1,19 @@
 """Show actual local profile facts; missing commercial projections are explicit."""
 
-from pydantic import BaseModel, ConfigDict, JsonValue
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
-from sui_bot.content.models import RichText
+from sui_bot.content.models import RichText, utf16_length
+from sui_bot.content.splitting import split
 from sui_bot.navigation.models import ViewState
 from sui_bot.profiles.repository import ProfileRepository
 from sui_bot.quantities import decimal_ratio
 from sui_bot.referrals.service import summary
 from sui_bot.restrictions.repository import Restrictions
+from sui_bot.subscriptions.catalog import CustomerSubscriptions
+from sui_bot.telegram import controls
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.links import user_reference
+from sui_bot.telegram.profiles.access import access
 from sui_bot.telegram.restrictions.profile import details
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.users.models import TelegramId
@@ -21,6 +25,8 @@ DATE_FORMAT = "admin.profile.date_format"
 class ProfileParams(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
     telegram_id: TelegramId
+    page: int = Field(default=0, ge=0, strict=True)
+    text_page: int = Field(default=0, ge=0, strict=True)
 
 
 class ProfileViews:
@@ -29,11 +35,19 @@ class ProfileViews:
     ) -> None:
         self.profiles, self.copy = profiles, copy
         self.restrictions = restrictions
+        self.source: CustomerSubscriptions | None = None
+        self.direct = False
 
     async def commerce(self, actor: int) -> RichText:
         async with self.profiles.database.connect() as conn:
             await conn.execute("BEGIN")
             referrals = await summary(conn, actor)
+            async with conn.execute(
+                "SELECT b.inviter,q.invitee IS NOT NULL FROM referral_bindings b "
+                "LEFT JOIN qualified_invitees q ON q.invitee=b.invitee WHERE b.invitee=?",
+                (actor,),
+            ) as cur:
+                parent = await cur.fetchone()
             async with conn.execute(
                 "SELECT count(*),count(a.order_id),"
                 "coalesce(sum(CASE WHEN p.order_id IS NOT NULL THEN o.amount_minor END),0) "
@@ -47,7 +61,7 @@ class ProfileViews:
                 row = await cursor.fetchone()
         if row is None:
             return await self.copy.content.get("admin.profile.unknown")
-        return await self.copy.fill(
+        result = await self.copy.fill(
             "admin.profile.commerce",
             orders=str(row[0]),
             applied=str(row[1]),
@@ -55,6 +69,15 @@ class ProfileViews:
             invited=str(referrals.invited),
             qualified=str(referrals.qualified),
             discount=decimal_ratio(referrals.discount, 100, 2),
+        )
+
+        if not parent:
+            return result
+        return await self.copy.fill(
+            "staff.inviter",
+            facts=result,
+            inviter=user_reference(parent[0]),
+            state=await self.copy.text("refs.qualified" if parent[1] else "refs.joined"),
         )
 
     async def build(self, params: ProfileParams, *, back: bool) -> Screen:
@@ -79,7 +102,7 @@ class ProfileViews:
             observed=await self.copy.format_time(profile.observed_at, DATE_FORMAT),
             availability=await self.commerce(profile.telegram_id),
         )
-        rows = [
+        rows: list[tuple[ScreenButton, ...]] = [
             (ScreenButton(await self.copy.text("admin.profile.tickets"), "tickets"),),
             (ScreenButton(await self.copy.text("admin.profile.refresh"), "refresh"),),
         ]
@@ -92,12 +115,32 @@ class ProfileViews:
         rows.insert(1, (ScreenButton(await self.copy.text("admin.payments"), "payments"),))
         if restriction_button is not None:
             rows.insert(1, (restriction_button,))
+        if self.direct:
+            actions["direct_message"] = {}
+            rows.append(
+                (await controls.button(self.copy, "admin.direct_message", "direct_message"),)
+            )
+        extra_rows: list[tuple[ScreenButton, ...]] = []
+        facts = await access(
+            self.copy, self.source, params.telegram_id, params.page, actions, extra_rows
+        )
+        body = await self.copy.fill("staff.complete", profile=body, access=facts)
+        title = await self.copy.content.get("admin.profile.title")
+        parts = split(body, 4094 - utf16_length(title.text)) or (RichText(""),)
+        index = min(params.text_page, len(parts) - 1)
+        body = parts[index]
+        await controls.text_pages(
+            self.copy, index, len(parts), actions, extra_rows, prefix="catalog"
+        )
+        rows = extra_rows + rows
         if back:
             rows.append((ScreenButton(await self.copy.text("button.back"), "back"),))
         rows.append((ScreenButton(await self.copy.text("button.close"), "close"),))
         return Screen(
-            await self.copy.content.get("admin.profile.title"),
+            title,
             body,
-            ViewState(route=PROFILE, params=params.model_dump(), actions=actions),
+            ViewState(
+                route=PROFILE, params=params.model_dump(exclude_defaults=True), actions=actions
+            ),
             tuple(rows),
         )

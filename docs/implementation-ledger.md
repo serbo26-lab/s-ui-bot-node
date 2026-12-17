@@ -2668,3 +2668,8 @@ an explicit decision. No business service uses direct panel storage.
 - Added fifteen grouped section templates, mandatory placeholders, preview
   examples and explicit confirmation in the shared SQL editor. All 69
   affected editor, reminder, account and card tests passed locally.
+
+- Shared staff profile now includes native page observations, invitation
+  evidence and a pinned direct-message draft. Customer invitation history
+  paginates without a thirty-row cutoff. Corrected zero-page return state and
+  long Unicode reason layout. Rechecked 71 affected cases after correction.

@@ -326,6 +326,7 @@ def compose(
             origin.actor_id, SubscriptionParams.model_validate(origin.state.params), message_id
         )
 
+    profiles.views.source = subscriptions.views.subscriptions
     subscriptions.guides = faq.guide
     faq.restore_origin = return_from_guide
     if panel is not None and catalog.checkout is not None:
@@ -406,6 +407,9 @@ def compose(
     )
     menu = compose_menu(database, publisher, settings, locks, inputs, trials.available)
     direct_messages = compose_direct_messages(bot, database, settings, publisher, locks, inputs)
+    profiles.direct = direct_messages.controller.from_profile
+    profiles.views.direct = True
+    direct_messages.controller.profiles = profiles
     sources = compose_sources(
         database, publisher, settings, locks, inputs, panel, catalog.browser.restore
     )
@@ -507,7 +511,9 @@ def compose(
     navigation.register(
         INFORMATION_LINK_FORM, information.forms.act, requires_admin=True, preserves_input=True
     )
-    navigation.register(PROFILE, profiles.act, requires_admin=True, input_actions={"restriction"})
+    navigation.register(
+        PROFILE, profiles.act, requires_admin=True, input_actions={"restriction", "direct_message"}
+    )
     navigation.register(
         RESTRICTION_FORM, restriction_forms.act, requires_admin=True, preserves_input=True
     )

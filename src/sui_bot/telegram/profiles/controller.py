@@ -4,6 +4,7 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
+from sui_bot.telegram.navigation import ActionHandler
 from sui_bot.telegram.profiles.views import PROFILE, ProfileParams, ProfileViews
 from sui_bot.telegram.screens import ScreenPublisher
 
@@ -24,6 +25,7 @@ class ProfileController:
         self.views, self.publisher, self.administrator = views, publisher, administrator
         self.restore_source, self.open_tickets = restore, open_tickets
         self.begin_restriction = begin_restriction
+        self.direct: ActionHandler | None = None
         self.open_payments: OpenTickets | None = None
 
     def require(self, actor_id: int) -> None:
@@ -83,6 +85,16 @@ class ProfileController:
             )
         elif action.name == "restriction" and self.begin_restriction is not None:
             await self.begin_restriction(action)
+        elif action.name == "direct_message" and self.direct:
+            return await self.direct(action, data, message_id)
+        elif action.name in {"next", "previous", "text_previous", "text_next"}:
+            state = {**action.view.state.params, "text_page": 0, **action.params}
+            await self.show(
+                action.view.actor_id,
+                ProfileParams.model_validate(state),
+                parent=action.view.parent_token,
+                message_id=message_id,
+            )
         elif action.name == "refresh":
             await self.show(
                 action.view.actor_id, params, parent=action.view.parent_token, message_id=message_id

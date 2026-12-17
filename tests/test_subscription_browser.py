@@ -342,3 +342,24 @@ async def test_contextual_help_returns_to_the_same_card_and_respects_withdrawal(
     assert (await bot.view()).state.route == SUBSCRIPTIONS
     await bot.click("refresh")
     assert "guide_0" not in (await bot.view()).state.actions
+
+
+async def test_staff_profile_pages_native_cards_without_revealing_links(app):
+    bot, server, _ = app
+    await bot.text("/admin")
+    await bot.click("users")
+    await bot.click("user_0")
+    assert "Платные 7" in bot.card_text()
+    assert bot.card_text().count("Exact name") == 3
+    assert "Exact name 16" in bot.card_text()
+    assert "https://" not in bot.card_text()
+    await bot.click("next")
+    assert "Exact name 13" in bot.card_text()
+    await bot.click("next")
+    assert "Exact name 10" in bot.card_text()
+    assert "next" not in (await bot.view()).state.actions
+    server.failed = True
+    await bot.click("refresh")
+    assert "Подписки не проверены" in bot.card_text()
+    assert "Платные 0" not in bot.card_text()
+    assert "Exact name" not in bot.card_text()
