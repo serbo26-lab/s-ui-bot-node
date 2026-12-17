@@ -16,6 +16,7 @@ from sui_bot.telegram.screens import Screen, ScreenButton, ScreenPublisher
 
 HOME = "admin.home"
 ENTRIES = (
+    "monitoring",
     "faq",
     "support",
     "users",

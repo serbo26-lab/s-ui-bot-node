@@ -4,6 +4,7 @@ from aiogram import F, Router
 from aiogram.filters import BaseFilter, Command
 from aiogram.types import Message
 
+from sui_bot.monitoring.models import Event
 from sui_bot.telegram.support.controller import SupportController
 
 
@@ -21,7 +22,15 @@ class SupportLabel(BaseFilter):
 def router(controller: SupportController) -> Router:
     result = Router(name="support_browser")
     result.message.filter(F.chat.type == "private")
-    result.message.register(controller.open_message, Command("support"))
-    result.message.register(controller.open_message, SupportLabel(controller))
-    result.callback_query.register(controller.open_callback, F.data == "demo:support")
+    result.message.register(
+        controller.open_message, Command("support"), flags={"monitoring_event": Event.SUPPORT}
+    )
+    result.message.register(
+        controller.open_message, SupportLabel(controller), flags={"monitoring_event": Event.SUPPORT}
+    )
+    result.callback_query.register(
+        controller.open_callback,
+        F.data == "demo:support",
+        flags={"monitoring_event": Event.SUPPORT},
+    )
     return result

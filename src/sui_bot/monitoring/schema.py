@@ -1,6 +1,9 @@
-"""Pending bot-only observations; no panel changes or invented execution/refund facts."""
+"""Additive bot observations; no panel changes or invented execution/refund facts."""
 
 SCHEMA = (
+    "ALTER TABLE trial_grants ADD COLUMN issued_at INTEGER",
+    "CREATE INDEX trial_grant_issued_at ON trial_grants(phase,issued_at,telegram_id)",
+    "CREATE INDEX payment_receipt_date ON payment_receipts(verified_at,order_id)",
     """CREATE TABLE monitoring_sources (
         kind TEXT PRIMARY KEY CHECK(kind IN (
             'start','menu','faq','connection','profile','referrals','support',

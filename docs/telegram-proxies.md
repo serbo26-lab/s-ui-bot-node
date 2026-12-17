@@ -66,7 +66,9 @@ credentials or fail after capture. Destination validation performs no HTTP, DNS
 or proxy connection request. Adding or removing a catalog entry cannot alter
 panel clients, subscriptions, nodes, proxy services or copied URLs.
 
-F29 is Connected in the assembled candidate. Full CI/Sonar and one combined live
-acceptance apply to the functional candidate, not each internal helper. It is
-not activated or live-accepted yet. Source-preserving legacy catalog import is
-part of F32; no old database is imported implicitly during migration or startup.
+F29 remains Connected. Assembled revision `f417eba` passed full CI, strict Sonar
+and combined actual metadata, paid/public rights, pagination, shared-switch,
+restart and native-error acceptance on the dedicated stand. Genuine-new-trial
+rights and final deletion through Telegram remain unaccepted. Source-preserving
+legacy catalog import is part of F32; no old database is imported implicitly
+during migration or startup.

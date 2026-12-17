@@ -6,11 +6,11 @@ It is the first administrative entry. Technical subsystem dashboards and another
 payment-status screen are outside this scope; waiting/error details belong to the
 payment directory.
 
-The current independent component implements period calculation, observed-action
-storage and existing user/verified-money reads. The schema is not registered,
-event hooks and the card are not connected, and nothing has been deployed.
-Component tests are not actual Telegram acceptance. The external-source candidate
-is developed separately and is not included in this branch.
+The assembled candidate connects period calculation, observed-action storage,
+existing user/verified-money reads and one SQL-backed administrative card. It
+registers additive bot migration 48; that migration has not been applied on the
+stand. Component tests are not actual Telegram acceptance. The external-source
+candidate is developed separately and is not included in this branch.
 
 ## Periods and identity
 
@@ -48,6 +48,20 @@ tracking began after their lower bound. All retains an explicit incomplete-histo
 boundary. Only instrumented actual application entries may activate sources;
 prototype commercial placeholders must not manufacture a sales funnel.
 
+Initialization activates only start, menu, FAQ, support and trial-entry sources.
+Matched real handlers declare their event through the common inner middleware,
+after private-actor, customer and permission guards. An unavailable observation
+store rejects that entry with SQL-backed feedback before its handler runs; it
+cannot retry an already completed business action. Withdrawn or unauthorized
+entries do not count. Unimplemented profile, referral, connection-guide and
+commercial entries remain untracked rather than counting prototype callbacks.
+
+The first administrative entry opens the card. Four period buttons and refresh
+replace the same message, retaining the home parent. Stored navigation survives
+composition restart; stale or foreign controls cannot change another actor's
+card. All headings, explanations, missing-value markers and button labels come
+from SQL content, with native entities and seed-preservation semantics.
+
 ## Confirmed money
 
 The report reads existing `payment_receipts`, joined to the original order and
@@ -75,18 +89,22 @@ cannot prove which order caused it. No parallel execution journal is added merel
 to populate monitoring. These projections remain dependent on the corresponding
 commercial application work.
 
-Trial grants currently retain reservation time and the issued phase, but no
-issuance confirmation timestamp. Reservation time must not be used to date an
-issuance. Period reporting needs a nullable bot-owned confirmation timestamp,
-written with the existing successful grant result; old undated rows must not be
-backfilled from reservation time. This does not require a panel schema change.
+Migration 48 adds a nullable bot-owned trial confirmation timestamp. The existing
+successful grant result records it in the same transaction, after authoritative
+native readback. A repeated reconciliation cannot move that date. Reservation
+time is never used to date issuance. Historical issued grants retain a null
+timestamp: All includes them with partial coverage, while finite-period issuance
+is unavailable. Started/recovery grants make the observed result partial until
+their existing reconciliation resolves the uncertainty. This changes neither
+native issuance semantics nor the panel schema.
 
 No authoritative refund amount source is implemented yet. Do not infer a full
 refund from a later dispute/negative provider status or silently display zero.
 Display the missing projection explicitly until the refund work supplies facts.
 
-Remaining work includes actual route observation, SQL-backed cards, contextual
-navigation, genuine trial completion dates, commercial/refund projections,
-additive migration, full candidate CI/Sonar and combined Telegram/stand acceptance.
-Applied bot migrations 1–47 remain unchanged. No native panel operation or schema
-modification is needed for the implemented reads.
+Focused composed tests cover routes, guards, periods, SQL entities, restart,
+unavailable sources and 47-to-48 preservation. Remaining work includes the
+unimplemented entry sources, commercial/refund projections, full candidate
+CI/Sonar and combined Telegram/stand acceptance. F31 is Connected, not accepted as
+a complete function. Applied bot migrations 1–47 remain unchanged. No native panel
+operation or schema modification is needed for the implemented reads.

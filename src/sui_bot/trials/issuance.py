@@ -261,7 +261,7 @@ class TrialIssuance:
             pass
         async with self.database.transaction() as connection:
             self.authorize(telegram_id)
-            await store.result(connection, grant, client_id)
+            await store.result(connection, grant, client_id, at=self.clock())
             result = await store.latest(connection, telegram_id, self.panel_key)
         if result is None:
             raise TrialUnavailable()

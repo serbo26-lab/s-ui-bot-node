@@ -1,12 +1,13 @@
 # Implementation status
 
-Updated: 2026-12-16. The project remains in development and is not ready to
+Updated: 2026-12-17. The project remains in development and is not ready to
 replace the legacy production service. The weighted progress percentage is
 withdrawn; it did not describe completed customer functions.
 
 The authoritative function states are in [the acceptance register](acceptance.md).
-The current counts are 12 functions verified on the stand, 8 connected, 5 with
-implementation and 7 not started. Each row states its actual boundary. Code
+The current counts across candidates are 12 functions verified on the stand,
+9 connected, 6 with implementation and 5 not started. Each row states its actual
+boundary. Code
 and green checks alone do not count as complete user acceptance.
 
 ## Current stage
@@ -24,12 +25,20 @@ isolated test profile; applied 1–46 are immutable. F25 remains Connected until
 successful nonadministrator text/photo delivery is exercised with a second
 authorized test actor. No real recipient broadcast has been attempted.
 
-The [Telegram proxy candidate](telegram-proxies.md) now connects confirmed URL
-metadata administration and current-rights customer browsing. It shares the
-existing main-menu switch and adds bot migration 47 only. Focused composed,
-shared-policy and upgrade checks pass; assembled-head full CI/Sonar and one
-combined actual acceptance remain required. It has not been activated. Proxy
-server infrastructure and the native schema remain outside this bot.
+The [Telegram proxy candidate](telegram-proxies.md) passed full CI/strict Sonar
+and combined actual metadata, paid/public rights, pagination, shared-switch,
+restart and native-error acceptance. It shares the existing main-menu switch
+and adds bot migration 47 only. Genuine-new-trial rights and final deletion
+through Telegram remain unaccepted. Proxy server infrastructure and the native
+schema remain outside this bot.
+
+The [monitoring candidate](monitoring.md) connects one business card, calendar
+periods, real entry observations, confirmed trial dates and existing users/money.
+Migration 48 is registered but not yet applied on the stand. Full CI/Sonar and
+combined actual acceptance are pending; unimplemented commercial/refund and
+entry sources remain explicitly unavailable. The independent external-source
+candidate has code for administration and inputs but is not part of this branch;
+its root activation, migration and native write guarantee remain incomplete.
 
 The trial-settings follow-on candidate connects confirmed one-field edits for
 duration, retention, repeats and cooldown, reuses the shared menu issuance flag
@@ -96,10 +105,10 @@ justified for their identified operations. Native scenario acceptance continues.
 
 ## Verified runtime
 
-The dedicated test runtime is PR #90 code revision `c30e1f0`, schema 43, using
-an isolated clone of the previous profile. Its previous schema-42 database and
-configuration remain unchanged. Candidate code passed the full existing Actions
-workflow and both required checks with Sonar zero unresolved findings/gate OK.
+The last checked dedicated test runtime is PR #93 code revision `f417eba`,
+schema 47, using an isolated profile. Its predecessor databases/configurations
+remain unchanged. Candidate code passed the full existing Actions workflow,
+both required checks and strict Sonar with zero unresolved findings/gate OK.
 Partial actual Active/profile-return/unavailable-trial acceptance is recorded
 in [new trials](new-trials.md#checked-candidate-and-partial-stand-evidence).
 PR #82's original schema-36 database and
@@ -111,7 +120,7 @@ confirmation-only changes, service restarts, saved receipts and restoration of
 the original test settings and copy. Previous rehearsal fixtures are finished;
 they must not be reseeded or restored as if still pending.
 
-Migrations 1–43 have been applied on the stand and are immutable. Future schema changes
+Migrations 1–47 have been applied on the stand and are immutable. Future schema changes
 append new migrations. The latest guarded online snapshot/upgrade preserved all
 70 earlier tables and migration checksums. F26's isolated profile added bot migration 37
 without changing the original subscription rehearsal database. The optional

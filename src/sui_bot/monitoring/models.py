@@ -71,3 +71,4 @@ class Snapshot:
     users: Users
     events: tuple[tuple[Event, Count], ...]
     money: Money
+    trials_issued: Count

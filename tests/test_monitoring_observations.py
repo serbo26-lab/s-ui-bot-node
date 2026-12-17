@@ -9,7 +9,6 @@ import pytest
 from sui_bot.monitoring.events import Observations
 from sui_bot.monitoring.models import Event, MonitoringUnavailable, Period
 from sui_bot.monitoring.repository import Monitoring
-from sui_bot.monitoring.schema import SCHEMA
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
 from sui_bot.users.availability import KnownUsers, record
@@ -22,9 +21,6 @@ from tests.test_catalog_drafts import NOW
 async def registry(tmp_path):
     database = Database(tmp_path / "monitoring.sqlite")
     await migrate(database)
-    async with database.transaction() as connection:
-        for statement in SCHEMA:
-            await connection.execute(statement)
     customers = CustomerRepository(database)
     for actor, days in ((100, 1), (101, 0), (102, 10), (103, 20), (999, 0)):
         await customers.observe(

@@ -222,8 +222,10 @@ observations never alter native access or create another panel identity registry
 Administrative [monitoring](monitoring.md) reads the existing customer registry
 and immutable verified-money source. Calendar periods follow the display timezone;
 accepted entry events remain separate from application outcomes. Missing history
-or an unavailable source is never silently replaced by zero. The initial
-components introduce no panel operation, second user registry or financial engine.
+or an unavailable source is never silently replaced by zero. A shared matched-route
+observer counts admitted entries; the existing trial result transaction records
+confirmation time. One SQL card reuses durable navigation. Additive bot migration
+48 introduces no panel operation, second user registry or financial engine.
 
 
 The [Telegram proxy catalog](telegram-proxies.md) stores URL metadata in bot SQL.

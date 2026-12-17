@@ -78,3 +78,27 @@ async def money(connection: aiosqlite.Connection, window: Window, administrators
                 total += row[0]
     # Python integers preserve exact totals even beyond SQLite SUM's integer range.
     return Money(payments, total)
+
+
+async def issued_trials(
+    connection: aiosqlite.Connection, window: Window, administrators: str
+) -> Count:
+    since, until = to_timestamp(window.since) if window.since else None, to_timestamp(window.until)
+    async with connection.execute(
+        "SELECT SUM(phase='issued' AND issued_at IS NULL) AS undated,"
+        "MIN(CASE WHEN phase='issued' THEN issued_at END) AS first,"
+        "SUM(phase='issued' AND (? IS NULL OR issued_at>=?) AND issued_at<=?) AS dated,"
+        "SUM(phase IN ('started','recovery')) AS uncertain "
+        "FROM trial_grants WHERE " + EXCLUDE + " AND created_at<=?",
+        (since, since, until, administrators, until),
+    ) as cursor:
+        row = await cursor.fetchone()
+    if row is None:
+        raise MonitoringUnavailable()
+    undated = bool(row["undated"])
+    partial = undated or bool(row["uncertain"])
+    first = from_timestamp(row["first"]) if row["first"] is not None else None
+    if since is None:
+        # Undated genuinely issued grants count in All, but future observations do not.
+        return Count((row["dated"] or 0) + (row["undated"] or 0), first, partial)
+    return Count(None if undated else row["dated"] or 0, first, partial)

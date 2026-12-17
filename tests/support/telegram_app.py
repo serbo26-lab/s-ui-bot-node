@@ -9,11 +9,12 @@ from aiogram.client.session.base import BaseSession
 from aiogram.types import BotFullInfo, CallbackQuery, Chat, Message, Update, User
 
 from sui_bot.config import TelegramSettings
-from sui_bot.content.models import RichText
+from sui_bot.content.models import Entity, RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.faq.editing.repository import FaqEdits
 from sui_bot.faq.models import EntryDraft
 from sui_bot.faq.repository import FaqRepository
+from sui_bot.monitoring.tracking import initialize as initialize_monitoring
 from sui_bot.navigation.callbacks import callback_data
 from sui_bot.navigation.repository import NavigationRepository
 from sui_bot.prototype.composition import compose
@@ -190,18 +191,27 @@ def rich_text(value):
     return rich_text(getattr(value, "text", ""))
 
 
-async def create_harness(tmp_path: Path, *, panel=None) -> Harness:
+async def create_harness(tmp_path: Path, *, panel=None, test_users=()) -> Harness:
     database = Database(tmp_path / "admin.sqlite")
     await migrate(database)
+    await initialize_monitoring(database, now=datetime.now(UTC))
     resources = json.loads(
         (Path(__file__).parents[2] / "resources/prototype.ru.json").read_text(encoding="utf-8")
     )
     await ContentRepository(database).seed(
-        {key: RichText(item["text"]) for key, item in resources.items()}
+        {
+            key: RichText(
+                item["text"], tuple(Entity.from_dict(value) for value in item.get("entities", []))
+            )
+            for key, item in resources.items()
+        }
     )
     session = LocalSession()
     bot = Bot("123456789:TEST_ONLY_LOCAL_TRANSPORT", session=session)
     settings = TelegramSettings(
-        token_file=tmp_path / "unused", expected_bot_id=123456789, administrators=(1,)
+        token_file=tmp_path / "unused",
+        expected_bot_id=123456789,
+        administrators=(1,),
+        test_users=test_users,
     )
     return Harness(bot, database, settings, session, panel=panel)

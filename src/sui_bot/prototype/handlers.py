@@ -5,6 +5,7 @@ from aiogram.filters import Command
 from aiogram.types import CallbackQuery, Message, Update
 
 from sui_bot.config import TelegramSettings
+from sui_bot.monitoring.models import Event
 from sui_bot.prototype.presenter import MENU, Presenter
 from sui_bot.telegram.actors import private_actor
 
@@ -87,8 +88,10 @@ def router(presenter: Presenter, settings: TelegramSettings) -> Router:
     result = Router(name="interface_prototype")
     handlers = Handlers(presenter, settings)
     result.message.filter(F.chat.type == "private")
-    result.message.register(handlers.start, Command("start"))
-    result.message.register(handlers.menu, Command("menu"))
+    result.message.register(
+        handlers.start, Command("start"), flags={"monitoring_event": Event.START}
+    )
+    result.message.register(handlers.menu, Command("menu"), flags={"monitoring_event": Event.MENU})
     result.message.register(handlers.menu, F.text)
     result.callback_query.register(handlers.callback, F.data.startswith(CALLBACK_PREFIX))
     return result

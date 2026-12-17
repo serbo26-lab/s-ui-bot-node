@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import replace
+from datetime import datetime
 
 import aiosqlite
 
@@ -191,9 +192,16 @@ async def refresh_reserved(
     return replace(grant, target=target, source=selected_source) if cursor.rowcount == 1 else None
 
 
-async def result(connection: aiosqlite.Connection, grant: Grant, client_id: int | None) -> None:
+async def result(
+    connection: aiosqlite.Connection, grant: Grant, client_id: int | None, *, at: datetime
+) -> None:
     await connection.execute(
-        "UPDATE trial_grants SET phase=?,client_id=? WHERE id=? "
+        "UPDATE trial_grants SET phase=?,client_id=?,issued_at=? WHERE id=? "
         "AND phase IN ('started','recovery')",
-        (Phase.ISSUED if client_id is not None else Phase.RECOVERY, client_id, grant.id),
+        (
+            Phase.ISSUED if client_id is not None else Phase.RECOVERY,
+            client_id,
+            to_timestamp(at) if client_id is not None else None,
+            grant.id,
+        ),
     )

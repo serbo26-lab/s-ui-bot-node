@@ -2373,3 +2373,27 @@ CI was performed. Trial reservation time is not issuance time. Executed-order an
 refund metrics require their authoritative business sources; no zero or invented
 execution/refund record fills that gap. F31 remains incomplete and Not started in
 this candidate's application register.
+
+## 2026-12-17: business-monitoring candidate assembled
+
+The first administrative entry now opens one SQL-backed business card. Calendar
+period changes, refresh and return reuse the existing durable message navigation.
+Shared matched-handler observations count admitted start/menu, FAQ, support and
+trial entries after permission guards. Prototype commercial/profile callbacks
+remain untracked. Missing sources render unavailable, independently of exact
+zero counts in connected sources. Native entities and edited content survive
+seeding and navigation reconstruction.
+
+Additive bot migration 48 registers the observation schema and a nullable trial
+confirmation timestamp. The existing successful trial result stores its time in
+the same transaction; an unresolved attempt retains uncertainty and old issued
+grants retain unknown dates. The direct 47-to-48 case preserves earlier migration
+checksums and original grant values. No panel schema or behavior changes occur.
+
+Focused composed, authorization, failure, confirmation-date and upgrade checks
+passed, along with changed-source type/lint/format and repository-data checks.
+The assembled candidate still needs full latest-head Actions/Sonar and one
+combined actual Telegram/stand rehearsal. Commercial application/refund and
+unimplemented entry sources remain explicit dependencies. F31 advances to
+Connected, not Verified. The independent F30 implementation remains separate;
+its code is not silently included in this branch. Production is unchanged.

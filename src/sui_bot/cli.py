@@ -10,6 +10,7 @@ from sui_bot.catalog.markers.importing import MarkerSource, import_markers
 from sui_bot.config import load_settings
 from sui_bot.content.models import Entity, RichText
 from sui_bot.content.repository import ContentRepository
+from sui_bot.monitoring.tracking import initialize as initialize_monitoring
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
 
@@ -24,6 +25,7 @@ async def initialize(config_path: Path) -> None:
         for key, value in data.items()
     }
     await ContentRepository(database).seed(resources)
+    await initialize_monitoring(database, now=datetime.now(UTC))
 
 
 async def import_commercial_markers(config_path: Path, source_path: Path) -> None:

@@ -8,18 +8,13 @@ import pytest
 
 from sui_bot.monitoring.models import MonitoringUnavailable, Period
 from sui_bot.monitoring.repository import Monitoring
-from sui_bot.monitoring.schema import SCHEMA
 from tests.test_orders import orders as orders
 from tests.test_payment_evidence import NOW, Reader, observation, verify
 from tests.test_payment_evidence import journal as journal
 
 
 async def setup(journal):
-    database = journal.orders.database
-    async with database.transaction() as connection:
-        for statement in SCHEMA:
-            await connection.execute(statement)
-    return database
+    return journal.orders.database
 
 
 async def read(database, *, period=Period.TODAY, administrators=(999,), now=NOW):

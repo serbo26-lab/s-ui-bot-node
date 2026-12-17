@@ -823,5 +823,94 @@
   "broadcast.result": {
     "text": "Рассылка подтверждена\n\nПолучателей в сохранённом списке: {total}\nОтправлено полностью: {sent}\nОшибок Telegram: {failed}\nРезультат неизвестен: {uncertain}\nПропущено: {skipped}\nВ работе: {pending}\n\n«Отправлено» означает подтверждение Telegram, а не прочтение. Неизвестный результат не повторяется вслепую. Уже доставленное нельзя отменить. Обновление показывает текущие сохранённые результаты и не запускает рассылку заново."
   },
-  "broadcast.review": {"text": "← К предпросмотру без изменения поля"}
+  "broadcast.review": {"text": "← К предпросмотру без изменения поля"},
+  "admin.monitoring": {
+    "text": "📊 Мониторинг"
+  },
+  "monitoring.title": {
+    "text": "Мониторинг · {period}"
+  },
+  "monitoring.period.today": {
+    "text": "Сегодня"
+  },
+  "monitoring.period.week": {
+    "text": "7 дней"
+  },
+  "monitoring.period.month": {
+    "text": "30 дней"
+  },
+  "monitoring.period.all": {
+    "text": "Всего"
+  },
+  "monitoring.unknown": {
+    "text": "—"
+  },
+  "monitoring.partial": {
+    "text": "{count}*"
+  },
+  "monitoring.users.period": {
+    "text": "Пользователи\nВсего в базе: {total} · Недоступны для сообщений: {unreachable}\nНовых: {new} · Активных в боте: {active}",
+    "entities": [
+      {
+        "type": "bold",
+        "offset": 0,
+        "length": 12
+      }
+    ]
+  },
+  "monitoring.users.all": {
+    "text": "Пользователи\nВсего в базе: {total}\nНедоступны для сообщений: {unreachable}",
+    "entities": [
+      {
+        "type": "bold",
+        "offset": 0,
+        "length": 12
+      }
+    ]
+  },
+  "monitoring.actions": {
+    "text": "Действия\n/start: {start} · /menu: {menu}\nFAQ / Подключение: {faq} / {connection}\nПрофиль / Рефералы: {profile} / {referrals}\nПоддержка: {support}",
+    "entities": [
+      {
+        "type": "bold",
+        "offset": 0,
+        "length": 8
+      }
+    ]
+  },
+  "monitoring.sales": {
+    "text": "Продажи\nПокупка — открытий: {purchase_open}; просмотров тарифа: {purchase_preview}; нажатий оплаты: {purchase_payment}; исполнено: {purchase_executed}\nПродление — открытий: {renew_open}; просмотров условий: {renew_preview}; нажатий оплаты: {renew_payment}; исполнено: {renew_executed}\nИзменение тарифа — открытий: {change_open}; исполнено: {change_executed}\nТест — открытий: {trial_open}; выдано: {trial_issued}",
+    "entities": [
+      {
+        "type": "bold",
+        "offset": 0,
+        "length": 7
+      }
+    ]
+  },
+  "monitoring.money": {
+    "text": "Платежи\nПодтверждённые оплаты: {count} · {amount} ₽ по стоимости заказов\nВозвраты: учёт ещё не подключён",
+    "entities": [
+      {
+        "type": "bold",
+        "offset": 0,
+        "length": 7
+      }
+    ]
+  },
+  "monitoring.body": {
+    "text": "{users}\n\n{actions}\n\n{sales}\n\n{payments}\n\n{coverage}\n\nОбновлено: {updated} · {timezone}"
+  },
+  "monitoring.coverage": {
+    "text": "Активность — действия в боте, а не подключения VPN. Открытия и нажатия считаются событиями, исполнение и оплата — отдельно. Комиссии покупателя не входят в сумму заказов. Администраторы исключены из этой сводки.\n* — частичный учёт; — — нет подключённого или достоверного источника. Показана доступная сохранённая история. Даты появления неизвестны у {unknown_dates} пользователей."
+  },
+  "monitoring.time_format": {
+    "text": "%d.%m.%Y %H:%M"
+  },
+  "monitoring.unavailable": {
+    "text": "Не удалось получить достоверные данные мониторинга. Это не означает, что пользователей, действий или оплат нет. Обновите карточку после восстановления источника."
+  },
+  "monitoring.capture_unavailable": {
+    "text": "Не удалось обработать вход в раздел. Действие не выполнялось. Повторите запрос немного позже."
+  }
 }

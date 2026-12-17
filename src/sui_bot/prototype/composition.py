@@ -23,6 +23,7 @@ from sui_bot.information.editing.interaction import FEATURE as INFORMATION_INPUT
 from sui_bot.information.editing.store import cancel_context as cancel_information
 from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.interaction.repository import InputCoordinator
+from sui_bot.monitoring.events import Observations
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.navigation.repository import NavigationRepository
 from sui_bot.profiles.repository import ProfileRepository
@@ -33,6 +34,7 @@ from sui_bot.prototype.direct_messages import compose_direct_messages
 from sui_bot.prototype.handlers import router
 from sui_bot.prototype.information import compose_information
 from sui_bot.prototype.menu import compose_menu
+from sui_bot.prototype.monitoring import compose_monitoring
 from sui_bot.prototype.presenter import MENU, Presenter
 from sui_bot.prototype.profile_returns import restore_profile_source
 from sui_bot.prototype.proxies import compose_proxies
@@ -94,6 +96,8 @@ from sui_bot.telegram.information.params import PUBLIC as INFORMATION_PUBLIC
 from sui_bot.telegram.input_lifecycle import InputExitMiddleware
 from sui_bot.telegram.inputs import router as input_router
 from sui_bot.telegram.locks import ActorLocks
+from sui_bot.telegram.monitoring.tracking import EntryObservations
+from sui_bot.telegram.monitoring.views import ROUTE as MONITORING_ROUTE
 from sui_bot.telegram.navigation import NavigationController
 from sui_bot.telegram.navigation import router as navigation_router
 from sui_bot.telegram.profiles.controller import ProfileController
@@ -159,6 +163,11 @@ def compose(
     restriction_guard = RestrictionGuard(restrictions, copy.repository, bot)
     dispatcher.message.outer_middleware(restriction_guard)
     dispatcher.callback_query.outer_middleware(restriction_guard)
+    observed_entries = EntryObservations(
+        Observations(database), settings.is_allowed_test_actor, copy.repository, bot
+    )
+    dispatcher.message.middleware(observed_entries)
+    dispatcher.callback_query.middleware(observed_entries)
     publisher = ScreenPublisher(bot, NavigationRepository(database))
     inputs = InputCoordinator(database)
     inputs.register(FEATURE, cancel_context)
@@ -323,11 +332,13 @@ def compose(
         ),
         restrictions,
     )
+    monitoring = compose_monitoring(database, publisher, settings)
     home = AdminHome(
         publisher,
         copy.repository,
         settings.is_administrator,
         {
+            "monitoring": monitoring.from_admin,
             "faq": admin.act,
             "support": support.from_admin,
             "sales": catalog.browser.from_admin,
@@ -353,6 +364,7 @@ def compose(
     register_reminder_worker(dispatcher, reminders)
     tree = TreeActions(screens)
     navigation.register(FAQ_VIEW, faq.act)
+    navigation.register(MONITORING_ROUTE, monitoring.act, requires_admin=True)
     navigation.register(
         HOME,
         home.act,

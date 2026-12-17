@@ -4,6 +4,7 @@ from aiogram import F, Router
 from aiogram.filters import BaseFilter, Command
 from aiogram.types import Message
 
+from sui_bot.monitoring.models import Event
 from sui_bot.telegram.trials.controller import TrialController
 
 
@@ -20,7 +21,17 @@ class TrialLabel(BaseFilter):
 def router(controller: TrialController) -> Router:
     result = Router(name="new_trials")
     result.message.filter(F.chat.type == "private")
-    result.message.register(controller.open_message, Command("trial"))
-    result.message.register(controller.open_message, TrialLabel(controller))
-    result.callback_query.register(controller.open_callback, F.data == "demo:trial")
+    result.message.register(
+        controller.open_message, Command("trial"), flags={"monitoring_event": Event.TRIAL_OPEN}
+    )
+    result.message.register(
+        controller.open_message,
+        TrialLabel(controller),
+        flags={"monitoring_event": Event.TRIAL_OPEN},
+    )
+    result.callback_query.register(
+        controller.open_callback,
+        F.data == "demo:trial",
+        flags={"monitoring_event": Event.TRIAL_OPEN},
+    )
     return result
