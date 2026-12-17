@@ -2673,3 +2673,11 @@ an explicit decision. No business service uses direct panel storage.
   evidence and a pinned direct-message draft. Customer invitation history
   paginates without a thirty-row cutoff. Corrected zero-page return state and
   long Unicode reason layout. Rechecked 71 affected cases after correction.
+
+- Added explicit public service startup with a separate dedicated testing
+  policy, private files, checked native reads, same-host ownership and
+  packaged resources. Removed demo fallthrough from composed routers.
+  Corrected fixed keyboard pairs and commercial copy. The affected 166
+  tests passed, including seven local native cases, a two-start service
+  exercise with a fake Telegram session and zero remaining tasks. Verified
+  offline noneditable install, CLI and wheel with seed and 59 migrations.

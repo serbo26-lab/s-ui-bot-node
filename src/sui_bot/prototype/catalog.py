@@ -122,12 +122,12 @@ def compose_catalog(
     previews = PreviewViews(OfferPreviews(database, panel, panel_key), views.copy)
     preview = PreviewController(previews, publisher, settings.is_administrator, browser.restore)
     customer_checkout = (
-        CheckoutController(checkout, previews, publisher, settings.is_allowed_test_actor, locks)
+        CheckoutController(checkout, previews, publisher, settings.allows_customer, locks)
         if checkout is not None
         else None
     )
     storefront = PublicCatalog(
-        views.queries, previews, publisher, settings.is_allowed_test_actor, locks, customer_checkout
+        views.queries, previews, publisher, settings.allows_customer, locks, customer_checkout
     )
     return CatalogFeature(
         browser, forms, periods, groups, visibility, removal, preview, storefront, customer_checkout

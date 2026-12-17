@@ -210,5 +210,5 @@ async def test_native_handlers_dispatch_and_unknown_actions_are_inert(
     query.data = "demo:invoice:month"
     await handlers.callback(query, Update(update_id=3))
     assert bot.send_rich_message.await_count >= 5
-    routes = router(presenter, settings)
+    routes = router(presenter, settings, fixtures=True)
     assert routes.resolve_used_update_types() == ["callback_query", "message"]

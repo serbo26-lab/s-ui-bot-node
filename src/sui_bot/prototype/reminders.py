@@ -95,7 +95,7 @@ def compose_reminders(
 
     async def allowed(actor: int) -> bool:
         return (
-            context.settings.is_allowed_test_actor(actor)
+            context.settings.allows_customer(actor)
             and not (await context.restrictions.read(actor)).blocked
         )
 

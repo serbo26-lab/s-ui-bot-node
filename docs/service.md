@@ -1,0 +1,140 @@
+# Single-host service candidate
+
+This is a release entry point for review. Deployment, real merchant approval,
+external link preservation, safe native correction and data cutover remain
+separate gates. The acceptance process never starts a live public bot.
+
+## Build and configuration
+
+Use a private Linux host with Python 3.14 and the checked-out, reviewed Git
+revision. Build with the checked-in dependency lock and pinned Hatch backend.
+The wheel contains the package, ordered migrations and Russian SQL seed.
+Retain the revision, lockfile, built wheel and its SHA-256 together.
+
+```sh
+uv sync --frozen --no-dev --no-editable
+uv build --wheel
+sha256sum dist/*.whl
+.venv/bin/sui-bot --help
+```
+
+Use a dedicated non-root service account. Keep private directories mode 0700,
+configuration and all secret files 0600. Provide an absolute TOML path under
+the trusted configuration directory. The default is /etc/s-ui-node-bot.
+Set SUI_BOT_CONFIG_DIRECTORY before import for an isolated test. The seed can
+be copied from resources/prototype.ru.json at the same revision or extracted
+from sui_bot/resources/ru.json in the wheel. Setup adds missing keys only.
+Review older stored welcomes and explanatory text in the editor.
+
+Illustrative paths and synthetic identifiers follow. Supply the actual values
+only in private storage. An API path includes the configured panel web path.
+Each credential file contains just its corresponding value.
+
+```toml
+database = "/var/lib/sui-bot/state.sqlite"
+content_file = "/opt/sui-bot/resources/prototype.ru.json"
+
+[telegram]
+expected_bot_id = 123456789
+administrators = [1]
+token_file = "/etc/s-ui-node-bot/telegram"
+
+[panel]
+key = "primary"
+api_url = "https://panel.example.test/app/apiv2"
+token_file = "/etc/s-ui-node-bot/panel"
+
+[payments.provider]
+merchant_id_file = "/etc/s-ui-node-bot/merchant"
+secret_file = "/etc/s-ui-node-bot/provider"
+
+[payments.http]
+bind_host = "127.0.0.1"
+port = 18766
+path = "/payments/platega"
+```
+
+The HTTP section is optional. Only expose the authenticated callback path
+through a separately secured HTTPS reverse proxy. Reconciliation also checks
+the provider independently. No startup charge or live provider credential
+probe is made. Verify merchant access in a designated acceptance environment
+before opening sales. Keep new admissions off until the commercial paths pass.
+See [payment runtime](payment-runtime.md) and [native reads](native-panel-reads.md).
+
+## Mutually exclusive operation
+
+- For the dedicated, isolated test bot configure telegram.test_users, pin
+  SUI_BOT_TEST_BOT_ID, and run `python -m sui_bot.prototype --config FILE`.
+  Only those users and configured administrators may interact. This path can
+  perform real mutations when connected to services. Use isolated services.
+- For an approved release use `sui-bot serve --config FILE`. It refuses the
+  test variable and any test participant list. This permits ordinary customers
+  in their own private chat and keeps administration restricted to configured
+  numeric IDs. An identity mismatch, existing webhook, missing integration,
+  unreadable native client list, subscription root or group list, or invalid
+  provider files prevents polling. Never delete an existing webhook implicitly.
+- Both commands reserve bot identity and resolved database path for the
+  lifetime of the process using local Linux abstract sockets. This covers one
+  network namespace. A separate host or network namespace needs an operational
+  single-owner handoff. Never run two copies with the same Telegram identity.
+- The service migrates and seeds on startup after native preflight. It refuses
+  an offline import checkpoint. The application opens one polling dispatcher
+  with the same order, support, delivery, trial, reconciliation, reminder,
+  menu, external source and alert lifecycles as the isolated candidate.
+  Concurrent polling requests cannot interleave two handlers for an update.
+  Polling shutdown releases the application workers and outbound clients.
+
+## Example systemd unit
+
+Install only after acceptance, with the paths and user adjusted for the host.
+
+```ini
+[Unit]
+Description=S-UI Node Bot
+After=network-online.target
+StartLimitBurst=3
+StartLimitIntervalSec=300
+
+[Service]
+Type=simple
+User=sui-bot
+WorkingDirectory=/opt/sui-bot
+ExecStart=/opt/sui-bot/.venv/bin/sui-bot serve --config /etc/s-ui-node-bot/service.toml
+Restart=on-failure
+RestartSec=20
+TimeoutStopSec=90
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/sui-bot
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
+```
+
+## Observe, back up and restore
+
+Review the service state, restart count and sanitized warning levels in the
+journal. Keep debug and request logs disabled. Confirm a private /start and
+/admin under the appropriate roles, native refresh, pending reconciliation
+age, menu and delivery receipts and payment callback reachability. An active
+process alone cannot prove provider connectivity. Never paste endpoint values,
+tokens or database contents into an issue.
+
+Before any upgrade freeze new operations and capture outstanding order IDs,
+provider events and uncertain deliveries privately. Gracefully stop the one
+poller. With a private umask take a SQLite online backup using the SQLite
+backup API or the CLI .backup command, preserving the database with its WAL
+transactions. Protect the seed, configuration, secret references and prior
+build separately. Restore the backup to a different directory first, check
+PRAGMA integrity_check and foreign_key_check, compare business counts and run
+the candidate offline. Do not copy the main database alone during WAL writes.
+
+For rollback stop the candidate, preserve its full state and reconcile events
+accepted after the snapshot. Restore the last compatible binary, lock, seed,
+configuration and tested database together with no stale sidecars. Do not
+roll back payment evidence or resubmit ambiguous effects. Confirm provider and
+native outcomes for outstanding work before resuming one owner. See
+[migration](migration.md) for the stricter historical cutover gate.

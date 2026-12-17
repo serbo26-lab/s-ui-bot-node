@@ -190,3 +190,14 @@ async def test_bulk_copy_retains_order_entities_empty_values_and_tombstones(app)
         await content.get_many(("batch.native",))
     with pytest.raises(ValueError):
         await content.get_many(("batch.empty",) * 129)
+
+
+async def test_hiding_a_single_button_keeps_the_other_agreed_pairs_and_footer(app):
+    keyboard = MenuKeyboard(
+        ContentRepository(app.database), FeatureRepository(app.database), lambda actor: actor == 1
+    )
+    await configure(app, Feature.CATALOG, False)
+    await configure(app, Feature.INFORMATION, True)
+    result = await keyboard.build(1)
+    assert [len(row) for row in result.keyboard] == [1, 1, 2, 2, 1, 1]
+    assert result.keyboard[-1][0].text == "🛠 Администратор"

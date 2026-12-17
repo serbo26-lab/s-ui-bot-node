@@ -243,3 +243,11 @@ source markers. These components preserve the agreed source/proxy distinction an
 validate complete bounded inputs before publication. The existing native
 full-card edit's traffic/manual-link preservation limit must be resolved before
 automatic source application is connected. See [the boundary](external-sources.md).
+
+## Assembled service
+
+The [service lifecycle](service.md) uses one composition root with distinct
+dedicated-test and public admission. The historical package name prototype
+remains for compatibility. Both process entry points connect real application
+controllers and workers. Test-only card fixtures require explicit opt-in in
+isolated unit tests. Run no parallel intake during a transition.

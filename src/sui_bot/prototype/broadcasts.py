@@ -44,9 +44,7 @@ def compose_broadcasts(
     audience = BroadcastAudience(source, KnownUsers(database), settings.is_administrator)
 
     async def allowed(actor: int) -> bool:
-        return (
-            settings.is_allowed_test_actor(actor) and not (await restrictions.read(actor)).blocked
-        )
+        return settings.allows_customer(actor) and not (await restrictions.read(actor)).blocked
 
     delivery = BroadcastDeliveries(
         runtime.publisher.bot, database, settings.is_administrator, allowed

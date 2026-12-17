@@ -52,12 +52,12 @@ def compose_support(
         HistoryViews(support, copy, profile_available=open_profile is not None),
         support,
         locks,
-        settings.is_allowed_test_actor,
+        settings.allows_customer,
         settings.is_administrator,
     )
     sender = SenderPresenter(
         histories,
-        settings.is_allowed_test_actor,
+        settings.allows_customer,
         settings.is_administrator,
         lambda: datetime.now(UTC),
     )
@@ -67,7 +67,7 @@ def compose_support(
         publisher,
         sender,
         locks,
-        settings.is_allowed_test_actor,
+        settings.allows_customer,
         settings.is_administrator,
     )
 
@@ -92,7 +92,7 @@ def compose_support(
         histories,
         publisher,
         locks,
-        settings.is_allowed_test_actor,
+        settings.allows_customer,
         settings.is_administrator,
         restore,
         forms,

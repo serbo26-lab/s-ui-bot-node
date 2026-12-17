@@ -1,1 +1,1 @@
-"""Explicitly isolated interface prototype; no payment or panel writes."""
+"""Shared composition. The module entry point retains explicit dedicated test identity checks."""

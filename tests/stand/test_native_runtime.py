@@ -375,3 +375,77 @@ async def test_migration_and_native_identity_unchanged(tmp_path, local_panel):
             assert (await http.get(links.happ)).status_code == 200
             assert (await http.get(links.clash)).status_code == 200
         assert panel_image(tmp_path / "s-ui.db") == before
+
+
+async def test_release_startup_restart_and_real_dispatch(local_panel, tmp_path, monkeypatch):
+    import asyncio
+    from datetime import UTC, datetime
+
+    from aiogram import Bot, Dispatcher
+    from aiogram.types import Chat, Message, Update, User, WebhookInfo
+
+    from sui_bot.prototype import runtime
+    from sui_bot.service import ownership
+    from tests.support.telegram_app import LocalSession
+    from tests.test_service import configuration
+
+    panel, trust, _ = local_panel
+    config = configuration(tmp_path, monkeypatch, panel.api_url, panel.token_file)
+    db = tmp_path / "customer.sqlite"
+    sessions = []
+
+    class Session(LocalSession):
+        async def make_request(self, bot, method, timeout=None):
+            if method.__api_method__ == "getWebhookInfo":
+                return WebhookInfo(url="", has_custom_certificate=False, pending_update_count=0)
+            result = await super().make_request(bot, method, timeout)
+            if method.__api_method__ == "getMe":
+                return result.model_copy(update={"username": "example_bot"})
+            return result
+
+    def telegram(token):
+        session = Session()
+        sessions.append(session)
+        return Bot(token, session=session)
+
+    async def intake(self, bot, **kw):
+        assert "message" in kw["allowed_updates"]
+        assert "callback_query" in kw["allowed_updates"]
+        with pytest.raises(RuntimeError), ownership(db, 123456789):
+            pytest.fail()
+        await self.emit_startup(bot=bot)
+        try:
+            actor = User(id=20, is_bot=False, first_name="Visitor")
+            message = Message(
+                message_id=5,
+                date=datetime.now(UTC),
+                from_user=actor,
+                chat=Chat(id=20, type="private"),
+                text="/start",
+            )
+            await self.feed_update(bot, Update(update_id=len(sessions), message=message))
+            assert all(
+                "прототип" not in (getattr(m, "text", None) or "") for m in bot.session.calls
+            )
+            assert any(
+                m.__api_method__ == "sendMessage" and m.chat_id == 20 for m in bot.session.calls
+            )
+        finally:
+            await self.emit_shutdown(bot=bot)
+
+    monkeypatch.setattr(runtime, "Bot", telegram)
+    monkeypatch.setattr(Dispatcher, "start_polling", intake)
+    monkeypatch.setattr(
+        runtime,
+        "NativePanelClient",
+        lambda settings: NativePanelClient(
+            settings, transport=httpx.AsyncHTTPTransport(verify=trust)
+        ),
+    )
+    initial = asyncio.all_tasks()
+    for _ in range(2):
+        await runtime.serve(config)
+        db.chmod(0o600)
+        await asyncio.sleep(0)
+        assert not {t.get_name() for t in asyncio.all_tasks() - initial}
+    assert len(sessions) == 2

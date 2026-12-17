@@ -40,7 +40,7 @@ class CatalogViews:
         await self.tail(rows, back=back)
         return Screen(
             await self.copy.content.get("admin.sales"),
-            await self.copy.content.get("catalog.sales.body"),
+            await self.copy.content.get("sales.management"),
             ViewState(
                 route=SALES,
                 actions={"catalog": {}, "trial": {}, "sources": {}, "referrals": {}, "window": {}},

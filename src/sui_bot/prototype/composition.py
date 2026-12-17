@@ -175,10 +175,10 @@ def compose(
     copy = Copy(ContentRepository(database))
     dispatcher = Dispatcher()
     locks = ActorLocks()
-    intake = ActorIntake(locks, settings.is_allowed_test_actor)
+    intake = ActorIntake(locks, settings.allows_customer)
     dispatcher.message.outer_middleware(intake)
     dispatcher.callback_query.outer_middleware(intake)
-    customers = CustomerMiddleware(CustomerRepository(database), settings.is_allowed_test_actor)
+    customers = CustomerMiddleware(CustomerRepository(database), settings.allows_customer)
     dispatcher.message.outer_middleware(customers)
     dispatcher.callback_query.outer_middleware(customers)
     restrictions = Restrictions(database, settings.is_administrator)
@@ -186,7 +186,7 @@ def compose(
     dispatcher.message.outer_middleware(restriction_guard)
     dispatcher.callback_query.outer_middleware(restriction_guard)
     observed_entries = EntryObservations(
-        Observations(database), settings.is_allowed_test_actor, copy.repository, bot
+        Observations(database), settings.allows_customer, copy.repository, bot
     )
     dispatcher.message.middleware(observed_entries)
     dispatcher.callback_query.middleware(observed_entries)
@@ -218,7 +218,7 @@ def compose(
         publisher,
         copy.repository,
         locks,
-        settings.is_allowed_test_actor,
+        settings.allows_customer,
         settings.is_administrator,
         before_action=end_input,
     )
@@ -226,7 +226,7 @@ def compose(
         FaqViews(FaqRepository(database), copy.repository),
         publisher,
         locks,
-        settings.is_allowed_test_actor,
+        settings.allows_customer,
     )
     screens = AdminFaqScreens(
         ManagementViews(FaqRepository(database), copy.repository),
@@ -316,7 +316,7 @@ def compose(
     catalog.browser.open_window = early.open
     navigation.register(WINDOW, early.act, requires_admin=True)
     subscriptions = compose_subscriptions(
-        database, copy.repository, publisher, locks, settings.is_allowed_test_actor, panel
+        database, copy.repository, publisher, locks, settings.allows_customer, panel
     )
 
     async def return_from_guide(origin: View, message_id: int) -> None:
@@ -331,7 +331,7 @@ def compose(
     faq.restore_origin = return_from_guide
     if panel is not None and catalog.checkout is not None:
         changes = AccessController(
-            AccessReviews(database, panel, panel.settings.key, settings.is_allowed_test_actor),
+            AccessReviews(database, panel, panel.settings.key, settings.allows_customer),
             subscriptions,
             catalog.checkout,
         )
@@ -348,7 +348,7 @@ def compose(
         navigation.register(OPTIONS, changes.act)
         navigation.register(VERIFY, changes.act)
     trials = compose_trials(
-        database, panel, publisher, subscriptions, locks, settings.is_allowed_test_actor
+        database, panel, publisher, subscriptions, locks, settings.allows_customer
     )
 
     async def restore_text_origin(origin: View, message_id: int) -> None:
@@ -471,9 +471,7 @@ def compose(
     dispatcher.startup.register(alerts.start)
     dispatcher.shutdown.register(alerts.stop)
     if panel is not None:
-        notices = AccessNotices(
-            bot, database, SqlCopy(copy.repository), settings.is_allowed_test_actor
-        )
+        notices = AccessNotices(bot, database, SqlCopy(copy.repository), settings.allows_customer)
         dispatcher.startup.register(notices.start)
         dispatcher.shutdown.register(notices.stop)
     register_reminder_worker(dispatcher, reminders)
@@ -612,7 +610,7 @@ def compose(
             tuple("menu." + key for key in (*MENU, "admin")),
             locks,
             cancel_input,
-            settings.is_allowed_test_actor,
+            settings.allows_customer,
         )
     )
     dispatcher.message.outer_middleware(menu.guard)
@@ -631,7 +629,7 @@ def compose(
     dispatcher.include_router(
         album_router(
             SupportAlbums(database),
-            settings.is_allowed_test_actor,
+            settings.allows_customer,
             settings.is_administrator,
             locks,
         )
@@ -639,7 +637,7 @@ def compose(
     dispatcher.include_router(
         input_router(
             inputs,
-            settings.is_allowed_test_actor,
+            settings.allows_customer,
             {
                 FEATURE: admin.capture,
                 BROADCAST_INPUT: broadcasts.controller.capture,

@@ -70,7 +70,7 @@ async def test_application_worker_uses_the_open_panel_and_stops_before_it_closes
     settings = SimpleNamespace(
         telegram=SimpleNamespace(
             expected_bot_id=100,
-            is_allowed_test_actor=lambda _: True,
+            allows_customer=lambda _: True,
             token=lambda: SecretStr("synthetic"),
         ),
         database=Path("unused.sqlite"),

@@ -45,7 +45,7 @@ def compose_menu(
     content = ContentRepository(database)
     policy = FeatureRepository(database)
     administrator = settings.is_administrator
-    allowed = settings.is_allowed_test_actor
+    allowed = settings.allows_customer
     keyboard = MenuKeyboard(content, policy, administrator, trial_available)
     refresh = MenuRefresh(publisher.bot, content, keyboard, locks, inputs, allowed)
     return MenuFeature(

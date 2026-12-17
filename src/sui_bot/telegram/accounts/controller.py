@@ -170,7 +170,7 @@ class Accounts:
 
     async def open(self, message: Message) -> None:
         actor = private_actor(message)
-        if actor is not None and self.settings.is_allowed_test_actor(actor.id):
+        if actor is not None and self.settings.allows_customer(actor.id):
             async with self.locks.hold(actor.id):
                 screen = await self.account(actor.id, False)
                 await self.publisher.show(actor.id, screen, now=datetime.now(UTC))

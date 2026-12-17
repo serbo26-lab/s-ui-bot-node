@@ -59,7 +59,7 @@ def compose_proxies(
         TrialReads(database, panel, panel.settings.key) if panel else None,
     )
     browser = PublicProxies(
-        CustomerProxies(catalog, rights), copy, publisher, settings.is_allowed_test_actor, locks
+        CustomerProxies(catalog, rights), copy, publisher, settings.allows_customer, locks
     )
 
     async def begin(action: ResolvedAction) -> None:

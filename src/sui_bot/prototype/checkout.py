@@ -23,7 +23,7 @@ def checkout_services(
     username: str | None,
 ) -> CheckoutServices:
     if not username or payments.client is None or payments.worker is None:
-        raise RuntimeError("Missing test bot username or inactive checkout runtime")
+        raise RuntimeError("Missing bot username or inactive checkout runtime")
     admission = NativeAdmission(database, panel, panel.settings.key)
     return CheckoutServices(
         PurchaseCheckout(
@@ -31,7 +31,7 @@ def checkout_services(
             panel,
             panel.settings.key,
             Referrals(database),
-            settings.is_allowed_test_actor,
+            settings.allows_customer,
             admission=admission,
             fence=admission.fence,
         ),

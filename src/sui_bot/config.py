@@ -18,8 +18,8 @@ class TelegramSettings(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     token_file: Path
-    expected_bot_id: int = Field(gt=0)
-    administrators: tuple[int, ...] = Field(min_length=1)
+    expected_bot_id: TelegramId
+    administrators: tuple[TelegramId, ...] = Field(min_length=1)
     test_users: tuple[TelegramId, ...] = Field(default=(), repr=False)
 
     def token(self) -> SecretStr:
@@ -37,6 +37,9 @@ class TelegramSettings(BaseModel):
 
     def is_administrator(self, user_id: int) -> bool:
         return user_id in self.administrators
+
+    def allows_customer(self, user_id: int) -> bool:
+        return self.is_allowed_test_actor(user_id)
 
     def is_allowed_test_actor(self, user_id: int) -> bool:
         return self.is_administrator(user_id) or user_id in self.test_users

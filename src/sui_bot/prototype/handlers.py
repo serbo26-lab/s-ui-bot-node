@@ -1,4 +1,4 @@
-"""Test-only routing with explicit actor and chat authorization."""
+"""Private start and menu intake. Standalone card fixtures are opt-in only."""
 
 from datetime import UTC, datetime
 
@@ -21,7 +21,7 @@ class Handlers:
 
     async def start(self, message: Message, event_update: Update) -> None:
         actor = private_actor(message)
-        if actor is not None and self.settings.is_allowed_test_actor(actor.id):
+        if actor is not None and self.settings.allows_customer(actor.id):
             parts = (message.text or "").split(maxsplit=1)
             if len(parts) == 2:
                 await Referrals(self.presenter.copy.repository.database).accept(
@@ -31,7 +31,7 @@ class Handlers:
 
     async def menu(self, message: Message, event_update: Update) -> None:
         actor = private_actor(message)
-        if actor is None or not self.settings.is_allowed_test_actor(actor.id):
+        if actor is None or not self.settings.allows_customer(actor.id):
             return
         labels = await self.presenter.copy.values(*(f"menu.{key}" for key in MENU), "menu.admin")
         actions = [
@@ -75,7 +75,7 @@ class Handlers:
         actor = private_actor(query)
         if (
             actor is None
-            or not self.settings.is_allowed_test_actor(actor.id)
+            or not self.settings.allows_customer(actor.id)
             or not isinstance(query.message, Message)
         ):
             await query.answer()
@@ -92,7 +92,7 @@ class Handlers:
             )
 
 
-def router(presenter: Presenter, settings: TelegramSettings) -> Router:
+def router(presenter: Presenter, settings: TelegramSettings, *, fixtures: bool = False) -> Router:
     result = Router(name="interface_prototype")
     handlers = Handlers(presenter, settings)
     result.message.filter(F.chat.type == "private")
@@ -100,6 +100,15 @@ def router(presenter: Presenter, settings: TelegramSettings) -> Router:
         handlers.start, Command("start"), flags={"monitoring_event": Event.START}
     )
     result.message.register(handlers.menu, Command("menu"), flags={"monitoring_event": Event.MENU})
-    result.message.register(handlers.menu, F.text)
-    result.callback_query.register(handlers.callback, F.data.startswith(CALLBACK_PREFIX))
+    if fixtures:
+        result.message.register(handlers.menu, F.text)
+        result.callback_query.register(handlers.callback, F.data.startswith(CALLBACK_PREFIX))
+    else:
+
+        async def unknown(message: Message, event_update: Update) -> None:
+            actor = private_actor(message)
+            if actor and settings.allows_customer(actor.id):
+                await presenter.menu(actor.id, update_id=event_update.update_id)
+
+        result.message.register(unknown, F.text)
     return result

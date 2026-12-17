@@ -103,7 +103,9 @@ class SubscriptionViews:
             active_ips=active_ips,
             pending=await self.copy.fill(
                 "access.details",
-                commercial=await self.copy.content.get("access.commercial_pending"),
+                commercial=await self.copy.content.get(
+                    "access.commercial_actions" if self.commerce else "access.commercial_pending"
+                ),
                 links=await links.body(self.copy, card.urls, params),
             ),
         )
