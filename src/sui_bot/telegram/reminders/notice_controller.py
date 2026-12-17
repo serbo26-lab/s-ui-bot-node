@@ -2,9 +2,13 @@
 
 from datetime import UTC, datetime
 
+from sui_bot.features.models import FeatureUnavailable
 from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.monitoring.events import Observations
+from sui_bot.monitoring.models import Event
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction
 from sui_bot.reminders import admission
+from sui_bot.reminders.outgoing import NoticeUnavailable
 from sui_bot.subscriptions.catalog import CatalogChanged
 from sui_bot.telegram.reminders.sending import NOTICE, ReminderDeliveries
 from sui_bot.telegram.subscriptions.controller import SubscriptionController
@@ -27,7 +31,7 @@ class ReminderNoticeController:
         if action.name == "close":
             await self.sender.publisher.close(data, actor, message, now=now, administrator=False)
             return None
-        if action.name != "subscription":
+        if action.name not in {"subscription", "renew", "buy"}:
             raise NavigationUnavailable()
         async with (
             self.sender.database.connect() as connection,
@@ -40,8 +44,22 @@ class ReminderNoticeController:
             raise NavigationUnavailable()
         generation = admission.generation_from(row)
         try:
+            if action.name != "subscription":
+                if (
+                    not self.subscriptions.commerce
+                    or generation.item.target.telegram_id != actor
+                    or action.view.state.params.get("client_id") != generation.item.target.client_id
+                    or not await self.sender.current(generation, sending=False)
+                    or await self.sender.offer(generation.item) != action.name
+                ):
+                    raise NavigationUnavailable()
+                if action.name == "buy" and action.source_update_id is not None:
+                    await Observations(self.sender.database).record(
+                        Event.PURCHASE_OPEN, actor, action.source_update_id, now=now
+                    )
+                return await self.subscriptions.commerce(action, data, message)
             source = await self.sender.queue.source.observe(now=now)
-        except PanelError, CatalogChanged, TrialUnavailable:
+        except PanelError, CatalogChanged, TrialUnavailable, NoticeUnavailable, FeatureUnavailable:
             return await self.sender.renderer.copy.text("reminders.unavailable")
         if not any(
             target.panel_key == generation.item.target.panel_key

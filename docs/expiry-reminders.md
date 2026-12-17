@@ -243,3 +243,13 @@ be silently promoted to exact deduplication. No live cutover is accepted before
 that preservation/reconciliation and actual Telegram/panel, error, repeat and
 restart acceptance. Native reads and Telegram sends cannot form one transaction;
 the remaining cross-system race and unknown-response limits must stay explicit.
+
+### Commercial actions
+
+A non-informational paid reminder can open renewal for its exact owned card
+within the configured window. A new-trial reminder can open the current
+published catalog. The notice always retains subscription navigation. Delivery
+uses the current feature flags. On click the recipient, native identity,
+generation, policy, entitlement and commercial action are checked again
+before entering the ordinary review flow. A notice cannot submit a payment.
+Test true delivery and late clicks on both roles before cutover.

@@ -2650,3 +2650,7 @@ an explicit decision. No business service uses direct panel storage.
   cross-record checks, immutable evidence, restart and runtime exclusion (58).
   Six real local native scenarios and nineteen focused import tests passed.
   HOTFIX166 extraction and working historical projections remain open.
+
+- Linked commercial reminder actions to the shared catalog and renewal
+  review. The reminder, subscription and lifecycle regression slice passed
+  locally (56 cases). Telegram delivery remains a separate acceptance step.

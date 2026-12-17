@@ -28,6 +28,7 @@ from sui_bot.telegram.catalog.checkout import CheckoutController
 from sui_bot.telegram.catalog.checkout_views import ReviewParams
 from sui_bot.telegram.catalog.period_values import period_fields
 from sui_bot.telegram.form_params import Params
+from sui_bot.telegram.reminders.sending import NOTICE
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.telegram.subscriptions.controller import SubscriptionController
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionParams
@@ -161,7 +162,7 @@ class AccessController:
         )
 
     async def restore(self, view: View, message_id: int) -> None:
-        if view.state.route == SUBSCRIPTIONS:
+        if view.state.route in {SUBSCRIPTIONS, NOTICE}:
             params = SubscriptionParams.model_validate(view.state.params)
             await self.cards.show(view.actor_id, params, message_id)
         elif view.state.route == OPTIONS:
@@ -215,7 +216,7 @@ class AccessController:
                 )
 
         parent: str | None = view.token
-        if view.state.route == SUBSCRIPTIONS:
+        if view.state.route == SUBSCRIPTIONS or (view.state.route == NOTICE and name == "renew"):
             params = Options.model_validate(
                 {"kind": name, "client_id": view.state.params.get("client_id")}
             )

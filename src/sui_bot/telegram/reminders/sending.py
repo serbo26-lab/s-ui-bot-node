@@ -7,10 +7,14 @@ from aiogram.types import InlineKeyboardMarkup
 
 from sui_bot.content.models import RichText
 from sui_bot.content.repository import ContentRepository
+from sui_bot.features import store as features
+from sui_bot.features.models import Feature
 from sui_bot.navigation.models import NavigationUnavailable, ViewState
+from sui_bot.orders.access.review import window
+from sui_bot.orders.access.terms import renewable
 from sui_bot.reminders import admission
 from sui_bot.reminders.fields import encode_policy
-from sui_bot.reminders.models import SCOPE, QueueItem
+from sui_bot.reminders.models import SCOPE, Kind, QueueItem
 from sui_bot.reminders.outgoing import Generation, NoticeUnavailable
 from sui_bot.reminders.queue import ReminderQueue
 from sui_bot.reminders.runs import ReminderRuns, RunClaim
@@ -50,6 +54,7 @@ class ReminderDeliveries:
             publisher,
             allowed,
         )
+        self.commerce = False
         self.clock = clock
         self.administrator = administrator
         self.settings = ReminderSettings(database)
@@ -106,6 +111,29 @@ class ReminderDeliveries:
             return view.token == generation.view_token
         return True
 
+    async def offer(self, item: QueueItem) -> str | None:
+        if not self.commerce or item.informational:
+            return None
+        async with self.database.connect() as conn:
+            await conn.execute("BEGIN")
+            flags = await features.snapshot(conn)
+            if item.target.kind == Kind.PAID:
+                _, days = await window(conn)
+                return (
+                    "renew"
+                    if flags.enabled(Feature.RENEW)
+                    and renewable(item.target.expiry, int(self.clock().timestamp()), days)
+                    else None
+                )
+            if flags.enabled(Feature.CATALOG):
+                async with conn.execute(
+                    "SELECT 1 FROM catalog_offers o JOIN catalog_periods p ON o.key=p.offer_key "
+                    "WHERE o.state='published' AND p.enabled=1 LIMIT 1"
+                ) as cur:
+                    if await cur.fetchone():
+                        return "buy"
+        return None
+
     async def prepare(self, item: QueueItem, claim: RunClaim) -> Generation | None:
         policy, items = await self.observation()
         if item not in items or not await self.allowed(item.target.telegram_id):
@@ -117,24 +145,23 @@ class ReminderDeliveries:
         methods = text_methods(item.target.telegram_id, body)
         if not methods:
             raise NoticeUnavailable()
-        screen = Screen(
-            RichText(""),
-            body,
-            ViewState(
-                route=NOTICE,
-                params={"client_id": item.target.client_id},
-                actions={"subscription": {}},
-            ),
+        command = await self.offer(item)
+        rows = [
             (
-                (
-                    ScreenButton(
-                        await self.renderer.copy.text("reminders.notice.subscription"),
-                        "subscription",
-                    ),
+                ScreenButton(
+                    await self.renderer.copy.text("reminders.notice.subscription"), "subscription"
                 ),
-                (ScreenButton(await self.renderer.copy.text("button.close"), "close"),),
-            ),
+            )
+        ]
+        state = ViewState(
+            route=NOTICE, params={"client_id": item.target.client_id}, actions={"subscription": {}}
         )
+        if command:
+            state.actions[command] = {}
+            label = "access.renew" if command == "renew" else "reminders.notice.buy"
+            rows.insert(0, (ScreenButton(await self.renderer.copy.text(label), command),))
+        rows.append((ScreenButton(await self.renderer.copy.text("button.close"), "close"),))
+        screen = Screen(RichText(""), body, state, tuple(rows))
         view = await self.publisher.prepare(item.target.telegram_id, screen, now=now)
         markup = self.publisher.markup(screen, view.token).model_dump_json()
         requests = [freeze(method, item.target.telegram_id) for method in methods]

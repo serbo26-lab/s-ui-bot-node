@@ -105,6 +105,9 @@ def compose_reminders(
         else None
     )
 
+    if sender is not None:
+        sender.commerce = context.subscriptions.commerce is not None
+
     async def open_settings(action: ResolvedAction, message: int) -> str | None:
         return await policy.open(action, message)
 

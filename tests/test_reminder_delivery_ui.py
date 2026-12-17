@@ -185,3 +185,62 @@ async def test_worker_starts_one_owned_loop_and_shutdown_cancels_the_active_pass
     assert worker.task is None
     assert task.cancelled()
     service.tick.assert_awaited_once()
+
+
+@pytest.mark.parametrize("stale", ["none", "expiry", "feature"])
+async def test_reminder_renew_action_is_scoped_to_unchanged_owned_access(app, stale):
+    from types import SimpleNamespace
+    from uuid import UUID
+
+    from sui_bot.prototype.checkout import checkout_services
+    from sui_bot.prototype.composition import compose
+    from sui_bot.telegram.subscriptions.commerce import OPTIONS
+    from tests.test_customer_checkout import Creator
+    from tests.test_payment_evidence import MERCHANT
+
+    app.panel.cards = [
+        detail(id=10, desc="TGID=1 PLAN=example", expiry=int(datetime.now(UTC).timestamp()) + 600)
+    ]
+    creator = Creator()
+    creator.merchant_id = UUID(MERCHANT)
+    services = checkout_services(
+        app.database,
+        app.panel,
+        SimpleNamespace(client=creator, worker=SimpleNamespace(wake=lambda _: None)),
+        app.settings,
+        "example_bot",
+    )
+    app.dispatcher = compose(
+        app.bot, app.database, app.settings, panel=app.panel, checkout=services
+    )
+    await open_reminders(app)
+    await app.click("send_check")
+    await app.click("send")
+    delivery = sender(app)
+    delivery.commerce = True
+    await delivery.tick()
+    assert (await app.view()).state.route == NOTICE
+    if stale == "expiry":
+        app.panel.cards[0]["expiry"] += 10
+    elif stale == "feature":
+        async with app.database.transaction() as conn:
+            await conn.execute("UPDATE feature_flags SET enabled=0 WHERE key='renew'")
+    await app.click("renew")
+    if stale == "none":
+        assert (await app.view()).state.route == OPTIONS
+        assert (await app.view()).state.params["client_id"] == 10
+        await app.click("back")
+        assert (await app.view()).state.route == SUBSCRIPTIONS
+    else:
+        assert (await app.view()).state.route != OPTIONS
+    assert not creator.calls
+
+
+async def test_special_trial_expiry_has_no_purchase_action(app):
+    from sui_bot.reminders.models import Kind, QueueItem, Stage, Target
+
+    delivery = sender(app)
+    delivery.commerce = True
+    target = Target("primary", 10, 1, Kind.TRIAL, "example", "test", 1)
+    assert await delivery.offer(QueueItem(target, Stage.EXPIRED)) == "buy"
+    assert await delivery.offer(QueueItem(target, Stage.EXPIRED, True)) is None

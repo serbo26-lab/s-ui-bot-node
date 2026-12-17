@@ -1288,5 +1288,6 @@
   "recovery.search.invalid": {"text": "Ожидается UUID транзакции."},
   "recovery.search.expired": {"text": "Сверка недоступна."},
   "recovery.search.cancel": {"text": "Отменить сверку"},
-  "recovery.unverified": {"text": "Не удалось установить соответствие транзакции заказу."}
+  "recovery.unverified": {"text": "Не удалось установить соответствие транзакции заказу."},
+  "reminders.notice.buy": {"text": "Купить подписку"}
 }
