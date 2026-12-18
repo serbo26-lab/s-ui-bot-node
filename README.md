@@ -11,7 +11,7 @@ activation require a separate release decision.
 Review the [offline screen catalogue](docs/screen-catalogue.md),
 [interface copy](docs/interface-copy.md), [support flow](docs/support-input.md)
 and [settlement safeguards](docs/settlement-and-renewal.md). Follow the
-[SQL copy upgrade](docs/stock-upgrade.md) for schema 66 before starting workers.
+[SQL copy upgrade](docs/stock-upgrade.md) for schema 67 before starting workers.
 
 ## Review candidate
 

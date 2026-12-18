@@ -37,7 +37,7 @@ batch_size = 8
 wake_limit = 256
 ```
 
-Use schema 66 for this candidate. Back up the previous application and
+Use schema 67 for this candidate. Back up the previous application and
 its matching database before running initialization. Migration 61 settles
 eligible refunds that predate a service attempt. Migration 62 separates
 dismissal and expiry from payment evidence. Migration 63 stores the native

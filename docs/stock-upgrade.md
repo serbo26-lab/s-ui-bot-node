@@ -17,19 +17,24 @@ and prints the copy decisions as JSON. It cannot activate a staged legacy
 database. No command in this procedure changes the panel. Keep the report
 private. Use the existing SQL-backed text editor to review its supported slots.
 
+Use the text editor or its versioned update operation for individual SQL edits.
+The low-level `ContentRepository.seed` helper builds original stock fixtures.
+It creates revision-one rows without custom file provenance. An exact historic
+default written through that helper is eligible for a later stock upgrade.
+
 ## Decision record
 
 Migration 64 adds `content_defaults`. Migration 65 retains private chat and
 media-group keys for rejected support albums so that later parts cannot enter
 another form. Migration 66 adds `content_custom_sources`. It stores a resource
 digest for each nonstandard file override, including newly inserted slots.
-All preceding migration checksums remain unchanged.
+Migration 67 retains all distinct digests per slot, including existing entries
+from migration 66. All preceding migration checksums remain unchanged.
 
 A later switch to the distributed file preserves these slots even when their
 contents match a historical stock value. The review list includes configured
-overrides independently of the insert or preservation counts. Only a file
-digest later verified as a distributed bundle can clear that provenance
-restriction. The remaining revision and formatting checks still apply.
+overrides independently of the insert or preservation counts. Every recorded digest for that slot must be verified
+as a distributed bundle before the provenance restriction clears. The remaining revision and formatting checks still apply.
 Keep the configured file during the first upgrade so the synchronizer can
 observe old file overrides. For deployments that have already lost the
 original file, compare old manual overrides with a backup before upgrading.

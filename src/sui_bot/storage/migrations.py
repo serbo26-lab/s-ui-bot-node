@@ -235,6 +235,19 @@ MIGRATIONS = (
         ) STRICT""",
         ),
     ),
+    Migration(
+        67,
+        (
+            "ALTER TABLE content_custom_sources RENAME TO single_custom_source",
+            """CREATE TABLE content_custom_sources(
+            key TEXT NOT NULL REFERENCES content(key) ON DELETE CASCADE,
+            source_digest TEXT NOT NULL CHECK(length(source_digest)=64),
+            PRIMARY KEY(key,source_digest)
+        ) STRICT""",
+            "INSERT INTO content_custom_sources SELECT key,source_digest FROM single_custom_source",
+            "DROP TABLE single_custom_source",
+        ),
+    ),
 )
 
 

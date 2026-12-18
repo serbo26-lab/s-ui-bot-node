@@ -75,19 +75,22 @@ class Snapshot:
     rows: dict[str, aiosqlite.Row]
     editing: set[str]
     imported: bool
+    overrides: set[str]
 
 
 async def snapshot(conn: aiosqlite.Connection) -> Snapshot:
     rows = await conn.execute_fetchall(
-        "SELECT c.*,d.digest,d.revision AS managed,x.source_digest FROM content c "
-        "LEFT JOIN content_defaults d ON d.key=c.key "
-        "LEFT JOIN content_custom_sources x ON x.key=c.key"
+        "SELECT c.*,d.digest,d.revision AS managed FROM content c "
+        "LEFT JOIN content_defaults d ON d.key=c.key"
     )
     pending = await conn.execute_fetchall(
         "SELECT content_key FROM content_edit_forms WHERE phase IN ('input','preview')"
     )
     imported = await conn.execute_fetchall("SELECT 1 FROM migration_checkpoint")
-    return Snapshot({r["key"]: r for r in rows}, {r[0] for r in pending}, bool(imported))
+    sources = await conn.execute_fetchall("SELECT key,source_digest FROM content_custom_sources")
+    published = set(history().get("$bundles", []))
+    overrides = {key for key, digest in sources if digest not in published}
+    return Snapshot({r["key"]: r for r in rows}, {r[0] for r in pending}, bool(imported), overrides)
 
 
 def action(state: Snapshot, key: str, target: RichText) -> str:
@@ -115,7 +118,7 @@ def action(state: Snapshot, key: str, target: RichText) -> str:
 
 def provenance(state: Snapshot, key: str, old: RichText) -> str:
     row = state.rows[key]
-    if row["source_digest"] and row["source_digest"] not in history().get("$bundles", []):
+    if key in state.overrides:
         return "review"
     if row["managed"] is not None:
         if row["revision"] != row["managed"]:
@@ -158,8 +161,7 @@ async def remember_custom_sources(
         return
     await conn.executemany(
         "INSERT INTO content_custom_sources(key,source_digest) VALUES(?,?) "
-        "ON CONFLICT(key) DO UPDATE SET source_digest=excluded.source_digest "
-        "WHERE source_digest<>excluded.source_digest",
+        "ON CONFLICT(key,source_digest) DO NOTHING",
         overrides,
     )
     reviewed = set(changes.review)

@@ -222,3 +222,46 @@ async def test_file_can_pin_an_already_managed_value_across_a_second_upgrade(reg
     assert "normal" in report.review
     assert (await store.snapshot("normal")).revision == 2
     assert await store.get("normal") == NEW
+
+
+@pytest.mark.parametrize("published_first", [False, True])
+async def test_recognizing_one_bundle_does_not_authorize_another_override(
+    registry, published_first
+):
+    import hashlib
+
+    store, path = registry
+    digests = []
+    for indent in (2, 4):
+        path.write_text(
+            json.dumps(
+                {"normal": {"text": OLD.text, "entities": [e.to_dict() for e in OLD.entities]}},
+                indent=indent,
+            )
+        )
+        digests.append(hashlib.sha256(path.read_bytes()).hexdigest())
+        assert "normal" in (await defaults.synchronize(store.database, path)).review
+    defaults.history()["$bundles"] = [digests[0 if published_first else 1]]
+    path.write_text("{}")
+    result = await defaults.synchronize(store.database, path)
+    assert "normal" in result.review
+    assert await store.get("normal") == OLD
+    defaults.history()["$bundles"] = digests
+    assert (await defaults.synchronize(store.database, path)).counts["updated"] == 1
+    assert await store.get("normal") == NEW
+
+
+async def test_upgrade_preserves_existing_custom_digest(tmp_path, monkeypatch):
+    db = Database(tmp_path / "source.db")
+    with monkeypatch.context() as legacy:
+        legacy.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:66])
+        await migrations.migrate(db)
+    await ContentRepository(db).seed({"normal": OLD})
+    async with db.transaction() as conn:
+        await conn.execute("INSERT INTO content_custom_sources VALUES(?, ?)", ("normal", "a" * 64))
+    await migrations.migrate(db)
+    async with db.transaction() as conn:
+        await conn.execute("INSERT INTO content_custom_sources VALUES(?, ?)", ("normal", "b" * 64))
+        rows = await conn.execute_fetchall("SELECT source_digest FROM content_custom_sources")
+        assert {row[0] for row in rows} == {"a" * 64, "b" * 64}
+        assert not await conn.execute_fetchall("PRAGMA foreign_key_check")
