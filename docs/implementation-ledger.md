@@ -1,5 +1,14 @@
 # Historical implementation ledger
 
+## Current roles, startup and integration evidence
+
+The runtime guides now distinguish ordinary prototype participants from
+administrators and document automatic work after loading an older database.
+The two adapter profiles passed 19 local HTTPS cases each on bot `b9063f7` with
+panel `e58d1d75` and frontend `fd74cfd8`. The packaging steps from `dd15670`
+also passed in an isolated local clone. Synthetic billing and Telegram
+sessions leave real delivery and provider acceptance open.
+
 ## CI wheel for the tested source tree
 
 The packaging job depends on Python quality. It checks the reviewed SHA

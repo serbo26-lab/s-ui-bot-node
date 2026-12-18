@@ -1,5 +1,17 @@
 # PR 105 corrections
 
+## Current operational limits
+
+Migration 63 appends native command outcomes without editing the earlier
+migration SQL. Independent card observations cannot establish that the bot
+made a rejected change. Matching unknown outcomes stay ineligible for automatic
+reversal. The [service guide](service.md) describes the two intake policies,
+background activity and restart constraints. Historical activation rechecks
+the logical candidate under the database writer lock. The old import archive,
+provider sandbox and actual client delivery need their own evidence.
+
+## Initial correction review
+
 The starting revision is `dfd6122bf24888b9c1f447149cfe0ab8c31bc4ee`.
 The code review covered F01–F32. This follow-up implements C01–C09 and
 the incomplete lifecycle paths identified by that review.
@@ -40,9 +52,9 @@ old paid technical terms from today's tariff. An unproved or in-flight legacy
 obligation blocks activation until source reconciliation. Current normalized
 fixtures cannot establish compatibility with a specific deployed database.
 
-Only isolated automated tests are permitted for this change. Telegram visual
-acceptance, deployed-panel integration, merchant calls and production changes
-are deferred by the owner.
+The original correction review used isolated automated tests. Track current
+Telegram, panel and merchant validation separately in [acceptance](acceptance.md).
+The original review did not perform a production change.
 
 ## Validation record
 
@@ -59,5 +71,6 @@ analysis exclusions. The correction commits keep the existing migrations
 lint and Sonar checks.
 
 Linux service sockets and symbolic-link permission cases require the Linux CI
-runner. Windows cannot reproduce those operating-system checks. The native
-stand, provider and Telegram acceptance scripts were not enabled for this task.
+runner. Windows cannot reproduce those operating-system checks. The paired
+local HTTPS harness and its synthetic dependencies are documented in
+[cloud acceptance](cloud-acceptance.md).

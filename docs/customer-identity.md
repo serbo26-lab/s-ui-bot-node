@@ -38,8 +38,8 @@ gated by a later administrative bot-user restriction.
 
 The [shared administrative profile](customer-profile.md) now reads this same
 registry from support entry points. Viewing a historical ticket owner never
-creates an identity or panel binding. Commercial/access projections and the
-full customer-directory interface remain separate required implementation work.
+creates an identity or panel binding. The administrative directory uses
+this registry for known users and separate native observations for access.
 
 ## Migration and verification
 
@@ -51,9 +51,9 @@ in one transaction. Future versions, gaps and modified migrations are refused.
 Behavior tests exercise concurrent registration, reordered observations,
 username appearance/change/removal/reuse, exact-ID lookup, unknown historical
 registration, tied activity pagination, invalid input and a concurrent v1
-upgrade preserving formatted, empty and deleted content. The Telegram runtime
-now collects identities as described below; user/admin profile screens and
-production import remain subsequent application work.
+upgrade preserving formatted, empty and deleted content. The Telegram
+runtime collects identities as described below. Historical imports have a
+separate [review and activation process](migration.md).
 
 ## Runtime observation
 
@@ -64,12 +64,13 @@ required. Callback identity comes from `CallbackQuery.from_user`, never the
 bot-authored message. Bot actors, groups, inline/inaccessible messages and
 foreign private-chat contexts are ignored.
 
-The middleware's intake policy is supplied by the composition root. The
-dedicated test application admits configured administrators only; this does
-not define a future production payment policy. A declined observation does
-not swallow an update. The handler still receives it and performs its own
-authorization. Payment processing must continue to obey the separate financial
-verification rules when it is implemented.
+The composition root supplies the intake policy. The dedicated prototype
+admits configured administrators and explicit ordinary participants in
+`telegram.test_users`. Only `telegram.administrators` grants administrative
+rights. Public intake is available through the separate service entry point.
+The registry records observations. Protected actions independently enforce
+ownership and role checks. Payment processing requires financial verification
+even for a known customer.
 
 An accepted actor is projected into the existing registry with its current
 username, names and language. The observation time is the aware UTC time at

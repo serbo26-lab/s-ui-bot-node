@@ -37,9 +37,19 @@ batch_size = 8
 wake_limit = 256
 ```
 
-Run the candidate's explicit initialization through migration 61 before
-activation. See [service startup](service.md) for admission. Credential
-files are loaded once at startup into a shared validated snapshot for the inbox,
+Use schema 63 for this candidate. Back up the previous application and
+its matching database before running initialization. Migration 61 settles
+eligible refunds that predate a service attempt. Migration 62 separates
+dismissal and expiry from payment evidence. Migration 63 stores the native
+command outcome independently of card readback. Missing evidence on a
+historical attempt must be reviewed before an automatic reversal can proceed.
+See [service startup](service.md) for admission and recovery.
+
+Omitting the provider leaves prior authorizations in place. A configured
+panel can still receive access changes and corrections from the bot. Inspect
+existing obligations and isolate the integrations before rehearsing a restart.
+
+Credential files are loaded once at startup into a shared snapshot for the inbox,
 queue and provider client. Restart after controlled rotation; replacing files
 cannot mix accounts or secrets in one process. Missing or invalid files fail
 startup with a redacted diagnostic.

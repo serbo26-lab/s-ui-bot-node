@@ -20,6 +20,12 @@ application and is not permission to add a second period. The current native
 API does not provide a durable paid-operation result or a universal exactly-once
 guarantee; unknown outcomes require reconciliation rather than invented proof.
 
+Schema 63 separates the command receipt from the current card. A rejected
+write cannot claim a coincident operator edit. Unknown dispatch can be reconciled
+against the exact target without resending the command. An automatic inverse
+additionally requires a positive command receipt. The [access contract](existing-access.md)
+describes which changes still require review.
+
 The panel database and existing clients remain unchanged during import. There
 is no integration/binding/revision/financial registry in the panel. Current
 TGID and recognized commercial markers are read from existing structured desc;
@@ -126,10 +132,13 @@ expiry and migration rules. Whole-update actor serialization starts before
 asynchronous filters, so an immediate answer cannot overtake its prompt.
 Telegram routing adoption is incremental; FAQ now uses the shared coordinator.
 
-Production tokens are never used by development. Test deployment has a fixed
-test bot ID and a fixed test host allowlist. Secrets are provided through files
-outside the checkout. HTTP uses certificate verification and bounded timeouts;
-URLs and provider payloads containing secrets are not logged.
+Keep production tokens outside development. Pin the dedicated bot ID and
+restrict network egress to the designated test services. Configuration
+controls ordinary prototype participants separately from administrators.
+Direct-message delivery checks the current recipient policy both at enqueue
+and before transmission. Credentials come from private files outside the
+checkout. HTTP uses certificate verification and bounded timeouts. Review
+[restart safeguards](service.md) before enabling workers with an existing database.
 
 ## Runtime assembly
 

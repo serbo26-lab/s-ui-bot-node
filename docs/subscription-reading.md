@@ -51,13 +51,12 @@ TotalUp+TotalDown+Up+Down: native reset moves current counters to totals, so the
 sum remains unchanged. Shared exact integer unit formatting avoids float rounding.
 This is the native counter projection, not an independent collection system.
 
-The next connected candidate adds [native URLs and reveal/copy](subscription-links.md)
-and the native finite-quota reset interval/date. Their acceptance is separate
-from the read-only card rehearsal. Native IP-limit/active-IP remains unavailable;
-the card shows unknown facts, never a fake zero or copied technical policy. Renewal,
-tariff change, purchase, trial conversion and their notification flows remain
-separate implementation work. The empty state is not a completed purchase flow.
+The assembled candidate connects [native URLs and reveal/copy](subscription-links.md),
+finite-quota reset information and observed IP policy. An unavailable observation
+leaves the active count unknown. A disabled module and an observed zero are
+distinct states. Renewal and tariff changes use [current access checks](existing-access.md).
+Purchase and trial conversion have their own [payment and service evidence](paid-order-lifecycle.md).
 
-The dedicated prototype still admits only configured test administrators.
-Production and production-token use remain prohibited. This component is not a
-cutover or a complete commercial/profile acceptance claim.
+The dedicated prototype allows administrators and ordinary users explicitly
+listed in `telegram.test_users`. Ordinary users have access only to their own
+cards. Use isolated test services and verify real client behavior separately.

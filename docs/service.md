@@ -109,6 +109,35 @@ See [payment runtime](payment-runtime.md) and [native reads](native-panel-reads.
   lock preserves a customer's input and callback sequence across these tasks.
   Polling shutdown releases the application workers and outbound clients.
 
+## Restart with an existing database
+
+1. Confirm the designated test identity, webhook state and sole polling
+   owner. Investigate pending updates without discarding them. Rehearse on
+   a consistent backup made with the SQLite backup API. Keep the prior
+   code, data, resources and settings together for rollback.
+2. Run `sui-bot initialize --config FILE` on a separate working copy in
+   isolation. This migrates the bot database, checks activation, seeds missing
+   content and initializes monitoring. Repeat and check integrity, foreign keys,
+   existing orders, trials, role settings and delivery receipts. Both polling
+   entry points prepare local data before Telegram confirms identity and
+   webhook state. A later startup error can leave the database upgraded.
+3. Review delivery attempts, support deadlines, confirmed broadcasts,
+   direct messages, reminders and refund notices. A restored prototype checks
+   current recipients before sending. Removed recipients can have unstarted
+   work retired. Empty `test_users` leaves administrators as the only actors.
+   This list does not restrict every background panel operation.
+4. A prototype with no panel or payment sections still runs Telegram
+   workers and scheduled source checks. Public HTTPS feeds can be polled even
+   with empty private allowlists. Verify stored sources and restrict outbound
+   access before connecting a copy. A provider-free runtime with a panel can
+   apply earlier orders, correct access and maintain technical bindings.
+   Conditional mode additionally enables trial pruning and managed link
+   reconciliation. The first cycle can run immediately.
+5. Keep prototype logs private. The public service installs its own reduced
+   logging formatter. On unexpected activity stop the single owner and
+   reconcile external effects before restoring an earlier database. A local
+   rollback cannot recall sent messages or reverse external transactions.
+
 The configured IANA timezone is used by SQL-backed date renderers, reminders
 and monitoring periods. Invalid names fail configuration loading.
 See [the correction contract](pr105-corrections.md) for conditional native
