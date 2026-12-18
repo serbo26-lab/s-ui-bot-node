@@ -25,25 +25,26 @@ no duplicate after restarts, contacted only the allowed test recipient and
 returned to the same administrator menu. There was no separate deployment or
 live acceptance of each internal helper.
 
-This evidence accepts the assembled administrative and paid-delivery boundary.
-It does not accept complete F28: real commercial CTA integration, genuine new-trial
-lifecycle acceptance and legacy reminder-history cutover remain outstanding.
+This evidence covers administration and paid reminder delivery at that revision.
+Renewal and purchase actions have since been connected and checked offline.
+Live delivery with those actions, late clicks, the new-trial lifecycle and
+legacy reminder-history cutover still need acceptance.
 
 ## Current implementation boundary
 
 The assembled candidate connects the administrative queues, confirmed schedule
 editing, eleven notice templates, a confirmed manual pass, the automatic worker,
 delivery/error histories and statistics. It does not modify native access or
-introduce a panel API. F28 is Connected, not
-Verified on the stand. This is not a production-ready reminder replacement.
+introduce a panel API. The [acceptance register](acceptance.md) lists F28
+as Connected.
 
 `ReminderSource` reads native clients once for each observation. It shares the
 same validated native identity and commercial marker recognition as subscription
 cards. A positive TGID and a recognized commercial PLAN are sufficient; manually
 created matching access is equal to purchased access. Empty/unrecognized desc
-and old TEST records are excluded. New trials require a current genuinely issued
-grant and exact native ID, Name and desc correlation through the existing trial
-reader. Neither payment provenance nor a second panel registry is introduced.
+and old TEST records are excluded. For new trials, the trial reader matches the
+latest issued grant against the native client ID, name, description and positive
+creation timestamp. A missing or mismatched timestamp excludes the trial.
 
 The catalog and latest issued grants are checked again after the native read.
 A changed local basis, failed panel observation, duplicate native ID or invalid
@@ -216,48 +217,44 @@ generation. Missed stages are not reconstructed.
 
 Owner-bound controls are installed only after every text step has a verified
 message receipt. Support notices reuse the same extracted binding helper.
-Expired control contexts are retired without repeating confirmed text. The
-current candidate opens the exact owned subscription and offers Close; real
-purchase/renewal CTA integration remains a commercial-block dependency and is
-not represented by a fabricated callback.
+Expired control contexts are retired without repeating confirmed text.
+Each notice offers subscription navigation and Close. Eligible notices also
+offer a [commercial action](#commercial-actions).
 
 Read-only history/statistics derive from the same shared receipts and run facts.
 Counts distinguish confirmed text, pending work, errors/ambiguity, invalidated
 unsent decisions and unsuccessful observations. A run's completion does not mean
 all its delivery attempts succeeded, and confirmed delivery does not prove reading.
 
-## Remaining agreed scenario
+All eleven notice slots use the SQL editor and the
+[shared reminder renderer](reminder-rendering.md). Templates control text and
+formatting. The application chooses which actions to offer. Refresh is read-only.
 
-The policy editor is accepted. The next candidate connects all eleven notice
-slots through the existing SQL editor and the [shared reminder renderer](reminder-rendering.md).
-Its grouped chooser, native input/preview and exact source return have focused
-dispatcher coverage; complete latest-head checks and actual acceptance remain.
-The assembled candidate includes sent/error histories, statistics, confirmed
-Check and send and the shared automatic pass. It still requires final latest-head
-Actions/Sonar and combined actual Telegram/stand acceptance, including failure,
-restart and concurrent manual/automatic behavior. Refresh remains read-only.
-The real commercial CTA routes and legacy-history cutover remain outstanding.
+## Commercial actions
 
-The future admission path must distinguish an unsent invalidated decision from
-a confirmed or ambiguous send; it must not permanently consume a stage merely
-because a read failed, or reopen a successful stage after a policy change.
-SQL content/native entities and existing empty/edited/deleted values must use
-the shared editor and seeding rules. CTA actions must use the actual access
-identity and current commercial/menu policy, not arbitrary template callbacks.
+When checkout and the panel are configured, the delivery worker evaluates
+the current feature flags and reminder type.
 
-Legacy reminder history import remains part of F32. Exact v2 expiry identities
-and approximate legacy marks need separate evidence; approximate history cannot
-be silently promoted to exact deduplication. No live cutover is accepted before
-that preservation/reconciliation and actual Telegram/panel, error, repeat and
-restart acceptance. Native reads and Telegram sends cannot form one transaction;
-the remaining cross-system race and unknown-response limits must stay explicit.
+- A paid reminder offers `renew` when renewal is enabled and the subscription
+  falls within the configured renewal window. It opens renewal options for
+  that specific card.
+- A new-trial reminder offers `buy` when the catalog is enabled and at least
+  one published offer has an enabled period. It opens the current catalog.
+  Informational trial-expiry notices omit this action.
 
-### Commercial actions
+On a commercial click, the controller checks the recipient and client ID
+against the stored notice generation. It rechecks eligibility, current native
+ownership, policy, stage, template revision and the available action. A stale
+action cannot proceed. Neither button submits a payment.
 
-A non-informational paid reminder can open renewal for its exact owned card
-within the configured window. A new-trial reminder can open the current
-published catalog. The notice always retains subscription navigation. Delivery
-uses the current feature flags. On click the recipient, native identity,
-generation, policy, entitlement and commercial action are checked again
-before entering the ordinary review flow. A notice cannot submit a payment.
-Test true delivery and late clicks on both roles before cutover.
+## Remaining acceptance
+
+Verify actual Telegram delivery and late clicks for both actions on the test
+stand. Include changed ownership, expired eligibility, disabled features,
+repeated clicks, restarts and overlapping manual and scheduled runs. Check
+that a failed observation leaves an unsent stage eligible and that a policy
+change cannot reopen a confirmed or ambiguous send.
+
+Before cutover, reconcile [legacy reminder history](migration.md) under F32.
+Only matching expiry and stage identities may suppress duplicate delivery.
+Review approximate or unmatched historical evidence separately.

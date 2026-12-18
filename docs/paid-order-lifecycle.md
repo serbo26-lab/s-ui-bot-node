@@ -64,14 +64,19 @@ does not bypass the independent worker's generation and fencing requirements.
 | Late verified money after closure | Preserve closure and receipt; enroll one application obligation |
 | Already verified money followed by cancellation/dispute | Retain money and its unresolved obligation |
 | Verified full refund, no recorded native claim | Close service as refunded before issuance and release this order's hold |
-| Full refund with a recorded claim | Reconcile the original request by readback before resolving service |
+| Verified full refund and a definitively rejected native claim | Close service as refunded before issuance, regardless of which result arrived first |
+| Full refund with an acknowledged or uncertain claim | Reconcile the original request and its recorded outcome before resolving service |
 
 Migration 61 records a terminal outcome in `refunded_before_service`. The
 receipt, obligation, original invoice, any closure and the refund evidence
-remain available in history. A matching complete adjustment and absence of
-a committed send intent are required in the same SQLite transaction. Existing
-eligible receipts are backfilled once. The shared admission view and SQL
-guards allow a fresh order and invoice without reopening the old order.
+remain available in history. Migration 61 backfilled eligible receipts once.
+It required a matching full refund and no committed send intent in the same
+SQLite transaction. Migration 63 also allows a verified full refund to settle
+an unapplied claim with a recorded rejection. An unknown outcome cannot
+establish rejection.
+
+The shared admission view and SQL guards allow a fresh order and invoice
+without reopening the old order.
 Workers cannot select or claim the settled service. A claim that wins the
 race still blocks new billing until resolved. Never retry a possibly sent
 command or classify an ambiguous send as an unissued refund. Check exact
@@ -98,8 +103,9 @@ The saved target includes a random client name and the normal TGID and period
 markers. Only a separate native read of the exact matching card records applied
 access. A crash or timeout leaves the claim available for read-only recovery.
 If the card cannot be confirmed, the paid obligation remains open for review.
-After a send claim, only a proven application releases that order's hold. Panel commit, node propagation, notification and referral effects
-remain independent.
+After a send claim, the hold remains until the application is proved or a
+verified full refund settles a definitively rejected claim. Panel commit,
+node propagation, notification and referral effects remain independent.
 
 A purchase that names a retained trial uses the same durable claim and the
 native client bulk edit. The service revalidates the bot-issued grant, client
@@ -107,8 +113,17 @@ identity and reviewed marker before sending. The panel retains its stored
 configuration and links, and receives zero current counters to start the paid
 period through its usual reset. The bot checks the same client ID, creation time
 and name, the complete paid terms and the transferred lifetime counters on
-readback. A different or missing trial stays unresolved. The native API does
-not provide a conditional write against another administrator's concurrent edit.
+readback. A different or missing trial stays unresolved.
+
+With `panel.conditional_client_writes` enabled on a compatible panel, the
+adapter reads the existing client and revision through `GET clientForSave`.
+It submits the checked revision with `POST saveClientIfCurrent` for the
+`editbulk` action. The panel compares the revision inside its write transaction.
+A mismatch returns HTTP 412 and rejects the edit. The ordinary `POST save`
+route has no revision check. New client creation uses that route in both modes.
+Neither mode makes the panel change atomic with payment or bot database
+updates. Both require [native readback](panel-contract.md#writes-and-recovery).
+
 The bot starts the purchase worker when both payment and panel runtimes are
 configured. It scans persisted funded native purchases in bounded batches,
 including receipts written before a restart. An unconfirmed write is moved to
@@ -241,11 +256,17 @@ acquisition without deleting it. A reversible final renewal or change restores
 the preceding expiry, group, description, enable flag and quota with current
 traffic preserved. Subtracting a cycle as if it were prepaid volume is unsafe.
 
-The worker declines ambiguous cases including subsequent rights, unrecognized
-ownership, a missing before image, unverified group mapping, active maintenance,
-a reset during renewal/change, lost usage, both counters zero or conflicting
-state. Inspect the staff order and alert. Compare current access, paid rights,
+Automatic correction requires an acknowledged original application. The
+worker declines ambiguous cases including subsequent rights, unrecognized
+ownership, a missing required before image, unverified group mapping, active
+maintenance, a reset during renewal or change, lost usage or conflicting state.
+The same [existing-client write rules](existing-access.md#native-boundary)
+apply to corrections. Two zero counters prevent a preservation edit on the
+ordinary route. A revision-checked edit can preserve a verified zero pair.
+The worker records a correction as complete only after an acknowledged edit
+and matching readback.
+
+Inspect the staff order and alert. Compare current access, paid rights,
 reviewed terms and the native result privately before an authorized manual
-correction. Do not retry a claimed effect by clearing SQL state. The panel
-provides no conditional commit against external administrators. See
-existing-access.md. No provider refund is initiated by this code.
+correction. Do not retry a claimed effect by clearing SQL state. This code
+does not initiate provider refunds.
