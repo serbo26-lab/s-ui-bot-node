@@ -53,6 +53,8 @@ def verify_upgrade(file: Path, original):
             "issued_trial_identity",
             "trial_pruning",
             "native_edit_receipts",
+            "refund_rechecks",
+            "recovery_rechecks",
         ):
             assert connection.execute("SELECT 1 FROM " + table).fetchone() is None, table
     return current

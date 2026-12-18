@@ -220,6 +220,8 @@ twice. It compares eleven tables for schema 48 and twelve for schema 50
 against the original snapshot, checks database integrity and foreign keys,
 and confirms the second initialization is stable. Delivery, referral,
 correction and pruning tables must remain empty. A pre-existing trial cannot
-acquire fabricated creation evidence during upgrade. The fixed target is
-schema 63. Native edit outcomes also stay empty during these upgrades.
+acquire fabricated creation evidence during upgrade. The target is schema
+68 for this revision. Check the TARGET constant in the matching
+`tests/stand/upgrade.py`. Native edit outcomes, refund rechecks and
+repeated staff recovery checks also stay empty during these upgrades.
 The initializer starts no consumer. Run only trusted builds.
