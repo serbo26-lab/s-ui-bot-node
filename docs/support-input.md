@@ -24,9 +24,10 @@ late parts cannot enter a newer form, including after a restart.
 
 The note and reply controls retain distinct labels on validation errors.
 To leave a note, choose the private control on the current ticket. An
-unquoted message belongs to the single current form. Telegram can still
-show older keyboards in other messages. Their callback tokens cannot
-retarget an explicit reply.
+unquoted message belongs to the single current form. Before enabling a public reply the bot removes active keyboards of
+cancelled private note forms on other cards in that operator chat.
+An uncertain edit blocks the public mode. Open the intended ticket and
+retry. The original conversation remains in history.
 
 ## Posting and recovery
 

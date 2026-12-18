@@ -358,6 +358,7 @@ async def test_old_note_card_cannot_route_a_reply_or_album_to_a_second_customer(
     reply = app.session.card_id
     assert reply != note
     await app.click("reply")
+    assert app.session.markups[note] is None
     active = await input_context(app)
     await quoted_message(app, note, group=group)
     assert "не отправлено" in app.card_text()
@@ -403,3 +404,36 @@ async def test_rejected_note_album_cannot_become_a_public_reply_after_switch(bro
     assert len(await support.history(Actor(100), receipt.ticket_id)) == 1
     await restarted.text("Public message")
     assert len(await support.history(Actor(100), receipt.ticket_id)) == 2
+
+
+async def test_uncertain_note_retirement_cannot_arm_a_public_send(browser):
+    app, support, receipt = browser
+    await open_administrative(app)
+    await app.click("ticket_0")
+    note = app.session.card_id
+    await app.click("note")
+    await open_administrative(app)
+    await app.click("ticket_0")
+    assert app.session.card_id != note
+    transport = app.session.make_request
+
+    async def delayed(bot, method, timeout=None):
+        if method.__api_method__ == "editMessageReplyMarkup" and method.message_id == note:
+            raise TelegramRetryAfter(method, "Synthetic limit", retry_after=1)
+        return await transport(bot, method, timeout)
+
+    app.session.make_request = delayed
+    await app.click("reply")
+    assert "Ответ клиенту пока выключен" in app.session.calls[-1].text
+    await app.text("Private draft")
+    history = await support.history(Actor(100), receipt.ticket_id)
+    assert len(history) == 1
+    app.session.make_request = transport
+    await open_administrative(app)
+    await app.click("ticket_0")
+    await app.click("reply")
+    assert app.session.markups[note] is None
+    await app.text("Public answer")
+    history = await support.history(Actor(100), receipt.ticket_id)
+    assert len(history) == 2
+    assert history[-1].body.text == "Public answer"

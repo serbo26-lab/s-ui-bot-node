@@ -20,6 +20,7 @@ from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.support.forms.binding import confirmed_mode
 from sui_bot.telegram.support.forms.presenter import SenderPresenter
 from sui_bot.telegram.support.forms.prompts import Prompts
+from sui_bot.telegram.support.forms.retirement import retire_notes
 from sui_bot.telegram.support.forms.views import ADMIN_FORM, FormParams, FormViews, prompt_key
 from sui_bot.telegram.support.params import HistoryParams
 
@@ -61,6 +62,8 @@ class FormController:
                 update_id=action.source_update_id,
                 now=datetime.now(UTC),
             )
+            if form.requires_admin and kind == FormKind.REPLY:
+                await retire_notes(self.screens, form, datetime.now(UTC))
             await self.prompt(form)
         except TicketRule as error:
             return await self.rule(error.code, error.retry_at)
@@ -69,6 +72,7 @@ class FormController:
     async def rule(self, code: str, retry_at: datetime | None) -> str:
         key = {
             "mode_unconfirmed": "mode_unconfirmed",
+            "private_controls": "private_controls",
             "active_ticket": "active",
             "creation_cooldown": "cooldown",
             "ticket_closed": "closed",

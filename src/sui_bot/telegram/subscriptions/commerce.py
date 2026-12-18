@@ -13,6 +13,7 @@ from sui_bot.catalog.periods.values import PeriodValues
 from sui_bot.features import store as features
 from sui_bot.features.models import Feature, FeatureUnavailable
 from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.monitoring.events import Observations
 from sui_bot.monitoring.models import Event
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View, ViewState
@@ -70,6 +71,17 @@ class AccessController:
                 targets = [source]
             else:
                 targets = await self._alternatives(conn, source.key)
+        return await self._priced_choices(source, targets, card, kind, now, days)
+
+    async def _priced_choices(
+        self,
+        source: Offer,
+        targets: list[Offer],
+        card: NativeClient,
+        kind: OrderKind,
+        now: int,
+        days: int,
+    ) -> list[tuple[Choice, str]]:
         result = []
         for target in targets:
             selected: list[str | None] = [p.key for p in target.periods if p.enabled]
