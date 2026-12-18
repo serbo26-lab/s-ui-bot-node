@@ -175,9 +175,13 @@ a private approval JSON with these fields:
 Run `sui-bot approve-stage --source approval.json --sha256 "$APPROVAL_DIGEST"
 --destination candidate.sqlite` in the same private directory. The command
 checks the exact inspection and candidate, refuses unresolved financial work
-and requires media confirmation when attachments exist. It adds only an
-activation record in the bot database. It neither contacts services nor
-starts intake. Deployment and the single-owner handoff remain separate.
+and requires media confirmation when attachments exist. With the writer
+lock held, it recomputes the full logical digest before adding the activation
+record. A change to a business row after inspection invalidates approval even
+when the checkpoint still matches. Keep the candidate closed, investigate any
+difference and repeat the independent comparison before issuing a new approval.
+The command leaves services and intake offline. Deployment and the single-owner
+handoff remain separate.
 
 ### Freeze, rollback and restart
 

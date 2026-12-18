@@ -1,5 +1,12 @@
 # Historical implementation ledger
 
+## Atomic verification of a staged candidate
+
+Activation verifies the full logical candidate again inside the transaction
+that records approval. The regression inserts an independent content change
+after read-only replay. The edit remains visible and the candidate stays
+offline even though the saved import summary and export digest still match.
+
 ## Direct messages across a test-profile restart
 
 The current recipient policy now gates administrative sends before enqueue

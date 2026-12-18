@@ -3,6 +3,7 @@
 import hashlib
 import json
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -13,6 +14,7 @@ from sui_bot.catalog.entries import CatalogEntries
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.content.models import RichText
 from sui_bot.content.repository import ContentRepository
+from sui_bot.migration import activation
 from sui_bot.migration.activation import approve, read_approval
 from sui_bot.migration.stage import replay, require_active, stage
 from sui_bot.payments.reading.archive import ArchivedRecord
@@ -218,13 +220,18 @@ def export(root, payload):
     return source, hashlib.sha256(source.read_bytes()).hexdigest()
 
 
-async def test_history_and_explicit_cutover_approval_share_the_staged_evidence(tmp_path):
+async def settled_candidate(tmp_path):
     payload = package()
     payload["orders"] = [dict(payload["orders"][0], id="166")]
     payload["unmapped"] = {}
     source, digest = export(tmp_path, payload)
     target = tmp_path / "candidate.sqlite"
     await stage(tmp_path, source, digest, target)
+    return target, digest
+
+
+async def test_history_and_explicit_cutover_approval_share_the_staged_evidence(tmp_path):
+    target, digest = await settled_candidate(tmp_path)
     db = Database(target)
     history = History(db, lambda actor: actor == 200)
     customer = await history.page(101, staff=False)
@@ -233,6 +240,16 @@ async def test_history_and_explicit_cutover_approval_share_the_staged_evidence(t
     assert archived.order.id == "166"
     assert (await history.page(102, staff=False)).records == ()
     assert (await history.page(200, staff=True, number="166")).records == (archived,)
+    review = approval_files(tmp_path, target, digest)
+    approval_digest = hashlib.sha256(review.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="Attachment identity"):
+        await approve(tmp_path, review, approval_digest, target)
+    review.write_text(review.read_text().replace("false", "true"))
+    await approve(tmp_path, review, hashlib.sha256(review.read_bytes()).hexdigest(), target)
+    await require_active(db)
+
+
+def approval_files(tmp_path, target, digest):
     _, ident = replay(target, digest)
     native = tmp_path / "native-review.json"
     native.write_text(
@@ -260,12 +277,30 @@ async def test_history_and_explicit_cutover_approval_share_the_staged_evidence(t
             }
         )
     )
-    approval_digest = hashlib.sha256(review.read_bytes()).hexdigest()
-    with pytest.raises(ValueError, match="Attachment identity"):
-        await approve(tmp_path, review, approval_digest, target)
+    return review
+
+
+async def test_activation_rechecks_all_business_rows_under_the_write_lock(tmp_path, monkeypatch):
+    target, digest = await settled_candidate(tmp_path)
+    review = approval_files(tmp_path, target, digest)
     review.write_text(review.read_text().replace("false", "true"))
-    await approve(tmp_path, review, hashlib.sha256(review.read_bytes()).hexdigest(), target)
-    await require_active(db)
+
+    def concurrent_edit(path, original):
+        checked = replay(path, original)
+        with closing(sqlite3.connect(path)) as conn:
+            changed = conn.execute("UPDATE content SET text='Unreviewed'").rowcount
+            assert changed > 0
+            conn.commit()
+        return checked
+
+    monkeypatch.setattr(activation, "replay", concurrent_edit)
+    with pytest.raises(ValueError, match="Candidate contents changed"):
+        await approve(tmp_path, review, hashlib.sha256(review.read_bytes()).hexdigest(), target)
+    with closing(sqlite3.connect(target)) as conn:
+        assert not conn.execute("SELECT 1 FROM migration_activation").fetchone()
+        assert conn.execute("SELECT 1 FROM content WHERE text='Unreviewed'").fetchone()
+    with pytest.raises(RuntimeError, match="offline rehearsal"):
+        await require_active(Database(target))
 
 
 def test_activation_cannot_read_an_arbitrary_approval_path(tmp_path):

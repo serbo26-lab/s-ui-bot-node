@@ -7,10 +7,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
+import aiosqlite
 from pydantic import BaseModel, ConfigDict
 
 from sui_bot.migration.exchange import Digest
-from sui_bot.migration.stage import checked_destination, replay
+from sui_bot.migration.stage import checked_destination, dump_record, replay
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
 
@@ -56,6 +57,17 @@ def read_approval(root: Path, source: Path, digest: str) -> Approval:
     return approval
 
 
+async def verify_locked_snapshot(conn: aiosqlite.Connection, expected: bytes) -> None:
+    # A writer may have changed a business row after read-only inspection
+    # without changing the saved checkpoint. Recheck under BEGIN IMMEDIATE.
+    await conn.execute("PRAGMA trusted_schema=OFF")
+    fingerprint = hashlib.sha256()
+    async for statement in conn.iterdump():
+        fingerprint.update(dump_record(statement))
+    if fingerprint.digest() != expected:
+        raise ValueError("Candidate contents changed before activation")
+
+
 async def approve(root: Path, source: Path, digest: str, destination: Path) -> None:
     approval = await asyncio.to_thread(read_approval, root, source, digest)
     selected = checked_destination(root, destination)
@@ -68,6 +80,7 @@ async def approve(root: Path, source: Path, digest: str, destination: Path) -> N
         raise ValueError("Attachment identity has not been verified")
     db = Database(selected)
     async with db.transaction() as conn:
+        await verify_locked_snapshot(conn, verified)
         async with conn.execute(
             "SELECT digest,report FROM migration_checkpoint WHERE singleton=1"
         ) as cur:

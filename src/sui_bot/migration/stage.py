@@ -108,6 +108,11 @@ async def populate(db: Database, data: Package, digest: str) -> dict[str, int]:
     return report
 
 
+def dump_record(statement: str) -> bytes:
+    """Frame one logical SQL record identically for inspection and locked activation."""
+    return statement.encode("utf-8") + b"\x00"
+
+
 def replay(path: Path, digest: str) -> tuple[dict[str, int], bytes]:
     conn = sqlite3.connect(path.resolve(strict=True).as_uri() + "?mode=ro&immutable=1", uri=True)
     try:
@@ -126,8 +131,7 @@ def replay(path: Path, digest: str) -> tuple[dict[str, int], bytes]:
         report: dict[str, int] = json.loads(record[1])
         fingerprint = hashlib.sha256()
         for statement in conn.iterdump():
-            fingerprint.update(statement.encode("utf-8"))
-            fingerprint.update(b"\x00")
+            fingerprint.update(dump_record(statement))
         return report, fingerprint.digest()
     finally:
         conn.close()
