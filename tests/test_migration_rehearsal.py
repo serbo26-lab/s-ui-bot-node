@@ -294,13 +294,15 @@ async def test_activation_rechecks_all_business_rows_under_the_write_lock(tmp_pa
         return checked
 
     monkeypatch.setattr(activation, "replay", concurrent_edit)
+    approval_digest = hashlib.sha256(review.read_bytes()).hexdigest()
     with pytest.raises(ValueError, match="Candidate contents changed"):
-        await approve(tmp_path, review, hashlib.sha256(review.read_bytes()).hexdigest(), target)
+        await approve(tmp_path, review, approval_digest, target)
     with closing(sqlite3.connect(target)) as conn:
         assert not conn.execute("SELECT 1 FROM migration_activation").fetchone()
         assert conn.execute("SELECT 1 FROM content WHERE text='Unreviewed'").fetchone()
+    db = Database(target)
     with pytest.raises(RuntimeError, match="offline rehearsal"):
-        await require_active(Database(target))
+        await require_active(db)
 
 
 def test_activation_cannot_read_an_arbitrary_approval_path(tmp_path):
