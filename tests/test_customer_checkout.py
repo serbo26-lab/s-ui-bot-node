@@ -170,3 +170,27 @@ async def test_member_without_native_assignment_readiness_blocks_confirm(
     await app.click("confirm")
     assert not creation.calls
     assert await services.payments.active(1) is None
+
+
+async def test_unready_sale_card_suppresses_purchase_and_recovers_on_refresh(customer_checkout):
+    app, _, creation, _, _, server = customer_checkout
+    server.change(0, nodes=())
+    await app.click("back")
+    assert (await app.view()).state.route == SALE_CARD
+    assert "Локации: 0" in app.card_text(focused=True)
+    assert "Покупка пока недоступна" in app.card_text(focused=True)
+    assert "purchase_0" not in (await app.view()).state.actions
+
+    server.detail_failure = True
+    await app.click("refresh")
+    assert "Локации: Нет данных панели" in app.card_text(focused=True)
+    assert "purchase_0" not in (await app.view()).state.actions
+    server.detail_failure = False
+    server.change(0, nodes=(1,))
+    server.nodes[0]["enable"] = False
+    await app.click("refresh")
+    assert "purchase_0" not in (await app.view()).state.actions
+    server.nodes[0]["enable"] = True
+    await app.click("refresh")
+    assert "purchase_0" in (await app.view()).state.actions
+    assert creation.calls == []

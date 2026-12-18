@@ -75,10 +75,10 @@ overwrite each other. Period insertion and the parent revision change belong
 to the same transaction. Failed insertion must leave neither a partial period
 nor an advanced revision. Stable keys are unique and never silently replaced.
 
-Publication requires a currently verified, enabled panel group and at least one
-enabled positive-price period. Make the network read outside the local write
-transaction; verify the offer revision and unchanged group reference again when
-committing. Checkout must independently recheck current eligibility. A missing
+Publication requires a [ready group](catalog-publication.md) with at least
+one enabled node, compatible membership and an enabled positive-price period.
+Read the panel outside the local write transaction. Verify the offer revision
+and unchanged group reference again when committing. Checkout must independently recheck current eligibility. A missing
 or failed panel read is an unavailable source, never a zero limit or a valid
 publication proof. The native group reader uses existing group, node-membership
 and IP-configuration GET operations. Its projection retains actual location

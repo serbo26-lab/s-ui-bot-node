@@ -39,6 +39,7 @@ async def catalog(tmp_path):
     inputs = InputCoordinator(database)
     inputs.register(FEATURE, cancel_context)
     reader = Reader()
+    reader.group = reader.group.model_copy(update={"node_ids": (1,)})
     bindings = GroupBindings(inputs, reader, "panel-one", clock=lambda: NOW)
     origin = await source(database)
     form = await bindings.begin(origin, "example", 2, "Exact group", 1)
@@ -75,7 +76,7 @@ async def test_preview_is_readonly_and_confirmation_changes_only_explicit_sale_s
     mapping = await catalog.bindings.binding("example")
     proposal = await preview(catalog)
     assert await catalog.entries.get("example") == before
-    assert proposal.group.locations_count == 0
+    assert proposal.group.locations_count == 1
     assert proposal.group.ip_limit.mode == "unlimited"
     assert catalog.reader.calls == 1
     saved = await catalog.service.confirm(catalog.origin, proposal)
@@ -162,6 +163,21 @@ async def test_ineligible_current_group_cannot_authorize_publication(catalog, fa
         catalog.reader.group = catalog.reader.group.model_copy(update={"name": "Other"})
     with pytest.raises((GroupUnavailable, PanelError)):
         await preview(catalog)
+    assert (await catalog.entries.get("example")).state == SaleState.DRAFT
+
+
+@pytest.mark.parametrize("facts", [{"node_ids": ()}, {"compatible": False}])
+async def test_unready_group_blocks_publication_and_retained_old_review(catalog, facts):
+    proposal = await preview(catalog)
+    catalog.reader.group = catalog.reader.group.model_copy(update=facts)
+    old = proposal.model_copy(update={"group": catalog.reader.group})
+    restored = VisibilityProposal.model_validate_json(old.model_dump_json())
+    with pytest.raises(GroupUnavailable):
+        await preview(catalog)
+    with pytest.raises(GroupChanged):
+        await catalog.service.confirm(catalog.origin, proposal)
+    with pytest.raises(GroupUnavailable):
+        await catalog.service.confirm(catalog.origin, restored)
     assert (await catalog.entries.get("example")).state == SaleState.DRAFT
 
 

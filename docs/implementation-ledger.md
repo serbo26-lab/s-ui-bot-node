@@ -1,5 +1,14 @@
 # Historical implementation ledger
 
+## Catalog readiness
+
+Both publication reads now require a compatible group with an enabled node.
+Stored reviews retain their full membership check. The customer card suppresses
+purchase controls when current readiness is unavailable. Focused publication,
+customer-card and renewal checks cover empty groups, changed membership,
+incompatible and disabled members and renewal of a hidden offer. Stand and
+visual acceptance remain separate.
+
 ## Historical payment units
 
 HOTFIX166 overrides now share currency and provider validation with direct

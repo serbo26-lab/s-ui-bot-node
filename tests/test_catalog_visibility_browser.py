@@ -21,6 +21,7 @@ from tests.test_catalog_period_browser import configure, field
 @pytest.fixture
 async def setup(tmp_path, native_settings):
     server = GroupServer()
+    server.change(0, nodes=(2,))
     async with NativePanelClient(native_settings, transport=httpx.MockTransport(server)) as panel:
         app = await create_harness(tmp_path, panel=panel, test_users=(2,))
         drafts = CatalogDrafts(app.database)
@@ -101,6 +102,22 @@ async def test_restart_review_revalidates_current_group_before_publication(setup
     await app.click("publish")
     await app.click("save")
     assert (await CatalogEntries(app.database).get("example")).state == SaleState.PUBLISHED
+
+
+@pytest.mark.parametrize("change", ["empty", "disabled", "mixed"])
+async def test_unassignable_group_stays_visible_as_draft_without_a_publish_review(setup, change):
+    app, server, _ = setup
+    if change == "empty":
+        server.change(0, nodes=())
+    elif change == "disabled":
+        server.nodes[0]["enable"] = False
+    else:
+        server.change(0, nodes=(1, 2))
+        server.nodes[1]["agent_protocol"] = 1
+    await app.click("publish")
+    assert (await app.view()).state.route == OFFER
+    assert (await CatalogEntries(app.database).get("example")).state == SaleState.DRAFT
+    assert "не удалось" in alert(app)
 
 
 async def test_unavailable_native_read_does_not_publish_or_hide_draft_from_directory(setup):

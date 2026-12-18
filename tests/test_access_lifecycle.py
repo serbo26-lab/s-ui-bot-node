@@ -201,8 +201,8 @@ async def test_active_change_at_expiry_keeps_money_and_never_resends(issuance, p
     assert not issuance.panel.writes
 
 
-@pytest.mark.parametrize("kind", ["renew", "change"])
-async def test_selected_card_to_order_with_replay_and_back(tmp_path, kind):
+@pytest.mark.parametrize("kind,hidden", [("renew", False), ("renew", True), ("change", False)])
+async def test_selected_card_to_order_with_replay_and_back(tmp_path, kind, hidden):
     from datetime import UTC, datetime
     from types import SimpleNamespace
     from uuid import UUID
@@ -230,6 +230,9 @@ async def test_selected_card_to_order_with_replay_and_back(tmp_path, kind):
     try:
         for key in ("example", "second"):
             await offer(app.database, key)
+        if hidden:
+            async with app.database.transaction() as conn:
+                await conn.execute("UPDATE catalog_offers SET state='hidden' WHERE key='example'")
         fake = Creator()
         fake.merchant_id = UUID(MERCHANT)
         payments = SimpleNamespace(client=fake, worker=SimpleNamespace(wake=lambda _: None))

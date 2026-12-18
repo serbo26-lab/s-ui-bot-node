@@ -16,9 +16,10 @@ Existing draft mutation methods continue to reject live offers.
 Selected-group validation is shared with confirmed native group selection. It
 requires the selected local panel configuration key, exact native name and
 current configured-node/IP facts. Native group names have no opaque profile ID,
-enabled flag or monotonic revision. Known zero locations and explicit unlimited
-IP access remain valid; missing facts do not become zero or unlimited. The bot
-selects an existing panel group and never creates one.
+enabled flag or monotonic revision. An administrator can bind an empty group
+and see its actual zero locations. Publication needs at least one enabled
+member and all members must support assignment, including disabled ones.
+Explicit unlimited IP access remains valid. Missing facts stay unknown.
 
 ## Preview and confirmation
 
@@ -27,13 +28,15 @@ explicit hidden/published target, exact local mapping and reviewed group facts.
 Its source must be a current bound administrative view. There is no operation
 that returns a published/hidden offer to draft.
 
-Publishing requires a mapping and at least one enabled valid period. Before and
-after the panel read, local source/revision/mapping checks run again. Hiding does
-not require panel availability; a panel outage must not prevent withdrawing an
-offer from new sale. A no-op target does not advance the revision.
+Publishing requires a mapping, a ready group and at least one enabled valid
+period. Local source, revision and mapping checks surround the panel read.
+Hiding an offer remains available during a panel outage. A no-op target keeps
+the revision unchanged.
 
 Confirmation reads current selected-group facts again and compares the complete
-projection with the proposal. A change requires another review. The SQL write
+projection with the proposal, including exact node IDs. Readiness is checked
+again for proposals saved by older versions. A change requires another review.
+The SQL write
 then rechecks source, expected revision, previous state and unchanged mapping
 inside `BEGIN IMMEDIATE`. Only sale state, parent revision and update time change.
 Concurrent confirmations produce one change; an obsolete callback cannot undo a
@@ -46,9 +49,10 @@ adapter must still enforce the administrator's current role on every action and
 restore the real source after confirmation.
 
 No local write transaction spans network I/O. Source expiry is checked using a
-fresh clock after the read. Cancellation propagates and provider read errors do
-not authorize a write. There is no cross-system atomicity claim: checkout and
-the future entitlement operation must revalidate current panel facts separately.
+fresh clock after the read. Cancellation propagates and a failed read blocks publication. Customer cards
+hide purchase actions until the group is ready. Both checkout and application
+independently revalidate native facts. Existing subscribers can renew hidden
+offers within the configured renewal window.
 
 ## Delivery state
 

@@ -37,7 +37,8 @@ class PreviewViews:
         text_page = min(params.text_page, len(parts) - 1)
         rows: list[tuple[ScreenButton, ...]] = []
         actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
-        if sale_only and purchasing:
+        purchasing = sale_only and purchasing and item.group is not None and item.group.ready
+        if purchasing:
             await self.period_buttons(page.periods, actions, rows)
         for action, target in (
             ("period_previous", page.index - 1),
