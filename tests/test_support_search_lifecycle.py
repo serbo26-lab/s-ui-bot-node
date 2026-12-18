@@ -254,3 +254,31 @@ async def test_search_explicit_cancel_finishes_only_its_current_input(app):
     coordinator = InputCoordinator(app.database)
     coordinator.register(FEATURE)
     assert await coordinator.current(1, now=NOW) is None
+
+
+async def test_catalogue_distinguishes_owner_search_from_staff_search(app, monkeypatch):
+    from pathlib import Path
+
+    from aiogram.types import Message
+
+    from tests.support.telegram_app import OWNER
+
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "scripts"))
+    from catalog_roles import message_role
+
+    incoming = Message(
+        message_id=75,
+        date=NOW,
+        chat={"id": OWNER.id, "type": "private"},
+        from_user=OWNER,
+        text="x" * 129,
+    )
+    await app.text("/support")
+    await app.click("filter_all")
+    await app.click("search")
+    assert not await message_role(app.database, incoming)
+    await app.text(incoming.text)
+    await app.click("close")
+    await administrative(app)
+    await app.click("search")
+    assert await message_role(app.database, incoming)

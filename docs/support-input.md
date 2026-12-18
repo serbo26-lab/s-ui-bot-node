@@ -23,6 +23,9 @@ from a rejected reply. Migration 65 records rejected album identifiers so
 late parts cannot enter a newer form, including after a restart.
 
 The note and reply controls retain distinct labels on validation errors.
+The operator ticket uses singular status labels from `support.history.status.*`.
+The directory filter labels remain plural.
+
 To leave a note, choose the private control on the current ticket. An
 unquoted message belongs to the single current form. Before enabling a public reply the bot removes active keyboards of
 cancelled or saved private note forms on other cards in that operator chat.

@@ -174,7 +174,7 @@ class HistoryViews:
             summary = await self.copy.fill(
                 "support.history.summary",
                 subject=subject,
-                status=await self.copy.text("support.filter." + current.status),
+                status=await self.copy.text("support.history.status." + current.status),
                 tgid=user_reference(current.user_id),
                 username="@" + snapshot.current_username
                 if snapshot.current_username

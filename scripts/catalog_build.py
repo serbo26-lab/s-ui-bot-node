@@ -44,12 +44,19 @@ def section(route):
 def kind(route, text):
     if "notice" in route or route == "telegram.message":
         return "Уведомление"
-    if route == "telegram.alert" or re.search(
-        r"⚠|ошиб|не удалось|не найден|не принято|недоступ|ист[её]к|попробуйте ещё", text, re.I
+    if re.search(
+        r"⚠|ошиб|не удалось|не найден|не принято|недоступ|ист[её]к|попробуйте ещё"
+        r"|не отправлено|пока выключен|не запущена",
+        text,
+        re.I,
     ):
         return "Ошибка или предупреждение"
+    if route == "telegram.alert":
+        return "Уведомление"
     if re.search(
-        r"\b(?:пока нет|пусто|список пуст|здесь пока|не добавлен|нет активных)", text, re.I
+        r"\b(?:пока нет|пусто|список пуст|здесь пока|не добавлен|нет активных|нет доступных)",
+        text,
+        re.I,
     ):
         return "Пустое состояние"
     if len(text) > 640 or any(len(w) > 40 for w in text.split()):

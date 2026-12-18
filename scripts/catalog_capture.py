@@ -6,6 +6,8 @@ import re
 from functools import wraps
 from pathlib import Path
 
+from catalog_roles import install_audience, operator
+
 from sui_bot.telegram.content import document_text
 from sui_bot.telegram.screens import Screen
 from sui_bot.telegram.support.history import HistoryViews
@@ -27,6 +29,13 @@ HISTORY = ("support.history", "admin.support.history")
 def scrub(text):
     # Replacements preserve UTF-16 boundaries used by the native formatting ranges.
     def replace(match):
+        # A tiny GiB value can have as many decimal places as a Telegram identifier.
+        if (
+            text[max(0, match.start() - 2) : match.start()] == "0,"
+            and re.fullmatch(r"0{5,8}[0-9]{1,2}", match.group())
+            and text[match.end() :].startswith((" ГБ", " / "))
+        ):
+            return match.group()
         width = len(match.group().encode("utf-16-le")) // 2
         return "•" * width
 
@@ -134,7 +143,8 @@ def install_transport():
         text = getattr(method, "text", None)
         if "test_support_journey.py::" in os.environ.get(CASE, ""):
             observe_story_keyboard(markup)
-        if rows:
+        if rows or getattr(markup, "remove_keyboard", False) is True:
+            rows = rows or []
             record(
                 {
                     "route": "menu.reply",
@@ -157,7 +167,7 @@ def install_transport():
         ):
             record(
                 {
-                    "operator": getattr(method, "chat_id", None) == 1,
+                    "operator": operator(method),
                     "route": "telegram.alert"
                     if name == "answerCallbackQuery"
                     else "telegram.message",
@@ -181,6 +191,7 @@ def install_transport():
 def pytest_configure(config):
     if not os.environ.get("SUI_CATALOG"):
         raise ValueError("Provide SUI_CATALOG with a private output filename")
+    install_audience()
     install_screens()
     install_history()
     install_transport()

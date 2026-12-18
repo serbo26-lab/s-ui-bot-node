@@ -81,6 +81,7 @@ async def test_two_customers_one_operator_history_restart_and_close(tmp_path):
     await restart.click("filter_closed")
     await restart.click("ticket_0")
     assert "Сначала уточнить" in restart.card_text()
+    assert "Обращение закрыто" in restart.card_text()
     await restart.click("reopen_ticket")
     await restart.click("confirm")
     await restart.click("close_ticket")

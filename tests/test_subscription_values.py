@@ -124,3 +124,23 @@ async def test_unknown_reset_date_is_not_guessed(copy, next_reset):
     assert (
         await reset_policy(copy, client)
     ).text == "\nИнтервал сброса: нет данных\nСледующий сброс: нет данных"
+
+
+@pytest.mark.parametrize(
+    "value,display",
+    [
+        (1, "0," + "0" * 8 + "1"),
+        (1024, "0," + "0" * 6 + "95"),
+        (2**20, "0,00098"),
+        (GIB // 200, "0,005"),
+    ],
+)
+async def test_small_usage_and_quota_keep_nonzero_values_after_reset(copy, value, display):
+    client = NativeClient.model_validate(
+        detail(volume=value, up=value, down=0, totalUp=0, totalDown=0)
+    )
+    assert (await traffic(copy, client)).text == f"Трафик: {display} / {display} ГБ\n" + "▰" * 10
+    assert lifetime(client) == display
+    reset = client.model_copy(update={"up": 0, "total_up": value})
+    assert lifetime(reset) == display
+    assert (await traffic(copy, reset)).text == f"Трафик: 0 / {display} ГБ\n" + "▱" * 10

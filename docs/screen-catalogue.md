@@ -6,6 +6,11 @@ in an ordinary browser. No server, Telegram account or operational settings
 are required. The HTML has no remote dependencies. Its metadata file lists
 the source revision, observed routes, state groups and walkthrough size.
 
+A configured administrator can also use customer screens. The collector reads
+the originating navigation role before dispatching an alert. For active support
+messages and searches it uses the form or search source. Detached messages use
+the synthetic recipient. A removed reply keyboard is shown as an empty menu.
+
 ## Reproduce from a clean full checkout
 
 ```sh
