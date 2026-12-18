@@ -21,7 +21,7 @@ checks dependencies, the installed CLI and the packaged Russian seed. Retain
 the separate analysis and acceptance results for the same revision.
 
 Before initialization, stop writers and snapshot the bot database.
-Run the [SQL upgrade and review](stock-upgrade.md) for migrations 64 and 65. Migration
+Run the [SQL upgrade and review](stock-upgrade.md) for migrations 64 through 66. Migration
 61 backfills confirmed full refunds without a native send claim. Migration 62
 adds bot-local expiry outcomes, invoice dismissals, trial cleanup fences and
 historical projections. Migration 63 records native command outcomes

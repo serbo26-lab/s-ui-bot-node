@@ -79,8 +79,9 @@ class Snapshot:
 
 async def snapshot(conn: aiosqlite.Connection) -> Snapshot:
     rows = await conn.execute_fetchall(
-        "SELECT c.*,d.digest,d.revision AS managed FROM content c "
-        "LEFT JOIN content_defaults d ON d.key=c.key"
+        "SELECT c.*,d.digest,d.revision AS managed,x.source_digest FROM content c "
+        "LEFT JOIN content_defaults d ON d.key=c.key "
+        "LEFT JOIN content_custom_sources x ON x.key=c.key"
     )
     pending = await conn.execute_fetchall(
         "SELECT content_key FROM content_edit_forms WHERE phase IN ('input','preview')"
@@ -114,6 +115,8 @@ def action(state: Snapshot, key: str, target: RichText) -> str:
 
 def provenance(state: Snapshot, key: str, old: RichText) -> str:
     row = state.rows[key]
+    if row["source_digest"] and row["source_digest"] not in history().get("$bundles", []):
+        return "review"
     if row["managed"] is not None:
         if row["revision"] != row["managed"]:
             return "edited"
@@ -143,10 +146,34 @@ def unmanaged(state: Snapshot, values: Content, changes: Changes) -> None:
             changes.review.append(reference(key))
 
 
+async def remember_custom_sources(
+    conn: aiosqlite.Connection,
+    values: Content,
+    digest: str,
+    changes: Changes,
+) -> None:
+    """An explicit file override can equal an obsolete default, including its entities."""
+    overrides = [(key, digest) for key, value in values.items() if value != stock().get(key)]
+    if not overrides:
+        return
+    await conn.executemany(
+        "INSERT INTO content_custom_sources(key,source_digest) VALUES(?,?) "
+        "ON CONFLICT(key) DO UPDATE SET source_digest=excluded.source_digest "
+        "WHERE source_digest<>excluded.source_digest",
+        overrides,
+    )
+    reviewed = set(changes.review)
+    for key, _ in overrides:
+        name = reference(key)
+        if name not in reviewed:
+            changes.review.append(name)
+
+
 async def synchronize(database: Database, resource: Path) -> Changes:
     """Compare inside the same writer transaction that invalidates stale editor revisions."""
     raw = resource.read_bytes()
-    archived = hashlib.sha256(raw).hexdigest() in history().get("$bundles", [])
+    digest = hashlib.sha256(raw).hexdigest()
+    archived = digest in history().get("$bundles", [])
     values = stock() if archived else stock() | parse(raw)
     changes = Changes()
     async with database.transaction() as conn:
@@ -176,4 +203,5 @@ async def synchronize(database: Database, resource: Path) -> Changes:
                 "ON CONFLICT(key) DO UPDATE SET revision=excluded.revision,digest=excluded.digest",
                 stamps,
             )
+        await remember_custom_sources(conn, values, digest, changes)
     return changes

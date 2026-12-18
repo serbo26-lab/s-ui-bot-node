@@ -170,3 +170,55 @@ async def test_content_only_upgrade_before_album_protection(tmp_path, monkeypatc
     assert await store.get("unchanged") == OLD
     async with db.connect() as conn:
         assert not await conn.execute_fetchall("SELECT * FROM support_rejected_groups")
+
+
+@pytest.mark.parametrize("key", ["fresh", "normal"])
+async def test_custom_resource_matching_a_legacy_default_survives_stock_restart(registry, key):
+    store, path = registry
+    path.write_text(
+        json.dumps({key: {"text": OLD.text, "entities": [e.to_dict() for e in OLD.entities]}})
+    )
+    first = await defaults.synchronize(store.database, path)
+    assert key in first.review
+    assert (await store.snapshot(key)).revision == 1
+    assert await store.get(key) == OLD
+    path.write_text("{}")
+    restarted = ContentRepository(Database(store.database.path))
+    for _ in range(2):
+        report = await defaults.synchronize(restarted.database, path)
+        assert key in report.review
+        assert report.counts["updated"] == 0
+        assert await restarted.get(key) == OLD
+        assert (await restarted.snapshot(key)).revision == 1
+
+
+async def test_custom_file_provenance_rollback(registry):
+    store, path = registry
+    path.write_text(json.dumps({"fresh": {"text": "Personal"}}))
+    async with store.database.transaction() as conn:
+        await conn.execute(
+            "CREATE TRIGGER reject_source BEFORE INSERT ON content_custom_sources "
+            "BEGIN SELECT RAISE(ABORT,'custom interrupted'); END"
+        )
+    with pytest.raises(sqlite3.IntegrityError, match="custom interrupted"):
+        await defaults.synchronize(store.database, path)
+    assert await store.get("normal") == OLD
+    with pytest.raises(KeyError):
+        await store.get("fresh")
+
+
+async def test_file_can_pin_an_already_managed_value_across_a_second_upgrade(registry, monkeypatch):
+    store, path = registry
+    await defaults.synchronize(store.database, path)
+    assert (await store.snapshot("normal")).revision == 2
+    newer = defaults.stock() | {"normal": RichText("Next release")}
+    monkeypatch.setattr(defaults, "stock", lambda: newer)
+    path.write_text(
+        json.dumps({"normal": {"text": NEW.text, "entities": [e.to_dict() for e in NEW.entities]}})
+    )
+    assert "normal" in (await defaults.synchronize(store.database, path)).review
+    path.write_text("{}")
+    report = await defaults.synchronize(store.database, path)
+    assert "normal" in report.review
+    assert (await store.snapshot("normal")).revision == 2
+    assert await store.get("normal") == NEW

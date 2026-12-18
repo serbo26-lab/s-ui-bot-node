@@ -226,6 +226,15 @@ MIGRATIONS = (
         ) STRICT""",
         ),
     ),
+    Migration(
+        66,
+        (
+            """CREATE TABLE content_custom_sources(
+            key TEXT PRIMARY KEY REFERENCES content(key) ON DELETE CASCADE,
+            source_digest TEXT NOT NULL CHECK(length(source_digest)=64)
+        ) STRICT""",
+        ),
+    ),
 )
 
 

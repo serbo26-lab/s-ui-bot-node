@@ -1,6 +1,6 @@
 # Implementation status
 
-The current schema is 65. Review [SQL upgrades](stock-upgrade.md),
+The current schema is 66. Review [SQL upgrades](stock-upgrade.md),
 [settlement checks](settlement-and-renewal.md), [support](support-input.md)
 and the [offline catalogue](screen-catalogue.md) for the latest changes.
 

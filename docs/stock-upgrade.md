@@ -21,7 +21,18 @@ private. Use the existing SQL-backed text editor to review its supported slots.
 
 Migration 64 adds `content_defaults`. Migration 65 retains private chat and
 media-group keys for rejected support albums so that later parts cannot enter
-another form. Neither migration changes an earlier checksum.
+another form. Migration 66 adds `content_custom_sources`. It stores a resource
+digest for each nonstandard file override, including newly inserted slots.
+All preceding migration checksums remain unchanged.
+
+A later switch to the distributed file preserves these slots even when their
+contents match a historical stock value. The review list includes configured
+overrides independently of the insert or preservation counts. Only a file
+digest later verified as a distributed bundle can clear that provenance
+restriction. The remaining revision and formatting checks still apply.
+Keep the configured file during the first upgrade so the synchronizer can
+observe old file overrides. For deployments that have already lost the
+original file, compare old manual overrides with a backup before upgrading.
 
 The packaged resource provides the current defaults. An exact older distributed
 file is recognized by its whole-file SHA-256. A custom file can seed missing
