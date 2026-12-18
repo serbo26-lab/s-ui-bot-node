@@ -25,9 +25,11 @@ class DirectDeliveries:
         database: Database,
         administrator: Callable[[int], bool],
         *,
+        recipient_allowed: Callable[[int], bool],
         clock: Callable[[], datetime] = utc_now,
     ) -> None:
         self.database, self.administrator, self.clock = database, administrator, clock
+        self.recipient_allowed = recipient_allowed
         self.repository = DeliveryRepository(database)
         self.runner = DeliveryRunner(bot, self.repository, self.eligible, clock=clock)
 
@@ -35,6 +37,7 @@ class DirectDeliveries:
         if (
             not self.administrator(form.actor_id)
             or form.recipient is None
+            or not self.recipient_allowed(form.recipient.telegram_id)
             or text_problem(form.body)
         ):
             raise DirectMessageUnavailable()
@@ -53,7 +56,7 @@ class DirectDeliveries:
         return job.id
 
     async def eligible(self, job: Job) -> bool:
-        if job.scope != SCOPE:
+        if job.scope != SCOPE or not self.recipient_allowed(job.recipient_id):
             return False
         async with (
             self.database.connect() as connection,

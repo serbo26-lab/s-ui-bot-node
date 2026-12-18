@@ -1,5 +1,12 @@
 # Historical implementation ledger
 
+## Direct messages across a test-profile restart
+
+The current recipient policy now gates administrative sends before enqueue
+and again before each attempt. A restored job cannot reach a removed test
+recipient. Public service retains numeric recipients without customer records.
+All 43 targeted form and dispatcher tests passed with a synthetic transport.
+
 ## Guarded and legacy native runtime profiles
 
 All 38 isolated HTTPS cases passed against a local build of panel `01a9813`

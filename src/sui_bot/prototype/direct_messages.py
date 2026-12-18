@@ -38,7 +38,9 @@ def compose_direct_messages(
 ) -> DirectMessageFeature:
     inputs.register(FEATURE, cancel_context)
     recipients = Recipients(CustomerRepository(database))
-    delivery = DirectDeliveries(bot, database, settings.is_administrator)
+    delivery = DirectDeliveries(
+        bot, database, settings.is_administrator, recipient_allowed=settings.allows_customer
+    )
     runtime = TextFormRuntime(
         publisher, SqlCopy(ContentRepository(database)), inputs, locks, settings.is_administrator
     )
