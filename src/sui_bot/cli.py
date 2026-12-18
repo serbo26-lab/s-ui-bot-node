@@ -161,6 +161,7 @@ def dispatch() -> None:
             "stage",
             "inspect-export",
             "inspect-native",
+            "reconcile-transfer",
             "export-schema",
             "export-hotfix166",
             "approve-stage",
@@ -172,7 +173,23 @@ def dispatch() -> None:
     parser.add_argument("--source", type=Path)
     parser.add_argument("--mapping", type=Path)
     parser.add_argument("--mapping-sha256")
+    parser.add_argument("--item", type=int)
     arguments = private_arguments(parser)
+    if arguments.command == "reconcile-transfer":
+        from sui_bot.catalog.binding.recovery import run
+
+        extra = (
+            arguments.source,
+            arguments.destination,
+            arguments.mapping,
+            arguments.mapping_sha256,
+        )
+        if arguments.config is None or arguments.item is None or any(extra):
+            parser.error("Provide config, item and optionally a reviewed digest.")
+        print(json.dumps(asyncio.run(run(arguments.config, arguments.item, arguments.sha256))))
+        return
+    if arguments.item is not None:
+        parser.error("Unexpected item")
     if arguments.command == "export-schema":
         print(json.dumps(Package.model_json_schema()))
         return

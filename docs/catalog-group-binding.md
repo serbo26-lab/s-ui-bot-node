@@ -39,3 +39,47 @@ access still depends only on current valid TGID and configured desc markers.
 The panel schema, client records and native reset/enforcement behavior remain
 unchanged. This component grants no payment, trial history or technical access.
 Live-offer technical remapping requires its separate reconciliation workflow.
+
+## Recover an interrupted tariff move
+
+When a process stops between a panel edit and recording its response, the
+affected item stays claimed. Other items can progress. Restart the service
+first to let normal reconciliation process any saved receipts.
+
+For a remaining claimed move, stop intake and workers, take a consistent
+backup and review the intended group and current owner privately. Use the
+local queue index from the following read-only query on the bot database.
+
+```sql
+SELECT m.id FROM access_maintenance m
+WHERE m.transfer_id IS NOT NULL AND m.phase = 'claimed'
+  AND NOT EXISTS (SELECT 1 FROM native_edit_receipts WHERE maintenance = m.id);
+```
+
+On the service host, use the same private configuration, absolute file paths,
+Linux network namespace and database as the bot. Set CONFIG and ITEM locally.
+The command requires the conditional client API. It acquires both service
+locks and reads the panel without starting Telegram.
+
+```sh
+sui-bot reconcile-transfer --config "$CONFIG" --item "$ITEM"
+```
+
+Only `target_observed` with the exact current binding, group membership,
+client identity, ownership, preserved counters and original transfer target
+allows confirmation. Inspect the result. To retire that single queue item,
+set DIGEST to the returned SHA-256 and run the command again.
+
+```sh
+sui-bot reconcile-transfer --config "$CONFIG" --item "$ITEM" --sha256 "$DIGEST"
+```
+
+Confirmation repeats the reads. A changed client revision invalidates the
+digest, including a change in usage. The only write changes the bot queue
+item to `superseded`. The stored target and approval remain available.
+No panel edit or payment occurs. No receipt is added and the result does
+not attest who performed the move. A card originally outside the approved
+source group, a changed owner, an unknown destination, an existing receipt
+or an unresolved commercial operation requires separate investigation.
+Do not reset a claim to pending. Restart the original single service after
+review and check the remaining queue.

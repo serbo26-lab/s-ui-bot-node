@@ -32,7 +32,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F08 | Support administration | Verified on the stand | Directory/search, reply, notes, lifecycle, notices and shared profile entry |
 | F09 | Informational text editor | Connected | Shared editor and grouped section inventory connected. See sql-text-editing.md. Real client review remains outstanding |
 | F10 | Tariff drafts and independent periods | Verified on the stand | Metadata, price, days, quota and reset parameters; no live sale claim |
-| F11 | Native group selection | Connected | Reviewed transfer, persistent progress and readback exercised on three synthetic clients on a native build. Check the real stand separately. |
+| F11 | Native group selection | Connected | [Interrupted transfer recovery](catalog-group-binding.md#recover-an-interrupted-tariff-move), persistent progress and readback exercised on three synthetic clients on a native build. Check the real stand separately. |
 | F12 | Tariff publication and withdrawal | Connected | Group readiness at preview and confirmation, hidden renewals, all-state editing, ordering, checked removal, last-period protection and offer previews connected. Renewal window is configurable. Final acceptance remains outstanding |
 | F13 | Owned subscription cards | Verified on the stand | Native marker ownership, same-message arrows, restart, API failure/recovery and finite cyclic reset display exercised; existing native clients/schema preserved |
 | F14 | HAPP/Clash reveal and copy | Connected | Current native test returned HAPP and Clash for active access and rejected disabled HAPP. The previous installation discrepancy is unresolved. |
