@@ -15,7 +15,7 @@ from sui_bot.subscriptions.markers import paid_markers
 from sui_bot.subscriptions.reading import observe_clients
 from sui_bot.trials import store
 from sui_bot.trials.models import Grant, Phase, TrialUnavailable, has_owner
-from sui_bot.trials.reading import owned
+from sui_bot.trials.reading import owned, same_identity
 
 
 async def issued(connection: aiosqlite.Connection, actor: int, panel_key: str) -> Grant | None:
@@ -60,7 +60,7 @@ class NativeAdmission:
         if len(candidates) != 1:
             raise PurchaseUnavailable()
         listed = candidates[0]
-        if listed.id != grant.client_id or listed.name != grant.target.name:
+        if not same_identity(listed, grant):
             raise PurchaseUnavailable()
         card = await self.panel.client(listed.id)
         if (listed.id, listed.created_at, listed.name, listed.desc, listed.expiry) != (
@@ -101,6 +101,7 @@ class NativeAdmission:
                 raise PurchaseUnavailable() from None
         if trial and (
             not grant
+            or grant.native_created_at is None
             or grant.client_id != trial.client_id
             or grant.target.name != trial.client_name
         ):

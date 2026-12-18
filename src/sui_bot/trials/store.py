@@ -10,10 +10,16 @@ from sui_bot.features import store as features
 from sui_bot.features.models import Feature
 from sui_bot.identifiers import SQLITE_INTEGER_MAX
 from sui_bot.integrations.panel.native.creation import NewClient
+from sui_bot.integrations.panel.native.models import NativeClientSummary
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.trials import basis
 from sui_bot.trials.history_store import ending
 from sui_bot.trials.models import Grant, Phase, TrialSettings, TrialUnavailable
+
+GRANTS = (
+    "SELECT g.*,i.created_at AS native_created_at FROM trial_grants g "
+    "LEFT JOIN issued_trial_identity i ON i.grant_id=g.id "
+)
 
 
 async def settings(connection: aiosqlite.Connection) -> TrialSettings:
@@ -62,9 +68,16 @@ async def latest(
     *,
     excluding: str | None = None,
 ) -> Grant | None:
+    # Historical readers can inspect pre-62 grants without adopting a live card.
+    async with connection.execute("SELECT 1 FROM schema_migrations WHERE version=62") as cursor:
+        projection = (
+            GRANTS
+            if await cursor.fetchone()
+            else "SELECT g.*,NULL AS native_created_at FROM trial_grants g "
+        )
     async with connection.execute(
-        "SELECT * FROM trial_grants WHERE telegram_id=? AND (? IS NULL OR id<>?) "
-        "ORDER BY sequence DESC LIMIT 1",
+        projection + "WHERE g.telegram_id=? AND (? IS NULL OR g.id<>?) "
+        "ORDER BY g.sequence DESC LIMIT 1",
         (telegram_id, excluding, excluding),
     ) as cursor:
         row = await cursor.fetchone()
@@ -85,6 +98,7 @@ def decode(row: aiosqlite.Row) -> Grant:
         row["client_id"],
         row["created_at"],
         row["sequence"],
+        row["native_created_at"],
     )
 
 
@@ -155,7 +169,7 @@ async def awaiting_endings(
     limit: int = 32,
 ) -> tuple[Grant, ...]:
     async with connection.execute(
-        "SELECT g.* FROM trial_grants g LEFT JOIN trial_endings e ON e.grant_id=g.id "
+        GRANTS + "LEFT JOIN trial_endings e ON e.grant_id=g.id "
         "WHERE g.panel_key=? AND g.phase='issued' AND e.grant_id IS NULL AND g.sequence>? "
         "ORDER BY g.sequence LIMIT ?",
         (panel_key, after, limit),
@@ -193,15 +207,23 @@ async def refresh_reserved(
 
 
 async def result(
-    connection: aiosqlite.Connection, grant: Grant, client_id: int | None, *, at: datetime
+    connection: aiosqlite.Connection,
+    grant: Grant,
+    card: NativeClientSummary | None,
+    *,
+    at: datetime,
 ) -> None:
-    await connection.execute(
+    cursor = await connection.execute(
         "UPDATE trial_grants SET phase=?,client_id=?,issued_at=? WHERE id=? "
         "AND phase IN ('started','recovery')",
         (
-            Phase.ISSUED if client_id is not None else Phase.RECOVERY,
-            client_id,
-            to_timestamp(at) if client_id is not None else None,
+            Phase.ISSUED if card is not None else Phase.RECOVERY,
+            card.id if card is not None else None,
+            to_timestamp(at) if card is not None else None,
             grant.id,
         ),
     )
+    if cursor.rowcount and card is not None:
+        await connection.execute(
+            "INSERT INTO issued_trial_identity VALUES(?,?)", (grant.id, card.created_at)
+        )

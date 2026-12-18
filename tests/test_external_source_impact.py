@@ -44,6 +44,7 @@ async def test_genuine_trial_identity_is_required_and_disabled_or_reassigned_tri
     grant = SimpleNamespace(
         phase=Phase.ISSUED,
         client_id=7,
+        native_created_at=client["createdAt"],
         target=SimpleNamespace(name=client["name"], desc=client["desc"]),
     )
     source, panel, _, _ = components([client], (grant,))

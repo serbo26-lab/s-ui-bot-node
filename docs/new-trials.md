@@ -60,8 +60,11 @@ rechecks native absence and the current group, and conditionally replaces only
 the unstarted target. The claim compares that exact source and target; a stale
 sibling cannot send an earlier payload. Started requests remain immutable.
 
-Readback correlates exact Name, ID, desc and target fields. Traffic can advance
-before observation; recovery does not reset it. Missing/conflicting evidence
+Readback correlates exact Name, ID, desc and target fields. The directory
+and detail must agree on a positive native `createdAt`. The same bot transaction
+marks the grant issued and records that native timestamp in
+`issued_trial_identity`. Local reservation and confirmation times are separate.
+Traffic can advance before observation. Recovery preserves it. Missing or conflicting evidence
 remains `recovery`. Its button performs native reads and saves the bot receipt
 only. History survives native deletion; it authorizes another grant only under
 the completion and current-policy checks below.
@@ -74,10 +77,19 @@ a registry or DDL in the panel.
 
 ## Shared reads and UI
 
-New trial access requires its issued bot grant and current matching native
-ID, exact Name and desc. Old TEST clients are not adopted. Owner/name/type
-changes invalidate old cards. Paid membership remains based on current markers,
-including suitable manual clients, without any grant-history requirement.
+New trial access requires the latest issued grant, the same native ID,
+exact Name, recorded positive `createdAt` and matching trial desc. The same
+check protects subscription links, directory membership, proxy rights,
+reminders, external links, inherited group settings and paid conversion.
+A completion inferred from a paid marker also requires the same native identity.
+
+A grant predating migration 62 may lack original creation evidence. Keep its
+history and existing monitoring facts. Do not copy identity from a current
+look-alike, issue a trial link, infer a new ending or act on that client.
+If a candidate with its old name or ID is still present, pause conflicting
+purchase attempts for review. Existing TEST clients never enter trial history
+through migration. Paid membership continues to use current commercial markers,
+including valid manual clients, independently of any grant history.
 
 Paid and new trial access share the existing card and arrows. Trial type is
 explicit. The administrative directory reads actual new grants: genuinely empty

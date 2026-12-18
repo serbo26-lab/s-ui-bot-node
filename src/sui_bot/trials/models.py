@@ -40,6 +40,8 @@ class Grant:
     client_id: int | None
     created_at: int
     sequence: int
+    # Positive createdAt of the issued native card, independent of local reservation time.
+    native_created_at: int | None = field(default=None, repr=False)
 
 
 def has_owner(desc: str, telegram_id: int) -> bool:

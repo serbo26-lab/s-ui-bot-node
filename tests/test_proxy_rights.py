@@ -74,6 +74,7 @@ async def test_only_exact_genuine_new_trial_identity_counts_even_when_disabled()
         phase=Phase.ISSUED,
         telegram_id=42,
         client_id=7,
+        native_created_at=client["createdAt"],
         target=SimpleNamespace(name=client["name"], desc=client["desc"]),
     )
     source, _, _, _ = components([client], (grant,))

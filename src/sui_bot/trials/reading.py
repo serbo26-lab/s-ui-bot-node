@@ -15,13 +15,18 @@ from sui_bot.trials import store
 from sui_bot.trials.models import Grant, Phase, TrialUnavailable
 
 
-def owned(client: NativeClientSummary, grant: Grant) -> bool:
+def same_identity(client: NativeClientSummary, grant: Grant) -> bool:
     return (
         grant.phase == Phase.ISSUED
         and client.id == grant.client_id
         and client.name == grant.target.name
-        and client.desc == grant.target.desc
+        and client.created_at > 0
+        and client.created_at == grant.native_created_at
     )
+
+
+def owned(client: NativeClientSummary, grant: Grant) -> bool:
+    return same_identity(client, grant) and client.desc == grant.target.desc
 
 
 class TrialReads:
@@ -53,7 +58,7 @@ class TrialReads:
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
             async with connection.execute(
-                "SELECT g.* FROM trial_grants g WHERE g.telegram_id IN ("
+                store.GRANTS + "WHERE g.telegram_id IN ("
                 "SELECT telegram_id FROM trial_grants WHERE panel_key=? AND phase='issued') "
                 "AND g.sequence=(SELECT MAX(newest.sequence) FROM trial_grants newest "
                 "WHERE newest.telegram_id=g.telegram_id) ORDER BY g.telegram_id",

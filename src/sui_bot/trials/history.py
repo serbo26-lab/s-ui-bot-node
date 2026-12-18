@@ -13,7 +13,7 @@ from sui_bot.subscriptions.reading import NativeSubscriptions, observe_clients
 from sui_bot.trials import store
 from sui_bot.trials.history_store import Ending, EndReason, record
 from sui_bot.trials.models import Grant
-from sui_bot.trials.reading import owned
+from sui_bot.trials.reading import owned, same_identity
 
 
 def completion(
@@ -22,6 +22,8 @@ def completion(
     aliases: Mapping[str, str],
     now: datetime,
 ) -> Ending | None:
+    if grant.native_created_at is None:
+        return None
     if client is None:
         # External deletion has no native timestamp. Do not guess its date from
         # a frozen expiry that an administrator may have changed in the panel.
@@ -32,7 +34,7 @@ def completion(
             if to_timestamp(finished) >= grant.created_at:
                 return Ending(finished, now, EndReason.EXPIRY)
         return None
-    if client.name == grant.target.name:
+    if same_identity(client, grant):
         markers = paid_markers(client.desc, aliases)
         if markers is not None and markers.telegram_id == grant.telegram_id:
             return Ending(now, now, EndReason.PAID)

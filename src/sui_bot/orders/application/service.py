@@ -21,7 +21,7 @@ from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.subscriptions.reading import NativeSubscriptions, observe_clients
 from sui_bot.trials.models import Phase
-from sui_bot.trials.reading import owned
+from sui_bot.trials.reading import owned, same_identity
 from sui_bot.trials.retention import past_retention
 
 DAY = 86400
@@ -72,8 +72,9 @@ def check_separate_purchase(
         return
     if grant.phase in {Phase.STARTED, Phase.RECOVERY}:
         raise ApplicationUnavailable()
+    candidates = (c for c in listed if c.id == grant.client_id or c.name == grant.target.name)
     if window is None:
-        if any(owned(client, grant) for client in listed):
+        if any(not same_identity(c, grant) or owned(c, grant) for c in candidates):
             raise ApplicationUnavailable()
         return
     if not past_retention(
@@ -81,7 +82,6 @@ def check_separate_purchase(
     ):
         raise ApplicationUnavailable()
     # A removed trial needs no action. Never bypass a changed or re-used identity.
-    candidates = (c for c in listed if c.id == grant.client_id or c.name == grant.target.name)
     if any(
         not owned(client, grant)
         or trial_fingerprint(client) != window.client_fingerprint

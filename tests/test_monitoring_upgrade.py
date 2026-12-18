@@ -7,6 +7,7 @@ from sui_bot.monitoring.repository import Monitoring
 from sui_bot.storage import migrations
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
+from sui_bot.trials.reading import TrialReads
 from sui_bot.users.models import TelegramIdentity
 from sui_bot.users.repository import CustomerRepository
 from tests.trial_fixtures import NOW
@@ -66,3 +67,10 @@ async def test_47_to_48_preserves_old_grant_and_checksums_without_fabricating_co
     all_time = await monitor.read(Period.ALL, now=NOW, timezone=ZoneInfo("UTC"))
     assert all_time.trials_issued.value == 1
     assert all_time.trials_issued.partial
+
+    # The migration keeps the issued fact but cannot recover the old native creation time.
+    trials = TrialReads(database, issuance.panel, "primary")
+    (grant,) = await trials.current_grants()
+    assert grant.native_created_at is None
+    assert await trials.list(100) == ()
+    assert await trials.active_ids(now=NOW) == ()

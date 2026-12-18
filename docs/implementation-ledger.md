@@ -2965,3 +2965,12 @@ failures, nested API exceptions and cancellation without printing supplied
 values or tracebacks. The service retains its existing public failure message.
 Synthetic tests exercise all three entry points, including a failed background
 task. These checks cover local error handling and make no Telegram requests.
+
+## Native identity of issued trials
+
+Grant reads join the original panel creation timestamp recorded in migration
+62. An absent stamp or a replacement reusing the same ID, name and description
+cannot confer trial rights or authorize conversion, group inheritance, source
+reconciliation or completion. The upgrade retains historical issuance facts.
+First issuance requires consistent positive timestamps in both native reads.
+See [new trials](new-trials.md) for the read and recovery rules.

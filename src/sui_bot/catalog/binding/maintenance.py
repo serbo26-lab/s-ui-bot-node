@@ -209,14 +209,19 @@ class Maintenance(PeriodicWorker):
         selected: basis.Basis,
     ) -> bool:
         current = await basis.select(conn, self.key)
-        async with conn.execute("SELECT * FROM trial_grants WHERE id=?", (row["grant_id"],)) as cur:
-            grant = await cur.fetchone()
+        async with conn.execute(
+            "SELECT telegram_id FROM trial_grants WHERE id=?", (row["grant_id"],)
+        ) as cur:
+            owner = await cur.fetchone()
+        if owner is None:
+            return False
+        grant = await store.latest(conn, owner[0], self.key)
         return (
             current == selected
             and basis_hash(current) == row["basis_hash"]
             and grant is not None
-            and owned(card, store.decode(grant))
-            and await store.latest(conn, grant["telegram_id"], self.key) == store.decode(grant)
+            and grant.id == row["grant_id"]
+            and owned(card, grant)
         )
 
     async def destination(self, row: aiosqlite.Row) -> tuple[str, basis.Basis | None]:
