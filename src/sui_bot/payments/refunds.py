@@ -64,6 +64,56 @@ async def latest(conn: aiosqlite.Connection, order_id: str) -> Adjustment | None
     return Adjustment(row[0], row[1], from_timestamp(row[2])) if row else None
 
 
+# Shared by the service gate and the staff Problems filter, including
+# disputes observed only after service. The caller aliases commercial_orders
+# as o. A verified partial can clarify a prior incomplete partial, never a
+# chargeback or dispute. An exact full refund has its own terminal state.
+SETTLEMENT_REVIEW = """(
+    NOT EXISTS (SELECT 1 FROM payment_adjustments f WHERE f.order_id=o.id AND f.state='full')
+    AND (
+        COALESCE((SELECT a.state FROM payment_adjustments a WHERE a.order_id=o.id
+         ORDER BY a.id DESC LIMIT 1), '') IN ('review','disputed')
+        OR EXISTS (
+            SELECT 1 FROM payment_recovery_observations r WHERE r.order_id=o.id AND (
+                json_extract(r.evidence_json,'$.provider_status') IN ('DISPUTED','CHARGEBACKED')
+                OR (json_extract(r.evidence_json,'$.provider_status')='PARTIALLY_REFUNDED'
+                    AND NOT EXISTS (
+                        SELECT 1 FROM payment_adjustments p WHERE p.order_id=o.id
+                        AND p.state='partial' AND p.observed_at>r.observed_at
+                    ))
+            )
+        )
+        OR EXISTS (
+            SELECT 1 FROM payment_references p JOIN platega_reconciliation_reads r
+            ON r.merchant_id=p.merchant_id AND r.transaction_id=p.transaction_id
+            AND r.order_id=p.order_id WHERE p.order_id=o.id AND r.code='matched'
+            AND json_extract(r.evidence_json,'$.provider_status') IN ('DISPUTED','CHARGEBACKED')
+        )
+    )
+)"""
+
+
+async def review_required(
+    conn: aiosqlite.Connection, order_id: str, adjustment: Adjustment | None
+) -> bool:
+    """A later receipt preserves money but cannot settle a dispute by itself."""
+    if adjustment is not None and adjustment.state != "partial":
+        return adjustment.state != "full"
+    # Deduplicated adjustments alone can lose the status of an individual GET.
+    async with conn.execute(
+        f"SELECT 1 FROM commercial_orders o WHERE o.id=? AND {SETTLEMENT_REVIEW}",
+        (order_id,),
+    ) as cur:
+        return await cur.fetchone() is not None
+
+
+async def blocks_service(conn: aiosqlite.Connection, order_id: str) -> bool:
+    adjustment = await latest(conn, order_id)
+    if adjustment is not None and adjustment.state == "full":
+        return True
+    return await review_required(conn, order_id, adjustment)
+
+
 def classify(value: Transaction, receipt: PaymentReceipt | None, previous: int) -> tuple[str, int]:
     if value.status == "DISPUTED":
         return "disputed", previous

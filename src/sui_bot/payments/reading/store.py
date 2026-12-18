@@ -97,6 +97,7 @@ async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder
         if row is None:
             raise StoredDataError("Missing order disposition")
         reviewed, refunded, expired, dismissed = map(bool, row)
+    adjustment = await refunds.latest(connection, order.id)
     return FinancialOrder(
         order,
         creation,
@@ -111,8 +112,9 @@ async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder
         reviewed,
         from_timestamp(manual[1]) if manual else None,
         int(manual[0]) if manual else None,
-        await refunds.latest(connection, order.id),
+        adjustment,
         refunded,
         expired,
         dismissed,
+        await refunds.review_required(connection, order.id, adjustment),
     )

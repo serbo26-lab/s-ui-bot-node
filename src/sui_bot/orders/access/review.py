@@ -43,6 +43,12 @@ class Choice(Value):
     period: CatalogKey | None = None
 
 
+class Cycle(Value):
+    enabled: bool
+    minimum_up: int
+    minimum_down: int
+
+
 class Review(Value):
     choice: Choice
     source_key: CatalogKey
@@ -57,6 +63,19 @@ class Review(Value):
     window_revision: int
     resulting_quota: int | None = None
     previous_next_reset: int | None = None
+    cycle: Cycle | None = None
+
+    def matches(self, fresh: Review) -> bool:
+        if not self.cycle or not fresh.cycle:
+            return self == fresh
+        # Traffic may have increased since the review. Do not ignore a reset
+        # or a change to the original enable flag or to the purchased terms.
+        return (
+            fresh.cycle.minimum_up >= self.cycle.minimum_up
+            and fresh.cycle.minimum_down >= self.cycle.minimum_down
+            and fresh.cycle.enabled == self.cycle.enabled
+            and fresh.model_copy(update={"cycle": self.cycle}) == self
+        )
 
 
 async def window(conn: aiosqlite.Connection) -> tuple[int, int]:
@@ -188,6 +207,13 @@ async def quote(
         window_revision=rev,
         resulting_quota=edit.volume,
         previous_next_reset=card.next_reset,
+        cycle=Cycle(
+            enabled=card.enable,
+            minimum_up=card.total_up + card.up,
+            minimum_down=card.total_down + card.down,
+        )
+        if choice.kind == OrderKind.RENEW and card.auto_reset and period.terms.auto_reset
+        else None,
     )
 
 
@@ -261,7 +287,7 @@ class AccessReviews:
             current = await quote(
                 conn, actor, card, saved.choice, self.key, group, int(now.timestamp())
             )
-            if current != saved:
+            if not saved.matches(current):
                 raise ApplicationUnavailable()
             order = await store.reserve(conn, ref, request, current.snapshot, now=now)
             await conn.execute(

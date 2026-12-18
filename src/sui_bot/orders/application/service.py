@@ -17,6 +17,7 @@ from sui_bot.orders.application import edits, source, store
 from sui_bot.orders.application.models import Application, ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.application.source import PurchaseSource
 from sui_bot.orders.models import Order
+from sui_bot.payments.refunds import blocks_service
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.subscriptions.reading import NativeSubscriptions, observe_clients
@@ -108,6 +109,8 @@ class PaidPurchase:
             await connection.execute("BEGIN")
             order = await source.funded_order(connection, order_id, customer_ref)
             existing = await store.read(connection, order.id)
+            if existing is None and await blocks_service(connection, order.id):
+                raise ApplicationUnavailable()
             selected = (
                 await source.purchase(connection, order, self.panel_key)
                 if existing is None

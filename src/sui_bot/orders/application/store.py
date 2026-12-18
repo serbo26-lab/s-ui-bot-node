@@ -12,6 +12,7 @@ from sui_bot.integrations.panel.native.trial_conversion import TrialConversion
 from sui_bot.orders.application.edits import Operation, recorded
 from sui_bot.orders.application.models import Application, ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.models import Order
+from sui_bot.payments.refunds import blocks_service
 from sui_bot.storage.timestamps import from_timestamp, to_timestamp
 
 TARGET = TypeAdapter(NewClient | ExistingEdit)
@@ -62,11 +63,8 @@ async def claim(
     conversion: TrialConversion | None,
     at: datetime,
 ) -> Application:
-    async with connection.execute(
-        "SELECT 1 FROM payment_adjustments WHERE order_id=? AND state='full'", (order.id,)
-    ) as cur:
-        if await cur.fetchone():
-            raise ApplicationUnavailable()
+    if await blocks_service(connection, order.id):
+        raise ApplicationUnavailable()
     if await pending_for_actor(connection, actor_id, panel_key):
         raise ApplicationUnavailable()
     await connection.execute(

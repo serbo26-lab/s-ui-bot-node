@@ -1,5 +1,8 @@
 # Provider closure and late payment obligations
 
+See [settlement checks and interrupted renewals](settlement-and-renewal.md)
+for conflicting totals, dispute holds, late payments and cycle recovery.
+
 ## Financial facts
 
 Provider observations, unpaid closure, verified money and entitlement application

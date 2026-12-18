@@ -11,6 +11,7 @@ from sui_bot.orders.models import OrderUnavailable
 from sui_bot.payments.reading.archive import ArchivedRecord, archived
 from sui_bot.payments.reading.models import FinancialOrder
 from sui_bot.payments.reading.store import read
+from sui_bot.payments.refunds import SETTLEMENT_REVIEW
 from sui_bot.storage.database import Database
 
 
@@ -26,11 +27,12 @@ class Mode(StrEnum):
 FILTERS = {
     Mode.ALL: "1",
     Mode.AWAITING: "o.amount_minor>0 AND s.order_id IS NULL AND x.order_id IS NULL "
-    "AND NOT EXISTS (SELECT 1 FROM payment_adjustments p WHERE p.order_id=o.id)",
+    "AND NOT EXISTS (SELECT 1 FROM payment_adjustments p WHERE p.order_id=o.id) "
+    f"AND NOT ({SETTLEMENT_REVIEW})",
     Mode.APPLIED: "a.phase='applied'",
     Mode.CLOSED: "((s.order_id IS NULL AND x.order_id IS NOT NULL) OR e.order_id IS NOT NULL)",
-    Mode.PROBLEMS: "s.order_id IS NOT NULL AND coalesce(a.phase,'')!='applied' "
-    "AND e.order_id IS NULL",
+    Mode.PROBLEMS: "((s.order_id IS NOT NULL AND coalesce(a.phase,'')!='applied' "
+    f"AND e.order_id IS NULL) OR ({SETTLEMENT_REVIEW}))",
     Mode.REFUNDS: "EXISTS (SELECT 1 FROM payment_adjustments p WHERE p.order_id=o.id)",
 }
 ARCHIVE_FILTERS = {

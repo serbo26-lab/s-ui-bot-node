@@ -7,16 +7,18 @@ from datetime import UTC, datetime
 from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.catalog.group_facts import verified_group
 from sui_bot.integrations.panel.errors import PanelError
-from sui_bot.integrations.panel.native.changes import ExistingEdit, fingerprint
+from sui_bot.integrations.panel.native.changes import ExistingEdit
 from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.jobs.periodic import PeriodicWorker
 from sui_bot.orders import store as orders
 from sui_bot.orders.access.disposition import record_expiry
+from sui_bot.orders.access.renewal import after_renewal, current_target
 from sui_bot.orders.access.review import Panel, Review, bound, owner
 from sui_bot.orders.access.terms import destination
 from sui_bot.orders.application import edits, store
 from sui_bot.orders.application.models import Application, ApplicationPhase, ApplicationUnavailable
-from sui_bot.orders.models import NativeOrderSnapshot, Order, OrderKind
+from sui_bot.orders.models import Order, OrderKind
+from sui_bot.payments.refunds import blocks_service
 from sui_bot.storage.database import Database
 
 LOGGER = logging.getLogger(__name__)
@@ -28,23 +30,6 @@ def expired_change(review: Review, now: datetime) -> bool:
         and not review.full
         and review.previous_expiry <= int(now.timestamp())
     )
-
-
-def current_target(review: Review, card: NativeClient, group: str, now: int) -> NativeOrderSnapshot:
-    target = review.snapshot.target.model_copy(update={"group_name": group})
-    before = review.previous_next_reset
-    if (
-        review.snapshot.kind == OrderKind.RENEW
-        and not review.reset
-        and card.auto_reset
-        and before is not None
-        and 0 < before <= now < card.next_reset
-        and fingerprint(card.model_copy(update={"next_reset": before})) == target.client_fingerprint
-    ):
-        # A normal panel reset may advance the cycle after the user confirmed.
-        # The purchased renewal still preserves usage in the current cycle.
-        target = target.model_copy(update={"client_fingerprint": fingerprint(card)})
-    return review.snapshot.model_copy(update={"target": target})
 
 
 def utc() -> datetime:
@@ -103,6 +88,8 @@ class AccessWorker(PeriodicWorker):
             review = Review.model_validate_json(row[1])
             order = await orders.get(conn, key, row[2])
             saved = await store.read(conn, key)
+            if saved is None and await blocks_service(conn, key):
+                raise ApplicationUnavailable()
         if order.snapshot != review.snapshot or review.snapshot.target.panel_key != self.key:
             raise ApplicationUnavailable()
         if saved is None:
@@ -145,9 +132,10 @@ class AccessWorker(PeriodicWorker):
             ):
                 raise ApplicationUnavailable()
             stamp = int(now.timestamp())
-            snapshot = current_target(review, card, group.name, stamp)
+            snapshot, reset = current_target(review, card, group.name, stamp)
+            snapshot = await after_renewal(conn, order, snapshot, card)
             edit = destination(card, snapshot, now=stamp, full=review.full)
-            if edit.reset != review.reset:
+            if edit.reset != reset:
                 raise ApplicationUnavailable()
             await store.claim(conn, order, actor, self.key, edit, conversion=None, at=now)
             await conn.execute(

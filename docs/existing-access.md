@@ -17,6 +17,9 @@ referral contribution is created for that decision. The authorization view
 unifies application scheduling without reclassifying free or manual service
 as real money. Migration 54 introduces only bot-local records.
 
+See [settlement checks and interrupted renewals](settlement-and-renewal.md)
+for conflicting totals, dispute holds, late payments and cycle recovery.
+
 ## Native boundary
 
 The normal editbulk action in service/client.go fills existing configuration
