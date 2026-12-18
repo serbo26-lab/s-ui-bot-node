@@ -40,7 +40,9 @@ A cumulative partial refund supported by a matching receipt can clarify an
 earlier partial with missing evidence, even if the verified total has not
 changed. Migration 68 preserves changes of assessment against the original
 booking and a fresh matched read. Repeated staff recovery of a partial
-status suspends new service again until a strictly later verified amount. The order card, timeline, Problems filter
+status suspends new service again until a strictly later verified amount.
+The latest card and timeline retain the time of this recheck and its
+operator, while the original recovery observation remains unchanged. The order card, timeline, Problems filter
 and service gate follow the read sequence. Rechecks do not add another
 refund or monetary alert. An older unresolved assessment still needs a
 fresh provider read after upgrade. A verified partial leaves service and referral credit

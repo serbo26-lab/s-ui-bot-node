@@ -15,7 +15,7 @@ EVENTS = """
  UNION ALL SELECT observed_at,'checked',code FROM platega_reconciliation_reads WHERE order_id=:key
  UNION ALL SELECT verified_at,'received',NULL FROM payment_receipts WHERE order_id=:key
  UNION ALL SELECT observed_at,'recovered',NULL
- FROM payment_recovery_observations WHERE order_id=:key
+ FROM recovery_history WHERE order_id=:key
  UNION ALL SELECT authorized_at,'manual',NULL FROM manual_fulfillments WHERE order_id=:key
  UNION ALL SELECT closed_at,'closed',reason FROM commercial_order_closures WHERE order_id=:key
  UNION ALL SELECT requested_at,'dismissed',NULL FROM invoice_dismissals WHERE order_id=:key

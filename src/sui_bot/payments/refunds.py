@@ -71,19 +71,24 @@ RECHECKS = (
     """CREATE TABLE recovery_rechecks (
         recovery_id INTEGER NOT NULL REFERENCES payment_recovery_observations(id),
         observed_at INTEGER NOT NULL,
-        PRIMARY KEY(recovery_id,observed_at)
+        actor_id INTEGER NOT NULL CHECK(actor_id>0),
+        PRIMARY KEY(recovery_id,observed_at,actor_id)
     ) STRICT""",
     *(
         f"""CREATE TRIGGER recovery_recheck_no_{action} BEFORE {action} ON recovery_rechecks
             BEGIN SELECT RAISE(ABORT,'Recovery rechecks are immutable'); END"""
         for action in ("update", "delete")
     ),
-    """CREATE VIEW partial_recoveries AS
-       SELECT order_id,observed_at FROM payment_recovery_observations
-       WHERE json_extract(evidence_json,'$.provider_status')='PARTIALLY_REFUNDED'
+    """CREATE VIEW recovery_history AS
+       SELECT id,order_id,transaction_id,evidence_json,evidence_hash,actor_id,observed_at
+       FROM payment_recovery_observations
        UNION ALL
-       SELECT r.order_id,c.observed_at FROM recovery_rechecks c
+       SELECT r.id,r.order_id,r.transaction_id,r.evidence_json,r.evidence_hash,
+              c.actor_id,c.observed_at FROM recovery_rechecks c
        JOIN payment_recovery_observations r ON r.id=c.recovery_id""",
+    """CREATE VIEW partial_recoveries AS
+       SELECT order_id,observed_at FROM recovery_history
+       WHERE json_extract(evidence_json,'$.provider_status')='PARTIALLY_REFUNDED'""",
     """CREATE VIEW settlement_evidence AS
        SELECT a.order_id,a.state,a.cumulative,r.observed_at,r.sequence
        FROM payment_adjustments a JOIN platega_reconciliation_reads r ON r.id=a.read_id

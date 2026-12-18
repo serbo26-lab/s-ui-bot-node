@@ -323,7 +323,7 @@ async def test_repeated_staff_evidence_requires_a_later_verified_read(checkout):
     await reconcile(checkout, invoice, "PARTIALLY_REFUNDED", refundedAmount=2)
     for _ in range(2):
         checkout.clock.now += timedelta(hours=6)
-        await recovery.recover(
+        result = await recovery.recover(
             200,
             invoice.order.id,
             invoice.order.customer_ref,
@@ -331,7 +331,10 @@ async def test_repeated_staff_evidence_requires_a_later_verified_read(checkout):
             response(invoice, "PARTIALLY_REFUNDED"),
             now=checkout.clock.now,
         )
-        assert (await state(checkout, invoice)).settlement_review
+        card = await state(checkout, invoice)
+        assert card.settlement_review
+        assert card.last_recovery == result.observation
+        assert card.last_recovery.observed_at == checkout.clock.now
         await PaidPurchaseWorker(service).apply_pending()
         assert not panel.writes
         checkout.clock.now += timedelta(hours=6)
