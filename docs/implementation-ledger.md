@@ -1,5 +1,14 @@
 # Historical implementation ledger
 
+## Offline upgrade through schema 62
+
+The installed wheel from application revision `97311e8` passed dependency
+validation and initialized each populated synthetic predecessor twice. Schema
+48 from #96 retained an issued trial without inventing pruning authority.
+Schema 50 from #97 retained funded and applied orders in separate databases.
+Both paths passed the snapshot, integrity, foreign key and empty queue checks.
+No deployed database or legacy archive participated.
+
 ## Expiry dispositions in order history
 
 The staff filters classify expired free changes as closed while retaining

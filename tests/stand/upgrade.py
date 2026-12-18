@@ -1,4 +1,4 @@
-"""Offline v50 to v61 rehearsal. Run with the pinned predecessor on PYTHONPATH."""
+"""Offline v48 and v50 to v62 rehearsals. Run with the pinned predecessor on PYTHONPATH."""
 
 import asyncio
 import json
@@ -12,19 +12,25 @@ from pathlib import Path
 from sui_bot.content.models import RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.storage.migrations import MIGRATIONS
-from tests.test_native_paid_application import catalog, checkout, fund, order_for, service_for
+
+START = len(MIGRATIONS)
+TARGET = 62
 
 TABLES = (
     "schema_migrations",
     "customers",
     "commercial_orders",
-    "commercial_access_applications",
     "paid_order_obligations",
     "payment_receipts",
     "catalog_plan_markers",
     "catalog_periods",
     "content",
+    "trial_grants",
+    "trial_endings",
+    "catalog_native_group_bindings",
 )
+if START == 50:
+    TABLES += ("commercial_access_applications",)
 
 
 def snapshot(file: Path):
@@ -36,25 +42,45 @@ def snapshot(file: Path):
 
 def verify_upgrade(file: Path, original):
     current = snapshot(file)
-    assert len(current["schema_migrations"]) == 62
+    assert len(current["schema_migrations"]) == TARGET
     for table, rows in original.items():
         assert rows <= current[table], table
     with closing(sqlite3.connect(file)) as connection:
-        for table in ("telegram_delivery_jobs", "referral_contributions", "service_corrections"):
+        for table in (
+            "telegram_delivery_jobs",
+            "referral_contributions",
+            "service_corrections",
+            "issued_trial_identity",
+            "trial_pruning",
+        ):
             assert connection.execute("SELECT 1 FROM " + table).fetchone() is None, table
     return current
 
 
 async def populate(root: Path, applied: bool) -> Path:
     # Construct the predecessor state with its own code, migrations and SQL guards.
-    settings = await catalog.__wrapped__(root)
-    env = await checkout.__wrapped__(settings)
-    order = await order_for(env)
-    await fund(env, order)
-    if applied:
-        _, service = service_for(env)
-        result = await service.run(order.id, order.customer_ref)
-        assert result.phase == "applied"
+    if START == 48:
+        from tests.trial_fixtures import issuance
+
+        settings = await issuance.__wrapped__(root)
+        await settings.service.issue(100)
+    else:
+        from tests.test_native_paid_application import (
+            catalog,
+            checkout,
+            fund,
+            order_for,
+            service_for,
+        )
+
+        settings = await catalog.__wrapped__(root)
+        env = await checkout.__wrapped__(settings)
+        order = await order_for(env)
+        await fund(env, order)
+        if applied:
+            _, service = service_for(env)
+            result = await service.run(order.id, order.customer_ref)
+            assert result.phase == "applied"
     await ContentRepository(settings.database).seed(
         {"welcome": RichText("Override"), "information.body": RichText("")}
     )
@@ -67,10 +93,16 @@ async def rehearse(root: Path, applied: bool, executable: Path) -> None:
     with closing(sqlite3.connect(file)) as source, closing(sqlite3.connect(backup)) as saved:
         source.backup(saved)
     original = snapshot(backup)
-    assert len(original["schema_migrations"]) == 50
-    assert len(original["commercial_orders"]) == 1
-    assert len(original["payment_receipts"]) == 1
-    assert len(original["commercial_access_applications"]) == int(applied)
+    assert len(original["schema_migrations"]) == START
+    if START == 48:
+        assert len(original["trial_grants"]) == 1
+        assert not original["commercial_orders"]
+        scenario = "issued trial"
+    else:
+        assert len(original["commercial_orders"]) == 1
+        assert len(original["payment_receipts"]) == 1
+        assert len(original["commercial_access_applications"]) == int(applied)
+        scenario = "applied order" if applied else "funded order"
 
     resource = Path(__file__).resolve().parents[2] / "resources" / "prototype.ru.json"
     config = root / "settings.toml"
@@ -92,16 +124,15 @@ async def rehearse(root: Path, applied: bool, executable: Path) -> None:
         runs.append(verify_upgrade(file, original))
     assert runs[0] == runs[1]
     assert snapshot(backup) == original
-    print("Schema 50 to 61 verified twice with", "applied" if applied else "funded", "order")
+    print(f"Schema {START} to {TARGET} verified twice with {scenario}")
 
 
 async def main() -> None:
-    if not __debug__ or len(MIGRATIONS) != 50 or len(sys.argv) != 2:
-        raise SystemExit(
-            "Use the pinned v50 development interpreter and specify a trusted wheel CLI"
-        )
+    if not __debug__ or START not in {48, 50} or len(sys.argv) != 2:
+        raise SystemExit("Use the pinned v48 or v50 interpreter and specify a trusted wheel CLI")
     executable = Path(sys.argv[1]).resolve(strict=True)
-    for applied in (False, True):
+    scenarios = (False,) if START == 48 else (False, True)
+    for applied in scenarios:
         with tempfile.TemporaryDirectory() as work:
             await rehearse(Path(work), applied, executable)
 

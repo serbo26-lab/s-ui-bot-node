@@ -164,29 +164,34 @@ WAL bytes. Counts may include temporary network operations. Each lifetime
 checks SQLite consistency, foreign keys and shutdown of application tasks.
 The resource numbers include the Python test runner, not the panel subprocess.
 
-## Upgrade from the reviewed storefront
+## Offline upgrades from monitoring and storefront
 
-This is a new-bot schema upgrade, independent of legacy data exchange.
-Start in the candidate checkout with a clean development environment, the
-frozen dependencies and a trusted installed candidate wheel in a separate
-private environment. The predecessor library and tests must both come from
-the exact same review. Use a disposable directory outside both trees.
+Use the reviewed new-bot predecessors for both starting points. Legacy data
+exchange follows a separate procedure. Start in the candidate checkout with
+frozen dependencies. Use disposable sibling directories outside each checkout.
 
 ```sh
 set -eu
+git worktree add --detach ../monitoring-v48 757f404d526590df784eda3d068ab1304dd53ecd
 git worktree add --detach ../storefront-v50 ab2d1a2e3dd7518b3a3fdb55efd707e17cf99e61
 uv build --wheel --out-dir ../candidate-wheel
 UV_PROJECT_ENVIRONMENT="$(cd .. && pwd)/candidate-env" uv sync --frozen --no-dev --no-editable
 uv pip install --python ../candidate-env/bin/python --no-deps --reinstall ../candidate-wheel/*.whl
-OLD="$(cd ../storefront-v50 && pwd)"
-PYTHONPATH="$OLD/src:$OLD" .venv/bin/python tests/stand/upgrade.py ../candidate-env/bin/sui-bot
+uv pip check --python ../candidate-env/bin/python
+for source in monitoring-v48 storefront-v50
+do
+  OLD="$(cd "../$source" && pwd)"
+  PYTHONPATH="$OLD/src:$OLD" .venv/bin/python tests/stand/upgrade.py ../candidate-env/bin/sui-bot
+done
 ```
 
-The predecessor fixtures create one funded order and one applied order in
-separate temporary databases. Both receive a custom and an empty copy slot.
-The script uses SQLite online backup, checks migration count and business rows,
-then invokes only the installed candidate initializer in a clean subprocess
-twice. It compares nine tables with the snapshot, checks integrity, foreign
-keys and repeatability, and rejects unexpected jobs, referrals or corrections.
-It starts no consumer. Schema 50 and 61 are intentional fixed endpoints.
-Do not use the script with an unreviewed worktree, executable or environment.
+The schema 48 predecessor issues a trial on a simulated panel. Schema 50
+creates separate funded and applied orders. Each predecessor seeds custom
+and empty copy. The harness takes a SQLite online backup, checks migration
+counts and business rows, then runs the installed candidate initializer
+twice. It compares eleven tables for schema 48 and twelve for schema 50
+against the original snapshot, checks database integrity and foreign keys,
+and confirms the second initialization is stable. Delivery, referral,
+correction and pruning tables must remain empty. A pre-existing trial cannot
+acquire fabricated creation evidence during upgrade. The fixed target is
+schema 62. The initializer starts no consumer. Run only trusted builds.
