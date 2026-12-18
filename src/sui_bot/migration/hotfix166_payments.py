@@ -3,8 +3,10 @@
 import hashlib
 import json
 import sqlite3
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from decimal import Decimal
+from typing import Any
 
 from sui_bot.migration.exchange import HistoricalOrder, HistoricalPaymentEvent
 from sui_bot.orders.models import Charge, OrderKind
@@ -48,13 +50,14 @@ def records(
                 details=json.loads(event["details_json"] or "{}"),
             )
         )
-    events: dict[int, sqlite3.Row] = {}
+    events: dict[int, dict[str, Any]] = {}
     for event in db.execute(
         "SELECT payment_id,details_json,created_at FROM payment_events "
         "WHERE event_type='provider_payment_verified' AND payment_method='platega' ORDER BY id"
     ):
-        events.setdefault(event["payment_id"], event)
-    for row in db.execute("SELECT * FROM payments ORDER BY id"):
+        events.setdefault(event["payment_id"], dict(event))
+    for source_row in db.execute("SELECT * FROM payments ORDER BY id"):
+        row = dict(source_row)
         key = str(row["id"])
         if key in overrides:
             order = overrides.pop(key)
@@ -78,7 +81,7 @@ def records(
     return tuple(found)
 
 
-def check_reviewed(order: HistoricalOrder, row: sqlite3.Row, aliases: dict[str, str]) -> None:
+def check_reviewed(order: HistoricalOrder, row: Mapping[str, Any], aliases: dict[str, str]) -> None:
     if (
         order.owner != row["user_id"]
         or order.created != observed(row["created_at"])
@@ -104,7 +107,7 @@ def check_reviewed(order: HistoricalOrder, row: sqlite3.Row, aliases: dict[str, 
 
 
 def normalize(
-    row: sqlite3.Row, event: sqlite3.Row | None, aliases: dict[str, str]
+    row: Mapping[str, Any], event: Mapping[str, Any] | None, aliases: dict[str, str]
 ) -> HistoricalOrder:
     key = str(row["id"])
     transaction = row["provider_charge_id"] or None
@@ -130,27 +133,37 @@ def normalize(
             "apply_failed",
         },
     }
-    if row["currency"] == "RUB":
-        amount = rubles(row["amount"])
-        discount = rubles(row["discount_amount"])
-        data["charge"] = Charge(base_minor=amount + discount, discount_minor=discount)
-        if event is not None and row["provider"] == "platega" and transaction:
-            data.update(verification(event, transaction, amount))
-    elif row["currency"] == "XTR" and row["provider"] == "stars":
-        data["stars"] = row["amount"]
-    else:
-        raise ValueError("Unexpected legacy currency")
+    data.update(funds(row, event))
     if row["application_status"] == "applied" and row["applied_at"] is not None:
         data["applied_at"] = moment(row["applied_at"])
         data.setdefault("proof_sha256", proof(json.dumps(dict(row), sort_keys=True)))
     if row["provider"] == "platega" and not data.get("verified_at"):
         canceled = row["provider_status"] == "CANCELED" and status == "failed"
         data["status"] = "CANCELED" if canceled else status
-        data["unresolved"] = not canceled and (transaction is not None or status != "failed")
+        data["unresolved"] = (
+            not canceled
+            and (transaction is not None or status != "failed")
+            and not (row["amount"] == 0 and data.get("applied_at"))
+        )
     return HistoricalOrder.model_validate(data)
 
 
-def verification(event: sqlite3.Row, expected_id: str, amount: int) -> dict[str, object]:
+def funds(row: Mapping[str, Any], event: Mapping[str, Any] | None) -> dict[str, object]:
+    if row["currency"] == "XTR" and row["provider"] == "stars":
+        return {"stars": row["amount"]}
+    if row["currency"] != "RUB":
+        raise ValueError("Unexpected legacy currency")
+    amount = rubles(row["amount"])
+    discount = rubles(row["discount_amount"])
+    result: dict[str, object] = {
+        "charge": Charge(base_minor=amount + discount, discount_minor=discount)
+    }
+    if event is not None and row["provider"] == "platega" and row["provider_charge_id"]:
+        result.update(verification(event, row["provider_charge_id"], amount))
+    return result
+
+
+def verification(event: Mapping[str, Any], expected_id: str, amount: int) -> dict[str, object]:
     raw = event["details_json"]
     detail = json.loads(raw)
     data = detail["verification"]

@@ -18,6 +18,7 @@ from sui_bot.telegram.screens import Screen, ScreenButton
 HISTORY = "admin.reminders.history"
 STATISTICS = "admin.reminders.statistics"
 PREFIX = "reminders.history."
+DATE = "access.date_format"
 
 
 class HistoryParams(Params):
@@ -39,7 +40,7 @@ class ReminderHistoryViews:
             tgid=user_reference(generation.item.target.telegram_id),
             stage=await self.copy.text("reminders.stage." + generation.item.stage),
             phase=await self.copy.text(PREFIX + "phase." + job.phase),
-            prepared=await self.copy.format_time(generation.prepared_at, "access.date_format"),
+            prepared=await self.copy.format_time(generation.prepared_at, DATE),
             code=await self.copy.text(PREFIX + "invalidated")
             if generation.invalidated
             else (job.outcome_code or await self.copy.text("access.unknown")),
@@ -54,9 +55,7 @@ class ReminderHistoryViews:
             id=str(row.id),
             source=await self.copy.text(PREFIX + "source." + row.source),
             phase=await self.copy.text(PREFIX + "run_phase." + row.phase),
-            requested=await self.copy.format_time(
-                from_timestamp(row.requested_at), "access.date_format"
-            ),
+            requested=await self.copy.format_time(from_timestamp(row.requested_at), DATE),
             candidates=str(row.candidates) if row.candidates is not None else unknown,
             rejected=str(row.rejected),
             deliveries=str(row.deliveries),
@@ -70,7 +69,7 @@ class ReminderHistoryViews:
         return await self.copy.fill(
             PREFIX + "archive_row",
             id=str(row.legacy_id),
-            time=await self.copy.format_time(from_timestamp(row.observed_at), "access.date_format"),
+            time=await self.copy.format_time(from_timestamp(row.observed_at), DATE),
             state=await self.copy.text(PREFIX + "archive." + state),
             client=str(row.details.get("client_name") or ""),
         )

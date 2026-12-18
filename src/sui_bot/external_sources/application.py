@@ -4,8 +4,10 @@ import logging
 from collections.abc import Callable
 from datetime import UTC, datetime
 
+from sui_bot.catalog.markers.models import Plan
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.external_sources.impact import Candidate
+from sui_bot.external_sources.models import Catalog
 from sui_bot.external_sources.projection import assigned_links, merge
 from sui_bot.external_sources.repository import SourceCatalog
 from sui_bot.integrations.panel.errors import PanelError
@@ -64,26 +66,35 @@ class ApplySources(PeriodicWorker):
             self.after = card.id
             selected = managed[card.id]
             try:
-                guarded = await self.panel.client_for_save(card.id)
-                fresh = guarded.client
-                if version(fresh) != version(card):
-                    continue
-                proposed: tuple[dict[str, str], ...] = ()
-                if fresh.enable and (fresh.expiry <= 0 or fresh.expiry > self.clock().timestamp()):
-                    proposed = assigned_links(
-                        catalog, offer_key=selected.offer_key, trial=selected.trial
-                    )
-                rows = merge(fresh.links, proposed)
-                if tuple(fresh.links) == rows:
-                    continue
-                if await self.catalog.read() != catalog or await self.plans.read() != plans:
+                if not await self.apply(card, selected, catalog, plans):
                     return
-                if selected.trial and not any(
-                    owned(fresh, grant) for grant in await self.trials.current_grants()
-                ):
-                    continue
-                await self.panel.save_current(guarded, "links", rows)
             except PanelError:
                 LOGGER.warning("Conditional link reconciliation will reread native evidence")
         if len(batch) < BATCH_SIZE:
             self.after = 0
+
+    async def apply(
+        self,
+        card: NativeClientSummary,
+        selected: Candidate,
+        catalog: Catalog,
+        plans: tuple[Plan, ...],
+    ) -> bool:
+        guarded = await self.panel.client_for_save(card.id)
+        fresh = guarded.client
+        if version(fresh) != version(card):
+            return True
+        proposed: tuple[dict[str, str], ...] = ()
+        if fresh.enable and (fresh.expiry <= 0 or fresh.expiry > self.clock().timestamp()):
+            proposed = assigned_links(catalog, offer_key=selected.offer_key, trial=selected.trial)
+        rows = merge(fresh.links, proposed)
+        if tuple(fresh.links) == rows:
+            return True
+        if await self.catalog.read() != catalog or await self.plans.read() != plans:
+            return False
+        if selected.trial and not any(
+            owned(fresh, grant) for grant in await self.trials.current_grants()
+        ):
+            return True
+        await self.panel.save_current(guarded, "links", rows)
+        return True

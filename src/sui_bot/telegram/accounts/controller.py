@@ -402,10 +402,12 @@ class Accounts:
             return await self.views.more(item, 0 if name == "events" else None)
         raise NavigationUnavailable()
 
-    async def inspect(self, action: ResolvedAction, message_id: int) -> None:
+    async def archive_action(self, action: ResolvedAction, message_id: int) -> bool:
         view, name = action.view, action.name
-        actor, staff = view.actor_id, view.requires_admin
-        if view.state.route == STAFF_ARCHIVE and name in {"previous", "next"}:
+        actor = view.actor_id
+        if view.state.route != STAFF_ARCHIVE:
+            return False
+        if name in {"previous", "next"}:
             historical_params = ArchiveSelected.model_validate(
                 {**view.state.params, **action.params}
             )
@@ -418,8 +420,7 @@ class Accounts:
                 view.parent_token,
                 message_id,
             )
-            return
-        if view.state.route == STAFF_ARCHIVE and name == "profile":
+        elif name == "profile":
             legacy = await self.views.history.archived(
                 actor, ArchiveSelected.model_validate(view.state.params).legacy_id, staff=True
             )
@@ -429,6 +430,14 @@ class Accounts:
                 parent=view.token,
                 message_id=message_id,
             )
+        else:
+            raise NavigationUnavailable()
+        return True
+
+    async def inspect(self, action: ResolvedAction, message_id: int) -> None:
+        view, name = action.view, action.name
+        actor, staff = view.actor_id, view.requires_admin
+        if await self.archive_action(action, message_id):
             return
         if view.state.route == TIMELINE and name in ("next", "previous") and staff:
             params = Events.model_validate({**view.state.params, **action.params})

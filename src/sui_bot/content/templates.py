@@ -251,6 +251,18 @@ TEMPLATES = MappingProxyType(
                 group="results",
                 limit=450,
             ),
+            *(
+                TextTemplate(
+                    "checkout.status." + suffix,
+                    frozenset(),
+                    "section",
+                    directory_visible=False,
+                    allow_empty=False,
+                    group="results",
+                    limit=450,
+                )
+                for suffix in ("change_expired", "free_expired", "dismissed")
+            ),
         )
     }
 )

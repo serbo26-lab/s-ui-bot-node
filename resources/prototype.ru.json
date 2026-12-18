@@ -1439,5 +1439,11 @@
   "history.event.refunded_before_service": {"text": "Полный возврат до выдачи доступа"},
   "history.readback": {"text": "Сверить результат с панелью"},
   "texts.slot.checkout.status.refunded_before_service": {"text": "Возврат до выдачи доступа"},
+  "texts.slot.checkout.status.change_expired": {"text": "Доплата после истечения срока"},
+  "texts.slot.checkout.status.free_expired": {"text": "Истёкшая бесплатная смена"},
+  "texts.slot.checkout.status.dismissed": {"text": "Закрытие выставленного счёта"},
+  "texts.prompt.checkout.status.change_expired": {"text": "Пришлите сообщение об истёкшей подписке до применения доплаты. До 450 единиц UTF-16, без переменных. Укажите обращение в поддержку для возврата."},
+  "texts.prompt.checkout.status.free_expired": {"text": "Пришлите сообщение об истечении срока до бесплатной смены тарифа. До 450 единиц UTF-16, без переменных."},
+  "texts.prompt.checkout.status.dismissed": {"text": "Пришлите сообщение о закрытии счёта в боте. До 450 единиц UTF-16, без переменных. Укажите, что подтверждение статуса платёжной системой ещё ожидается."},
   "texts.prompt.checkout.status.refunded_before_service": {"text": "Пришлите текст «Возврат до выдачи доступа» с форматированием Telegram. До 450 единиц UTF-16. Без переменных."}
 }

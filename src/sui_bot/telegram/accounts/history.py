@@ -38,6 +38,7 @@ DETAIL = "admin.payment_info"
 SEARCH = "admin.payments.search"
 RECOVER = "admin.payment.recover"
 UNKNOWN_COPY = "admin.profile.unknown"
+HISTORY_STATUS = "history.status."
 ABANDON = "admin.payment_abandon"
 CUSTOMER_ABANDON = "customer.payment_abandon"
 ARCHIVE = "customer.payment_archive"
@@ -116,6 +117,13 @@ def payment_summary(
     return record.value.order.id[:8], snapshot.kind, status, snapshot.charge.amount_minor
 
 
+async def amount_fields(copy: SqlCopy, amount: int | None, stars: int | None) -> dict[str, str]:
+    if stars is not None:
+        return {"amount": str(stars), "currency": await copy.text("history.currency.stars")}
+    text = rub(amount) if amount is not None else await copy.text(UNKNOWN_COPY)
+    return {"amount": text, "currency": await copy.text("history.currency.rub")}
+
+
 class PaymentViews:
     def __init__(
         self, history: History, copy: SqlCopy, *, manual: bool, recovery: bool = False
@@ -167,16 +175,11 @@ class PaymentViews:
                 "history.row_currency",
                 number=number,
                 kind=await self.copy.text(HISTORY_PREFIX + kind),
-                status=await self.copy.text("history.status." + status),
-                amount=str(record.order.stars)
-                if isinstance(record, ArchivedRecord) and record.order.stars is not None
-                else rub(amount)
-                if amount is not None
-                else await self.copy.text(UNKNOWN_COPY),
-                currency=await self.copy.text(
-                    "history.currency.stars"
-                    if isinstance(record, ArchivedRecord) and record.order.stars is not None
-                    else "history.currency.rub"
+                status=await self.copy.text(HISTORY_STATUS + status),
+                **await amount_fields(
+                    self.copy,
+                    amount,
+                    record.order.stars if isinstance(record, ArchivedRecord) else None,
                 ),
             )
             rows.append((ScreenButton(label.text, name),))
@@ -244,16 +247,9 @@ class PaymentViews:
             created=await date(order.created),
             paid=await date(order.verified_at),
             applied=await date(order.applied_at),
-            amount=str(order.stars)
-            if order.stars is not None
-            else rub(amount)
-            if amount is not None
-            else missing,
-            currency=await self.copy.text(
-                "history.currency.stars" if order.stars is not None else "history.currency.rub"
-            ),
+            **await amount_fields(self.copy, amount, order.stars),
             refunded=rub(order.refunded_minor) if order.refunded_minor is not None else missing,
-            status=await self.copy.text("history.status." + item.status),
+            status=await self.copy.text(HISTORY_STATUS + item.status),
         )
         if staff and order.events:
             lines = [
@@ -291,6 +287,20 @@ class PaymentViews:
             options.append(("abandon", "history.abandon"))
         return options
 
+    def record_actions(
+        self, value: FinancialOrder, staff: bool, confirm: bool, abandon: bool
+    ) -> list[tuple[str, str]]:
+        if abandon:
+            return [("save", "history.close_confirm")]
+        if confirm:
+            return [("save", "history.save")]
+        options = self.staff_actions(value) if staff else []
+        if not staff and customer_can_close(value):
+            options.append(("abandon", "history.abandon"))
+        if value.reference:
+            options.append(("check", "history.check"))
+        return options
+
     async def record(
         self, item: Record, staff: bool, *, confirm: bool = False, abandon: bool = False
     ) -> Screen:
@@ -298,16 +308,7 @@ class PaymentViews:
         url = payment_url(value, datetime.now(UTC))
         rows: list[tuple[ScreenButton, ...]] = []
         title, route = record_route(staff, confirm, abandon)
-        if abandon:
-            options = [("save", "history.close_confirm")]
-        elif confirm:
-            options = [("save", "history.save")]
-        else:
-            options = self.staff_actions(value) if staff else []
-            if not staff and customer_can_close(value):
-                options.append(("abandon", "history.abandon"))
-            if value.reference:
-                options.append(("check", "history.check"))
+        options = self.record_actions(value, staff, confirm, abandon)
         for action, label in options:
             rows.append((await controls.button(self.copy, label, action),))
         actions: dict[str, dict[str, JsonValue]] = {action: {} for action, _ in options}
@@ -466,7 +467,7 @@ class PaymentViews:
             quota=await quota_label(self.copy, terms.quota_bytes or 0),
             reset=reset,
             phase=await self.copy.text(
-                "history.status." + status_key(value, payment_url(value, datetime.now(UTC)))
+                HISTORY_STATUS + status_key(value, payment_url(value, datetime.now(UTC)))
             ),
             created=await date(order.created_at),
             paid=await date(value.receipt.verified_at if value.receipt else None),

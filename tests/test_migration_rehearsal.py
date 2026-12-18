@@ -13,7 +13,7 @@ from sui_bot.catalog.entries import CatalogEntries
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.content.models import RichText
 from sui_bot.content.repository import ContentRepository
-from sui_bot.migration.activation import approve
+from sui_bot.migration.activation import approve, read_approval
 from sui_bot.migration.stage import replay, require_active, stage
 from sui_bot.payments.reading.archive import ArchivedRecord
 from sui_bot.payments.reading.history import History
@@ -229,7 +229,8 @@ async def test_history_and_explicit_cutover_approval_share_the_staged_evidence(t
     history = History(db, lambda actor: actor == 200)
     customer = await history.page(101, staff=False)
     (archived,) = customer.records
-    assert isinstance(archived, ArchivedRecord) and archived.order.id == "166"
+    assert isinstance(archived, ArchivedRecord)
+    assert archived.order.id == "166"
     assert (await history.page(102, staff=False)).records == ()
     assert (await history.page(200, staff=True, number="166")).records == (archived,)
     _, ident = replay(target, digest)
@@ -256,11 +257,19 @@ async def test_history_and_explicit_cutover_approval_share_the_staged_evidence(t
             }
         )
     )
+    approval_digest = hashlib.sha256(review.read_bytes()).hexdigest()
     with pytest.raises(ValueError, match="Attachment identity"):
-        await approve(tmp_path, review, hashlib.sha256(review.read_bytes()).hexdigest(), target)
+        await approve(tmp_path, review, approval_digest, target)
     review.write_text(review.read_text().replace("false", "true"))
     await approve(tmp_path, review, hashlib.sha256(review.read_bytes()).hexdigest(), target)
     await require_active(db)
+
+
+def test_activation_cannot_read_an_arbitrary_approval_path(tmp_path):
+    source = tmp_path / "different.json"
+    source.write_text("untrusted", encoding="utf-8")
+    with pytest.raises(ValueError, match="private rehearsal directory"):
+        read_approval(tmp_path, source, "a" * 64)
 
 
 async def test_offline_preview_restart_backup_and_duplicate_reminder_guard(tmp_path):

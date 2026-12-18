@@ -132,7 +132,10 @@ async def test_close_issued_invoice_from_history_keeps_the_provider_hold(custome
     assert (await app.view()).state.route == ENTRY
     value = await services.payments.active(1)
     assert value is not None
-    assert value.dismissed and value.held and value.closure is None and value.reference is not None
+    assert value.dismissed
+    assert value.held
+    assert value.closure is None
+    assert value.reference is not None
     assert len(creation.calls) == 1
     assert all(button.url is None for row in app.session.markup.inline_keyboard for button in row)
 

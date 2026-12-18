@@ -59,5 +59,6 @@ def test_legacy_invoice_evidence_does_not_conflate_customer_total(old_status, ev
                 (body, stamp),
             )
         (item,) = records(conn, (), {"prior": "example"})
-        assert item.offer == "example" and item.id == "1"
+        assert item.offer == "example"
+        assert item.id == "1"
         assert (item.verified_minor, item.received_minor, item.unresolved) == expected

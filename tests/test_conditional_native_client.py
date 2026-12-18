@@ -59,4 +59,5 @@ async def test_conditional_zero_pair_preserves_the_native_request(native_setting
     assert sent[0]["revision"] == ["a" * 64]
     (saved,) = json.loads(sent[0]["data"][0])
     assert saved["up"] == saved["down"] == 0
-    assert "config" not in saved and "links" not in saved
+    assert "config" not in saved
+    assert "links" not in saved

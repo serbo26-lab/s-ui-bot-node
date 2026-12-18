@@ -16,6 +16,8 @@ from sui_bot.monitoring.tracking import initialize as initialize_monitoring
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
 
+CANDIDATE_FILENAME = "candidate.sqlite"
+
 
 async def initialize(config_path: Path) -> None:
     await prepare(load_settings(config_path))
@@ -66,7 +68,7 @@ def rehearse(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> 
     ):
         parser.error("Provide source and sha256. Only stage requires destination.")
     root = Path.cwd().resolve(strict=True)
-    target = root / "candidate.sqlite" if arguments.command == "stage" else None
+    target = root / CANDIDATE_FILENAME if arguments.command == "stage" else None
     if target and arguments.destination not in (target, Path(target.name)):
         parser.error("Stage only writes candidate.sqlite in the working directory")
     try:
@@ -115,10 +117,10 @@ def offline_source(parser: argparse.ArgumentParser, arguments: argparse.Namespac
         parser.error("Provide source, sha256 and destination in the private rehearsal directory.")
     try:
         if arguments.command == "approve-stage":
-            if arguments.destination.absolute() != root / "candidate.sqlite":
+            if arguments.destination.absolute() != root / CANDIDATE_FILENAME:
                 raise ValueError("Unexpected candidate path")
             asyncio.run(
-                approve(root, arguments.source, arguments.sha256, root / "candidate.sqlite")
+                approve(root, arguments.source, arguments.sha256, root / CANDIDATE_FILENAME)
             )
             return
         if not arguments.mapping or not arguments.mapping_sha256:

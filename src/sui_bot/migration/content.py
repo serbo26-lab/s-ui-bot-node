@@ -9,7 +9,7 @@ from sui_bot.content.templates import TEMPLATES
 from sui_bot.external_sources.models import require_capacity
 from sui_bot.faq.validation import validate_route, validate_title, validate_url
 from sui_bot.migration.business import stamp
-from sui_bot.migration.exchange import Package, Ticket
+from sui_bot.migration.exchange import Message, Package, Ticket
 from sui_bot.support.media import group_snapshot, stored_media
 from sui_bot.support.models import Payload
 
@@ -135,13 +135,7 @@ async def messages(conn: aiosqlite.Connection, t: Ticket, data: Package) -> None
             or msg.at > t.updated
         ):
             raise ValueError("Unmatched support message")
-        body = decode_text(msg.text, json.dumps(msg.entities))
-        if msg.album:
-            if msg.kind != "album" or msg.file_id is not None:
-                raise ValueError("An imported album has conflicting media references")
-            value = group_snapshot(tuple(part.part(body) for part in msg.album))
-        else:
-            value = Payload(body, msg.kind, msg.file_id, msg.file_name, msg.mime_type)
+        value = imported_payload(msg)
         if msg.kind != "text":
             if not data.media_bot_id:
                 raise ValueError("Missing media provenance")
@@ -164,6 +158,15 @@ async def messages(conn: aiosqlite.Connection, t: Ticket, data: Package) -> None
                 1,
             ),
         )
+
+
+def imported_payload(msg: Message) -> Payload:
+    body = decode_text(msg.text, json.dumps(msg.entities))
+    if msg.album:
+        if msg.kind != "album" or msg.file_id is not None:
+            raise ValueError("An imported album has conflicting media references")
+        return group_snapshot(tuple(part.part(body) for part in msg.album))
+    return Payload(body, msg.kind, msg.file_id, msg.file_name, msg.mime_type)
 
 
 async def sources(conn: aiosqlite.Connection, data: Package) -> None:

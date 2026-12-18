@@ -1,5 +1,6 @@
 """Accept a reviewed, settled candidate without copying or writing panel data."""
 
+import asyncio
 import hashlib
 import json
 from datetime import UTC, datetime
@@ -40,17 +41,23 @@ def check_native_review(root: Path, approval: Approval) -> None:
         raise ValueError("Native comparison still has unresolved discrepancies")
 
 
-async def approve(root: Path, source: Path, digest: str, destination: Path) -> None:
-    if source.is_symlink() or source.resolve(strict=True).parent != root:
+def read_approval(root: Path, source: Path, digest: str) -> Approval:
+    selected = root.resolve(strict=True) / "approval.json"
+    if source.is_symlink() or source.absolute() != selected:
         raise ValueError("Approval file must be in the private rehearsal directory")
-    with source.open("rb") as stream:
+    with selected.open("rb") as stream:
         raw = stream.read(8193)
     if len(raw) > 8192 or hashlib.sha256(raw).hexdigest() != digest:
         raise ValueError("Approval file digest does not match")
     approval = Approval.model_validate_json(raw)
     check_native_review(root, approval)
+    return approval
+
+
+async def approve(root: Path, source: Path, digest: str, destination: Path) -> None:
+    approval = await asyncio.to_thread(read_approval, root, source, digest)
     selected = checked_destination(root, destination)
-    report, verified = replay(selected, approval.export_digest)
+    report, verified = await asyncio.to_thread(replay, selected, approval.export_digest)
     if approval.rehearsal_digest != verified.hex() or any(
         report[key] for key in ("unresolved_orders", "unmapped", "pending_application")
     ):

@@ -46,7 +46,7 @@ ARCHIVE_FILTERS = {
 
 def search_query(raw: str) -> str:
     value = raw.strip()
-    if re.fullmatch(r"[#№][a-fA-F0-9]{8}|[#№][a-fA-F0-9]{32}|[#№][1-9][0-9]{0,18}", value):
+    if re.fullmatch(r"[#№][a-fA-F\d]{8}|[#№][a-fA-F\d]{32}|[#№][1-9]\d{0,18}", value, re.ASCII):
         return "#" + value[1:].lower()
     if re.fullmatch(r"[1-9]\d{0,18}", value, re.ASCII) and int(value) <= SQLITE_INTEGER_MAX:
         return value
