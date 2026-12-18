@@ -126,6 +126,9 @@ See [payment runtime](payment-runtime.md) and [native reads](native-panel-reads.
    current recipients before sending. Removed recipients can have unstarted
    work retired. Empty `test_users` leaves administrators as the only actors.
    This list does not restrict every background panel operation.
+   Both modes require a known, reachable customer for expiry reminders.
+   Check imported activity and messaging failure times before startup.
+   See [reminder delivery](expiry-reminders.md#assembled-delivery-candidate).
 4. A prototype with no panel or payment sections still runs Telegram
    workers and scheduled source checks. Public HTTPS feeds can be polled even
    with empty private allowlists. Verify stored sources and restrict outbound

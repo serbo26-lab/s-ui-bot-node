@@ -42,6 +42,7 @@ from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.subscriptions.controller import SubscriptionController
 from sui_bot.telegram.templates import TemplatePreview
 from sui_bot.trials.reading import TrialReads
+from sui_bot.users.availability import KnownUsers
 
 
 @dataclass(frozen=True)
@@ -93,9 +94,12 @@ def compose_reminders(
     )
     copy = SqlCopy(ContentRepository(database))
 
+    recipients = KnownUsers(database)
+
     async def allowed(actor: int) -> bool:
         return (
             context.settings.allows_customer(actor)
+            and await recipients.can_message(actor)
             and not (await context.restrictions.read(actor)).blocked
         )
 

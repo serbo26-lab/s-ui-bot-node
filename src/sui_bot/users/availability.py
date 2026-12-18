@@ -52,6 +52,17 @@ class KnownUsers:
     def __init__(self, database: Database) -> None:
         self.database = database
 
+    async def can_message(self, telegram_id: int) -> bool:
+        """Check one registry member using the same evidence as the known-user list."""
+        async with (
+            self.database.connect() as connection,
+            connection.execute(
+                "SELECT 1 FROM customers WHERE telegram_id=? AND NOT (" + UNREACHABLE + ")",
+                (TGID.validate_python(telegram_id),),
+            ) as cursor,
+        ):
+            return await cursor.fetchone() is not None
+
     async def read(self) -> tuple[KnownRecipient, ...]:
         async with (
             self.database.connect() as connection,

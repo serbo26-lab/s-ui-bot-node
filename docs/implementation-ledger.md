@@ -2982,3 +2982,12 @@ failure envelopes and incomplete responses now retain an unknown outcome.
 A refresh-required success acknowledges the write and still needs exact
 readback. Tests cover both adapter configurations, missing commits, held
 orders, recovery without resending and conditional rejection handling.
+
+## Reminder recipients on startup
+
+The public and private dispatchers check registry membership and the latest
+messaging availability before admitting or sending an expiry reminder.
+A manual panel owner alone receives no automatic notice. Imported customers
+retain eligibility under the same evidence and role checks. This change
+leaves commercial ownership, direct numeric messages and explicitly selected
+broadcast audiences unchanged.

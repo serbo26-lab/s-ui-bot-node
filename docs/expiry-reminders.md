@@ -190,6 +190,14 @@ bot-restriction checks. A revoked administrator cannot start its queued manual
 pass. Failed observations record failure without invented zero counts. Run lease
 expiry is recorded as interruption; a stale owner cannot publish its completion.
 
+A matching panel TGID identifies the subscription owner. Reminder delivery
+also requires an existing bot customer with no newer evidence of messaging
+failure than the last private contact or successful send. Both intake modes
+check this before admission and again before dispatch. Imported customers
+retain their original availability evidence even when first contact is
+unknown. Panel markers alone never enroll people. An unavailable recipient
+can become eligible after fresh evidence. Manual checks use the same policy.
+
 Native owner, expiry, nearest stage, kind, current policy, paid-trial suppression,
 template revision and actor permissions are checked again before each API entry.
 Frozen text derives remaining time from its preparation observation. A wholly
