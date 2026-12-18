@@ -119,9 +119,12 @@ has been issued; earlier profiles and native clients remain unchanged.
 
 The assembled branch connects administration, in-place paid conversion,
 repeat eligibility and a bounded worker for inherited technical terms. Basis
-updates are asynchronous and can defer during commercial work. Retention
-assessment has no destructive action because the native API cannot condition
-deletion on unchanged identity. See [local results](cloud-acceptance.md).
+updates are asynchronous and can defer during commercial work. The original
+API supports retention assessment. With the optional conditional API enabled,
+the worker also checks the latest grant, original creation time, recorded
+expiry, current retention policy and outstanding commercial or maintenance work
+before deletion. A stale revision cannot delete a changed card. An older grant
+without original creation evidence stays protected. See the [local harness](cloud-acceptance.md).
 Complete Telegram and real agent lifecycle acceptance remains outstanding.
 
 Installed group routes and credential generation must pass native conformance.
@@ -146,11 +149,11 @@ after a later menu change, rather than reapplying the old switch. Current role,
 source, expiry and form revision are checked. Cancellation publishes no change.
 
 Duration affects new grants only; repeat eligibility uses current policy.
-Retention is configurable but remains explicitly labelled as a stored setting
-until protected-order cleanup is connected. This candidate does not imply
-working automatic deletion or paid conversion. Days must be ASCII integers;
-duration is positive, retention/cooldown are nonnegative, and an unrepresentable
-new UTC expiry is rejected before confirmation.
+Retention is a stored setting in the original profile. Automatic deletion
+uses the current value only when conditional writes are enabled and all
+ownership and payment checks pass. Day counts require ASCII integers.
+Duration is positive, retention and cooldown are nonnegative, and the bot
+rejects an unrepresentable UTC expiry before confirmation.
 
 Description editing uses the single SQL `trial.description` slot and the shared
 native-entity editor. Empty/edited/deleted content is never replaced by seeding.

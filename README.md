@@ -14,10 +14,11 @@ support, native reads, payment reconciliation and access application. Only use
 isolated infrastructure for testing. The dedicated test entry point can also
 send requests and change technical access.
 
-Automatic retention deletion, native installation of external sources and
-legacy cutover are blocked. The current service must not replace the legacy
-installation. Follow the [operating guide](docs/service.md) for private
-configuration, owned polling and rollback.
+Automatic trial cleanup and external source reconciliation require the
+[conditional panel API](docs/panel-contract.md) and explicit opt-in. The
+default profile omits these workers. Legacy cutover requires separate
+reconciliation and approval. Follow the [operating guide](docs/service.md)
+for private configuration, owned polling and rollback.
 
 ## Project documentation
 

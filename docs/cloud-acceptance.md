@@ -1,6 +1,33 @@
 # Integrated bot candidate
 
-## Reproducible baseline
+## Original and conditional panel profiles
+
+Build the review pair from the selected backend and its recorded frontend.
+Use a dedicated local sandbox and a trusted executable. The native harness
+runs both profiles against fresh disposable panel stores when invoked with
+
+```sh
+SUI_TEST_BINARY="$(cd .. && pwd)/sui" SUI_TEST_CONDITIONAL=1 \
+  uv run --no-sync pytest -q tests/stand --tb=short
+```
+
+Omit `SUI_TEST_CONDITIONAL` for the older panel baseline below. Check the
+reported test IDs for `original` and `conditional` when running both profiles.
+Each profile covers subscribed content, purchase, retained trial conversion,
+separate purchase alongside an expired trial, native edits, refunds and
+service startup. The paired checks add zero-current-traffic preservation
+with nonzero totals, stale revision rejection, assignment and removal of
+External Links and External Subscriptions, and expiry-based deletion of an
+issued trial. The original profile must omit both automatic workers.
+
+The source test uses an ordinary native save to establish group assignments
+for a client seeded directly into the disposable fixture. A links-only edit
+must not silently repair inconsistent node assignments. It then tests a stale
+revision after an independent manual link change, the exact approved loopback
+URL and revocation on restart. The client counters and unrelated rows must
+match after each operation. The fixture never reaches a remote panel.
+
+## Historical baseline
 
 The review order is #96, #97 and then the integration branch. The latter
 includes the native-link work of #82 and the external catalog at f1a530e.

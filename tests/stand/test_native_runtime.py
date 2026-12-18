@@ -58,8 +58,11 @@ def seed(database, settings, token):
         )
 
 
-@pytest.fixture
-def local_panel(tmp_path):
+@pytest.fixture(
+    params=[False, True] if os.environ.get("SUI_TEST_CONDITIONAL") == "1" else [False],
+    ids=lambda enabled: "conditional" if enabled else "original",
+)
+def local_panel(tmp_path, request):
     if not os.environ.get("SUI_TEST_BINARY"):
         pytest.skip("Set SUI_TEST_BINARY to a local panel build")
     binary = Path(os.environ["SUI_TEST_BINARY"]).resolve(strict=True)
@@ -116,7 +119,11 @@ def local_panel(tmp_path):
             }
         )
     seed(tmp_path / "s-ui.db", settings, token.read_text())
-    panel = NativePanelSettings(api_url=f"https://{HOST}:{port}/app/apiv2", token_file=token)
+    panel = NativePanelSettings(
+        api_url=f"https://{HOST}:{port}/app/apiv2",
+        token_file=token,
+        conditional_client_writes=request.param,
+    )
     with subprocess.Popen(
         [binary], cwd=tmp_path, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
     ) as process:
@@ -260,6 +267,12 @@ async def test_real_panel_and_composed_private_purchase(tmp_path, local_panel, s
                 assert await panel.client(issued.client_id) == original
             assert len(await panel.clients()) == (7 if scenario == "expired" else 6)
             await app.text("/subscriptions")
+            if scenario == "expired":
+                # Stable native ID ordering keeps the expired trial visible first.
+                assert (await app.view()).state.params["client_id"] == issued.client_id
+                assert "Тестовый доступ" in app.card_text(focused=True)
+                await app.click("next")
+            assert (await app.view()).state.params["client_id"] == saved.application.client_id
             assert "Synthetic example" in app.card_text(focused=True)
         finally:
             await app.bot.session.close()
@@ -473,6 +486,10 @@ async def test_release_startup_restart_and_real_dispatch(local_panel, tmp_path, 
     config = configuration(
         tmp_path, monkeypatch, panel.api_url, panel.token_file, identity=identity
     )
+    if panel.conditional_client_writes:
+        config.write_text(
+            config.read_text().replace("[panel]", "[panel]\nconditional_client_writes=true")
+        )
     db = tmp_path / "customer.sqlite"
     sessions = []
 

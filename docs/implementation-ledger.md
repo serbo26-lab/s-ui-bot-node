@@ -1,5 +1,15 @@
 # Historical implementation ledger
 
+## Guarded and legacy native runtime profiles
+
+All 38 isolated HTTPS cases passed against a local build of panel `01a9813`
+with frontend `0682648` and bot application `a2bcd70`. Both explicit profiles
+exercise purchased cards alongside expired trials, native links, counters,
+external rows and trial cleanup restrictions. Telegram and payment events are
+synthetic. The installed wheel passed two initializations of each synthetic
+predecessor at schemas 48 and 50 through schema 63. Live Telegram, merchant
+and deployed panel checks remain separate.
+
 ## Native command evidence in migration 63
 
 An immutable outcome now separates explicit rejection, acknowledgment and

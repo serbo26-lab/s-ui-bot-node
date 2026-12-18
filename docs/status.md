@@ -3,6 +3,7 @@
 The local follow-up to PR #105 is documented in
 [PR 105 corrections](pr105-corrections.md). It adds migration 62 and requires
 separate review of the optional conditional native API in panel PR #47.
+Migration 63 records native responses separately from observed state.
 Earlier acceptance statements below apply to their recorded revisions.
 
 The assembled review branch is `fix/bot-review`, based on #104 at
@@ -25,11 +26,14 @@ simulated dependencies, unsolved implementation gaps and later acceptance.
 | #101 | 02dad00e5cfd | Transfers, adjustments, staff actions and monitoring |
 | #102 | 12f939169720 | Offline rehearsal and contextual reminder actions |
 | #103 | 1c567362072a | FAQ bindings, interface and staff account navigation |
-| [#104](https://github.com/serbo26-lab/s-ui-bot-node/pull/104) | 562c07a075a9 | Application tree, release guards, corrections, inspections and volume cases |
+| [#104](https://github.com/serbo26-lab/s-ui-bot-node/pull/104) | efee11b26e12 | Application tree, release guards, corrections, inspections and volume cases |
 | Cumulative review | 425f11a59c7c | Refund admission, retention, late payment and real native regression cases |
 | [#105](https://github.com/serbo26-lab/s-ui-bot-node/pull/105) | 4ffd1b27c3f9 | Resolve the five findings from the first cumulative analysis against main |
 
-The last entry identifies the code tested before the final documentation pass.
+The final table entry identifies the earlier audit candidate. The follow-up
+at `970b8daa7f74` includes all listed changes. Subsequent fixes through
+`a2bcd700d735` protect publication, subscription approvals, historical money,
+expiry dispositions and native command evidence.
 Use the tip's CI and analysis results as a separate review gate. Check ancestry
 and rerun checks after any retarget, rebase or change to a reviewed head.
 Review #82 as part of #98. Its work and f1a530e are already ancestors. Confirm
@@ -44,14 +48,17 @@ migrates only its own SQLite database. Preserve published checksums. The
 integration adds external sources (51), referrals (52), service authorizations
 and delivery (53), access decisions (54), maintenance (55), adjustments and
 alerts (56), staff closures (57), staging (58), instruction pages (59) and
-correction evidence (60). A staged database cannot serve traffic.
+correction evidence (60), refund settlement (61), lifecycle and migration
+safeguards (62) and native command outcomes (63). A staged database requires
+explicit, digest-bound activation before it can serve traffic.
 
 ## Open gates
 
-- F19 retention is an assessment. Conditional deletion is unavailable.
-- F30 source checks and assignments do not install links in native clients.
-- Preservation of two zero current counters is unsafe with the available
-  save semantics. Unknown effects and ambiguous reversals require review.
+- F19 deletion and F30 source reconciliation require the compatible conditional
+  API and explicit opt-in. Check actual node assignments, private source
+  approvals, original trial evidence and payment holds before activation.
+- Preserving a zero pair requires conditional writes. Ambiguous reversals
+  stay under review even after a matching card is observed.
 - F32 needs the actual legacy mapping, archive reconciliation and a controlled
   transition of outstanding work and media. Staging is intentionally closed.
 - The designated panel, actual agents, merchant and Telegram clients still
