@@ -239,9 +239,12 @@ async def test_history_and_explicit_cutover_approval_share_the_staged_evidence(t
         json.dumps(
             {
                 "rehearsal_digest": ident.hex(),
-                "inventory": dict.fromkeys(
-                    ("unknown_owners", "wrong_group", "changed_groups", "unready"), 0
-                ),
+                "inventory": {
+                    "unknown_owners": 3,
+                    "wrong_group": 0,
+                    "changed_groups": 0,
+                    "unready": 0,
+                },
             }
         )
     )

@@ -196,6 +196,12 @@ coincidences suppressed. It emits no client identifiers or raw links.
 A failed or unstable read is an error. Re-run in a quiet window on the isolated
 copy. Zero differences do not grant cutover approval.
 
+The unknown-owner count is informational when desc has a valid TGID and a
+recognized commercial marker. These clients can predate the local user
+directory or have been created manually. Their membership requires no local
+enrollment. The normal Telegram intake records their identity when they first
+interact. Activation still rejects changed, unready or mismatched groups.
+
 The optional instruction_pages field preserves ordered FAQ page identifiers.
 Missing pages, URL targets, duplicates and invalid nonempty editable slots fail
 the rehearsal. The report separates historical manual authorizations, verified

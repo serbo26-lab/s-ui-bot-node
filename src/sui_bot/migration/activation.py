@@ -34,7 +34,9 @@ def check_native_review(root: Path, approval: Approval) -> None:
     if len(raw) > 16384 or hashlib.sha256(raw).hexdigest() != approval.native_comparison_digest:
         raise ValueError("Native comparison digest does not match")
     comparison = json.loads(raw)
-    faults = ("unknown_owners", "wrong_group", "changed_groups", "unready")
+    # A recognized TGID may belong to a person who has never contacted the bot.
+    # Native membership must not depend on prior local registration.
+    faults = ("wrong_group", "changed_groups", "unready")
     if comparison["rehearsal_digest"] != approval.rehearsal_digest or any(
         comparison["inventory"][key] != 0 for key in faults
     ):
