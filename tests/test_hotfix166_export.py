@@ -63,3 +63,52 @@ def test_legacy_invoice_evidence_does_not_conflate_customer_total(old_status, ev
         assert item.id == "1"
         actual = item.verified_minor, item.received_minor, item.unresolved
         assert actual == expected
+
+
+@pytest.fixture
+def payments():
+    with closing(sqlite3.connect(":memory:")) as conn:
+        conn.row_factory = sqlite3.Row
+        conn.executescript(SCHEMA)
+        conn.execute(
+            "INSERT INTO payments VALUES(1,100,'renew','prior','month','platega','xyz',"
+            "'failed','CANCELED','failed',46,1,'RUB',?,NULL)",
+            (NOW.timestamp(),),
+        )
+        yield conn
+
+
+@pytest.mark.parametrize("currency", ["USD", "XTR", None])
+def test_review_cannot_relabel_unsupported_currency_as_rubles(payments, currency):
+    reviewed = records(payments, (), {})
+    payments.execute("UPDATE payments SET currency=?", (currency,))
+    for overrides in ((), reviewed):
+        with pytest.raises(ValueError, match="currency"):
+            records(payments, overrides, {})
+
+
+def test_review_keeps_the_discount_and_requires_unique_payment_identity(payments):
+    reviewed = records(payments, (), {})
+    assert records(payments, reviewed, {}) == reviewed
+    with pytest.raises(ValueError, match="Duplicate reviewed"):
+        records(payments, reviewed * 2, {})
+    payments.execute("UPDATE payments SET discount_amount=2")
+    with pytest.raises(ValueError, match="amounts"):
+        records(payments, reviewed, {})
+
+
+def test_stars_classification_preserves_units_even_for_excluded_tests(payments):
+    payments.execute("UPDATE payments SET provider='stars', currency='XTR', discount_amount=0")
+    (live,) = records(payments, (), {})
+    assert live.charge is None
+    assert live.stars == 46
+    assert records(payments, (live,), {}) == (live,)
+    excluded = live.model_copy(update={"provider": "test_stars"})
+    assert records(payments, (excluded,), {}) == (excluded,)
+    payments.execute("UPDATE payments SET amount=47")
+    for item in (live, excluded):
+        with pytest.raises(ValueError, match="amounts"):
+            records(payments, (item,), {})
+    payments.execute("UPDATE payments SET currency='RUB'")
+    with pytest.raises(ValueError, match="currency"):
+        records(payments, (excluded,), {})

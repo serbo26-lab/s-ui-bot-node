@@ -37,6 +37,8 @@ def records(
     db: sqlite3.Connection, reviewed: tuple[HistoricalOrder, ...], aliases: dict[str, str]
 ) -> tuple[HistoricalOrder, ...]:
     overrides = {order.id: order for order in reviewed}
+    if len(overrides) != len(reviewed):
+        raise ValueError("Duplicate reviewed payment")
     found = []
     timeline: dict[int, list[HistoricalPaymentEvent]] = {}
     for event in db.execute("SELECT * FROM payment_events ORDER BY created_at,id"):
@@ -95,15 +97,9 @@ def check_reviewed(order: HistoricalOrder, row: Mapping[str, Any], aliases: dict
         order.provider == "test_stars" and expected_provider == "stars"
     ):
         raise ValueError("Reviewed provider differs from the source")
-    if row["currency"] == "RUB":
-        if order.charge is None or order.charge.amount_minor != rubles(row["amount"]):
-            raise ValueError("Reviewed charge differs from the source")
-    elif (
-        row["currency"] == "XTR"
-        and order.provider != "test_stars"
-        and (order.stars != row["amount"] or order.charge is not None)
-    ):
-        raise ValueError("Reviewed Stars amount differs from the source")
+    original = funds(row, None)
+    if order.charge != original.get("charge") or order.stars != original.get("stars"):
+        raise ValueError("Reviewed amounts differ from the source")
 
 
 def normalize(
@@ -151,8 +147,8 @@ def normalize(
 def funds(row: Mapping[str, Any], event: Mapping[str, Any] | None) -> dict[str, object]:
     if row["currency"] == "XTR" and row["provider"] == "stars":
         return {"stars": row["amount"]}
-    if row["currency"] != "RUB":
-        raise ValueError("Unexpected legacy currency")
+    if row["currency"] != "RUB" or row["provider"] not in {"platega", "manual"}:
+        raise ValueError("Unexpected legacy currency or provider")
     amount = rubles(row["amount"])
     discount = rubles(row["discount_amount"])
     result: dict[str, object] = {

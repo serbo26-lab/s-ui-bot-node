@@ -1,5 +1,12 @@
 # Historical implementation ledger
 
+## Historical payment units
+
+HOTFIX166 overrides now share currency and provider validation with direct
+extraction. Duplicate reviews, changed discount splits and mismatched Stars
+counts block export. The 36 synthetic source and migration cases passed.
+Real source-copy comparison and approval remain pending.
+
 ## Conditional source approval
 
 Native feed approval now covers stored and imported subscriptions during

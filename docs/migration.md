@@ -65,10 +65,13 @@ The reviewed settings package supplies the target tariff/group mapping,
 configuration-owned defaults and editable text conversion. The adapter extracts
 the known-user directory, dated financial evidence and events, support and
 albums, FAQ, restrictions, referrals, proxy/source metadata and reminder
-history from the actual source columns. Reviewed payment overrides must match
-the original identity, amount and transaction. They can supply independently
-reviewed historical terms or classify historical Stars tests. Missing payment
-proof never becomes a new receipt.
+history from the actual source columns. A reviewed override must match a
+unique source payment, its owner, timestamp, operation, tariff, provider,
+transaction, currency, amount and discount. Both extraction paths accept RUB
+for Platega and manual orders, and XTR for Stars. Marking historical Stars as
+tests still requires the source count and excludes them from working reports.
+An unsupported currency blocks export for independent reconciliation. Keep
+the original archive intact. No conversion to RUB is inferred.
 
 ```sh
 sui-bot export-hotfix166 --source legacy.sqlite --sha256 "$SOURCE_DIGEST" \
