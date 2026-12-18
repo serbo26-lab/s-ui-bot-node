@@ -37,7 +37,13 @@ claim remains eligible for its usual read-only reconciliation. A dispute by
 itself never revokes existing rights.
 
 A cumulative partial refund supported by a matching receipt can clarify an
-earlier partial with missing evidence. It leaves service and referral credit
+earlier partial with missing evidence, even if the verified total has not
+changed. Migration 68 preserves changes of assessment against the original
+booking and a fresh matched read. Repeated staff recovery of a partial
+status suspends new service again until a strictly later verified amount. The order card, timeline, Problems filter
+and service gate follow the read sequence. Rechecks do not add another
+refund or monetary alert. An older unresolved assessment still needs a
+fresh provider read after upgrade. A verified partial leaves service and referral credit
 intact. It cannot settle an earlier dispute or chargeback. A verified full
 refund closes a demonstrably unserved order or enters the existing
 [correction process](paid-order-lifecycle.md#proven-entitlement-corrections).

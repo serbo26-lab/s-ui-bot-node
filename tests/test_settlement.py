@@ -276,3 +276,67 @@ async def test_dispute_after_service_remains_visible_without_repeating_access(ch
     await reconcile(checkout, invoice, "CHARGEBACKED", refundedAmount=90)
     assert (await history.page(200, staff=True, mode=Mode.PROBLEMS)).count == 0
     assert status_key(await state(checkout, invoice), None) == "refunded"
+
+
+@pytest.mark.parametrize("disputed", [False, True])
+async def test_repeated_partial_clarification_is_not_another_refund(checkout, disputed):
+    invoice = await issue(checkout, await order_for(checkout))
+    paid = await reconcile(checkout, invoice)
+    if disputed:
+        checkout.clock.now += timedelta(hours=6)
+        await reconcile(checkout, invoice, "DISPUTED")
+    history = History(checkout.database, lambda actor: actor == 200)
+    panel, service = service_for(checkout)
+    worker = PaidPurchaseWorker(service)
+    for total in (2, None, 2, 2, None, 1, 2):
+        checkout.clock.now += timedelta(hours=6)
+        fields = {"refundedAmount": total} if total is not None else {}
+        await reconcile(checkout, invoice, "PARTIALLY_REFUNDED", **fields)
+        current = await state(checkout, invoice)
+        assert current.receipt == paid.receipt
+        assert current.adjustment.cumulative == 200
+        assert current.adjustment.state == ("partial" if total == 2 else "review")
+        assert current.settlement_review == (disputed or total != 2)
+        # A paid but unserved order also belongs in Problems.
+        assert (await history.page(200, staff=True, mode=Mode.PROBLEMS)).count == 1
+        if current.settlement_review:
+            await worker.apply_pending()
+            assert not panel.writes
+    async with checkout.database.connect() as conn:
+        async with conn.execute("SELECT SUM(delta) FROM payment_adjustments") as cur:
+            assert (await cur.fetchone())[0] == 200
+        async with conn.execute("SELECT count(*) FROM refund_rechecks") as cur:
+            assert (await cur.fetchone())[0] == 3
+    await worker.apply_pending()
+    await worker.apply_pending()
+    assert len(panel.writes) == int(not disputed)
+    assert (await history.page(200, staff=True, mode=Mode.PROBLEMS)).count == int(disputed)
+
+
+async def test_repeated_staff_evidence_requires_a_later_verified_read(checkout):
+    invoice = await issue(checkout, await order_for(checkout))
+    await reconcile(checkout, invoice)
+    recovery = PaymentRecovery(checkout.database, lambda actor: actor == 200)
+    history = History(checkout.database, lambda actor: actor == 200)
+    panel, service = service_for(checkout)
+    checkout.clock.now += timedelta(hours=6)
+    await reconcile(checkout, invoice, "PARTIALLY_REFUNDED", refundedAmount=2)
+    for _ in range(2):
+        checkout.clock.now += timedelta(hours=6)
+        await recovery.recover(
+            200,
+            invoice.order.id,
+            invoice.order.customer_ref,
+            invoice.reference.expected.transaction_id,
+            response(invoice, "PARTIALLY_REFUNDED"),
+            now=checkout.clock.now,
+        )
+        assert (await state(checkout, invoice)).settlement_review
+        await PaidPurchaseWorker(service).apply_pending()
+        assert not panel.writes
+        checkout.clock.now += timedelta(hours=6)
+        await reconcile(checkout, invoice, "PARTIALLY_REFUNDED", refundedAmount=2)
+        assert not (await state(checkout, invoice)).settlement_review
+    await PaidPurchaseWorker(service).apply_pending()
+    assert len(panel.writes) == 1
+    assert (await history.page(200, staff=True, mode=Mode.PROBLEMS)).count == 0

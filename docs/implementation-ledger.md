@@ -3022,3 +3022,12 @@ The staff action and its callback require a verified payment receipt before
 recovery. Regressions cover a manually authorized purchase, a free change,
 a verified paid change and completion. Background processing still honors
 the original service authorizations. No schema or payment state changed.
+
+### Repeated cumulative refund observations
+
+A verified total can recur after an incomplete read. Migration 68 retains
+each change of assessment in an append-only relation to its matched read
+and existing booking. Equal observations have no second accounting or
+notification effect. The settlement tests alternate missing, regressive
+and repeated totals with and without a dispute and check the history filter,
+balance and exact application count.

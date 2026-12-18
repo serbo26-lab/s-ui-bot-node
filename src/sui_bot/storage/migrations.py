@@ -46,6 +46,7 @@ from sui_bot.payments.issuance.schema import SCHEMA as INVOICE_ISSUANCE_SCHEMA
 from sui_bot.payments.obligations.schema import SCHEMA as PAID_OBLIGATION_SCHEMA
 from sui_bot.payments.reconciliation.schema import SCHEMA as RECONCILIATION_SCHEMA
 from sui_bot.payments.recovery.schema import SCHEMA as PAYMENT_RECOVERY_SCHEMA
+from sui_bot.payments.refunds import RECHECKS
 from sui_bot.payments.refunds import SCHEMA as REFUND_SCHEMA
 from sui_bot.payments.schema import SCHEMA as PAYMENT_EVIDENCE_SCHEMA
 from sui_bot.referrals.schema import SCHEMA as REFERRAL_SCHEMA
@@ -248,6 +249,7 @@ MIGRATIONS = (
             "DROP TABLE single_custom_source",
         ),
     ),
+    Migration(68, RECHECKS),
 )
 
 

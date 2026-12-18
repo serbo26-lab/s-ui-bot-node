@@ -47,6 +47,52 @@ SCHEMA = (
 )
 
 
+# Booking the same amount twice is forbidden. A fresh matched GET can still
+# change whether it is safe to serve. Preserve that transition separately.
+RECHECKS = (
+    """CREATE TABLE refund_rechecks (
+        read_id TEXT PRIMARY KEY REFERENCES platega_reconciliation_reads(id),
+        order_id TEXT NOT NULL, state TEXT NOT NULL, cumulative INTEGER NOT NULL,
+        FOREIGN KEY(order_id,state,cumulative)
+            REFERENCES payment_adjustments(order_id,state,cumulative)
+    ) STRICT""",
+    "CREATE INDEX refund_rechecks_order ON refund_rechecks(order_id)",
+    """CREATE TRIGGER recheck_evidence BEFORE INSERT ON refund_rechecks
+       WHEN NEW.state='full' OR NOT EXISTS (
+           SELECT 1 FROM platega_reconciliation_reads r
+           WHERE r.id=NEW.read_id AND r.order_id=NEW.order_id AND r.code='matched'
+       ) OR EXISTS (SELECT 1 FROM payment_adjustments a WHERE a.read_id=NEW.read_id)
+       BEGIN SELECT RAISE(ABORT,'Require a separate matched refund observation'); END""",
+    *(
+        f"""CREATE TRIGGER recheck_no_{action} BEFORE {action} ON refund_rechecks
+            BEGIN SELECT RAISE(ABORT,'Recheck evidence is immutable'); END"""
+        for action in ("update", "delete")
+    ),
+    """CREATE TABLE recovery_rechecks (
+        recovery_id INTEGER NOT NULL REFERENCES payment_recovery_observations(id),
+        observed_at INTEGER NOT NULL,
+        PRIMARY KEY(recovery_id,observed_at)
+    ) STRICT""",
+    *(
+        f"""CREATE TRIGGER recovery_recheck_no_{action} BEFORE {action} ON recovery_rechecks
+            BEGIN SELECT RAISE(ABORT,'Recovery rechecks are immutable'); END"""
+        for action in ("update", "delete")
+    ),
+    """CREATE VIEW partial_recoveries AS
+       SELECT order_id,observed_at FROM payment_recovery_observations
+       WHERE json_extract(evidence_json,'$.provider_status')='PARTIALLY_REFUNDED'
+       UNION ALL
+       SELECT r.order_id,c.observed_at FROM recovery_rechecks c
+       JOIN payment_recovery_observations r ON r.id=c.recovery_id""",
+    """CREATE VIEW settlement_evidence AS
+       SELECT a.order_id,a.state,a.cumulative,r.observed_at,r.sequence
+       FROM payment_adjustments a JOIN platega_reconciliation_reads r ON r.id=a.read_id
+       UNION ALL
+       SELECT c.order_id,c.state,c.cumulative,r.observed_at,r.sequence
+       FROM refund_rechecks c JOIN platega_reconciliation_reads r ON r.id=c.read_id""",
+)
+
+
 @dataclass(frozen=True)
 class Adjustment:
     state: str
@@ -56,8 +102,8 @@ class Adjustment:
 
 async def latest(conn: aiosqlite.Connection, order_id: str) -> Adjustment | None:
     async with conn.execute(
-        "SELECT state,cumulative,observed_at FROM payment_adjustments WHERE order_id=? "
-        "ORDER BY id DESC LIMIT 1",
+        "SELECT state,cumulative,observed_at FROM settlement_evidence WHERE order_id=? "
+        "ORDER BY sequence DESC LIMIT 1",
         (order_id,),
     ) as cur:
         row = await cur.fetchone()
@@ -71,16 +117,16 @@ async def latest(conn: aiosqlite.Connection, order_id: str) -> Adjustment | None
 SETTLEMENT_REVIEW = """(
     NOT EXISTS (SELECT 1 FROM payment_adjustments f WHERE f.order_id=o.id AND f.state='full')
     AND (
-        COALESCE((SELECT a.state FROM payment_adjustments a WHERE a.order_id=o.id
-         ORDER BY a.id DESC LIMIT 1), '') IN ('review','disputed')
+        COALESCE((SELECT a.state FROM settlement_evidence a WHERE a.order_id=o.id
+         ORDER BY a.sequence DESC LIMIT 1), '') IN ('review','disputed')
         OR EXISTS (
-            SELECT 1 FROM payment_recovery_observations r WHERE r.order_id=o.id AND (
-                json_extract(r.evidence_json,'$.provider_status') IN ('DISPUTED','CHARGEBACKED')
-                OR (json_extract(r.evidence_json,'$.provider_status')='PARTIALLY_REFUNDED'
-                    AND NOT EXISTS (
-                        SELECT 1 FROM payment_adjustments p WHERE p.order_id=o.id
-                        AND p.state='partial' AND p.observed_at>r.observed_at
-                    ))
+            SELECT 1 FROM payment_recovery_observations r WHERE r.order_id=o.id
+            AND json_extract(r.evidence_json,'$.provider_status') IN ('DISPUTED','CHARGEBACKED')
+        )
+        OR EXISTS (
+            SELECT 1 FROM partial_recoveries r WHERE r.order_id=o.id AND NOT EXISTS (
+                SELECT 1 FROM settlement_evidence p WHERE p.order_id=o.id
+                AND p.state='partial' AND p.observed_at>r.observed_at
             )
         )
         OR EXISTS (
@@ -151,7 +197,7 @@ async def record(
         return
     previous = old.cumulative if old else 0
     state, total = classify(value, receipt, previous)
-    await conn.execute(
+    inserted = await conn.execute(
         "INSERT INTO payment_adjustments(order_id,read_id,observed_at,"
         "state,cumulative,delta,reported_amount)"
         " VALUES(?,?,?,?,?,?,?) ON CONFLICT(order_id,state,cumulative) DO NOTHING",
@@ -165,3 +211,20 @@ async def record(
             str(value.refunded_amount) if value.refunded_amount is not None else None,
         ),
     )
+    if inserted.rowcount == 0 and old:
+        await conn.execute(
+            """INSERT INTO refund_rechecks(read_id,order_id,state,cumulative)
+               SELECT :read,:key,:state,:total WHERE :prior!=:state OR (
+               :state='partial' AND EXISTS (
+                   SELECT 1 FROM partial_recoveries WHERE order_id=:key
+                   AND observed_at>=:last AND observed_at<:now))""",
+            {
+                "read": attempt.id,
+                "key": attempt.order_id,
+                "state": state,
+                "total": total,
+                "prior": old.state,
+                "last": to_timestamp(old.observed_at),
+                "now": to_timestamp(attempt.observed_at),
+            },
+        )
