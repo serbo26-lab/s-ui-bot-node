@@ -17,9 +17,10 @@ from sui_bot.telegram.content import send_text
 from sui_bot.telegram.incoming import support_message
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.screens import ScreenPublisher
+from sui_bot.telegram.support.forms.binding import confirmed_mode
 from sui_bot.telegram.support.forms.presenter import SenderPresenter
 from sui_bot.telegram.support.forms.prompts import Prompts
-from sui_bot.telegram.support.forms.views import ADMIN_FORM, FormParams, FormViews
+from sui_bot.telegram.support.forms.views import ADMIN_FORM, FormParams, FormViews, prompt_key
 from sui_bot.telegram.support.params import HistoryParams
 
 
@@ -67,6 +68,7 @@ class FormController:
 
     async def rule(self, code: str, retry_at: datetime | None) -> str:
         key = {
+            "mode_unconfirmed": "mode_unconfirmed",
             "active_ticket": "active",
             "creation_cooldown": "cooldown",
             "ticket_closed": "closed",
@@ -109,7 +111,7 @@ class FormController:
         )
         if action.name == "help":
             form = await self.inputs.get(params.form_id, actor, now=datetime.now(UTC))
-            return await self.views.copy.text("support.input." + form.kind.value)
+            return await self.views.copy.text("support.input." + prompt_key(form))
         if action.name != "close":
             raise NavigationUnavailable()
         with suppress(FormUnavailable, InputUnavailable):
@@ -161,6 +163,7 @@ class FormController:
                     message.message_id,
                     lambda: support_message(message).payload,
                     group_id=message.media_group_id,
+                    confirmed=confirmed_mode(message),
                     now=datetime.now(UTC),
                 )
                 if result.rejection is not None:

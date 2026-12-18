@@ -52,6 +52,7 @@ async def query(app, text):
 
 async def test_owner_search_never_returns_another_owners_ticket(app):
     await app.text("/support")
+    await app.click("filter_all")
     await query(app, "100")
     view = await app.view()
     assert view.state.params["query"] == "100"
@@ -198,7 +199,7 @@ async def test_second_owner_reopen_is_blocked_by_its_actual_cooldown(app):
     await app.click("reopen_ticket")
     await app.click("confirm")
     assert (await app.support.get(Actor(1), app.own)).status == "closed"
-    assert "можно переоткрыть после" in app.session.calls[-1].text
+    assert "Открыть обращение снова можно после" in app.session.calls[-1].text
 
 
 async def test_administrator_cannot_reopen_a_second_active_ticket_for_the_owner(app):

@@ -17,7 +17,9 @@ class NoticeViews:
         ticket = await self.support.get(actor, intent.ticket_id)
         kind = intent.kind
         unseen = await self.support.unseen(actor, ticket.id)
-        body = "support.notice.body." + kind
+        body = (
+            "support.notice.body." if actor.administrator else "support.customer.notice."
+        ) + kind
         if kind == "message" and unseen == 0:
             body += ".displayed"
         return Screen(
@@ -26,7 +28,7 @@ class NoticeViews:
                 body,
                 ticket=str(ticket.id),
                 subject=ticket.subject or await self.copy.text("support.subject.missing"),
-                tgid=user_reference(ticket.user_id),
+                tgid=user_reference(ticket.user_id) if actor.administrator else "",
                 unseen=str(unseen),
                 date=await self.copy.stamp(intent.created_at),
             ),

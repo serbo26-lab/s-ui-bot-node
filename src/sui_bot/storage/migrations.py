@@ -216,6 +216,16 @@ MIGRATIONS = (
     Migration(62, ACCESS_DISPOSITIONS + INVOICE_DISMISSALS + TRIAL_PRUNING + ACTIVATION),
     Migration(63, EDIT_RECEIPTS),
     Migration(64, CONTENT_DEFAULTS),
+    Migration(
+        65,
+        (
+            """CREATE TABLE support_rejected_groups(
+            actor_id INTEGER NOT NULL,
+            group_id TEXT NOT NULL,
+            PRIMARY KEY(actor_id, group_id)
+        ) STRICT""",
+        ),
+    ),
 )
 
 

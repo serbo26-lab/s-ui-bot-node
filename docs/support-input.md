@@ -1,10 +1,34 @@
 # Support input forms
 
-Migration 10 stores topic/message phases, navigation origin and the eventual
-posting result. A prompt owns the shared `support.input` coordinator context;
-it is not a ticket reservation and does not create an empty ticket. Creation
-collects a plain-text topic and then one text message, attachment or media group.
-Reply and internal-note entry start directly at the message phase.
+New forms open directly at the message step. One explicit action accepts one
+text, attachment or media group. It owns the shared `support.input` context
+and creates no empty ticket. The first accepted text or caption supplies a
+short local subject. For a hidden span, URL, contact, long number or absent
+caption, the subject uses a generic SQL label. No external service sees this
+derivation. The stored body and its entities are independent of this preview.
+
+A topic already in progress on an older installation can finish normally.
+Migration 10 retains that phase and the existing subject. The SQL editor still
+addresses the legacy prompt. Historical subjects and search stay intact.
+
+## Reply destination and album privacy
+
+A public operator reply requires confirmed delivery of the exact controls
+for the active form and private chat. A Telegram message dated at or before
+that acknowledgement is rejected. Telegram uses whole seconds. A very fast
+reply may require resending after checking the current mode. An explicit
+reply to another card or external chat cannot become an input on this one.
+The failure leaves the valid form available. The bot stores no draft body
+from a rejected reply. Migration 65 records rejected album identifiers so
+late parts cannot enter a newer form, including after a restart.
+
+The note and reply controls retain distinct labels on validation errors.
+To leave a note, choose the private control on the current ticket. An
+unquoted message belongs to the single current form. Telegram can still
+show older keyboards in other messages. Their callback tokens cannot
+retarget an explicit reply.
+
+## Posting and recovery
 
 Initial eligibility and final posting use the same creation gate. One-active
 ticket, hourly creation, explicit closed-ticket reopening and text-only internal
@@ -42,7 +66,7 @@ input routing, even if another feature is now awaiting text. Unknown groups
 continue through ordinary explicit-input routing. No completion timer is used.
 
 The shared input router connects the forms to owner creation, public replies and
-explicitly private administrative notes. New-ticket topic and body phases use
+explicitly private administrative notes. New tickets use
 one SQL-backed prompt because no history exists yet. Topic transitions and
 invalid input edit that known prompt. Reply and note control changes are
 described below. Cancel affects only its specific form, so an old prompt cannot
@@ -70,10 +94,18 @@ Counterpart delivery and incoming refresh are described in
 
 ## Inline reply controls
 
+A public operator reply requires confirmed delivery of the controls for the
+same actor, origin, current form, message and active navigation token. A crash
+after the new form was stored but before its controls were delivered cannot
+turn an unrelated draft into a customer-visible answer. The attempted text
+is discarded with a warning. A retry needs a new message. A private note
+always uses its own text-only mode and never creates a public notice.
+
+
 Reply and internal-note input stay on the confirmed history message.
 Only its lower keyboard changes to an SQL-backed input instruction, Help and
 Cancel. History text and media are not re-sent or replaced by a prompt. New-ticket
-topic/message intake retains its separate initial prompt because no history
+message intake retains its separate initial prompt because no history
 exists yet. Input remains one-shot and is never enabled merely by viewing a ticket.
 
 Fixed-target markup jobs are persisted before I/O and recover through shared

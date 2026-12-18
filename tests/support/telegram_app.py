@@ -1,7 +1,7 @@
 """The actual test application with real SQL and a local, deterministic Telegram transport."""
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from aiogram import Bot
@@ -84,6 +84,15 @@ class LocalSession(BaseSession):
         return True
 
 
+def next_message_date():
+    """A synthetic message typed in the first full second after the last callback.
+
+    Telegram rounds its wire format to seconds. Boundary and pre-acknowledgment
+    updates use explicit timestamps in the dedicated support tests.
+    """
+    return datetime.now(UTC).replace(microsecond=0) + timedelta(seconds=1)
+
+
 class Harness:
     def __init__(self, bot, database, settings, session, *, panel=None, public_contacts=None):
         self.bot, self.database, self.settings, self.session = bot, database, settings, session
@@ -102,7 +111,7 @@ class Harness:
         await self.feed(
             message=Message(
                 message_id=self.session.counter,
-                date=NOW,
+                date=next_message_date(),
                 chat=Chat(id=actor.id, type="private"),
                 from_user=actor,
                 text=value,

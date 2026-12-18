@@ -349,6 +349,10 @@ def compose(
     restriction_forms = RestrictionForms(
         RestrictionEdits(inputs, restrictions), profiles, SqlCopy(copy.repository), locks
     )
+
+    async def show_menu(actor_id: int, update_id: int | None) -> None:
+        await presenter.menu(actor_id, update_id=update_id)
+
     support_feature = compose_support(
         bot,
         database,
@@ -356,6 +360,7 @@ def compose(
         publisher,
         locks,
         inputs,
+        show_menu=show_menu,
         open_profile=SupportProfileEntry(SupportRepository(database), profiles).open,
         restore_external=profiles.restore,
     )
@@ -472,6 +477,7 @@ def compose(
         panel,
     )
     menu = compose_menu(database, publisher, settings, locks, inputs, trials.available)
+    presenter = Presenter(bot, copy, menu.keyboard, refresh=menu.refresh)
     direct_messages = compose_direct_messages(bot, database, settings, publisher, locks, inputs)
     profiles.direct = direct_messages.controller.from_profile
     profiles.views.direct = True
@@ -688,7 +694,5 @@ def compose(
             },
         )
     )
-    dispatcher.include_router(
-        router(Presenter(bot, copy, menu.keyboard, refresh=menu.refresh), settings)
-    )
+    dispatcher.include_router(router(presenter, settings))
     return dispatcher

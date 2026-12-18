@@ -31,7 +31,7 @@ async def begin(
     if type(after_message_id) is not int or after_message_id < 0:
         raise ValueError("Invalid support input message boundary")
     requires_admin = await eligibility(connection, actor, kind, ticket_id, now)
-    phase = FormPhase.TOPIC if kind == FormKind.CREATE else FormPhase.MESSAGE
+    phase = FormPhase.MESSAGE
     form_id = uuid4().hex
     await connection.execute(
         "INSERT INTO support_forms(id,actor_id,kind,phase,requires_admin,ticket_id,username,"

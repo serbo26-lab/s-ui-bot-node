@@ -16,7 +16,7 @@ from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.navigation import ActionHandler
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.support.closure import SupportClosure
-from sui_bot.telegram.support.controller import ExternalRestore, SupportController
+from sui_bot.telegram.support.controller import ExternalRestore, ShowMenu, SupportController
 from sui_bot.telegram.support.copy import SupportCopy
 from sui_bot.telegram.support.directory import DirectoryViews
 from sui_bot.telegram.support.feature import SupportFeature
@@ -40,6 +40,7 @@ def compose_support(
     locks: ActorLocks,
     inputs: InputCoordinator,
     *,
+    show_menu: ShowMenu,
     open_profile: ActionHandler | None = None,
     restore_external: ExternalRestore | None = None,
 ) -> SupportFeature:
@@ -97,6 +98,7 @@ def compose_support(
         restore,
         forms,
         open_profile=open_profile,
+        show_menu=show_menu,
     )
     notices = NoticePublisher(histories, lambda: settings.administrators)
     return SupportFeature(

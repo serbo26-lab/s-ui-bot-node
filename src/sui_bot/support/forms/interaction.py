@@ -1,6 +1,6 @@
 """Use the shared coordinator for topic/message/cancel transitions atomically."""
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from datetime import datetime
 
 import aiosqlite
@@ -12,6 +12,8 @@ from sui_bot.support.forms import capture, start
 from sui_bot.support.forms.models import Capture, Form, FormKind, FormPhase, FormUnavailable
 from sui_bot.support.forms.store import FEATURE, cancel, find
 from sui_bot.support.models import Actor, Payload
+
+ModeCheck = Callable[[aiosqlite.Connection, Form, datetime], Awaitable[bool]]
 
 
 class SupportInputs:
@@ -69,6 +71,7 @@ class SupportInputs:
         read: Callable[[], Payload],
         *,
         group_id: str | None = None,
+        confirmed: ModeCheck | None = None,
         now: datetime,
     ) -> Capture:
         positive(message_id)
@@ -79,7 +82,17 @@ class SupportInputs:
             form = await find(connection, current.reference, actor, now)
             if form.phase not in {FormPhase.TOPIC, FormPhase.MESSAGE}:
                 raise FormUnavailable()
-            return await capture.capture(connection, form, actor, message_id, read, group_id, now)
+            if confirmed is not None and not await confirmed(connection, form, now):
+                return Change(Capture(form, rejection="mode_unconfirmed"), True)
+            result = await capture.capture(connection, form, actor, message_id, read, group_id, now)
+            if group_id is not None and (
+                result.value.invalid or result.value.rejection is not None
+            ):
+                await connection.execute(
+                    "INSERT OR IGNORE INTO support_rejected_groups(actor_id,group_id) VALUES(?,?)",
+                    (actor.user_id, group_id),
+                )
+            return result
 
         return await self.coordinator.change(context, update_id, apply, now=now, require_input=True)
 

@@ -33,6 +33,7 @@ class Cursor(BaseModel):
 
 class DirectoryParams(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
+    home: bool = Field(default=False, strict=True)
     selected: TicketFilter = TicketFilter.ALL
     query: str | None = Field(default=None, repr=False, max_length=128)
     after: Cursor | None = None

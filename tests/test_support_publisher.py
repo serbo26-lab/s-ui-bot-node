@@ -335,7 +335,8 @@ async def test_loading_card_can_cancel_partial_media_without_removing_ticket_his
         for call in application.backend.bot.await_args_list
         if call.args[0].__api_method__ == "editMessageText"
     )
-    assert "Отмена" in loading.text
+    assert "Открываем переписку" in loading.text
+    assert "Отменить просмотр" in loading.reply_markup.inline_keyboard[0][0].text
     assert loading.reply_markup.inline_keyboard[0][0].callback_data.endswith(":close")
     known = await application.publisher.delivery.known(row.fallback_job)
     sent = {item.message_id for item in known if item.method.startswith("send")}

@@ -18,18 +18,28 @@ class FormParams(BaseModel):
     inline: bool = Field(default=False, strict=True)
 
 
+def prompt_key(form: Form) -> str:
+    if form.phase == FormPhase.TOPIC:
+        return "topic"
+    if form.requires_admin and form.kind.value == "reply":
+        return "staff"
+    return form.kind.value
+
+
 class FormViews:
     def __init__(self, copy: SupportCopy) -> None:
         self.copy = copy
 
     async def build(self, form: Form, *, invalid: bool = False, inline: bool = False) -> Screen:
-        key = "support.input." + ("topic" if form.phase == FormPhase.TOPIC else form.kind.value)
+        key = "support.input." + prompt_key(form)
         body = await self.copy.content.get(key)
         if invalid:
             body = document_text(await self.copy.content.get("support.input.invalid"), body)
         buttons = [(ScreenButton(await self.copy.text("support.input.cancel"), "close"),)]
         if inline:
-            label = "invalid" if invalid else form.kind.value
+            label = prompt_key(form)
+            if invalid:
+                label = "invalid" if label == "reply" else "invalid_" + label
             buttons.insert(
                 0, (ScreenButton(await self.copy.text("support.input.inline." + label), "help"),)
             )

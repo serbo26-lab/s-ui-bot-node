@@ -57,7 +57,9 @@ async def store(tmp_path):
 
 
 async def prompt(inputs, *, actor=OWNER, kind=FormKind.CREATE, ticket=None, update=100, **kwargs):
-    return await inputs.begin(
+    # Recreate an outstanding two-step form from v63. The dispatcher now opens
+    # directly in message phase. Legacy forms still need all receipt checks.
+    created = await inputs.begin(
         actor,
         kind,
         ticket_id=ticket,
@@ -68,6 +70,12 @@ async def prompt(inputs, *, actor=OWNER, kind=FormKind.CREATE, ticket=None, upda
         now=NOW,
         **kwargs,
     )
+
+    if kind == FormKind.CREATE:
+        async with inputs.coordinator.database.transaction() as conn:
+            await conn.execute("UPDATE support_forms SET phase='topic' WHERE id=?", (created.id,))
+        return await inputs.get(created.id, actor, now=NOW)
+    return created
 
 
 async def send(inputs, payload=TOPIC, *, actor=OWNER, update=101, message=2, **kwargs):

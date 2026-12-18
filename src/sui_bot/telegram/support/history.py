@@ -110,7 +110,7 @@ class HistoryViews:
             size -= utf16_length(selected.pop(0).body.text)
         prepared: list[Entry] = []
         for item in selected:
-            prepared.append(await self._entry(item))
+            prepared.append(await self._entry(item, actor.administrator))
         sizes = [len(item.ordinary(actor.user_id)) for item in prepared]
         while len(prepared) > 1 and sum(sizes) > PAGE_METHOD_BUDGET:
             prepared.pop(0)
@@ -118,28 +118,35 @@ class HistoryViews:
             sizes.pop(0)
         entries = tuple(prepared)
         current = snapshot.ticket
-        summary = await self.copy.fill(
-            "support.history.summary",
-            subject=current.subject or await self.copy.text("support.subject.missing"),
-            status=await self.copy.text("support.filter." + current.status),
-            tgid=user_reference(current.user_id),
-            username="@" + snapshot.current_username
-            if snapshot.current_username
-            else await self.copy.text("support.username.missing"),
-            created=await self.copy.stamp(current.created_at),
-            updated=await self.copy.stamp(current.updated_at),
-        )
+        subject = current.subject or await self.copy.text("support.subject.missing")
+        if actor.administrator:
+            summary = await self.copy.fill(
+                "support.history.summary",
+                subject=subject,
+                status=await self.copy.text("support.filter." + current.status),
+                tgid=user_reference(current.user_id),
+                username="@" + snapshot.current_username
+                if snapshot.current_username
+                else await self.copy.text("support.username.missing"),
+                created=await self.copy.stamp(current.created_at),
+                updated=await self.copy.stamp(current.updated_at),
+            )
+        else:
+            summary = await self.copy.fill(
+                "support.customer.summary",
+                subject=subject,
+                status=await self.copy.text("support.customer." + current.status),
+            )
         actions, rows = await self._ticket_controls(current.status, actor.administrator)
-        actions.update({"refresh": {}, "latest": {}})
+        actions["refresh"] = {}
         if selected and (snapshot.has_older or len(selected) < len(snapshot.messages)):
             actions["older"] = {"before": selected[0].id}
             rows.append((ScreenButton(await self.copy.text("support.history.older"), "older"),))
-        rows.append(
-            (
-                ScreenButton(await self.copy.text("support.refresh"), "refresh"),
-                ScreenButton(await self.copy.text("support.history.latest"), "latest"),
-            )
-        )
+        paging = [ScreenButton(await self.copy.text("support.refresh"), "refresh")]
+        if params.before is not None:
+            actions["latest"] = {}
+            paging.append(ScreenButton(await self.copy.text("support.history.latest"), "latest"))
+        rows.append(tuple(paging))
         alternative = "ordinary" if params.presentation == "native" else "native"
         actions[alternative] = {"presentation": alternative}
         rows.append(
@@ -150,9 +157,11 @@ class HistoryViews:
             rows.append(
                 (ScreenButton(await self.copy.text("support.history.directory"), "directory"),)
             )
+        footer = []
         if back:
-            rows.append((ScreenButton(await self.copy.text("button.back"), "back"),))
-        rows.append((ScreenButton(await self.copy.text("button.close"), "close"),))
+            footer.append(ScreenButton(await self.copy.text("button.back"), "back"))
+        footer.append(ScreenButton(await self.copy.text("support.history.hide"), "close"))
+        rows.append(tuple(footer))
         controls = Screen(
             await self.copy.fill("support.history.title", ticket=str(current.id)),
             summary,
@@ -205,13 +214,19 @@ class HistoryViews:
             rows.append((ScreenButton(await self.copy.text("admin.profile.title"), "profile"),))
         return actions, rows
 
-    async def _entry(self, item: TicketMessage) -> Entry:
+    async def _entry(self, item: TicketMessage, administrator: bool) -> Entry:
         heading = await self.copy.fill(
             "support.history.system_entry"
-            if item.sender_role == "system"
+            if item.sender_role == "system" or not administrator
             else "support.history.entry",
-            author=await self.copy.text("support.author." + item.sender_role),
-            sender=user_reference(item.sender_user_id) if item.sender_user_id else "",
+            author=await self.copy.text(
+                "support.author.you"
+                if not administrator and item.sender_role == "user"
+                else "support.author." + item.sender_role
+            ),
+            sender=user_reference(item.sender_user_id)
+            if administrator and item.sender_user_id
+            else "",
             date=await self.copy.stamp(item.created_at),
         )
         body = item.body
