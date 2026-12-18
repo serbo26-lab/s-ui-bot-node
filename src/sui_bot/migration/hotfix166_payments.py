@@ -49,6 +49,7 @@ def records(
                 at=observed(event["created_at"]),
                 actor=event["actor_id"],
                 role=event["actor_type"],
+                payment_method=event["payment_method"],
                 details=json.loads(event["details_json"] or "{}"),
             )
         )

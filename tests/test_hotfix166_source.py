@@ -93,3 +93,41 @@ async def test_whole_source_preserves_faq_album_and_reminder_archive(tmp_path):
     report = await stage(tmp_path, output, hashlib.sha256(output.read_bytes()).hexdigest(), None)
     assert report["support_messages"] == 1
     assert report["historical_reminder_events"] == 2
+
+
+async def test_staged_attempt_retains_its_method_without_authorizing_payment(tmp_path):
+    source = tmp_path / "source.sqlite"
+    stamp = NOW.timestamp()
+    with closing(sqlite3.connect(source)) as conn:
+        conn.executescript(SCHEMA)
+        conn.execute(
+            "INSERT INTO bot_analytics_users VALUES(101,NULL,'Example',?,?,?,0,NULL)",
+            (stamp, stamp, stamp),
+        )
+        conn.execute(
+            "INSERT INTO payments VALUES(1,101,'buy','prior',NULL,'platega','xyz',"
+            "'pending','PENDING','pending',46,0,'RUB',?,NULL)",
+            (stamp,),
+        )
+        conn.execute(
+            "INSERT INTO payment_events VALUES(1,1,'legacy','retry_pending','{}',?,NULL,'system')",
+            (stamp,),
+        )
+        conn.commit()
+    mapping = package() | {"orders": [], "unmapped": {}, "restrictions": [], "bindings": []}
+    settings = Package.model_validate_json(json.dumps(mapping | {"instruction_pages": []}))
+    converted = extract(source, hashlib.sha256(source.read_bytes()).hexdigest(), settings)
+    output = tmp_path / "export.json"
+    output.write_text(converted.model_dump_json(), encoding="utf-8")
+    digest = hashlib.sha256(output.read_bytes()).hexdigest()
+    candidate = tmp_path / "candidate.sqlite"
+    report = await stage(tmp_path, output, digest, candidate)
+    assert report["unresolved_orders"] == 1
+    assert report["verified_orders"] == 0
+    assert report["payment_receipts"] == 0
+    assert await stage(tmp_path, output, digest, candidate) == report
+    with closing(sqlite3.connect(candidate)) as conn:
+        (raw,) = conn.execute("SELECT record FROM historical_orders WHERE id='1'").fetchone()
+    saved = json.loads(raw)
+    assert saved["events"][0]["payment_method"] == "legacy"
+    assert saved["method"] is None

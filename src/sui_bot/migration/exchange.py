@@ -91,6 +91,10 @@ class HistoricalPaymentEvent(Value):
     at: AwareDatetime
     actor: int | None = Field(default=None, ge=0)
     role: Key
+    # Keep earlier business-v1 records byte-identical on replay when no label is known.
+    payment_method: str | None = Field(
+        default=None, strict=True, repr=False, exclude_if=lambda value: value is None
+    )
     details: dict[str, JsonValue] = Field(default_factory=dict)
 
 

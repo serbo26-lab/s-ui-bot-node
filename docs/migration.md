@@ -80,6 +80,20 @@ and an explicit test classification for a Stars payment. A stale cancellation,
 changed timeline, different receipt, invented execution date or changed status
 blocks export. An incompatible second verification also blocks export.
 
+The adapter preserves each original `payment_events.payment_method` label
+in `orders[].events[].payment_method`, including empty text and different
+labels on successive attempts. A missing or SQL NULL label stays absent.
+The separate order-level `method` requires independent evidence. For example,
+the label `platega` identifies the provider in a verification event. It does
+not identify a card, bank or other payment instrument. A label alone cannot
+verify a payment. The original event details remain intact.
+
+Earlier business-v1 exports without event labels still replay against their
+original stages. To recover omitted labels, extract the detached source again
+and review the fresh events before adding historical terms or marking a Stars
+test. A review that omits or changes an available label fails comparison.
+Use a new export and candidate for this review. Keep previous files intact.
+
 The adapter cannot derive a verified refund amount or manual authorization
 from an arbitrary legacy note. Adjustment events and unsupported refund or
 dispute statuses remain unresolved for independent reconciliation. Keep the
@@ -141,7 +155,8 @@ explicit blanks and tombstones, ticket and message IDs, notes, attachments,
 proxies, source definitions, audiences, assignment and check metadata.
 
 Historical merchant evidence stays in immutable historical_orders with the
-original IDs, dated amounts, method, proof digest and independent terms.
+original IDs, dated amounts, event labels, any independently documented
+order method, proof digest and independent terms.
 Unknowns cannot create invoices or authorize a native operation. Historical
 test Stars are counted and excluded. An explicitly dated qualification imports
 only with a binding and proven positive service. Full refunds reverse the

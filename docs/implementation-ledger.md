@@ -1,5 +1,14 @@
 # Historical implementation ledger
 
+## HOTFIX166 payment attempt evidence
+
+The adapter now carries payment method labels on their original events.
+Focused extraction and stage tests preserve distinct attempts, reject stale
+reviews and replay earlier business-v1 records with no label. Rebuilding an
+older synthetic candidate reproduced its logical digest. Re-extraction with
+reviewed event labels kept the same business totals. The historical owner
+archive and effective settings still require independent reconciliation.
+
 ## Current roles, startup and integration evidence
 
 The runtime guides now distinguish ordinary prototype participants from

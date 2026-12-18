@@ -175,3 +175,45 @@ def test_repeated_payment_proof_retains_timeline_and_rejects_conflicting_gross(p
     for overrides in ((), (item,)):
         with pytest.raises(ValueError, match="Conflicting provider amounts"):
             records(payments, overrides, {})
+
+
+def test_attempt_methods_remain_separate_from_verification_and_review(payments):
+    verify_payment(payments)
+    payments.executemany(
+        "INSERT INTO payment_events VALUES(?,1,?,'retry_pending',?,?,NULL,'system')",
+        [
+            (i, method, '{"payment_method":"nested"}', NOW.timestamp())
+            for i, method in ((3, "Legacy A"), (2, "Legacy B"), (4, ""), (5, None))
+        ],
+    )
+    (review,) = records(payments, (), {})
+    assert review.method is None
+    assert review.verified_minor == 4600
+    assert [(e.id, e.payment_method) for e in review.events] == [
+        (1, "platega"),
+        (2, "Legacy B"),
+        (3, "Legacy A"),
+        (4, ""),
+        (5, None),
+    ]
+    assert review.events[1].details == {"payment_method": "nested"}
+    assert records(payments, (review,), {}) == (review,)
+    payments.execute("UPDATE payment_events SET payment_method='Legacy C' WHERE id=2")
+    (updated,) = records(payments, (), {})
+    assert updated.events[1].payment_method == "Legacy C"
+    with pytest.raises(ValueError, match="current source evidence"):
+        records(payments, (review,), {})
+
+
+def test_old_event_without_a_method_keeps_its_serialized_shape(payments):
+    payments.execute(
+        "INSERT INTO payment_events VALUES(1,1,NULL,'retry_pending','{}',?,NULL,'system')",
+        (NOW.timestamp(),),
+    )
+    (order,) = records(payments, (), {})
+    raw = order.model_dump_json()
+    assert "payment_method" not in json.loads(raw)["events"][0]
+    assert order.model_validate_json(raw).model_dump_json() == raw
+    payments.execute("UPDATE payment_events SET payment_method='platega'")
+    with pytest.raises(ValueError, match="current source evidence"):
+        records(payments, (order,), {})
