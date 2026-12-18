@@ -2956,3 +2956,12 @@ or deployed as part of this follow-up.
 See pr105-corrections.md for the decision rules and validation boundary.
 Latest-head Actions and Sonar results belong to the PR. Actual Telegram,
 merchant, installed-panel and visual acceptance remain deferred.
+
+## Console privacy during startup and polling
+
+The prototype and maintenance commands now share the restricted service log
+formatter. The console boundary handles malformed options, configuration
+failures, nested API exceptions and cancellation without printing supplied
+values or tracebacks. The service retains its existing public failure message.
+Synthetic tests exercise all three entry points, including a failed background
+task. These checks cover local error handling and make no Telegram requests.

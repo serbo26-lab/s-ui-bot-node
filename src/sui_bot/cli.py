@@ -13,6 +13,7 @@ from sui_bot.content.repository import ContentRepository
 from sui_bot.migration.exchange import Package
 from sui_bot.migration.stage import require_active, stage
 from sui_bot.monitoring.tracking import initialize as initialize_monitoring
+from sui_bot.service import private_arguments, private_logging
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
 
@@ -47,9 +48,7 @@ def run_service(path: Path) -> None:
     import os
 
     from sui_bot.prototype.runtime import serve
-    from sui_bot.service import private_logging
 
-    private_logging()
     os.umask(0o077)
     try:
         asyncio.run(serve(path))
@@ -91,11 +90,9 @@ def rehearse(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> 
 
 def inspect_panel(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
     from sui_bot.migration.inspection import inspect_candidate
-    from sui_bot.service import private_logging
 
     if arguments.source:
         parser.error("Unexpected source")
-    private_logging()
     try:
         print(json.dumps(asyncio.run(inspect_candidate(arguments.config)), sort_keys=True))
     except Exception:
@@ -149,7 +146,12 @@ def offline_source(parser: argparse.ArgumentParser, arguments: argparse.Namespac
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="S-UI Node Bot maintenance")
+    with private_logging("Maintenance stopped. Check configuration and private input files."):
+        dispatch()
+
+
+def dispatch() -> None:
+    parser = argparse.ArgumentParser(description="S-UI Node Bot maintenance", exit_on_error=False)
     parser.add_argument(
         "command",
         choices=[
@@ -170,7 +172,7 @@ def main() -> None:
     parser.add_argument("--source", type=Path)
     parser.add_argument("--mapping", type=Path)
     parser.add_argument("--mapping-sha256")
-    arguments = parser.parse_args()
+    arguments = private_arguments(parser)
     if arguments.command == "export-schema":
         print(json.dumps(Package.model_json_schema()))
         return

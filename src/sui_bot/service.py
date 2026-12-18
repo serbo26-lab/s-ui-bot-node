@@ -1,5 +1,7 @@
 """Explicit release admission and process ownership on a Linux service host."""
 
+import argparse
+import asyncio
 import hashlib
 import logging
 import os
@@ -85,7 +87,33 @@ class PrivateLog(logging.Formatter):
         return f"{record.levelname} {component} {code}"
 
 
-def private_logging() -> None:
+@contextmanager
+def private_logging(failure: str) -> Iterator[None]:
+    """Protect console commands without changing logging for library callers."""
+    root = logging.getLogger()
+    previous, level = root.handlers, root.level
     handler = logging.StreamHandler()
     handler.setFormatter(PrivateLog())
-    logging.basicConfig(level=logging.WARNING, handlers=[handler], force=True)
+    root.handlers = [handler]
+    root.setLevel(logging.WARNING)
+    try:
+        yield
+    except KeyboardInterrupt:
+        raise SystemExit(130) from None
+    except Exception, asyncio.CancelledError:
+        raise SystemExit(failure) from None
+    finally:
+        root.handlers = previous
+        root.setLevel(level)
+        handler.close()
+
+
+def private_arguments(parser: argparse.ArgumentParser) -> argparse.Namespace:
+    """Reject malformed input without echoing unexpected values on stderr."""
+    try:
+        arguments, extra = parser.parse_known_args()
+    except argparse.ArgumentError:
+        parser.error("Invalid arguments. See --help.")
+    if extra:
+        parser.error("Unexpected arguments. See --help.")
+    return arguments

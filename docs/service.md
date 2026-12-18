@@ -133,10 +133,16 @@ See [payment runtime](payment-runtime.md) and [native reads](native-panel-reads.
    apply earlier orders, correct access and maintain technical bindings.
    Conditional mode additionally enables trial pruning and managed link
    reconciliation. The first cycle can run immediately.
-5. Keep prototype logs private. The public service installs its own reduced
-   logging formatter. On unexpected activity stop the single owner and
-   reconcile external effects before restoring an earlier database. A local
-   rollback cannot recall sent messages or reverse external transactions.
+5. Keep the journal private. The prototype, service and maintenance
+   entry points install the same restricted root logger before parsing
+   arguments and loading configuration. Dependency events omit message
+   bodies, exception details, request URLs and Telegram identities. Invalid
+   options produce a usage error without echoing unexpected values.
+   Operational failures exit with a short message and no traceback. Direct
+   Python library callers remain responsible for handling exceptions.
+   On unexpected activity stop the single owner and reconcile external
+   effects before restoring an earlier database. A local rollback cannot
+   recall sent messages or reverse external transactions.
 
 The configured IANA timezone is used by SQL-backed date renderers, reminders
 and monitoring periods. Invalid names fail configuration loading.
