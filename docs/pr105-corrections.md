@@ -1,11 +1,12 @@
-# PR 105 correction progress
+# PR 105 corrections
 
 The starting revision is `dfd6122bf24888b9c1f447149cfe0ab8c31bc4ee`.
 The code review covered F01–F32. This follow-up implements C01–C09 and
 the incomplete lifecycle paths identified by that review.
 
-Work is in progress. This file records continuation state and will be updated
-with the final revision and automated check results.
+The implementation is committed to PR #105. The latest-head GitHub checks
+are the authoritative automated result. Final deployed and visual acceptance
+remains separate from these code changes.
 
 | Finding | Current implementation |
 | --- | --- |
@@ -42,3 +43,21 @@ fixtures cannot establish compatibility with a specific deployed database.
 Only isolated automated tests are permitted for this change. Telegram visual
 acceptance, deployed-panel integration, merchant calls and production changes
 are deferred by the owner.
+
+## Validation record
+
+The local targeted checks cover paid/free expiry boundaries, duplicate
+application, dismissal without releasing a live invoice, source removal with
+manual link preservation, original-grant cleanup, conditional HTTP writes,
+read-only source extraction, FAQ hierarchy, album order, reminder records and
+approval-file path restrictions. Ruff and strict mypy check the complete
+application. The assembled GitHub CI runs the full unit suite and coverage.
+
+Sonar findings are corrected in source and tests without suppressions or
+analysis exclusions. The correction commits keep the existing migrations
+1–61 unchanged. The separate API PR has its own native tests, race detector,
+lint and Sonar checks.
+
+Linux service sockets and symbolic-link permission cases require the Linux CI
+runner. Windows cannot reproduce those operating-system checks. The native
+stand, provider and Telegram acceptance scripts were not enabled for this task.

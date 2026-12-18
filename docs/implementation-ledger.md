@@ -2833,3 +2833,27 @@ functions. Removed a redundant CLI return and separated two independent
 source assertions. No analysis settings changed. The 193-case focused
 suite, installed wheel checks and both repeated v50 upgrades passed.
 The PR tracks the CI and Sonar results for the latest head.
+
+## PR 105 static-review corrections
+
+Commits b4a631f503f6 and 8ecd75e2a2d0 implement C01–C09 from the subsequent
+F01–F32 review. Bot migration 62 adds durable expiry outcomes, invoice
+dismissals, trial pruning fences, original-grant creation evidence, reminder
+archives and the explicit import activation record. Existing migrations retain
+their checksums. Historical payments, events and monetary projections are
+visible through the ordinary directory and shared profile.
+
+The HOTFIX166 adapter reads a detached source and a reviewed settings map.
+It preserves FAQ hierarchy, native Telegram entities and ordered albums.
+Financial overrides must retain source ownership, amount and transaction.
+Unresolved imported obligations block activation until source reconciliation.
+
+Panel PR #47 exposes only a conditional wrapper around the existing client
+save transaction. The bot's opt-in adapter uses it for current-state checks,
+source links and trial cleanup. It adds no panel database objects, subscription
+registry, reset policy or background worker. Neither repository has been merged
+or deployed as part of this follow-up.
+
+See pr105-corrections.md for the decision rules and validation boundary.
+Latest-head Actions and Sonar results belong to the PR. Actual Telegram,
+merchant, installed-panel and visual acceptance remain deferred.
