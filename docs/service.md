@@ -10,6 +10,16 @@ Use a private Linux host with Python 3.14 and the checked-out, reviewed Git
 revision. Build with the checked-in dependency lock and pinned Hatch backend.
 The wheel contains the package, ordered migrations and Russian SQL seed.
 Retain the revision, lockfile, built wheel and its SHA-256 together.
+
+After Python quality succeeds, CI builds the reviewed head in a clean job
+and checks that its Git tree matches the tested tree. The artifact named
+`s-ui-node-bot-<full commit SHA>` contains the wheel, `uv.lock` and
+`SHA256SUMS`. Confirm the repository, workflow run and full revision before
+extracting into an empty private directory. Run `sha256sum --strict -c SHA256SUMS`
+there and compare the included lock with the reviewed checkout. The build job
+checks dependencies, the installed CLI and the packaged Russian seed. Retain
+the separate analysis and acceptance results for the same revision.
+
 Before initialization, stop writers and snapshot the bot database. Migration
 61 backfills confirmed full refunds without a native send claim. Migration 62
 adds bot-local expiry outcomes, invoice dismissals, trial cleanup fences and

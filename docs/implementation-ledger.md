@@ -1,5 +1,13 @@
 # Historical implementation ledger
 
+## CI wheel for the tested source tree
+
+The packaging job depends on Python quality. It checks the reviewed SHA
+and tested tree, installs the wheel into a locked runtime, compares the
+installed seed to the source file and validates both artifact checksums.
+A local workflow rehearsal passed with an isolated clone and no remote
+publication. The CI artifact belongs to its own hosted run.
+
 ## Atomic verification of a staged candidate
 
 Activation verifies the full logical candidate again inside the transaction

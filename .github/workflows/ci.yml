@@ -16,8 +16,13 @@ jobs:
   quality:
     name: Python quality
     runs-on: ubuntu-latest
+    outputs:
+      tree: ${{ steps.tested.outputs.tree }}
     steps:
       - uses: actions/checkout@v7
+      - name: Record the tree under test
+        id: tested
+        run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
@@ -42,3 +47,52 @@ jobs:
         with:
           name: coverage
           path: coverage.xml
+
+  wheel:
+    name: Verified wheel
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      TESTED_TREE: ${{ needs.quality.outputs.tree }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+      - name: Match the reviewed commit to the tested tree
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$TESTED_TREE"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.14'
+          enable-cache: true
+      - name: Build and verify the installed wheel
+        run: |
+          set -eu
+          uv sync --frozen --no-dev --no-install-project
+          uv build --wheel --out-dir dist
+          uv pip install --no-deps dist/*.whl
+          uv pip check
+          .venv/bin/python -I -m sui_bot --help
+          seed=$(.venv/bin/python -I -c 'from importlib.resources import files; print(files("sui_bot") / "resources/ru.json")')
+          cmp resources/prototype.ru.json "$seed"
+          cp uv.lock dist/
+          cd dist
+          sha256sum *.whl uv.lock > SHA256SUMS
+          sha256sum --strict -c SHA256SUMS
+      - name: Upload the checked wheel and dependency lock
+        uses: actions/upload-artifact@v7
+        with:
+          name: s-ui-node-bot-${{ env.SOURCE_SHA }}
+          path: |
+            dist/*.whl
+            dist/uv.lock
+            dist/SHA256SUMS
+          if-no-files-found: error
