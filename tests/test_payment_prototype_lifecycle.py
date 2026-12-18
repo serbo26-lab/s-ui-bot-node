@@ -9,6 +9,7 @@ from uuid import UUID
 import pytest
 from pydantic import SecretStr
 
+from sui_bot.config import DEFAULT_TIMEZONE
 from sui_bot.external_sources.trust import SourceTrust
 from sui_bot.information.contacts import PublicContacts
 from sui_bot.prototype.runtime import run_prototype
@@ -20,6 +21,7 @@ async def test_payment_context_obeys_identity_guard_and_polling_lifecycle(mode, 
     settings = SimpleNamespace(
         telegram=SimpleNamespace(expected_bot_id=100, token=lambda: SecretStr("synthetic")),
         database=Path("unused.sqlite"),
+        timezone=DEFAULT_TIMEZONE,
         panel=None,
         public_contacts=PublicContacts(),
         source_trust=SourceTrust(),
@@ -76,6 +78,7 @@ async def test_application_worker_uses_the_open_panel_and_stops_before_it_closes
             token=lambda: SecretStr("synthetic"),
         ),
         database=Path("unused.sqlite"),
+        timezone=DEFAULT_TIMEZONE,
         panel=SimpleNamespace(key="test-panel"),
         public_contacts=PublicContacts(),
         source_trust=SourceTrust(),
