@@ -1,5 +1,13 @@
 # Historical implementation ledger
 
+## Fresh payment evidence in reviewed exports
+
+The HOTFIX166 adapter reconstructs the live source snapshot before applying
+reviewed terms. Obsolete cancellations and contradictory proof now stop
+extraction. The 38 focused source and migration cases passed, including a late
+verification, a changed application and an unsupported refund. These synthetic
+fixtures cannot establish compatibility with a deployed historical archive.
+
 ## Offline upgrade through schema 62
 
 The installed wheel from application revision `97311e8` passed dependency

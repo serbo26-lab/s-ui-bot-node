@@ -112,3 +112,62 @@ def test_stars_classification_preserves_units_even_for_excluded_tests(payments):
     payments.execute("UPDATE payments SET currency='RUB'")
     with pytest.raises(ValueError, match="currency"):
         records(payments, (excluded,), {})
+
+
+def verify_payment(payments, *, identifier=1, received=46):
+    facts = {"transaction_id": "xyz", "currency": "RUB", "payload": "synthetic"}
+    body = json.dumps(
+        {
+            "mismatches": [],
+            "verification": {
+                "expected": facts | {"amount": 46},
+                "actual": facts | {"amount": received, "verified_order_amount": 46},
+            },
+        }
+    )
+    payments.execute(
+        "INSERT INTO payment_events VALUES(?,1,'platega','provider_payment_verified',"
+        "?,?,NULL,'system')",
+        (identifier, body, NOW.timestamp()),
+    )
+
+
+def test_stale_review_cannot_hide_a_late_payment_or_fabricate_execution(payments):
+    early = records(payments, (), {})
+    assert early[0].status == "CANCELED"
+    payments.execute(
+        "UPDATE payments SET status='processing',provider_status='CONFIRMED',"
+        "application_status='recovery_required'"
+    )
+    verify_payment(payments)
+    (late,) = records(payments, (), {})
+    assert late.verified_minor == 4600 and late.unresolved and not late.applied_at
+    assert records(payments, (late,), {}) == (late,)
+    forged = late.model_copy(update={"unresolved": False, "applied_at": NOW})
+    for overrides in (early, (forged,)):
+        with pytest.raises(ValueError, match="current source evidence"):
+            records(payments, overrides, {})
+    payments.execute(
+        "UPDATE payments SET status='success',application_status='applied',applied_at=?",
+        (NOW.timestamp(),),
+    )
+    with pytest.raises(ValueError, match="current source evidence"):
+        records(payments, (late,), {})
+    (applied,) = records(payments, (), {})
+    assert applied.applied_at == NOW and not applied.unresolved
+    payments.execute("UPDATE payments SET provider_status='CHARGEBACKED'")
+    with pytest.raises(ValueError, match="current source evidence"):
+        records(payments, (applied,), {})
+    (adjusted,) = records(payments, (), {})
+    assert adjusted.verified_minor == 4600 and adjusted.unresolved
+
+
+def test_repeated_payment_proof_retains_timeline_and_rejects_conflicting_gross(payments):
+    verify_payment(payments)
+    verify_payment(payments, identifier=2)
+    (item,) = records(payments, (), {})
+    assert [event.id for event in item.events] == [1, 2]
+    verify_payment(payments, identifier=3, received=53)
+    for overrides in ((), (item,)):
+        with pytest.raises(ValueError, match="Conflicting provider amounts"):
+            records(payments, overrides, {})

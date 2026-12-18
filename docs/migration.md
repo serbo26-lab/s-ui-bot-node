@@ -73,6 +73,20 @@ tests still requires the source count and excludes them from working reports.
 An unsupported currency blocks export for independent reconciliation. Keep
 the original archive intact. No conversion to RUB is inferred.
 
+Always regenerate the payment review after a change to the source copy.
+The exporter rebuilds the order from current rows and every verification event
+before comparing a review. The only approved additions are historical terms
+and an explicit test classification for a Stars payment. A stale cancellation,
+changed timeline, different receipt, invented execution date or changed status
+blocks export. An incompatible second verification also blocks export.
+
+The adapter cannot derive a verified refund amount or manual authorization
+from an arbitrary legacy note. Adjustment events and unsupported refund or
+dispute statuses remain unresolved for independent reconciliation. Keep the
+original evidence. Do not remove events or override unresolved liabilities
+to enable activation. Manual authorization and refund details in the normalized
+exchange require dated independent proof and separate source comparison.
+
 ```sh
 sui-bot export-hotfix166 --source legacy.sqlite --sha256 "$SOURCE_DIGEST" \
   --mapping reviewed-settings.json --mapping-sha256 "$MAPPING_DIGEST" \

@@ -52,30 +52,20 @@ def records(
                 details=json.loads(event["details_json"] or "{}"),
             )
         )
-    events: dict[int, dict[str, Any]] = {}
+    events: dict[int, list[dict[str, Any]]] = {}
     for event in db.execute(
         "SELECT payment_id,details_json,created_at FROM payment_events "
-        "WHERE event_type='provider_payment_verified' AND payment_method='platega' ORDER BY id"
+        "WHERE event_type='provider_payment_verified' AND payment_method='platega' "
+        "ORDER BY created_at,id"
     ):
-        events.setdefault(event["payment_id"], dict(event))
+        events.setdefault(event["payment_id"], []).append(dict(event))
     for source_row in db.execute("SELECT * FROM payments ORDER BY id"):
         row = dict(source_row)
-        key = str(row["id"])
-        if key in overrides:
-            order = overrides.pop(key)
-            check_reviewed(order, row, aliases)
-            found.append(
-                HistoricalOrder.model_validate(
-                    order.model_dump() | {"events": tuple(timeline.pop(row["id"], ()))}
-                )
-            )
-            continue
-        value = normalize(row, events.get(row["id"]), aliases)
-        found.append(
-            HistoricalOrder.model_validate(
-                value.model_dump() | {"events": tuple(timeline.pop(row["id"], ()))}
-            )
+        value = source_order(
+            row, events.get(row["id"], []), tuple(timeline.pop(row["id"], ())), aliases
         )
+        review = overrides.pop(value.id, None)
+        found.append(check_reviewed(review, value) if review else value)
     if overrides:
         raise ValueError("Reviewed payment missing from the source")
     if timeline:
@@ -83,23 +73,48 @@ def records(
     return tuple(found)
 
 
-def check_reviewed(order: HistoricalOrder, row: Mapping[str, Any], aliases: dict[str, str]) -> None:
-    if (
-        order.owner != row["user_id"]
-        or order.created != observed(row["created_at"])
-        or order.kind != KINDS[row["kind"]]
-        or order.offer != aliases.get(row["tarif_key"], row["tarif_key"])
-        or order.transaction != (row["provider_charge_id"] or None)
-    ):
-        raise ValueError("Reviewed payment differs from the source")
-    expected_provider = row["provider"]
-    if order.provider != expected_provider and not (
-        order.provider == "test_stars" and expected_provider == "stars"
+def source_order(
+    row: Mapping[str, Any],
+    evidence: list[dict[str, Any]],
+    timeline: tuple[HistoricalPaymentEvent, ...],
+    aliases: dict[str, str],
+) -> HistoricalOrder:
+    if evidence and (row["provider"] != "platega" or not row["provider_charge_id"]):
+        raise ValueError("Payment proof is missing its provider transaction")
+    value = normalize(row, evidence[0] if evidence else None, aliases)
+    for event in evidence[1:]:
+        repeated = normalize(row, event, aliases)
+        if repeated.received_minor != value.received_minor:
+            raise ValueError("Conflicting provider amounts")
+    # Keep every event. Unsupported adjustment evidence requires reconciliation.
+    adjustment = any(
+        flag in event.kind.lower()
+        for event in timeline
+        for flag in ("refund", "chargeback", "dispute")
+    )
+    unresolved = (
+        value.unresolved
+        or adjustment
+        or row["provider_status"] in {"CHARGEBACKED", "PARTIALLY_REFUNDED", "REFUNDED", "DISPUTED"}
+    )
+    return HistoricalOrder.model_validate(
+        value.model_dump() | {"events": timeline, "unresolved": unresolved}
+    )
+
+
+def check_reviewed(order: HistoricalOrder, fresh: HistoricalOrder) -> HistoricalOrder:
+    if order.charge != fresh.charge or order.stars != fresh.stars:
+        raise ValueError("Reviewed amounts differ from the source")
+    if order.provider != fresh.provider and not (
+        order.provider == "test_stars" and fresh.provider == "stars"
     ):
         raise ValueError("Reviewed provider differs from the source")
-    original = funds(row, None)
-    if order.charge != original.get("charge") or order.stars != original.get("stars"):
-        raise ValueError("Reviewed amounts differ from the source")
+    # The mapping can add purchased terms or exclude a historical Stars test.
+    # It cannot replace fresh service evidence, dated receipts or payment events.
+    expected = fresh.model_copy(update={"terms": order.terms, "provider": order.provider})
+    if order != expected:
+        raise ValueError("Reviewed payment differs from current source evidence")
+    return expected
 
 
 def normalize(
