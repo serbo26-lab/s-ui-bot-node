@@ -38,7 +38,7 @@ async def test_new_trial_shares_owned_card_and_actual_native_enable_expiry(issua
     assert card.is_trial
     assert card.access.client.id == grant.client_id
     assert card.total == 1
-    assert (await reads.get(100, 20)).offer_title == "Synthetic example"
+    assert (await reads.get(100, 20)).offer_title == ""
     assert await reads.active_ids(now=NOW) == (100,)
     issuance.panel.cards[0]["enable"] = False
     assert await reads.active_ids(now=NOW) == ()

@@ -92,7 +92,7 @@ async def test_preview_is_readonly_and_confirmation_opens_shared_new_trial_card(
     await app.click("issue")
     view = await app.view()
     assert view.state.route == SUBSCRIPTIONS
-    assert "Тест · Synthetic example" in app.card_text()
+    assert "Тариф: Тестовый доступ" in app.card_text()
     assert "Лимит IP: 3" in app.card_text()
     assert "Активных IP: 0" in app.card_text()
     assert len(native.writes) == 1
@@ -100,7 +100,7 @@ async def test_preview_is_readonly_and_confirmation_opens_shared_new_trial_card(
     assert len(native.writes) == 1
     await app.text("/subscriptions")
     assert (await app.view()).state.route == SUBSCRIPTIONS
-    assert "Тест · Synthetic example" in app.card_text()
+    assert "Тариф: Тестовый доступ" in app.card_text()
     await app.bot.session.close()
 
 

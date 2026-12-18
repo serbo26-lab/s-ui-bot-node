@@ -54,7 +54,7 @@ async def test_only_issued_current_new_trial_is_recognized_from_same_native_obse
     assert len(observation.targets) == 1
     assert observation.targets[0].client_id == grant.client_id
     assert observation.targets[0].kind == Kind.TRIAL
-    assert observation.targets[0].tariff == "Synthetic example"
+    assert observation.targets[0].tariff == ""
     assert observation.candidates(Policy())[0].stage == Stage.THIRD
     assert issuance.panel.clients.await_count == 1
     assert len(issuance.panel.writes) == 1  # Fixture issuance only, no reminder mutation.
@@ -140,9 +140,14 @@ async def test_changed_bot_basis_is_unavailable_instead_of_a_mixed_snapshot(issu
         await observer.observe(now=NOW)
 
 
-async def test_missing_current_trial_tariff_is_not_a_false_zero(issuance):
-    await issuance.service.issue(100)
+async def test_trial_reminder_survives_removal_of_the_original_offer(issuance):
+    grant = await issuance.service.issue(100)
     observer = source(issuance)
     observer.plans.read = AsyncMock(return_value=())
-    with pytest.raises(CatalogChanged):
-        await observer.observe(now=NOW)
+    observation = await observer.observe(now=NOW + timedelta(days=9))
+    (target,) = observation.targets
+    assert target.client_id == grant.client_id
+    assert target.kind == Kind.TRIAL
+    assert target.tariff == ""
+    (candidate,) = observation.candidates(Policy())
+    assert candidate.stage == Stage.THIRD
