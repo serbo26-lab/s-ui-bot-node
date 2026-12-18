@@ -36,8 +36,9 @@ async def stopped(issuance, native_settings):
         raise InterruptedError()
 
     panel.edit_access = crash
+    worker = Maintenance(db, panel, "primary")
     with pytest.raises(InterruptedError):
-        await Maintenance(db, panel, "primary").scan()
+        await worker.scan()
     await Maintenance(db, panel, "primary").scan()
     assert await phases(db) == ["claimed"]
     return db, panel
@@ -82,7 +83,8 @@ async def test_changed_evidence_does_not_close_a_transfer(stopped, event):
             )
     with pytest.raises(GroupChanged):
         await reconcile(db, panel, "primary", 1, proof)
-    assert await phases(db) == ["claimed"] and len(panel.writes) == 1
+    assert await phases(db) == ["claimed"]
+    assert len(panel.writes) == 1
 
 
 async def test_concurrent_local_change_aborts_confirmation(stopped):
@@ -98,7 +100,8 @@ async def test_concurrent_local_change_aborts_confirmation(stopped):
     panel.client_for_save = competing_change
     with pytest.raises(GroupChanged):
         await reconcile(db, panel, "primary", 1, proof)
-    assert await phases(db) == ["review"] and len(panel.writes) == 1
+    assert await phases(db) == ["review"]
+    assert len(panel.writes) == 1
 
 
 def test_cli_holds_intake_locks_and_hides_bad_arguments(stopped, tmp_path, monkeypatch, capsys):
@@ -133,7 +136,8 @@ def test_cli_holds_intake_locks_and_hides_bad_arguments(stopped, tmp_path, monke
     with ownership(db.path, 321), pytest.raises(SystemExit):
         main()
     streams = capsys.readouterr()
-    assert not streams.out and not streams.err
+    assert not streams.out
+    assert not streams.err
     monkeypatch.setattr(sys, "argv", args + ["--source", "private-argument"])
     with pytest.raises(SystemExit):
         main()

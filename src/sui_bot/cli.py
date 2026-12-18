@@ -145,6 +145,20 @@ def offline_source(parser: argparse.ArgumentParser, arguments: argparse.Namespac
         parser.error("Offline operation rejected. Verify detached sources and reviewed mappings.")
 
 
+def reconcile_transfer(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
+    from sui_bot.catalog.binding.recovery import run
+
+    extra = (
+        arguments.source,
+        arguments.destination,
+        arguments.mapping,
+        arguments.mapping_sha256,
+    )
+    if arguments.config is None or arguments.item is None or any(extra):
+        parser.error("Provide config, item and optionally a reviewed digest.")
+    print(json.dumps(asyncio.run(run(arguments.config, arguments.item, arguments.sha256))))
+
+
 def main() -> None:
     with private_logging("Maintenance stopped. Check configuration and private input files."):
         dispatch()
@@ -176,20 +190,14 @@ def dispatch() -> None:
     parser.add_argument("--item", type=int)
     arguments = private_arguments(parser)
     if arguments.command == "reconcile-transfer":
-        from sui_bot.catalog.binding.recovery import run
-
-        extra = (
-            arguments.source,
-            arguments.destination,
-            arguments.mapping,
-            arguments.mapping_sha256,
-        )
-        if arguments.config is None or arguments.item is None or any(extra):
-            parser.error("Provide config, item and optionally a reviewed digest.")
-        print(json.dumps(asyncio.run(run(arguments.config, arguments.item, arguments.sha256))))
+        reconcile_transfer(parser, arguments)
         return
     if arguments.item is not None:
         parser.error("Unexpected item")
+    maintenance(parser, arguments)
+
+
+def maintenance(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
     if arguments.command == "export-schema":
         print(json.dumps(Package.model_json_schema()))
         return
