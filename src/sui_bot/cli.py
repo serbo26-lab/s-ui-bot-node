@@ -208,14 +208,16 @@ def maintenance(parser: argparse.ArgumentParser, arguments: argparse.Namespace) 
     if arguments.command == "inspect-native":
         inspect_panel(parser, arguments)
         return
+    if arguments.source is not None and arguments.command in {"serve", "sync-content"}:
+        parser.error("Unexpected source")
+    run_configured(parser, arguments)
+
+
+def run_configured(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
     if arguments.command == "serve":
-        if arguments.source is not None:
-            parser.error("Unexpected source")
         run_service(arguments.config)
         return
     if arguments.command == "sync-content":
-        if arguments.source is not None:
-            parser.error("Unexpected source")
         result = asyncio.run(prepare(load_settings(arguments.config)))
         print(json.dumps(result.report(), sort_keys=True))
         return

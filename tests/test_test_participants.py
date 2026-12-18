@@ -129,12 +129,13 @@ async def test_public_faq_and_support_input_keep_ordinary_customer_permissions(p
     assert (await view_for(participant)).state.params["entry_id"] == entry.id
     await participant.text("/support", actor=PARTICIPANT)
     await participant.click("create", actor=PARTICIPANT)
-    await participant.text("Example support topic", actor=PARTICIPANT)
     await participant.text("Example public question", actor=PARTICIPANT)
     support = SupportRepository(participant.database)
     tickets = (await support.directory(Actor(2))).tickets
     assert len(tickets) == 1
     ticket = tickets[0].ticket
+    assert ticket.subject == "Example public question"
+    assert len(await support.history(Actor(2), ticket.id)) == 1
     await support.reply(
         Actor(1, True),
         ticket.id,

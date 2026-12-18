@@ -35,7 +35,8 @@ async def test_staff_close_unissued_order_requires_confirmation_and_survives_bac
     monkeypatch.setattr(services.payments, "issue", AsyncMock(side_effect=InvoiceUnavailable()))
     await app.click("confirm")
     value = await services.payments.active(1)
-    assert value.held and value.creation is None
+    assert value.held
+    assert value.creation is None
     await app.text("/admin")
     await app.click("payments")
     await app.click("order_0")

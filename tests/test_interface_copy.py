@@ -92,7 +92,8 @@ async def test_remaining_time_and_renewal_are_distinct_after_catalog_shrinks(tmp
         await app.click("next")
         assert (await app.view()).state.params["page"] == 1
         label = app.session.markup.inline_keyboard[0][0].text
-        assert "до конца срока" in label and "30 дн." not in label
+        assert "до конца срока" in label
+        assert "30 дн." not in label
         await app.click("select_0")
         assert (await app.view()).state.route == VERIFY
         assert "Дата окончания не изменится" in app.card_text()
@@ -103,7 +104,8 @@ async def test_remaining_time_and_renewal_are_distinct_after_catalog_shrinks(tmp
         restored = (await app.view()).state
         assert restored.route == OPTIONS
         assert restored.params["page"] == 0
-        assert "select_0" in restored.actions and "next" not in restored.actions
+        assert "select_0" in restored.actions
+        assert "next" not in restored.actions
         await app.click("back")
         await app.click("renew")
         await app.click("select_0")

@@ -81,7 +81,9 @@ async def test_conflicting_totals_cannot_pay_or_close(checkout, status, changes)
     await PaidPurchaseWorker(service).apply_pending()
     current = await state(checkout, invoice)
     assert not panel.writes
-    assert current.held and not current.receipt and not current.closure
+    assert current.held
+    assert not current.receipt
+    assert not current.closure
     assert payment_url(current, checkout.clock.now) is None
     checkout.clock.now += timedelta(hours=1)
     result = await reconcile(checkout, invoice, paidAmount=90, pendingAmount=0, refundedAmount=0)
@@ -109,7 +111,9 @@ async def test_unsettled_adjustment_survives_cancellation_and_late_receipt(check
     checkout.clock.now += timedelta(hours=1)
     await reconcile(checkout, invoice, "CANCELED")
     current = await state(checkout, invoice)
-    assert current.held and not current.closure and not eligible(current)
+    assert current.held
+    assert not current.closure
+    assert not eligible(current)
     assert not customer_can_close(current)
     history = History(checkout.database, lambda actor: actor == 200)
     assert (await history.page(200, staff=True, mode=Mode.PROBLEMS)).count == 1
@@ -121,15 +125,20 @@ async def test_unsettled_adjustment_survives_cancellation_and_late_receipt(check
     panel, service = service_for(checkout)
     await PaidPurchaseWorker(service).apply_pending()
     current = await state(checkout, invoice)
-    assert current.held and current.obligation and current.settlement_review
-    assert not current.application and not retryable(current)
+    assert current.held
+    assert current.obligation
+    assert current.settlement_review
+    assert not current.application
+    assert not retryable(current)
     assert status_key(current, None) == "review"
     assert not panel.writes
     checkout.clock.now += timedelta(hours=6)
     await reconcile(checkout, invoice, "CHARGEBACKED", refundedAmount=90)
     settled = await state(checkout, invoice)
-    assert not settled.held and settled.refunded_before_service
-    assert settled.receipt == paid.receipt and not settled.settlement_review
+    assert not settled.held
+    assert settled.refunded_before_service
+    assert settled.receipt == paid.receipt
+    assert not settled.settlement_review
     assert not settled.application
 
 
@@ -147,8 +156,11 @@ async def test_adjustment_during_native_preflight_rechecks_funding_at_claim(chec
     panel.clients = before_claim
     await PaidPurchaseWorker(service).apply_pending()
     current = await state(checkout, invoice)
-    assert current.held and current.receipt and not current.application
-    assert current.settlement_review and not panel.writes
+    assert current.held
+    assert current.receipt
+    assert not current.application
+    assert current.settlement_review
+    assert not panel.writes
 
 
 @pytest.mark.parametrize("prior", ["DISPUTED", "CHARGEBACKED", "PARTIALLY_REFUNDED", "both", None])
@@ -252,9 +264,11 @@ async def test_dispute_after_service_remains_visible_without_repeating_access(ch
         page = await history.page(200, staff=True, mode=mode)
         assert page.count == 1
         current = page.records[0].value
-        assert current.application.phase == "applied" and current.settlement_review
+        assert current.application.phase == "applied"
+        assert current.settlement_review
         assert status_key(current, None) == "applied_review"
-        assert not retryable(current) and not current.held
+        assert not retryable(current)
+        assert not current.held
         assert (await history.page(200, staff=True, mode=mode, owner=101)).count == 0
     await PaidPurchaseWorker(service).apply_pending()
     assert len(panel.writes) == 1

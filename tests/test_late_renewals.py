@@ -73,7 +73,9 @@ async def test_two_independent_receipts_add_both_periods_once_after_restart(
         for item in (second, first):
             assert (await apply(ctx, item)).phase == "applied"
             saved = await state(ctx, item)
-            assert saved.receipt and saved.obligation and not saved.held
+            assert saved.receipt
+            assert saved.obligation
+            assert not saved.held
     assert len(ctx.panel.writes) == 2
     latest = ctx.panel.cards[0]
     assert latest["expiry"] == original["expiry"] + 60 * DAY
@@ -203,7 +205,8 @@ async def test_cycle_advanced_after_checkout_keeps_current_usage(issuance, due, 
     before = issuance.panel.cards[0].copy()
     for _ in range(2):
         result = await apply(issuance, selected)
-        assert not result.target.reset and result.phase == "applied"
+        assert not result.target.reset
+        assert result.phase == "applied"
     after = issuance.panel.cards[0]
     for key in ("nextReset", "up", "down", "totalUp", "totalDown", "name"):
         assert after[key] == before[key]
@@ -235,7 +238,8 @@ async def test_due_cycle_not_advanced_by_panel_is_reset_once(issuance):
     selected = await reviewed_cycle(issuance, 10, True)
     for _ in range(2):
         result = await apply(issuance, selected)
-        assert result.target.reset and result.phase == "applied"
+        assert result.target.reset
+        assert result.phase == "applied"
     after = issuance.panel.cards[0]
     assert after["nextReset"] == STAMP + 30 + 30 * DAY
     assert (after["up"], after["down"], after["totalUp"], after["totalDown"]) == (0, 0, 55, 77)
@@ -254,4 +258,5 @@ async def test_two_frozen_prices_and_additive_quotas_survive_catalog_changes(iss
     after = ctx.panel.cards[0]
     assert after["expiry"] == before["expiry"] + 40 * DAY
     assert after["volume"] == before["volume"] + 1500
-    assert after["up"] == before["up"] and after["down"] == before["down"]
+    assert after["up"] == before["up"]
+    assert after["down"] == before["down"]

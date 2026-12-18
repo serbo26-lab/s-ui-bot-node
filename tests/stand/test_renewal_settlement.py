@@ -82,7 +82,9 @@ async def test_two_independent_native_renewals_after_cancellation(billing):
         assert not (await state(ctx, result)).held
     after = await ctx.panel.linked_client(1)
     assert (after.expiry, after.volume) == (previous.expiry + 60 * DAY, 3000)
-    assert after.enable and after.links == previous.links and after.name == previous.name
+    assert after.enable
+    assert after.links == previous.links
+    assert after.name == previous.name
     assert (after.up, after.down, after.total_up, after.total_down) == (1, 2, 3, 4)
 
 
@@ -122,9 +124,14 @@ async def test_native_reset_between_checkout_and_renewal(billing):
         with pytest.raises(ApplicationUnavailable):
             await apply(ctx, selected)
         saved = await state(ctx, selected)
-        assert not saved.application and saved.receipt and saved.held
+        assert not saved.application
+        assert saved.receipt
+        assert saved.held
         expected = previous.expiry
     after = await ctx.panel.linked_client(1)
-    assert after.enable and after.expiry == expected and after.next_reset == fresh.next_reset
-    assert after.links == previous.links and after.name == previous.name
+    assert after.enable
+    assert after.expiry == expected
+    assert after.next_reset == fresh.next_reset
+    assert after.links == previous.links
+    assert after.name == previous.name
     assert (after.up, after.down, after.total_up, after.total_down) == (0, 0, 4, 6)

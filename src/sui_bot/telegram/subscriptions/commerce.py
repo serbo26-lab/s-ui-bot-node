@@ -3,11 +3,12 @@
 from datetime import UTC, datetime
 from typing import Literal
 
+import aiosqlite
 from pydantic import Field, JsonValue
 
 from sui_bot.catalog import entries
 from sui_bot.catalog.binding.models import GroupUnavailable
-from sui_bot.catalog.models import CatalogUnavailable, Period, Positive, SaleState
+from sui_bot.catalog.models import CatalogUnavailable, Offer, Period, Positive, SaleState
 from sui_bot.catalog.periods.values import PeriodValues
 from sui_bot.features import store as features
 from sui_bot.features.models import Feature, FeatureUnavailable
@@ -68,15 +69,7 @@ class AccessController:
                     raise ApplicationUnavailable()
                 targets = [source]
             else:
-                async with conn.execute(
-                    "SELECT key FROM catalog_offers WHERE key!=? AND state='published' "
-                    "ORDER BY position,key",
-                    (source.key,),
-                ) as cur:
-                    keys = tuple(await cur.fetchall())
-                targets = [
-                    await entries.load(conn, row[0], state=SaleState.PUBLISHED) for row in keys
-                ]
+                targets = await self._alternatives(conn, source.key)
         result = []
         for target in targets:
             selected: list[str | None] = [p.key for p in target.periods if p.enabled]
@@ -96,6 +89,16 @@ class AccessController:
                 )
                 result.append((choice, label.text))
         return result
+
+    @staticmethod
+    async def _alternatives(conn: aiosqlite.Connection, source_key: str) -> list[Offer]:
+        async with conn.execute(
+            "SELECT key FROM catalog_offers WHERE key!=? AND state='published' "
+            "ORDER BY position,key",
+            (source_key,),
+        ) as cur:
+            keys = tuple(await cur.fetchall())
+        return [await entries.load(conn, row[0], state=SaleState.PUBLISHED) for row in keys]
 
     async def options(self, actor: int, params: Options) -> Screen:
         options = await self.choices(actor, params)

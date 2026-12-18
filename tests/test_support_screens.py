@@ -144,7 +144,8 @@ async def test_topic_preview_is_compact_without_truncating_the_stored_or_display
     subject = "Long topic " * 20
     receipt = await create(views, subject=subject)
     directory = await views.directory.build(ADMIN, DirectoryParams(), back=False)
-    assert "Long topic" in directory.body.text and "…" in directory.body.text
+    assert "Long topic" in directory.body.text
+    assert "…" in directory.body.text
     assert len(ticket_rows(directory)[0]) < 36
     assert subject in (await screen(views, receipt)).controls.body.text
     assert (await views.support.get(OWNER, receipt.ticket_id)).subject == subject

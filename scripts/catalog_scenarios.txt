@@ -1,6 +1,7 @@
 tests/test_access_lifecycle.py
 tests/test_accounts.py
 tests/test_admin_profile.py
+tests/test_broadcast_recovery.py
 tests/test_broadcast_ui.py
 tests/test_catalog_browser.py
 tests/test_catalog_group_browser.py
@@ -57,6 +58,7 @@ tests/test_support_scheduling.py
 tests/test_support_screens.py
 tests/test_support_search_lifecycle.py
 tests/test_support_sender_intents.py
+tests/test_test_participants.py
 tests/test_trial_settings_ui.py
 tests/test_trial_ui.py
 tests/test_user_directory_ui.py

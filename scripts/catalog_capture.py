@@ -14,7 +14,7 @@ from tests.support.telegram_app import LocalSession
 RECORDS = {}
 STORY_CARDS = []
 LINK = re.compile(
-    r"(?i)(?:[a-z][a-z0-9+.-]*://|www\.|(?:t|telegram)\.me/)\S+"
+    r"(?i)(?:[a-z][a-z0-9+.-]*://|www\.|(?:t|telegram)\.me/)\S*"
     r"|(?:[0-9]{6,}:[\w-]{15,}|[A-Za-z0-9+/=_-]{30,})"
     r"|[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
     r"|(?<!\w)(?:\d{1,3}\.){3}\d{1,3}(?!\w)"
@@ -57,6 +57,9 @@ def card(screen):
 
 
 def record(value, *, transported=False):
+    if value["route"] == "admin.example.profile":
+        # A fabricated route from the transport test, outside the application.
+        return
     case = os.environ.get(CASE, "").split(" (")[0].split("[")[0].split("::")
     if len(case) < 2:
         return

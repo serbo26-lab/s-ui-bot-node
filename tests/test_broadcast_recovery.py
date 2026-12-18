@@ -189,7 +189,7 @@ async def test_abandoning_a_field_edit_restores_existing_body_and_url_buttons(ap
     await app.text("Website | https://example.test")
     await app.click("buttons")
     await app.click("review")
-    assert "URL-кнопок: 1" in app.card_text(focused=True)
+    assert "Кнопок: 1" in app.card_text(focused=True)
     await app.click("body")
     await app.click("review")
     await app.click("confirm")

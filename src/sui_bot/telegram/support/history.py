@@ -12,7 +12,7 @@ from sui_bot.content.models import RichText, utf16_length
 from sui_bot.content.splitting import split
 from sui_bot.navigation.models import ViewState
 from sui_bot.support.media import MediaUnavailable, stored_media
-from sui_bot.support.models import Actor, Displayed, Status, TicketMessage
+from sui_bot.support.models import Actor, Displayed, Status, TicketHistory, TicketMessage
 from sui_bot.support.repository import SupportRepository
 from sui_bot.support.sources import subject_hash
 from sui_bot.telegram.content import document_text
@@ -118,25 +118,7 @@ class HistoryViews:
             sizes.pop(0)
         entries = tuple(prepared)
         current = snapshot.ticket
-        subject = current.subject or await self.copy.text("support.subject.missing")
-        if actor.administrator:
-            summary = await self.copy.fill(
-                "support.history.summary",
-                subject=subject,
-                status=await self.copy.text("support.filter." + current.status),
-                tgid=user_reference(current.user_id),
-                username="@" + snapshot.current_username
-                if snapshot.current_username
-                else await self.copy.text("support.username.missing"),
-                created=await self.copy.stamp(current.created_at),
-                updated=await self.copy.stamp(current.updated_at),
-            )
-        else:
-            summary = await self.copy.fill(
-                "support.customer.summary",
-                subject=subject,
-                status=await self.copy.text("support.customer." + current.status),
-            )
+        summary = await self._summary(actor, snapshot)
         actions, rows = await self._ticket_controls(current.status, actor.administrator)
         actions["refresh"] = {}
         if selected and (snapshot.has_older or len(selected) < len(snapshot.messages)):
@@ -184,6 +166,29 @@ class HistoryViews:
             ),
             subject_hash(current.subject),
         )
+
+    async def _summary(self, actor: Actor, snapshot: TicketHistory) -> RichText:
+        current = snapshot.ticket
+        subject = current.subject or await self.copy.text("support.subject.missing")
+        if actor.administrator:
+            summary = await self.copy.fill(
+                "support.history.summary",
+                subject=subject,
+                status=await self.copy.text("support.filter." + current.status),
+                tgid=user_reference(current.user_id),
+                username="@" + snapshot.current_username
+                if snapshot.current_username
+                else await self.copy.text("support.username.missing"),
+                created=await self.copy.stamp(current.created_at),
+                updated=await self.copy.stamp(current.updated_at),
+            )
+        else:
+            summary = await self.copy.fill(
+                "support.customer.summary",
+                subject=subject,
+                status=await self.copy.text("support.customer." + current.status),
+            )
+        return summary
 
     async def _ticket_controls(
         self,

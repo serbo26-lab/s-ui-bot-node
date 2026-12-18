@@ -38,15 +38,7 @@ class DirectoryViews:
             rows.append((ScreenButton(caption, action),))
             if preview is not None:
                 previews.append(preview)
-        filters = []
-        for selected in TicketFilter:
-            action = "filter_" + selected.value
-            actions[action] = {"selected": selected.value}
-            label = await self.copy.text("support.filter." + selected.value)
-            if selected == params.selected:
-                label = (await self.copy.fill("support.filter.selected", label=label)).text
-            filters.append(ScreenButton(label, action))
-        rows.extend((tuple(filters[:2]), tuple(filters[2:])))
+        rows.extend(await self._filters(params.selected, actions))
         actions["refresh"] = {}
         actions["search"] = {}
         rows.append(
@@ -90,6 +82,19 @@ class DirectoryViews:
             ),
             tuple(rows),
         )
+
+    async def _filters(
+        self, active: TicketFilter, actions: dict[str, dict[str, JsonValue]]
+    ) -> list[tuple[ScreenButton, ...]]:
+        filters = []
+        for selected in TicketFilter:
+            action = "filter_" + selected.value
+            actions[action] = {"selected": selected.value}
+            label = await self.copy.text("support.filter." + selected.value)
+            if selected == active:
+                label = (await self.copy.fill("support.filter.selected", label=label)).text
+            filters.append(ScreenButton(label, action))
+        return [tuple(filters[:2]), tuple(filters[2:])]
 
     async def _home(self, params: DirectoryParams, tickets: tuple[TicketSummary, ...]) -> Screen:
         current = tickets[0].ticket if tickets else None
