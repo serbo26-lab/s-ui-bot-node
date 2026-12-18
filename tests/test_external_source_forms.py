@@ -6,7 +6,6 @@ from datetime import timedelta
 import pytest
 
 from sui_bot.catalog.models import OfferMetadata
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.external_sources import form_store
 from sui_bot.external_sources.edit_models import EditUnavailable, Request
 from sui_bot.external_sources.editing import SourceEdits
@@ -18,6 +17,7 @@ from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import NavigationUnavailable
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.test_catalog_drafts import NOW
 from tests.test_catalog_editing import source
 from tests.test_external_source_catalog import input_value

@@ -9,7 +9,6 @@ from aiogram.types import User
 from sui_bot.catalog.binding.interaction import FEATURE, GroupBindings
 from sui_bot.catalog.binding.store import cancel_context
 from sui_bot.catalog.models import OfferMetadata
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import Entity, RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.integrations.panel.native.client import NativePanelClient
@@ -17,6 +16,7 @@ from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.telegram.catalog.groups.params import GROUP_FORM, GROUPS
 from sui_bot.telegram.catalog.params import OFFER
 from tests.native_panel_fixtures import native_settings as native_settings
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.support.panel_groups import GroupServer
 from tests.support.telegram_app import NOW, Harness, create_harness
 from tests.test_catalog_browser import create, directory

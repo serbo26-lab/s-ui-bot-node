@@ -22,8 +22,10 @@ from sui_bot.features.schema import SCHEMA as FEATURE_SCHEMA
 from sui_bot.information.editing.schema import SCHEMA as INFORMATION_EDIT_SCHEMA
 from sui_bot.information.schema import SCHEMA as INFORMATION_SCHEMA
 from sui_bot.interaction.schema import SCHEMA as INPUT_SCHEMA
+from sui_bot.migration.activation_schema import SCHEMA as ACTIVATION
 from sui_bot.migration.schema import SCHEMA as STAGE
 from sui_bot.monitoring.schema import SCHEMA as MONITORING_SCHEMA
+from sui_bot.orders.access.disposition import SCHEMA as ACCESS_DISPOSITIONS
 from sui_bot.orders.access.reversal_schema import SCHEMA as REVERSALS
 from sui_bot.orders.access.schema import SCHEMA as ACCESS_DECISION_SCHEMA
 from sui_bot.orders.admission_schema import SCHEMA as ORDER_ADMISSION_SCHEMA
@@ -32,6 +34,7 @@ from sui_bot.orders.application.schema import SCHEMA as ACCESS_APPLICATION_SCHEM
 from sui_bot.orders.application.settlement_schema import SCHEMA as SERVICE_SCHEMA
 from sui_bot.orders.checkout.review_schema import SCHEMA as PURCHASE_REVIEW_SCHEMA
 from sui_bot.orders.closure.provider_schema import SCHEMA as PROVIDER_CLOSURE_SCHEMA
+from sui_bot.orders.closure.requested import SCHEMA as INVOICE_DISMISSALS
 from sui_bot.orders.closure.schema import SCHEMA as ORDER_CLOSURE_SCHEMA
 from sui_bot.orders.closure.staff import SCHEMA as STAFF_CLOSE
 from sui_bot.orders.schema import SCHEMA as ORDER_SCHEMA
@@ -66,6 +69,7 @@ from sui_bot.telegram.support.publication.schema import SCHEMA as SUPPORT_PRESEN
 from sui_bot.telegram_proxies.form_store import SCHEMA as PROXY_FORM_SCHEMA
 from sui_bot.telegram_proxies.schema import SCHEMA as PROXY_SCHEMA
 from sui_bot.trials.history_schema import SCHEMA as TRIAL_HISTORY_SCHEMA
+from sui_bot.trials.pruning_schema import SCHEMA as TRIAL_PRUNING
 from sui_bot.trials.schema import SCHEMA as TRIAL_SCHEMA
 from sui_bot.trials.settings_store import SCHEMA as TRIAL_SETTINGS_FORM_SCHEMA
 from sui_bot.users.availability import SCHEMA as CUSTOMER_AVAILABILITY_SCHEMA
@@ -207,6 +211,7 @@ MIGRATIONS = (
     Migration(59, INSTRUCTIONS),
     Migration(60, REVERSALS),
     Migration(61, REFUND_COMPLETION),
+    Migration(62, ACCESS_DISPOSITIONS + INVOICE_DISMISSALS + TRIAL_PRUNING + ACTIVATION),
 )
 
 

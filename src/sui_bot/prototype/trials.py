@@ -15,6 +15,7 @@ from sui_bot.telegram.trials.controller import TrialController
 from sui_bot.telegram.trials.views import TrialViews
 from sui_bot.trials.history import TrialHistory
 from sui_bot.trials.issuance import TrialIssuance
+from sui_bot.trials.pruning import PruneTrials
 from sui_bot.trials.worker import TrialHistoryWorker
 
 
@@ -46,3 +47,7 @@ def register_trial_history(
         worker = TrialHistoryWorker(TrialHistory(database, panel, panel.settings.key))
         dispatcher.startup.register(worker.start)
         dispatcher.shutdown.register(worker.stop)
+        if getattr(panel.settings, "conditional_client_writes", False):
+            pruning = PruneTrials(database, panel)
+            dispatcher.startup.register(pruning.start)
+            dispatcher.shutdown.register(pruning.stop)

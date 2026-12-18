@@ -44,6 +44,7 @@ async def populate(db: Database, data: Package, digest: str) -> dict[str, int]:
             "catalog_periods",
             "historical_orders",
             "historical_reminder_marks",
+            "historical_reminder_events",
             "referral_bindings",
             "referral_contributions",
             "referral_reversals",
@@ -87,7 +88,10 @@ async def populate(db: Database, data: Package, digest: str) -> dict[str, int]:
             pending_application=sum(
                 o.applied_at is None
                 and (o.manual_at is not None or o.verified_at is not None)
-                and (not o.refunded_minor or o.refunded_minor != o.verified_minor)
+                and (
+                    not o.refunded_minor
+                    or o.refunded_minor != (o.received_minor or o.verified_minor)
+                )
                 for o in live
             ),
             refunded_minor=sum(o.refunded_minor or 0 for o in live),
@@ -165,6 +169,12 @@ async def stage(
 
 
 async def require_active(db: Database) -> None:
-    async with db.connect() as conn, conn.execute("SELECT 1 FROM migration_checkpoint") as cur:
+    async with (
+        db.connect() as conn,
+        conn.execute(
+            "SELECT 1 FROM migration_checkpoint c WHERE NOT EXISTS ("
+            "SELECT 1 FROM migration_activation a WHERE a.export_digest=c.digest)"
+        ) as cur,
+    ):
         if await cur.fetchone():
             raise RuntimeError("An offline rehearsal cannot start workers or Telegram intake")

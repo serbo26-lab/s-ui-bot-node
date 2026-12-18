@@ -16,7 +16,6 @@ from sui_bot.catalog.entries import CatalogEntries
 from sui_bot.catalog.models import CatalogConflict, CatalogUnavailable, OfferMetadata, SaleState
 from sui_bot.catalog.publication.models import PublicationUnavailable, VisibilityProposal
 from sui_bot.catalog.publication.service import CatalogVisibility
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.callbacks import callback_data
@@ -24,6 +23,7 @@ from sui_bot.navigation.models import NavigationUnavailable
 from sui_bot.navigation.repository import NavigationRepository
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.test_catalog_drafts import NOW, TERMS
 from tests.test_catalog_editing import source
 from tests.test_catalog_group_binding import Reader

@@ -37,9 +37,12 @@ PREFIX = "source."
 
 
 class SourceViews:
-    def __init__(self, catalog: SourceCatalog, copy: SqlCopy, audience: AudienceReads) -> None:
+    def __init__(
+        self, catalog: SourceCatalog, copy: SqlCopy, audience: AudienceReads, *, apply: bool = False
+    ) -> None:
         self.catalog, self.copy, self.audience = catalog, copy, audience
         self.text = SourceText(copy)
+        self.apply = apply
 
     async def directory(self, params: PageParams, *, back: bool) -> Screen:
         current = await self.catalog.read()
@@ -68,10 +71,16 @@ class SourceViews:
         return Screen(
             await self.copy.content.get("admin.sources"),
             await self.copy.fill(
-                "source.directory",
-                count=str(len(current.sources)),
-                page=str(page + 1),
-                pages=str(pages),
+                "source.directory_with_mode",
+                directory=await self.copy.fill(
+                    "source.catalog_directory",
+                    count=str(len(current.sources)),
+                    page=str(page + 1),
+                    pages=str(pages),
+                ),
+                mode=await self.copy.text(
+                    "source.delivery.enabled" if self.apply else "source.delivery.catalog_only"
+                ),
             ),
             ViewState(route=DIRECTORY, params={"page": page}, actions=actions),
             tuple(rows),

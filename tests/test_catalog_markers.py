@@ -10,9 +10,9 @@ from sui_bot.catalog.markers.models import MarkerConflict
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.catalog.models import OfferMetadata
 from sui_bot.catalog.queries import CatalogQueries
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.storage import migrations
 from sui_bot.storage.database import Database
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.test_catalog_drafts import NOW
 
 

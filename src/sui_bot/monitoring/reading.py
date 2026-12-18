@@ -69,9 +69,9 @@ async def events(
 
 async def money(connection: aiosqlite.Connection, window: Window, administrators: str) -> Money:
     since, until = to_timestamp(window.since) if window.since else None, to_timestamp(window.until)
-    payments, total = 0, 0
+    payments, total, received = 0, 0, 0
     async with connection.execute(
-        "SELECT r.order_amount_minor,o.amount_minor,o.currency,o.scale "
+        "SELECT r.order_amount_minor,o.amount_minor,o.currency,o.scale,r.received_amount_minor "
         "FROM payment_receipts r JOIN commercial_orders o ON o.id=r.order_id "
         "JOIN customers c ON c.customer_ref=o.customer_ref WHERE c."
         + EXCLUDE
@@ -80,12 +80,13 @@ async def money(connection: aiosqlite.Connection, window: Window, administrators
     ) as cursor:
         while rows := await cursor.fetchmany(128):
             for row in rows:
-                if row[0] != row[1] or row[2:] != ("RUB", 2):
+                if row[0] != row[1] or row[2:4] != ("RUB", 2):
                     raise MonitoringUnavailable()
                 payments += 1
                 total += row[0]
+                received += row[4]
     # Python integers preserve exact totals even beyond SQLite SUM's integer range.
-    return Money(payments, total)
+    return Money(payments, total, received)
 
 
 async def issued_trials(

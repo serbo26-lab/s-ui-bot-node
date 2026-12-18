@@ -25,7 +25,7 @@ from sui_bot.quantities import decimal_ratio
 from sui_bot.telegram import controls
 from sui_bot.telegram.catalog.checkout import CheckoutController
 from sui_bot.telegram.catalog.checkout_views import ReviewParams
-from sui_bot.telegram.catalog.period_values import period_fields
+from sui_bot.telegram.catalog.period_values import period_fields, quota_label
 from sui_bot.telegram.form_params import Params
 from sui_bot.telegram.reminders.sending import NOTICE
 from sui_bot.telegram.screens import Screen, ScreenButton
@@ -134,6 +134,14 @@ class AccessController:
         mode = "full" if plan.full else "remaining"
         if value.kind == OrderKind.RENEW:
             mode = "renew"
+        expiry = await self.copy.text("admin.profile.unknown")
+        if plan.previous_expiry > 0:
+            try:
+                stamp = datetime.fromtimestamp(plan.previous_expiry, UTC)
+            except ValueError, OverflowError, OSError:
+                pass
+            else:
+                expiry = await self.copy.format_time(stamp, "access.date_format")
         rows: list[tuple[ScreenButton, ...]] = [
             (
                 await controls.button(
@@ -147,13 +155,16 @@ class AccessController:
         return Screen(
             await self.copy.content.get(HISTORY_PREFIX + value.kind),
             await self.copy.fill(
-                "access.invoice",
+                "access.invoice_comparison",
                 source=plan.source_title,
                 target=value.metadata.title,
                 name=value.target.client_name or "",
                 duration=await self.copy.content.get("access.period." + mode),
                 days=terms["days"],
                 quota=terms["quota"],
+                previous_quota=await quota_label(self.copy, plan.previous_quota),
+                resulting_quota=await quota_label(self.copy, plan.resulting_quota),
+                current_expiry=expiry,
                 reset=terms["reset"],
                 notice=notice,
                 base=decimal_ratio(charge.base_minor, 100, 2),

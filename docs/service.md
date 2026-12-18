@@ -11,7 +11,9 @@ revision. Build with the checked-in dependency lock and pinned Hatch backend.
 The wheel contains the package, ordered migrations and Russian SQL seed.
 Retain the revision, lockfile, built wheel and its SHA-256 together.
 Before initialization, stop writers and snapshot the bot database. Migration
-61 backfills confirmed full refunds without a native send claim. Inspect
+61 backfills confirmed full refunds without a native send claim. Migration 62
+adds bot-local expiry outcomes, invoice dismissals, trial cleanup fences and
+historical projections. Inspect
 payment history and outstanding claims before enabling consumers. To roll
 back restore the matching pre-upgrade data and code together, reconciling
 any intervening provider events before reactivation.
@@ -38,6 +40,7 @@ Each credential file contains just its corresponding value.
 ```toml
 database = "/var/lib/sui-bot/state.sqlite"
 content_file = "/opt/sui-bot/resources/prototype.ru.json"
+timezone = "Europe/Moscow"
 
 [telegram]
 expected_bot_id = 123456789
@@ -48,6 +51,8 @@ token_file = "/etc/s-ui-node-bot/telegram"
 key = "primary"
 api_url = "https://panel.example.test/app/apiv2"
 token_file = "/etc/s-ui-node-bot/panel"
+# Enable only with the conditional native client API installed.
+conditional_client_writes = false
 
 [payments.provider]
 merchant_id_file = "/etc/s-ui-node-bot/merchant"
@@ -75,19 +80,26 @@ See [payment runtime](payment-runtime.md) and [native reads](native-panel-reads.
 - For an approved release use `sui-bot serve --config FILE`. It refuses the
   test variable and any test participant list. This permits ordinary customers
   in their own private chat and keeps administration restricted to configured
-  numeric IDs. An identity mismatch, existing webhook, missing integration,
-  unreadable native client list, subscription root or group list, or invalid
-  provider files prevents polling. Never delete an existing webhook implicitly.
+  numeric IDs. An identity mismatch, existing webhook, missing integration or
+  invalid provider files prevents polling. A temporary native API failure
+  leaves independent support, FAQ and payment intake available. Native
+  issuance still requires current panel evidence.
 - Both commands reserve bot identity and resolved database path for the
   lifetime of the process using local Linux abstract sockets. This covers one
   network namespace. A separate host or network namespace needs an operational
   single-owner handoff. Never run two copies with the same Telegram identity.
-- The service migrates and seeds on startup after native preflight. It refuses
-  an offline import checkpoint. The application opens one polling dispatcher
+- The service migrates and seeds before starting consumers. An offline import
+  requires its matching activation record. The application opens one polling dispatcher
   with the same order, support, delivery, trial, reconciliation, reminder,
   menu, external source and alert lifecycles as the isolated candidate.
-  Concurrent polling requests cannot interleave two handlers for an update.
+  Polling admits at most sixteen updates concurrently. The shared per-actor
+  lock preserves a customer's input and callback sequence across these tasks.
   Polling shutdown releases the application workers and outbound clients.
+
+The configured IANA timezone is used by SQL-backed date renderers, reminders
+and monitoring periods. Invalid names fail configuration loading.
+See [the correction contract](pr105-corrections.md) for conditional native
+writes and the separate panel PR.
 
 ## Example systemd unit
 

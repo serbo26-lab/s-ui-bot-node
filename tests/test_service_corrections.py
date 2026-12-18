@@ -8,8 +8,8 @@ import pytest
 from sui_bot.integrations.panel.native.trial_conversion import EditableTrial
 from sui_bot.orders.access.apply import AccessWorker
 from sui_bot.orders.access.reversal import Corrections
-from sui_bot.payments.repository import PaymentEvidenceLedger
 from tests.reconciliation_fixtures import system
+from tests.support.payment_ledger import PaymentEvidenceLedger
 from tests.test_access_lifecycle import selection
 from tests.test_catalog_publication import catalog as catalog
 from tests.test_native_paid_application import fund, order_for, service_for

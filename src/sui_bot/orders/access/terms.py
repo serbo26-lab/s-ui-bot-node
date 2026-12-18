@@ -4,7 +4,7 @@ import re
 from datetime import timedelta
 
 from sui_bot.catalog.models import PeriodTerms
-from sui_bot.integrations.panel.native.changes import ExistingEdit, fingerprint
+from sui_bot.integrations.panel.native.changes import ExistingEdit, can_preserve, fingerprint
 from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.orders.application.models import ApplicationUnavailable
 from sui_bot.orders.models import NativeOrderSnapshot, OrderKind
@@ -70,7 +70,7 @@ def destination(
     else:
         raise ApplicationUnavailable()
     quota, next_reset, reset = schedule(card, terms, kind, now, full)
-    if not reset and not (card.up or card.down):
+    if not reset and not can_preserve(card):
         raise ApplicationUnavailable()
     desc = PLAN.sub("", card.desc).strip()
     desc += f" PLAN={snapshot.offer_key} PERIOD={snapshot.period_key} PERIOD_DAYS={terms.days}"

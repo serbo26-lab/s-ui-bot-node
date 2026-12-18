@@ -10,6 +10,7 @@ from aiogram import Dispatcher
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.config import TelegramSettings
 from sui_bot.content.repository import ContentRepository
+from sui_bot.external_sources.application import ApplySources
 from sui_bot.external_sources.checks import check
 from sui_bot.external_sources.editing import SourceEdits
 from sui_bot.external_sources.impact import AudienceReads
@@ -37,6 +38,7 @@ class SourceFeature:
     admin: SourceAdmin
     forms: SourceForms
     trust: SourceTrust
+    application: ApplySources | None = None
 
     async def refresh(self) -> RefreshBatch:
         return await refresh_due(
@@ -52,6 +54,9 @@ class SourceFeature:
         )
         dispatcher.startup.register(worker.start)
         dispatcher.shutdown.register(worker.stop)
+        if self.application is not None:
+            dispatcher.startup.register(self.application.start)
+            dispatcher.shutdown.register(self.application.stop)
 
     def register(self, navigation: NavigationController) -> None:
         for route in (DIRECTORY, DETAIL):
@@ -89,6 +94,11 @@ def compose_sources(
         CatalogMarkers(database),
         TrialReads(database, panel, panel.settings.key) if panel else None,
     )
+    application = (
+        ApplySources(database, panel, catalog)
+        if panel is not None and getattr(panel.settings, "conditional_client_writes", False)
+        else None
+    )
 
     async def begin(action: ResolvedAction) -> None:
         await forms.begin(action)
@@ -103,7 +113,7 @@ def compose_sources(
         )
 
     admin = SourceAdmin(
-        SourceViews(catalog, copy, audience),
+        SourceViews(catalog, copy, audience, apply=application is not None),
         publisher,
         settings.is_administrator,
         begin,
@@ -120,4 +130,4 @@ def compose_sources(
         admin,
         locks,
     )
-    return SourceFeature(admin, forms, trust)
+    return SourceFeature(admin, forms, trust, application)

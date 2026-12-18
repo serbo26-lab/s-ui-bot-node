@@ -12,7 +12,7 @@ from sui_bot.catalog.binding import store
 from sui_bot.catalog.binding.models import GroupChanged, GroupUnavailable
 from sui_bot.catalog.group_facts import verified_group
 from sui_bot.catalog.models import CatalogKey, Positive, SaleState, Value
-from sui_bot.integrations.panel.native.changes import fingerprint
+from sui_bot.integrations.panel.native.changes import can_preserve, fingerprint
 from sui_bot.integrations.panel.native.groups import NativeGroupFacts
 from sui_bot.navigation.models import View
 from sui_bot.navigation.sources import require_current
@@ -111,7 +111,7 @@ class Transfers:
             ):
                 raise GroupChanged()
             changes[card.id] = fingerprint(card)
-            if not (card.up or card.down):
+            if not can_preserve(card):
                 unsafe += 1
         data = json.dumps(
             [self.key, group.fingerprint(), sorted(changes.items()), plans], sort_keys=True

@@ -55,4 +55,9 @@ async def inspect_candidate(config: Path) -> dict[str, object]:
             db
         ):
             raise ValueError("Unstable inventory")
-    return {"inventory": asdict(inventory), "links": asdict(sources), "cutover_allowed": False}
+    return {
+        "inventory": asdict(inventory),
+        "links": asdict(sources),
+        "rehearsal_digest": before[1].hex(),
+        "cutover_allowed": False,
+    }

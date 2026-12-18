@@ -23,6 +23,7 @@ from sui_bot.orders.application.service import PaidPurchase
 from sui_bot.orders.checkout.models import PurchaseUnavailable
 from sui_bot.orders.checkout.payment import can_request
 from sui_bot.orders.closure.models import OrderClosureUnsafe
+from sui_bot.orders.closure.service import LocalOrderClosure
 from sui_bot.orders.closure.staff import close
 from sui_bot.orders.models import ActiveOrderConflict, OrderUnavailable
 from sui_bot.payments.models import PaymentReferenceConflict
@@ -31,19 +32,24 @@ from sui_bot.payments.recovery.models import RecoveryUnavailable
 from sui_bot.payments.recovery.service import PaymentRecovery
 from sui_bot.telegram.accounts.history import (
     ABANDON,
+    ARCHIVE,
     CONFIRM,
+    CUSTOMER_ABANDON,
     DETAIL,
     DIRECTORY,
     ENTRY,
     RECOVER,
     REGISTRY,
     SEARCH,
+    STAFF_ARCHIVE,
     STAFF_ENTRY,
     TIMELINE,
+    ArchiveSelected,
     Events,
     PaymentViews,
     Position,
     Selected,
+    customer_can_close,
     retryable,
 )
 from sui_bot.telegram.accounts.profile import ACCOUNT, INVITES, profile
@@ -60,7 +66,7 @@ from sui_bot.telegram.profiles.controller import ProfileController
 from sui_bot.telegram.profiles.views import PROFILE, ProfileParams
 from sui_bot.telegram.screens import Screen, ScreenPublisher
 
-STAFF = {REGISTRY, STAFF_ENTRY, CONFIRM, ABANDON, DETAIL, TIMELINE}
+STAFF = {REGISTRY, STAFF_ENTRY, STAFF_ARCHIVE, CONFIRM, ABANDON, DETAIL, TIMELINE}
 
 
 class Accounts:
@@ -163,7 +169,12 @@ class Accounts:
     async def results(self, origin: View, query: str, message_id: int) -> None:
         if not origin.requires_admin or origin.state.route != REGISTRY:
             raise NavigationUnavailable()
-        pos = Position(order_id=query[1:]) if query.startswith("#") else Position(owner=int(query))
+        if not query.startswith("#"):
+            pos = Position(owner=int(query))
+        elif len(query) == 33:
+            pos = Position(order_id=query[1:])
+        else:
+            pos = Position(number=query[1:])
         screen = await self.views.directory(origin.actor_id, True, pos)
         await self.present(origin, screen, origin.token, message_id)
 
@@ -212,11 +223,21 @@ class Accounts:
             screen = await self.views.directory(
                 origin.actor_id, origin.requires_admin, Position.model_validate(origin.state.params)
             )
-        elif route == STAFF_ENTRY and origin.requires_admin:
+        elif route in {ENTRY, STAFF_ENTRY}:
             record = await self.views.history.selected(
-                origin.actor_id, Selected.model_validate(origin.state.params).order_id, staff=True
+                origin.actor_id,
+                Selected.model_validate(origin.state.params).order_id,
+                staff=origin.requires_admin,
             )
-            screen = await self.views.record(record, True)
+            screen = await self.views.record(record, origin.requires_admin)
+        elif route in {ARCHIVE, STAFF_ARCHIVE}:
+            params = ArchiveSelected.model_validate(origin.state.params)
+            item = await self.views.history.archived(
+                origin.actor_id,
+                params.legacy_id,
+                staff=origin.requires_admin,
+            )
+            screen = await self.views.archived(item, origin.requires_admin, params.page)
         else:
             raise NavigationUnavailable()
         await self.present(origin, screen, origin.parent_token, message_id)
@@ -272,6 +293,20 @@ class Accounts:
 
     async def authorize(self, view: View, origin: View) -> None:
         if (
+            view.state.route == CUSTOMER_ABANDON
+            and origin.state.route == ENTRY
+            and not origin.requires_admin
+            and origin.state.params == view.state.params
+        ):
+            key = Selected.model_validate(view.state.params).order_id
+            item = await self.views.history.selected(view.actor_id, key, staff=False)
+            if not customer_can_close(item.value):
+                raise NavigationUnavailable()
+            await LocalOrderClosure(self.views.history.db).close_invoice(
+                view.actor_id, key, now=datetime.now(UTC)
+            )
+            return
+        if (
             view.state.route == ABANDON
             and origin.state.route == STAFF_ENTRY
             and origin.requires_admin
@@ -315,9 +350,15 @@ class Accounts:
                 )
             screen, parent = await self.account(actor, True), view.token
         elif name.startswith("order_"):
-            key = Selected.model_validate(action.params).order_id
-            item = await self.views.history.selected(actor, key, staff=staff)
-            screen, parent = await self.views.record(item, staff), view.token
+            if "legacy_id" in action.params:
+                key = ArchiveSelected.model_validate(action.params).legacy_id
+                archived = await self.views.history.archived(actor, key, staff=staff)
+                screen = await self.views.archived(archived, staff)
+            else:
+                key = Selected.model_validate(action.params).order_id
+                item = await self.views.history.selected(actor, key, staff=staff)
+                screen = await self.views.record(item, staff)
+            parent = view.token
         else:
             pos = Position.model_validate({**view.state.params, **action.params})
             screen = await self.views.directory(actor, staff, pos)
@@ -364,6 +405,31 @@ class Accounts:
     async def inspect(self, action: ResolvedAction, message_id: int) -> None:
         view, name = action.view, action.name
         actor, staff = view.actor_id, view.requires_admin
+        if view.state.route == STAFF_ARCHIVE and name in {"previous", "next"}:
+            historical_params = ArchiveSelected.model_validate(
+                {**view.state.params, **action.params}
+            )
+            selected = await self.views.history.archived(
+                actor, historical_params.legacy_id, staff=True
+            )
+            await self.present(
+                view,
+                await self.views.archived(selected, True, historical_params.page),
+                view.parent_token,
+                message_id,
+            )
+            return
+        if view.state.route == STAFF_ARCHIVE and name == "profile":
+            legacy = await self.views.history.archived(
+                actor, ArchiveSelected.model_validate(view.state.params).legacy_id, staff=True
+            )
+            await self.profiles.show(
+                actor,
+                ProfileParams(telegram_id=legacy.order.owner),
+                parent=view.token,
+                message_id=message_id,
+            )
+            return
         if view.state.route == TIMELINE and name in ("next", "previous") and staff:
             params = Events.model_validate({**view.state.params, **action.params})
             item = await self.views.history.selected(actor, params.order_id, staff=True)
@@ -378,6 +444,8 @@ class Accounts:
             return
         if staff and name in {"manual", "abandon", "events", "details"}:
             screen, parent = await self.staff_screen(name, item), view.token
+        elif view.state.route == ENTRY and name == "abandon" and customer_can_close(item.value):
+            screen, parent = await self.views.record(item, False, abandon=True), view.token
         elif staff and name == "retry":
             await self.retry(item)
             item = await self.views.history.selected(actor, key, staff=True)
@@ -405,10 +473,13 @@ def register(accounts: Accounts, navigation: NavigationController) -> Router:
         INVITES,
         DIRECTORY,
         ENTRY,
+        ARCHIVE,
         REGISTRY,
         STAFF_ENTRY,
+        STAFF_ARCHIVE,
         CONFIRM,
         ABANDON,
+        CUSTOMER_ABANDON,
         DETAIL,
         TIMELINE,
     ):

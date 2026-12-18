@@ -44,6 +44,9 @@ class PeriodicWorker:
                 await self.cycle()
             except Exception as error:
                 self.logger.warning(
-                    "%s retained pending work (%s)", self.name, type(error).__name__
+                    "%s retained pending work (%s)",
+                    self.name,
+                    type(error).__name__,
+                    extra={"service_code": "worker_cycle"},
                 )
             await asyncio.sleep(self.interval)

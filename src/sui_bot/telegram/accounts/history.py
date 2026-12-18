@@ -7,16 +7,20 @@ from pydantic import Field, JsonValue
 
 from sui_bot.content.models import RichText
 from sui_bot.identifiers import Positive
+from sui_bot.migration.exchange import Key
 from sui_bot.navigation.models import ViewState
 from sui_bot.orders.application.manual import eligible
 from sui_bot.orders.checkout.payment import can_request
 from sui_bot.orders.models import NativeOrderSnapshot, RequestKey
+from sui_bot.payments.reading.archive import ArchivedRecord
 from sui_bot.payments.reading.history import History, Mode, Record
 from sui_bot.payments.reading.models import FinancialOrder
 from sui_bot.payments.reading.timeline import events
 from sui_bot.quantities import decimal_ratio
+from sui_bot.storage.timestamps import from_timestamp
 from sui_bot.telegram import controls
 from sui_bot.telegram.catalog.checkout_views import payment_url, status_key
+from sui_bot.telegram.catalog.period_values import quota_label
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.form_params import Params
 from sui_bot.telegram.screens import Screen, ScreenButton
@@ -35,12 +39,16 @@ SEARCH = "admin.payments.search"
 RECOVER = "admin.payment.recover"
 UNKNOWN_COPY = "admin.profile.unknown"
 ABANDON = "admin.payment_abandon"
+CUSTOMER_ABANDON = "customer.payment_abandon"
+ARCHIVE = "customer.payment_archive"
+STAFF_ARCHIVE = "admin.payment_archive"
 
 
 class Position(Params):
     mode: Mode = Mode.ALL
     owner: Positive | None = None
     order_id: RequestKey | None = None
+    number: str | None = Field(default=None, pattern=r"^[a-f0-9]{1,32}$")
     page: int = Field(default=0, strict=True, ge=0, le=1_000_000)
 
 
@@ -48,12 +56,17 @@ class Selected(Params):
     order_id: RequestKey
 
 
+class ArchiveSelected(Params):
+    legacy_id: Key
+    page: int = Field(default=0, strict=True, ge=0)
+
+
 class Events(Selected):
     page: int = Field(default=0, strict=True, ge=0, le=1_000_000)
 
 
 def retryable(value: FinancialOrder) -> bool:
-    if value.refunded_before_service:
+    if value.refunded_before_service or value.expired_change:
         return False
     if value.adjustment and value.adjustment.state == "full" and not value.application:
         return False
@@ -72,12 +85,35 @@ def rub(minor: int) -> str:
     return decimal_ratio(minor, 100, 2)
 
 
+def customer_can_close(value: FinancialOrder) -> bool:
+    return can_request(value) or bool(
+        value.reference
+        and value.held
+        and not value.dismissed
+        and not (value.receipt or value.manual_at or value.closure or value.adjustment)
+    )
+
+
 def record_route(staff: bool, confirm: bool, abandon: bool) -> tuple[str, str]:
     if abandon:
-        return "history.abandon_confirm", ABANDON
+        if staff:
+            return "history.abandon_confirm", ABANDON
+        return "history.customer_abandon_confirm", CUSTOMER_ABANDON
     if confirm:
         return "history.confirm", CONFIRM
     return "checkout.order", STAFF_ENTRY if staff else ENTRY
+
+
+def payment_summary(
+    record: Record | ArchivedRecord, now: datetime
+) -> tuple[str, str, str, int | None]:
+    if isinstance(record, ArchivedRecord):
+        order = record.order
+        amount = order.charge.amount_minor if order.charge else order.verified_minor
+        return order.id, order.kind, record.status, amount
+    snapshot = record.value.order.snapshot
+    status = status_key(record.value, payment_url(record.value, now))
+    return record.value.order.id[:8], snapshot.kind, status, snapshot.charge.amount_minor
 
 
 class PaymentViews:
@@ -112,20 +148,36 @@ class PaymentViews:
             mode=position.mode,
             owner=position.owner,
             order_id=position.order_id,
+            number=position.number,
         )
         rows: list[tuple[ScreenButton, ...]] = []
         actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
         if staff:
             await self.filters(actions, rows)
+        now = datetime.now(UTC)
         for index, record in enumerate(result.records):
-            order = record.value.order
             name = f"order_{index}"
-            actions[name] = {"order_id": order.id}
+            number, kind, status, amount = payment_summary(record, now)
+            actions[name] = (
+                {"legacy_id": record.order.id}
+                if isinstance(record, ArchivedRecord)
+                else {"order_id": record.value.order.id}
+            )
             label = await self.copy.fill(
-                "history.row",
-                date=await self.copy.format_time(order.created_at, DATE),
-                owner=str(record.owner) if staff else order.snapshot.metadata.title,
-                amount=rub(order.snapshot.charge.amount_minor),
+                "history.row_currency",
+                number=number,
+                kind=await self.copy.text(HISTORY_PREFIX + kind),
+                status=await self.copy.text("history.status." + status),
+                amount=str(record.order.stars)
+                if isinstance(record, ArchivedRecord) and record.order.stars is not None
+                else rub(amount)
+                if amount is not None
+                else await self.copy.text(UNKNOWN_COPY),
+                currency=await self.copy.text(
+                    "history.currency.stars"
+                    if isinstance(record, ArchivedRecord) and record.order.stars is not None
+                    else "history.currency.rub"
+                ),
             )
             rows.append((ScreenButton(label.text, name),))
         await controls.pages(
@@ -141,7 +193,8 @@ class PaymentViews:
             else await self.copy.content.get("history.empty")
         )
         if staff:
-            scope = "#" + position.order_id if position.order_id else str(position.owner or "")
+            filter_number = position.order_id or position.number
+            scope = "#" + filter_number if filter_number else str(position.owner or "")
             body = await self.copy.fill(
                 "history.scope",
                 body=body,
@@ -154,6 +207,72 @@ class PaymentViews:
             ViewState(
                 route=REGISTRY if staff else DIRECTORY,
                 params=position.model_dump(),
+                actions=actions,
+            ),
+            tuple(rows),
+        )
+
+    async def archived(self, item: ArchivedRecord, staff: bool, page: int = 0) -> Screen:
+        order = item.order
+        missing = await self.copy.text(UNKNOWN_COPY)
+
+        async def date(stamp: datetime | None) -> str:
+            return await self.copy.format_time(stamp, DATE) if stamp else missing
+
+        rows: list[tuple[ScreenButton, ...]] = []
+        actions: dict[str, dict[str, JsonValue]] = {}
+        if staff:
+            rows.append((await controls.button(self.copy, "admin.profile.title", "profile"),))
+            actions["profile"] = {}
+        selected = min(page, max(0, (len(order.events) - 1) // 8)) if staff else 0
+        if staff:
+            await controls.pages(
+                self.copy,
+                selected,
+                (len(order.events) + 7) // 8,
+                actions,
+                rows,
+                prefix=HISTORY_PREFIX,
+            )
+        await controls.tail(self.copy, rows, back=True)
+        amount = order.charge.amount_minor if order.charge else order.verified_minor
+        body = await self.copy.fill(
+            "history.archive_currency",
+            number=order.id,
+            title=item.title,
+            kind=await self.copy.text(HISTORY_PREFIX + order.kind),
+            created=await date(order.created),
+            paid=await date(order.verified_at),
+            applied=await date(order.applied_at),
+            amount=str(order.stars)
+            if order.stars is not None
+            else rub(amount)
+            if amount is not None
+            else missing,
+            currency=await self.copy.text(
+                "history.currency.stars" if order.stars is not None else "history.currency.rub"
+            ),
+            refunded=rub(order.refunded_minor) if order.refunded_minor is not None else missing,
+            status=await self.copy.text("history.status." + item.status),
+        )
+        if staff and order.events:
+            lines = [
+                (
+                    await self.copy.fill(
+                        "history.legacy_event", date=await date(event.at), kind=event.kind
+                    )
+                ).text
+                for event in reversed(
+                    order.events[-(selected + 1) * 8 : len(order.events) - selected * 8]
+                )
+            ]
+            body = await self.copy.fill("history.legacy_events", body=body, events="\n".join(lines))
+        return Screen(
+            await self.copy.content.get("history.archive_title"),
+            body,
+            ViewState(
+                route=STAFF_ARCHIVE if staff else ARCHIVE,
+                params=ArchiveSelected(legacy_id=order.id, page=selected).model_dump(),
                 actions=actions,
             ),
             tuple(rows),
@@ -179,10 +298,14 @@ class PaymentViews:
         url = payment_url(value, datetime.now(UTC))
         rows: list[tuple[ScreenButton, ...]] = []
         title, route = record_route(staff, confirm, abandon)
-        if confirm or abandon:
+        if abandon:
+            options = [("save", "history.close_confirm")]
+        elif confirm:
             options = [("save", "history.save")]
         else:
             options = self.staff_actions(value) if staff else []
+            if not staff and customer_can_close(value):
+                options.append(("abandon", "history.abandon"))
             if value.reference:
                 options.append(("check", "history.check"))
         for action, label in options:
@@ -195,6 +318,8 @@ class PaymentViews:
             rows.append((await controls.button(self.copy, "catalog.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=True)
         detail = await self.order_detail(item, staff, url)
+        if abandon and value.reference is not None:
+            detail = await self.copy.fill("history.close_issued", body=detail)
         if staff:
             detail = await self.staff_detail(item, detail)
         return Screen(
@@ -219,6 +344,23 @@ class PaymentViews:
             else missing
         )
         manual = await self.copy.format_time(value.manual_at, DATE) if value.manual_at else missing
+        status = await self.copy.content.get("checkout.status." + status_key(value, url))
+        if not staff:
+            applied = value.application.observed_at if value.application else None
+            return await self.copy.fill(
+                "history.customer_detail",
+                order=order.id,
+                date=await self.copy.format_time(order.created_at, DATE),
+                kind=await self.copy.text(HISTORY_PREFIX + terms.kind),
+                title=terms.metadata.title,
+                days=str(terms.terms.days),
+                base=rub(terms.charge.base_minor),
+                amount=rub(terms.charge.amount_minor),
+                discount=rub(terms.charge.discount_minor),
+                money=money,
+                applied=await self.copy.format_time(applied, DATE) if applied else missing,
+                status=status,
+            )
         if staff and value.manual_actor is not None:
             manual = (
                 await self.copy.fill("history.author", date=manual, actor=str(value.manual_actor))
@@ -240,7 +382,7 @@ class PaymentViews:
             provider=provider,
             money=money,
             manual=manual,
-            status=await self.copy.content.get("checkout.status." + status_key(value, url)),
+            status=status,
         )
 
     async def staff_detail(self, item: Record, detail: RichText) -> RichText:
@@ -297,8 +439,6 @@ class PaymentViews:
     async def details(self, conn: aiosqlite.Connection, value: FinancialOrder) -> RichText:
         order = value.order
         missing = await self.copy.text(UNKNOWN_COPY)
-        from sui_bot.storage.timestamps import from_timestamp
-
         async with conn.execute(
             "SELECT state,finished_at FROM delivery_notices WHERE order_id=?", (order.id,)
         ) as cur:
@@ -311,18 +451,23 @@ class PaymentViews:
         delivery = missing
         if notice:
             delivered = from_timestamp(notice[1]) if notice[1] else None
-            delivery = notice[0] + " " + await date(delivered)
+            delivery = await self.copy.text("history.notice." + notice[0])
+            if delivered is not None:
+                delivery += " · " + await date(delivered)
+        reset = await self.copy.text("catalog.period.reset_off")
+        if terms.auto_reset:
+            reset = (
+                await self.copy.fill("catalog.period.reset_every", days=str(terms.reset_days))
+            ).text
         return await self.copy.fill(
-            "history.info_body",
+            "history.info_readable",
             order=order.id,
             days=str(terms.days),
-            quota=str(terms.quota_bytes)
-            if terms.quota_bytes
-            else await self.copy.text("history.no_limit"),
-            reset=str(terms.reset_days)
-            if terms.auto_reset
-            else await self.copy.text("history.off"),
-            phase=str(value.creation.phase if value.creation else value.knowledge),
+            quota=await quota_label(self.copy, terms.quota_bytes or 0),
+            reset=reset,
+            phase=await self.copy.text(
+                "history.status." + status_key(value, payment_url(value, datetime.now(UTC)))
+            ),
             created=await date(order.created_at),
             paid=await date(value.receipt.verified_at if value.receipt else None),
             applied=await date(value.application.observed_at if value.application else None),

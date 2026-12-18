@@ -87,9 +87,7 @@ class SubscriptionViews:
         return await self.copy.fill(
             "access.body",
             name=client.name,
-            offer=(await self.copy.fill("access.trial_offer", offer=card.offer_title)).text
-            if card.is_trial
-            else card.offer_title,
+            offer=await self.copy.text("access.trial_label") if card.is_trial else card.offer_title,
             status=await self.copy.text(
                 "access.status." + values.status_key(client, card.observed_at)
             ),

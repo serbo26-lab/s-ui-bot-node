@@ -5,7 +5,8 @@ from enum import StrEnum
 
 import aiosqlite
 
-from sui_bot.reminders import admission
+from sui_bot.reminders import admission, archive
+from sui_bot.reminders.archive import ArchiveRow
 from sui_bot.reminders.outgoing import Generation
 from sui_bot.storage.database import Database
 from sui_bot.telegram.delivery import store
@@ -22,6 +23,7 @@ class HistoryKind(StrEnum):
     SENT = "sent"
     ERRORS = "errors"
     RUNS = "runs"
+    ARCHIVE = "archive"
 
 
 @dataclass(frozen=True)
@@ -50,6 +52,7 @@ class HistoryPage:
     total: int
     deliveries: tuple[DeliveryRow, ...] = ()
     runs: tuple[RunRow, ...] = ()
+    archived: tuple[ArchiveRow, ...] = ()
 
 
 class ReminderHistory:
@@ -84,6 +87,9 @@ class ReminderHistory:
             raise ValueError("Invalid reminder history page")
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
+            if kind == HistoryKind.ARCHIVE:
+                selected, pages, total, archived_rows = await archive.page(connection, page)
+                return HistoryPage(kind, selected, pages, total, archived=archived_rows)
             if kind == HistoryKind.RUNS:
                 return await self._runs(connection, page)
             where = (

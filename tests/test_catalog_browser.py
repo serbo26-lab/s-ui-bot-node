@@ -10,11 +10,11 @@ from sui_bot.catalog.editing.models import EditField
 from sui_bot.catalog.editing.store import cancel_context
 from sui_bot.catalog.models import OfferMetadata
 from sui_bot.catalog.queries import CatalogQueries
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import Entity, RichText
 from sui_bot.interaction.models import InputUnavailable
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.telegram.catalog.params import DIRECTORY, FORM, OFFER, SALES
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.support.telegram_app import NOW, Harness, create_harness
 
 

@@ -13,9 +13,9 @@ from sui_bot.payments.reading.repository import FinancialOrders
 from sui_bot.payments.reconciliation import observations, queue
 from sui_bot.payments.reconciliation.models import Code
 from sui_bot.payments.reconciliation.repository import ReconciliationWork
-from sui_bot.payments.repository import PaymentEvidenceLedger
 from sui_bot.storage import migrations
 from sui_bot.users.models import TelegramIdentity
+from tests.support.payment_ledger import PaymentEvidenceLedger
 from tests.test_catalog_drafts import NOW
 from tests.test_invoice_expiry_upgrade import versions
 from tests.test_orders import order_setup, reserve

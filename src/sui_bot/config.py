@@ -3,8 +3,9 @@
 import os
 import tomllib
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
 
 from sui_bot.external_sources.trust import SourceTrust
 from sui_bot.information.contacts import PublicContacts
@@ -13,6 +14,7 @@ from sui_bot.payments.runtime.settings import PaymentRuntimeSettings
 from sui_bot.users.models import TelegramId
 
 CONFIG_DIRECTORY = Path(os.environ.get("SUI_BOT_CONFIG_DIRECTORY", "/etc/s-ui-node-bot"))
+DEFAULT_TIMEZONE = "Europe/Moscow"
 
 
 class TelegramSettings(BaseModel):
@@ -52,10 +54,20 @@ class Settings(BaseModel):
     telegram: TelegramSettings
     database: Path
     content_file: Path
+    timezone: str = DEFAULT_TIMEZONE
     panel: NativePanelSettings | None = None
     payments: PaymentRuntimeSettings | None = None
     source_trust: SourceTrust = Field(default_factory=SourceTrust)
     public_contacts: PublicContacts = Field(default_factory=PublicContacts)
+
+    @field_validator("timezone")
+    @classmethod
+    def valid_timezone(cls, value: str) -> str:
+        try:
+            ZoneInfo(value)
+        except ZoneInfoNotFoundError:
+            raise ValueError("Use an IANA timezone name") from None
+        return value
 
 
 def load_settings(path: Path) -> Settings:

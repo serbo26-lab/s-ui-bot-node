@@ -14,6 +14,7 @@ from sui_bot.users.repository import CustomerRepository
 
 ACCOUNT = "customer.account"
 INVITES = "customer.invites"
+RECENT_INVITES = 30
 
 
 def percent(bp: int) -> str:
@@ -67,7 +68,8 @@ async def profile(
     async with db.connect() as conn:
         await conn.execute("BEGIN")
         value = await summary(conn, actor)
-        page = min(max(0, (value.invited - 1) // 10), max(0, page))
+        shown = min(value.invited, RECENT_INVITES)
+        page = min(max(0, (shown - 1) // 10), max(0, page))
         people = await invitees(conn, actor, page) if detail else ()
     rows: list[tuple[ScreenButton, ...]] = []
     actions: dict[str, dict[str, JsonValue]] = {}
@@ -78,7 +80,7 @@ async def profile(
     params: dict[str, JsonValue]
     if detail:
         title, route, params = "refs.title", INVITES, {"page": page}
-        await controls.pages(copy, page, (value.invited + 9) // 10, actions, rows, prefix="refs.")
+        await controls.pages(copy, page, (shown + 9) // 10, actions, rows, prefix="refs.")
         body = await copy.fill(
             "refs.detail",
             discount=percent(value.discount),

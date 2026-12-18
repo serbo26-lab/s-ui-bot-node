@@ -9,7 +9,6 @@ import pytest
 from pydantic import ValidationError
 
 from sui_bot.catalog.models import OfferMetadata, PeriodTerms
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import Entity, RichText
 from sui_bot.features.models import Feature, FeatureUnavailable
 from sui_bot.features.repository import FeatureRepository
@@ -22,11 +21,12 @@ from sui_bot.orders.models import (
     OrderSnapshot,
     OrderUnavailable,
 )
-from sui_bot.orders.repository import OrderLedger
 from sui_bot.storage import migrations
 from sui_bot.storage.database import Database
 from sui_bot.users.models import TelegramIdentity
 from sui_bot.users.repository import CustomerRepository
+from tests.support.catalog_ledger import CatalogDrafts
+from tests.support.order_ledger import OrderLedger
 from tests.test_catalog_drafts import NOW, TERMS
 
 

@@ -44,7 +44,7 @@ class ReminderDeliveryController(AdminScreens):
             frame = await self.confirmation()
         elif action.name == "statistics":
             frame = await self.views.statistics()
-        elif action.name in {"history_sent", "history_errors", "history_runs"}:
+        elif action.name in {"history_sent", "history_errors", "history_runs", "history_archive"}:
             frame = await self.views.frame(HistoryParams(kind=HistoryKind(action.name[8:])))
         else:
             raise NavigationUnavailable()

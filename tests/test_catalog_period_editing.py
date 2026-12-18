@@ -16,13 +16,13 @@ from sui_bot.catalog.periods.interaction import FEATURE, PeriodEdits
 from sui_bot.catalog.periods.models import PeriodEditUnavailable
 from sui_bot.catalog.periods.store import cancel_context
 from sui_bot.catalog.periods.values import GIB, PeriodField, PeriodValues
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import RichText
 from sui_bot.interaction.models import InputUnavailable
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import NavigationUnavailable
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.test_catalog_drafts import NOW
 from tests.test_catalog_editing import source
 

@@ -10,7 +10,7 @@ import aiosqlite
 from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.catalog.group_facts import verified_group
 from sui_bot.integrations.panel.errors import PanelError
-from sui_bot.integrations.panel.native.changes import ExistingEdit, fingerprint
+from sui_bot.integrations.panel.native.changes import ExistingEdit, can_preserve, fingerprint
 from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.jobs.periodic import PeriodicWorker
 from sui_bot.orders import admission
@@ -35,7 +35,7 @@ class Proof:
 
 def inverse(proof: Proof, current: NativeClient) -> ExistingEdit:
     applied, prior = proof.applied, proof.prior
-    if fingerprint(current) != fingerprint(applied) or not (current.up or current.down):
+    if fingerprint(current) != fingerprint(applied) or not can_preserve(current):
         raise ApplicationUnavailable()
     if (
         current.up < applied.up

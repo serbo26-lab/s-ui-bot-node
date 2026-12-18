@@ -1,0 +1,175 @@
+"""Map historical payments only from actual HOTFIX166 observations."""
+
+import hashlib
+import json
+import sqlite3
+from datetime import UTC, datetime
+from decimal import Decimal
+
+from sui_bot.migration.exchange import HistoricalOrder, HistoricalPaymentEvent
+from sui_bot.orders.models import Charge, OrderKind
+
+KINDS = {"buy": OrderKind.PURCHASE, "renew": OrderKind.RENEW, "tariff_change": OrderKind.CHANGE}
+
+
+def moment(value: float | None) -> datetime | None:
+    return datetime.fromtimestamp(value, UTC) if value is not None else None
+
+
+def observed(value: float) -> datetime:
+    return datetime.fromtimestamp(value, UTC)
+
+
+def proof(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def rubles(value: object) -> int:
+    amount = Decimal(str(value)) * 100
+    if not amount.is_finite() or amount < 0 or amount != amount.to_integral_value():
+        raise ValueError("Invalid source RUB amount")
+    return int(amount)
+
+
+def records(
+    db: sqlite3.Connection, reviewed: tuple[HistoricalOrder, ...], aliases: dict[str, str]
+) -> tuple[HistoricalOrder, ...]:
+    overrides = {order.id: order for order in reviewed}
+    found = []
+    timeline: dict[int, list[HistoricalPaymentEvent]] = {}
+    for event in db.execute("SELECT * FROM payment_events ORDER BY created_at,id"):
+        timeline.setdefault(event["payment_id"], []).append(
+            HistoricalPaymentEvent(
+                id=event["id"],
+                kind=event["event_type"],
+                at=observed(event["created_at"]),
+                actor=event["actor_id"],
+                role=event["actor_type"],
+                details=json.loads(event["details_json"] or "{}"),
+            )
+        )
+    events: dict[int, sqlite3.Row] = {}
+    for event in db.execute(
+        "SELECT payment_id,details_json,created_at FROM payment_events "
+        "WHERE event_type='provider_payment_verified' AND payment_method='platega' ORDER BY id"
+    ):
+        events.setdefault(event["payment_id"], event)
+    for row in db.execute("SELECT * FROM payments ORDER BY id"):
+        key = str(row["id"])
+        if key in overrides:
+            order = overrides.pop(key)
+            check_reviewed(order, row, aliases)
+            found.append(
+                HistoricalOrder.model_validate(
+                    order.model_dump() | {"events": tuple(timeline.pop(row["id"], ()))}
+                )
+            )
+            continue
+        value = normalize(row, events.get(row["id"]), aliases)
+        found.append(
+            HistoricalOrder.model_validate(
+                value.model_dump() | {"events": tuple(timeline.pop(row["id"], ()))}
+            )
+        )
+    if overrides:
+        raise ValueError("Reviewed payment missing from the source")
+    if timeline:
+        raise ValueError("Payment events are missing their order")
+    return tuple(found)
+
+
+def check_reviewed(order: HistoricalOrder, row: sqlite3.Row, aliases: dict[str, str]) -> None:
+    if (
+        order.owner != row["user_id"]
+        or order.created != observed(row["created_at"])
+        or order.kind != KINDS[row["kind"]]
+        or order.offer != aliases.get(row["tarif_key"], row["tarif_key"])
+        or order.transaction != (row["provider_charge_id"] or None)
+    ):
+        raise ValueError("Reviewed payment differs from the source")
+    expected_provider = row["provider"]
+    if order.provider != expected_provider and not (
+        order.provider == "test_stars" and expected_provider == "stars"
+    ):
+        raise ValueError("Reviewed provider differs from the source")
+    if row["currency"] == "RUB":
+        if order.charge is None or order.charge.amount_minor != rubles(row["amount"]):
+            raise ValueError("Reviewed charge differs from the source")
+    elif (
+        row["currency"] == "XTR"
+        and order.provider != "test_stars"
+        and (order.stars != row["amount"] or order.charge is not None)
+    ):
+        raise ValueError("Reviewed Stars amount differs from the source")
+
+
+def normalize(
+    row: sqlite3.Row, event: sqlite3.Row | None, aliases: dict[str, str]
+) -> HistoricalOrder:
+    key = str(row["id"])
+    transaction = row["provider_charge_id"] or None
+    status = row["status"]
+    original_plan = row["tarif_key"]
+    data: dict[str, object] = {
+        "id": key,
+        "owner": row["user_id"],
+        "kind": KINDS[row["kind"]],
+        "offer": aliases.get(original_plan, original_plan),
+        "period": row["period_key"] or "legacy",
+        "terms": None,
+        "charge": None,
+        "created": observed(row["created_at"]),
+        "status": status,
+        "provider": row["provider"],
+        "transaction": transaction,
+        "unresolved": status in {"pending", "processing"}
+        or row["application_status"]
+        in {
+            "recovery_required",
+            "verification_conflict",
+            "apply_failed",
+        },
+    }
+    if row["currency"] == "RUB":
+        amount = rubles(row["amount"])
+        discount = rubles(row["discount_amount"])
+        data["charge"] = Charge(base_minor=amount + discount, discount_minor=discount)
+        if event is not None and row["provider"] == "platega" and transaction:
+            data.update(verification(event, transaction, amount))
+    elif row["currency"] == "XTR" and row["provider"] == "stars":
+        data["stars"] = row["amount"]
+    else:
+        raise ValueError("Unexpected legacy currency")
+    if row["application_status"] == "applied" and row["applied_at"] is not None:
+        data["applied_at"] = moment(row["applied_at"])
+        data.setdefault("proof_sha256", proof(json.dumps(dict(row), sort_keys=True)))
+    if row["provider"] == "platega" and not data.get("verified_at"):
+        canceled = row["provider_status"] == "CANCELED" and status == "failed"
+        data["status"] = "CANCELED" if canceled else status
+        data["unresolved"] = not canceled and (transaction is not None or status != "failed")
+    return HistoricalOrder.model_validate(data)
+
+
+def verification(event: sqlite3.Row, expected_id: str, amount: int) -> dict[str, object]:
+    raw = event["details_json"]
+    detail = json.loads(raw)
+    data = detail["verification"]
+    expected, actual = data["expected"], data["actual"]
+    if (
+        detail["mismatches"]
+        or expected["transaction_id"] != expected_id
+        or actual["transaction_id"] != expected_id
+        or expected["currency"] != "RUB"
+        or actual["currency"] != "RUB"
+        or not expected["payload"]
+        or expected["payload"] != actual["payload"]
+        or rubles(expected["amount"]) != amount
+        or rubles(actual.get("verified_order_amount", actual["amount"])) != amount
+    ):
+        raise ValueError("Legacy payment proof does not match the stored order")
+    return {
+        "verified_minor": amount,
+        "received_minor": rubles(actual["amount"]),
+        "verified_at": observed(event["created_at"]),
+        "proof_sha256": proof(raw),
+    }

@@ -4,11 +4,11 @@ from sui_bot.catalog.models import OfferMetadata, PeriodTerms
 from sui_bot.catalog.periods.interaction import FEATURE, PeriodEdits
 from sui_bot.catalog.periods.store import cancel_context
 from sui_bot.catalog.periods.values import PeriodField
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import Entity, RichText
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.storage import migrations
 from sui_bot.storage.database import Database
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.test_catalog_drafts import NOW
 from tests.test_catalog_editing import source
 

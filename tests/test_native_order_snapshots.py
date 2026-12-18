@@ -10,10 +10,10 @@ from pydantic import ValidationError
 from sui_bot.catalog.models import PeriodTerms
 from sui_bot.orders.codec import encode, parse_snapshot
 from sui_bot.orders.models import NativeOrderSnapshot, OrderConflict, OrderKind, OrderSnapshot
-from sui_bot.orders.repository import OrderLedger
 from sui_bot.orders.targets import NativeTarget
-from sui_bot.payments.repository import PaymentEvidenceLedger
 from sui_bot.storage.database import Database
+from tests.support.order_ledger import OrderLedger
+from tests.support.payment_ledger import PaymentEvidenceLedger
 from tests.test_orders import NOW, reserve, snapshot
 from tests.test_orders import orders as orders
 from tests.test_payment_evidence import MERCHANT, TRANSACTION, Reader, observation

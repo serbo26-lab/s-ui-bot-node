@@ -117,6 +117,26 @@ async def test_changed_price_requires_review_and_does_not_send_an_invoice(custom
     assert await services.payments.active(1) is None
 
 
+async def test_close_issued_invoice_from_history_keeps_the_provider_hold(customer_checkout):
+    from sui_bot.telegram.accounts.history import CUSTOMER_ABANDON, ENTRY
+
+    app, services, creation, _, _, _ = customer_checkout
+    await app.click("confirm")
+    await app.text("/profile")
+    await app.click("payments")
+    await app.click("order_0")
+    await app.click("abandon")
+    assert (await app.view()).state.route == CUSTOMER_ABANDON
+    assert "платёжная система не подтвердит отмену" in app.card_text(focused=True)
+    await app.click("save")
+    assert (await app.view()).state.route == ENTRY
+    value = await services.payments.active(1)
+    assert value is not None
+    assert value.dismissed and value.held and value.closure is None and value.reference is not None
+    assert len(creation.calls) == 1
+    assert all(button.url is None for row in app.session.markup.inline_keyboard for button in row)
+
+
 async def test_unknown_provider_creation_never_reoffers_invoice_or_resends(customer_checkout):
     app, _, creation, wakes, _, _ = customer_checkout
     creation.failure = True

@@ -63,6 +63,8 @@ class Count:
 class Money:
     payments: int
     order_minor: int
+    received_minor: int = 0
+    unknown_received: int = 0
 
 
 @dataclass(frozen=True)

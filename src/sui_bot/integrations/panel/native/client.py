@@ -19,7 +19,12 @@ from sui_bot.integrations.panel.native.groups import (
     NodeMembership,
     project_group,
 )
-from sui_bot.integrations.panel.native.models import ClientID, NativeClient, NativeClientSummary
+from sui_bot.integrations.panel.native.models import (
+    ClientID,
+    NativeClient,
+    NativeClientSummary,
+    NativeValue,
+)
 from sui_bot.integrations.panel.native.settings import NativePanelSettings
 from sui_bot.integrations.panel.native.subscriptions import subscription_base
 from sui_bot.integrations.panel.native.trial_conversion import (
@@ -32,6 +37,15 @@ from sui_bot.integrations.panel.transport import PanelTransport
 
 class LinkedClient(NativeClient):
     links: list[dict[str, str]] = Field(repr=False)
+
+
+class GuardedEditableClient(EditableTrial):
+    links: list[dict[str, str]] = Field(default_factory=list, repr=False)
+
+
+class ClientForSave(NativeValue):
+    client: GuardedEditableClient = Field(repr=False)
+    revision: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
 LINKED = TypeAdapter(list[LinkedClient])
@@ -101,12 +115,22 @@ class NativePanelClient:
 
     async def edit_access(self, target: ExistingEdit) -> None:
         edit = ExistingEdit.model_validate(target)
+        if self.settings.conditional_client_writes:
+            guarded = await self.client_for_save(edit.client_id)
+            await self.save_current(guarded, "editbulk", [edit.wire(guarded.client)])
+            return
         current = await self._client(edit.client_id, EDITABLE_TRIALS)
         await self._save_client("editbulk", [edit.wire(current)])
 
     async def convert_trial(self, before: TrialConversion, value: NewClient) -> None:
         expected = TrialConversion.model_validate(before)
         target = NewClient.model_validate(value)
+        if self.settings.conditional_client_writes:
+            guarded = await self.client_for_save(expected.client_id)
+            if not expected.is_source(guarded.client, target.name):
+                raise PanelError("client_identity_conflict")
+            await self.save_current(guarded, "editbulk", [edit_wire(guarded.client, target)])
+            return
         card = await self._client(expected.client_id, EDITABLE_TRIALS)
         if not expected.is_source(card, target.name):
             raise PanelError("client_identity_conflict")
@@ -154,7 +178,42 @@ class NativePanelClient:
         return await self._client(client_id, LINKED)
 
     async def client(self, client_id: int) -> NativeClient:
+        if self.settings.conditional_client_writes:
+            return (await self.client_for_save(client_id)).client
         return await self._client(client_id, CLIENTS)
+
+    async def client_for_save(self, client_id: int) -> ClientForSave:
+        identifier = IDENTIFIER.validate_python(client_id)
+        try:
+            loaded = ClientForSave.model_validate(
+                await self._get("clientForSave", {"id": identifier})
+            )
+        except ValidationError:
+            raise PanelError("protocol_error", status=200) from None
+        if loaded.client.id != identifier:
+            raise PanelError("client_identity_conflict", status=200)
+        return loaded.model_copy(
+            update={"client": loaded.client.model_copy(update={"guarded_write": True})}
+        )
+
+    async def save_current(self, current: ClientForSave, action: str, data: object) -> None:
+        if not self.settings.conditional_client_writes:
+            raise PanelError("native_preservation_unavailable")
+        reply = await self._connection.exchange(
+            "POST",
+            "saveClientIfCurrent",
+            {},
+            form={
+                "id": str(current.client.id),
+                "revision": current.revision,
+                "action": action,
+                "data": json.dumps(data, separators=(",", ":")),
+            },
+        )
+        if reply.status == 412:
+            raise PanelError("client_identity_conflict", status=412)
+        if reply.status != 200 or envelope(reply.content) is not True:
+            raise PanelError("unexpected_response", status=reply.status)
 
     async def _client[T: NativeClient](self, client_id: int, adapter: TypeAdapter[list[T]]) -> T:
         identifier = IDENTIFIER.validate_python(client_id)
@@ -168,7 +227,7 @@ class NativePanelClient:
             raise PanelError("client_unavailable", status=200)
         if len(values) != 1 or values[0].id != identifier:
             raise PanelError("client_identity_conflict", status=200)
-        return values[0]
+        return values[0].model_copy(update={"guarded_write": False})
 
     async def client_ip(self, client_id: int) -> ClientIP | None:
         identifier = IDENTIFIER.validate_python(client_id)

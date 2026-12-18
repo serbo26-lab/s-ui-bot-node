@@ -6,12 +6,12 @@ from aiogram.types import User
 
 from sui_bot.catalog.entries import CatalogEntries
 from sui_bot.catalog.models import OfferMetadata, SaleState
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.repository import ContentRepository
 from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.prototype.composition import compose
 from sui_bot.telegram.catalog.params import DIRECTORY, OFFER, VISIBILITY
 from tests.native_panel_fixtures import native_settings as native_settings
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.support.panel_groups import GroupServer
 from tests.support.telegram_app import NOW, create_harness
 from tests.test_catalog_drafts import TERMS

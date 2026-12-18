@@ -18,6 +18,8 @@ EVENTS = """
  FROM payment_recovery_observations WHERE order_id=:key
  UNION ALL SELECT authorized_at,'manual',NULL FROM manual_fulfillments WHERE order_id=:key
  UNION ALL SELECT closed_at,'closed',reason FROM commercial_order_closures WHERE order_id=:key
+ UNION ALL SELECT requested_at,'dismissed',NULL FROM invoice_dismissals WHERE order_id=:key
+ UNION ALL SELECT detected_at,'change_expired',NULL FROM expired_access_changes WHERE order_id=:key
  UNION ALL SELECT claimed_at,'claimed',NULL FROM commercial_access_applications WHERE order_id=:key
  UNION ALL SELECT observed_at,'executed',phase
  FROM commercial_access_applications WHERE order_id=:key

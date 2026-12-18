@@ -101,4 +101,7 @@ def test_exclusion_by_either_identity_or_database(tmp_path):
 
 def test_private_log_strips_user_and_exception_details():
     event = logging.LogRecord("hidden", logging.ERROR, "file", 1, "private %s", ("detail",), None)
-    assert PrivateLog().format(event) == "service event ERROR"
+    assert PrivateLog().format(event) == "ERROR dependency event"
+    event.name = "sui_bot.orders.access.apply"
+    event.service_code = "access_evidence"
+    assert PrivateLog().format(event) == "ERROR sui_bot.orders.access.apply access_evidence"

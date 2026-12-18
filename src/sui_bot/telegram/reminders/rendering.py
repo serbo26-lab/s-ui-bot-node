@@ -52,7 +52,9 @@ class ReminderRenderer:
             value,
             values={
                 "subscription_name": item.target.name,
-                "tariff": item.target.tariff,
+                "tariff": await self.copy.text("access.trial_label")
+                if item.target.kind == Kind.TRIAL
+                else item.target.tariff,
                 "expires_at": await self.copy.format_time(expiry, "access.date_format"),
                 "remaining": await remaining(self.copy, item.target.expiry, now),
             },

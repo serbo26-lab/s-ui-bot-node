@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Annotated, Literal, Self
 
-from pydantic import AwareDatetime, Field, StrictBool, StringConstraints, model_validator
+from pydantic import AwareDatetime, Field, JsonValue, StrictBool, StringConstraints, model_validator
 
 from sui_bot.catalog.markers.importing import SourceOffer
 from sui_bot.catalog.markers.models import Marker
@@ -20,6 +20,7 @@ from sui_bot.integrations.panel.native.groups import NativeGroupFacts
 from sui_bot.orders.models import Charge, OrderKind, RequestKey
 from sui_bot.referrals.service import Mode
 from sui_bot.reminders.models import Policy, Stage
+from sui_bot.support.media import StoredPart
 from sui_bot.support.models import ContentType, Role, Status, WaitingFor
 from sui_bot.telegram_proxies.models import Audience
 from sui_bot.telegram_proxies.models import Value as ProxyValue
@@ -84,6 +85,15 @@ class Binding(Value):
     at: AwareDatetime
 
 
+class HistoricalPaymentEvent(Value):
+    id: Positive
+    kind: Key
+    at: AwareDatetime
+    actor: int | None = Field(default=None, ge=0)
+    role: Key
+    details: dict[str, JsonValue] = Field(default_factory=dict)
+
+
 class HistoricalOrder(Value):
     id: Key
     owner: Positive
@@ -93,12 +103,14 @@ class HistoricalOrder(Value):
     terms: PeriodTerms | None
     charge: Charge | None
     created: AwareDatetime
-    provider: Literal["platega", "test_stars", "manual"]
+    provider: Literal["platega", "stars", "test_stars", "manual"]
     status: Key
     method: Key | None = None
     transaction: Key | None = None
     verified_minor: Positive | None = None
     verified_at: AwareDatetime | None = None
+    received_minor: Positive | None = None
+    stars: Positive | None = None
     refunded_minor: Positive | None = None
     refunded_at: AwareDatetime | None = None
     manual_actor: Positive | None = None
@@ -107,6 +119,7 @@ class HistoricalOrder(Value):
     qualification_at: AwareDatetime | None = None
     proof_sha256: Digest | None = None
     unresolved: StrictBool
+    events: tuple[HistoricalPaymentEvent, ...] = ()
 
     @model_validator(mode="after")
     def evidence(self) -> Self:
@@ -118,6 +131,12 @@ class HistoricalOrder(Value):
         self.validate_qualification()
         if self.verified_minor and self.charge and self.verified_minor != self.charge.amount_minor:
             raise ValueError("Verified amount differs from the original charge")
+        if self.received_minor and (
+            self.verified_minor is None or self.received_minor < self.verified_minor
+        ):
+            raise ValueError("Gross receipts require a verified order amount")
+        if self.stars is not None and (self.provider != "stars" or self.charge is not None):
+            raise ValueError("Stars must not be treated as RUB")
         authorizations = [d for d in (self.manual_at, self.verified_at) if d is not None]
         if self.qualification_at and (
             self.unresolved or not authorizations or self.qualification_at < min(authorizations)
@@ -137,7 +156,7 @@ class HistoricalOrder(Value):
             raise ValueError("Verified funds require their transaction")
         if self.refunded_minor and (
             not self.verified_minor
-            or self.refunded_minor > self.verified_minor
+            or self.refunded_minor > (self.received_minor or self.verified_minor)
             or not self.verified_at
             or not self.refunded_at
             or self.refunded_at < self.verified_at
@@ -157,6 +176,8 @@ class HistoricalOrder(Value):
             and (self.verified_at or self.manual_at)
         ):
             raise ValueError("Unproved referral qualification")
+        if any(event.at < self.created for event in self.events):
+            raise ValueError("Historical event predates its order")
 
 
 class Question(Value):
@@ -202,6 +223,7 @@ class Message(Value):
     file_name: str | None = None
     mime_type: str | None = None
     at: AwareDatetime
+    album: tuple[StoredPart, ...] = Field(default=(), max_length=10)
 
 
 class Ticket(Value):
@@ -226,6 +248,14 @@ class Reminder(Value):
     stage: Stage
     result: Literal["delivered", "uncertain"]
     at: AwareDatetime
+
+
+class HistoricalReminder(Value):
+    kind: Literal["run", "delivery"]
+    id: Positive
+    at: AwareDatetime
+    digest: Digest
+    payload: dict[str, JsonValue] = Field(default_factory=dict)
 
 
 class Package(Value):
@@ -255,6 +285,7 @@ class Package(Value):
     sources: tuple[Source, ...]
     reminder_policy: Policy
     reminder_marks: tuple[Reminder, ...]
+    reminder_archive: tuple[HistoricalReminder, ...] = ()
     excluded_trials: int = Field(strict=True, ge=0)
     unmapped: dict[Key, Positive]
 

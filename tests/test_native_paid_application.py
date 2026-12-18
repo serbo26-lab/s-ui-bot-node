@@ -18,11 +18,11 @@ from sui_bot.orders.checkout.models import RetainedTrial
 from sui_bot.orders.models import ActiveOrderConflict, OrderUnavailable
 from sui_bot.orders.targets import TrialWindow
 from sui_bot.payments.reading.repository import FinancialOrders
-from sui_bot.payments.repository import PaymentEvidenceLedger
 from sui_bot.storage import migrations
 from sui_bot.storage.database import Database
 from sui_bot.trials.issuance import TrialIssuance
 from tests.native_panel_fixtures import detail
+from tests.support.payment_ledger import PaymentEvidenceLedger
 from tests.test_catalog_drafts import NOW
 from tests.test_catalog_publication import catalog as catalog
 from tests.test_invoice_expiry_upgrade import versions

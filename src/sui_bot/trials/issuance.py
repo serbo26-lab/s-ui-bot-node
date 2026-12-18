@@ -241,7 +241,7 @@ class TrialIssuance:
             raise TrialUnavailable()
         if grant.phase == Phase.ISSUED:
             return grant
-        client_id = None
+        client_id = native_creation = None
         try:
             named = [
                 value
@@ -252,11 +252,18 @@ class TrialIssuance:
                 client = NativeClient.model_validate(await self.panel.client(named[0].id))
                 if client.id == named[0].id and matches_created(client, grant.target):
                     client_id = client.id
+                    native_creation = client.created_at
         except PanelError:
             pass
         async with self.database.transaction() as connection:
             self.authorize(telegram_id)
             await store.result(connection, grant, client_id, at=self.clock())
+            if client_id is not None and native_creation:
+                await connection.execute(
+                    "INSERT INTO issued_trial_identity VALUES(?,?) "
+                    "ON CONFLICT(grant_id) DO NOTHING",
+                    (grant.id, native_creation),
+                )
             result = await store.latest(connection, telegram_id, self.panel_key)
         if result is None:
             raise TrialUnavailable()

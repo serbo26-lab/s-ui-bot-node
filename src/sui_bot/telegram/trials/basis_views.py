@@ -75,12 +75,17 @@ class TrialBasisViews:
                 TrialReads(self.database, self.panel, self.panel_key), datetime.now(UTC)
             )
             return await self.copy.fill(
-                "trial.admin.impact",
+                "trial.admin.retention_impact",
                 body=text,
                 current=str(info.retained),
                 pending=str(info.tasks),
                 eligible=str(info.eligible),
                 protected=str(info.guarded),
+                mode=await self.copy.text(
+                    "trial.admin.auto_cleanup"
+                    if getattr(self.panel.settings, "conditional_client_writes", False)
+                    else "trial.admin.manual_cleanup"
+                ),
             )
         except TrialUnavailable, CatalogUnavailable, GroupUnavailable, PanelError:
             return await self.copy.content.get("trial.admin.basis_unavailable")

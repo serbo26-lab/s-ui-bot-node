@@ -12,7 +12,7 @@ from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.catalog.binding.transfers import Inventory, aliases, protected
 from sui_bot.catalog.group_facts import verified_group
 from sui_bot.integrations.panel.errors import PanelError
-from sui_bot.integrations.panel.native.changes import ExistingEdit, fingerprint
+from sui_bot.integrations.panel.native.changes import ExistingEdit, can_preserve, fingerprint
 from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.jobs.periodic import PeriodicWorker
 from sui_bot.storage.database import Database
@@ -242,7 +242,7 @@ class Maintenance(PeriodicWorker):
                     ("superseded" if selected else "review", row["id"]),
                 )
                 return None
-            if not (card.up or card.down):
+            if not can_preserve(card):
                 return None
             edit = preserve(card, name, selected)
             async with conn.execute(

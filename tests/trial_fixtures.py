@@ -6,7 +6,6 @@ from types import SimpleNamespace
 import pytest
 
 from sui_bot.catalog.models import OfferMetadata, PeriodTerms
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.integrations.panel.native.client_ip import ClientIP
 from sui_bot.integrations.panel.native.groups import NativeGroupFacts
 from sui_bot.integrations.panel.native.models import NativeClient, NativeClientSummary
@@ -16,6 +15,7 @@ from sui_bot.trials.issuance import TrialIssuance
 from sui_bot.users.models import TelegramIdentity
 from sui_bot.users.repository import CustomerRepository
 from tests.native_panel_fixtures import detail
+from tests.support.catalog_ledger import CatalogDrafts
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
 

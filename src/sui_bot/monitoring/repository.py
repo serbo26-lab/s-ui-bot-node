@@ -7,6 +7,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from sui_bot.monitoring import reading
+from sui_bot.monitoring.history import include_archive
 from sui_bot.monitoring.models import MonitoringUnavailable, Period, Snapshot
 from sui_bot.monitoring.periods import window
 from sui_bot.storage.database import Database
@@ -25,13 +26,20 @@ class Monitoring:
         try:
             async with self.database.connect() as connection:
                 await connection.execute("BEGIN")
+                money, executions = await include_archive(
+                    connection,
+                    selected,
+                    self.administrators,
+                    await reading.money(connection, selected, self.administrators),
+                    await reading.executions(connection, selected, self.administrators),
+                )
                 return Snapshot(
                     selected,
                     await reading.users(connection, selected, self.administrators),
                     await reading.events(connection, selected, self.administrators),
-                    await reading.money(connection, selected, self.administrators),
+                    money,
                     await reading.issued_trials(connection, selected, self.administrators),
-                    await reading.executions(connection, selected, self.administrators),
+                    executions,
                 )
         except sqlite3.Error, ValueError, OverflowError:
             raise MonitoringUnavailable() from None

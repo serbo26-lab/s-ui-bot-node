@@ -190,7 +190,7 @@ async def test_manual_requires_role_and_later_verified_money_does_not_repeat(
     if closed:
         await LocalOrderClosure(db).abandon(100, order.id, now=now)
     else:
-        from sui_bot.payments.repository import PaymentEvidenceLedger
+        from tests.support.payment_ledger import PaymentEvidenceLedger
         from tests.test_payment_evidence import MERCHANT, TRANSACTION
 
         await PaymentEvidenceLedger(db).register(

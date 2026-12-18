@@ -6,9 +6,9 @@ import pytest
 from sui_bot.catalog.binding.interaction import FEATURE, GroupBindings
 from sui_bot.catalog.binding.store import cancel_context
 from sui_bot.interaction.repository import InputCoordinator
-from sui_bot.orders.repository import OrderLedger
 from sui_bot.storage import migrations
 from sui_bot.storage.database import Database
+from tests.support.order_ledger import OrderLedger
 from tests.test_catalog_editing import source
 from tests.test_catalog_group_binding import Reader
 from tests.test_orders import NOW, order_setup, reserve

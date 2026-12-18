@@ -1,6 +1,5 @@
 """Compute paid and genuine new-trial candidates from one fresh native observation."""
 
-import json
 from datetime import datetime
 
 from sui_bot.reminders.models import Kind, Observation, Target
@@ -44,8 +43,7 @@ class ReminderSource:
             client = by_id.get(grant.client_id or 0)
             if client is None or not owned(client, grant):
                 continue
-            title = titles.get(json.loads(grant.source)["offer"])
-            if title is None or any(target.client_id == client.id for target in targets):
+            if any(target.client_id == client.id for target in targets):
                 raise CatalogChanged()
             targets.append(
                 Target(
@@ -54,7 +52,7 @@ class ReminderSource:
                     grant.telegram_id,
                     Kind.TRIAL,
                     client.name,
-                    title,
+                    "",
                     client.expiry,
                 )
             )

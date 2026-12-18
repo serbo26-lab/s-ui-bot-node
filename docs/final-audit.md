@@ -1,5 +1,10 @@
 # Candidate review and acceptance plan
 
+The follow-up implementation for migration 62 is tracked in
+[PR 105 corrections](pr105-corrections.md). The optional conditional native
+API has its own panel PR. The observations and limitations below describe
+the preceding reviewed revision and remain historical acceptance evidence.
+
 ## Decision and evidence boundary
 
 Review the assembled bot before deployment. This candidate is unsuitable for

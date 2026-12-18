@@ -1,7 +1,6 @@
 """Schema 16 upgrade keeps existing identities, content, support and pending screens."""
 
 from sui_bot.catalog.models import OfferMetadata, PeriodTerms
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import Entity, RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.navigation.callbacks import callback_data
@@ -13,6 +12,7 @@ from sui_bot.support.models import Actor, Payload
 from sui_bot.support.repository import SupportRepository
 from sui_bot.telegram.screen_receipts import ScreenReceipts
 from sui_bot.users.repository import CustomerRepository
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.test_catalog_drafts import NOW
 from tests.test_customers import identity
 

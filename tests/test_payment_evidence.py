@@ -15,10 +15,10 @@ from sui_bot.integrations.platega.models import Transaction
 from sui_bot.orders.codec import encode
 from sui_bot.orders.models import Charge
 from sui_bot.payments.models import PaymentReferenceConflict, PaymentUnavailable
-from sui_bot.payments.repository import PaymentEvidenceLedger
 from sui_bot.storage import migrations
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
+from tests.support.payment_ledger import PaymentEvidenceLedger
 from tests.test_catalog_drafts import NOW
 from tests.test_orders import order_setup, reserve, snapshot
 from tests.test_orders import orders as orders

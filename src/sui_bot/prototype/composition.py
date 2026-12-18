@@ -71,7 +71,7 @@ from sui_bot.support.models import Actor
 from sui_bot.support.repository import SupportRepository
 from sui_bot.telegram.access_notices import AccessNotices
 from sui_bot.telegram.accounts import controller as account_ui
-from sui_bot.telegram.accounts.history import RECOVER, STAFF_ENTRY
+from sui_bot.telegram.accounts.history import RECOVER, STAFF_ARCHIVE, STAFF_ENTRY
 from sui_bot.telegram.accounts.history import SEARCH as PAYMENT_SEARCH
 from sui_bot.telegram.accounts.modes import MODES, ReferralModes
 from sui_bot.telegram.admin.home import HOME, AdminHome
@@ -320,7 +320,7 @@ def compose(
     admin = AdminFaqController(screens, DraftViews(copy.repository), edits, locks)
 
     async def restore_profile(origin: View, message_id: int, replacing: str) -> None:
-        if origin.state.route == STAFF_ENTRY:
+        if origin.state.route in {STAFF_ENTRY, STAFF_ARCHIVE}:
             await accounts.restore(origin, message_id)
             return
         await restore_profile_source(users.browser, support, origin, message_id, replacing)

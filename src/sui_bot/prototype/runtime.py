@@ -18,6 +18,7 @@ from sui_bot.prototype.checkout import checkout_services
 from sui_bot.prototype.composition import compose
 from sui_bot.service import ownership, release
 from sui_bot.storage.database import Database
+from sui_bot.telegram.copy import display_timezone
 from sui_bot.users.models import TelegramId
 
 
@@ -48,6 +49,11 @@ async def serve(config_path: Path) -> None:
 
 async def run(settings: Settings, *, preflight: bool) -> None:
     async with AsyncExitStack() as stack:
+        stack.enter_context(display_timezone(settings.timezone))
+        if preflight:
+            if settings.panel is None:
+                raise RuntimeError("Missing panel configuration")
+            await prepare(settings)
         bot = await stack.enter_async_context(Bot(settings.telegram.token().get_secret_value()))
         identity = await bot.me()
         if identity.id != settings.telegram.expected_bot_id:
@@ -60,13 +66,8 @@ async def run(settings: Settings, *, preflight: bool) -> None:
             if settings.panel is not None
             else None
         )
-        if preflight:
-            if not panel or not identity.username or not identity.is_bot:
-                raise RuntimeError("Missing service identity")
-            await panel.clients()
-            await panel.subscription_base()
-            await panel.group_names()
-            await prepare(settings)
+        if preflight and (not identity.username or not identity.is_bot):
+            raise RuntimeError("Missing service identity")
         database = Database(settings.database)
         payments = await stack.enter_async_context(payment_runtime(settings.payments, database))
         checkout = None
@@ -94,5 +95,6 @@ async def run(settings: Settings, *, preflight: bool) -> None:
             bot,
             allowed_updates=dispatcher.resolve_used_update_types(),
             close_bot_session=False,
-            handle_as_tasks=False,
+            handle_as_tasks=True,
+            tasks_concurrency_limit=16,
         )

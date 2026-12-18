@@ -8,7 +8,6 @@ from unittest.mock import AsyncMock
 import pytest
 
 from sui_bot.catalog.models import OfferMetadata
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import Entity, RichText, utf16_length
 from sui_bot.content.repository import ContentRepository
 from sui_bot.external_sources import models
@@ -20,6 +19,7 @@ from sui_bot.telegram.external_sources.params import PageParams
 from sui_bot.telegram.external_sources.views import SourceViews
 from sui_bot.telegram.proxies.views import pages as proxy_pages
 from sui_bot.telegram.screens import ScreenPublisher
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.test_external_source_catalog import input_value
 from tests.test_external_source_forms import NOW, add_preview
 from tests.test_external_source_forms import editor as editor

@@ -59,9 +59,12 @@ def release(settings: Settings, config_path: Path) -> Settings:
 @contextmanager
 def ownership(database: Path, identity: int) -> Iterator[None]:
     """Abstract local sockets disappear on exit, including an unclean shutdown."""
+    family = getattr(socket, "AF_UNIX", None)
+    if family is None:
+        raise RuntimeError("The live service requires Linux local socket ownership")
     with ExitStack() as stack:
         for value in (str(identity), str(database.resolve())):
-            holder = stack.enter_context(socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM))
+            holder = stack.enter_context(socket.socket(family, socket.SOCK_DGRAM))
             try:
                 holder.bind(b"\0sui.bot." + hashlib.sha256(value.encode()).digest())
             except OSError:
@@ -72,7 +75,14 @@ def ownership(database: Path, identity: int) -> Iterator[None]:
 class PrivateLog(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         # External libraries may include URLs, payloads and Telegram IDs in exceptions.
-        return f"service event {record.levelname}"
+        component = record.name if record.name.startswith("sui_bot.") else "dependency"
+        operation = getattr(record, "service_code", None)
+        code = (
+            operation
+            if isinstance(operation, str) and operation in {"worker_cycle", "access_evidence"}
+            else "event"
+        )
+        return f"{record.levelname} {component} {code}"
 
 
 def private_logging() -> None:

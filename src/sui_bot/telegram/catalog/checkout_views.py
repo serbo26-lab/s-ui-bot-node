@@ -35,6 +35,7 @@ def payment_url(value: FinancialOrder, now: datetime) -> str | None:
     intent = value.creation
     if (
         value.adjustment is not None
+        or value.dismissed
         or value.manual_at is not None
         or value.closure is not None
         or value.receipt is not None
@@ -61,6 +62,8 @@ def status_key(value: FinancialOrder, url: str | None) -> str:
         return "refunded_before_service"
     if value.adjustment and value.adjustment.state == "full":
         return "refunded"
+    if value.expired_change:
+        return "change_expired" if value.order.snapshot.charge.amount_minor else "free_expired"
     if value.application is not None:
         phase = {ApplicationPhase.APPLIED: "applied", ApplicationPhase.NEEDS_REVIEW: "review"}.get(
             value.application.phase
@@ -79,6 +82,8 @@ def payment_status(value: FinancialOrder, url: str | None) -> str:
         return "paid"
     if value.closure is not None:
         return "closed"
+    if value.dismissed:
+        return "dismissed"
     if value.knowledge == PaymentKnowledge.TRANSACTION_KNOWN:
         return "payable" if url is not None else "unavailable"
     if value.knowledge == PaymentKnowledge.OUTCOME_UNKNOWN:

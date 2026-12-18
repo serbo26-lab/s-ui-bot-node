@@ -8,10 +8,10 @@ import pytest
 from pydantic import ValidationError
 
 from sui_bot.catalog.models import CatalogConflict, CatalogUnavailable, OfferMetadata, PeriodTerms
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import Entity, RichText
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
+from tests.support.catalog_ledger import CatalogDrafts
 
 NOW = datetime(2026, 12, 12, 10, tzinfo=UTC)
 META = OfferMetadata(title="Synthetic offer")

@@ -36,7 +36,7 @@ def snapshot(file: Path):
 
 def verify_upgrade(file: Path, original):
     current = snapshot(file)
-    assert len(current["schema_migrations"]) == 61
+    assert len(current["schema_migrations"]) == 62
     for table, rows in original.items():
         assert rows <= current[table], table
     with closing(sqlite3.connect(file)) as connection:

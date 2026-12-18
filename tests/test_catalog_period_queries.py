@@ -4,9 +4,9 @@ import pytest
 
 from sui_bot.catalog.models import CatalogUnavailable, OfferMetadata, PeriodTerms
 from sui_bot.catalog.periods.queries import PeriodQueries
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.test_catalog_drafts import NOW
 
 

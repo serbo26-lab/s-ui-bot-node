@@ -1,9 +1,7 @@
 """Read only new issued trials, correlating current native identity on every entry."""
 
-import json
 from datetime import datetime
 
-from sui_bot.catalog.entries import CatalogEntries
 from sui_bot.identifiers import positive
 from sui_bot.integrations.panel.native.models import NativeClientSummary
 from sui_bot.storage.database import Database
@@ -48,8 +46,7 @@ class TrialReads:
         client = await self.panel.client(client_id)
         if not owned(client, grant):
             raise SubscriptionUnavailable()
-        offer = await CatalogEntries(self.database).get(json.loads(grant.source)["offer"])
-        return TrialDetails(client, offer.metadata.title)
+        return TrialDetails(client, "")
 
     async def current_grants(self) -> tuple[Grant, ...]:
         """Latest genuinely issued grants; old panel TEST cards grant no membership."""

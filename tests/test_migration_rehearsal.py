@@ -13,7 +13,10 @@ from sui_bot.catalog.entries import CatalogEntries
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.content.models import RichText
 from sui_bot.content.repository import ContentRepository
-from sui_bot.migration.stage import require_active, stage
+from sui_bot.migration.activation import approve
+from sui_bot.migration.stage import replay, require_active, stage
+from sui_bot.payments.reading.archive import ArchivedRecord
+from sui_bot.payments.reading.history import History
 from sui_bot.referrals.service import summary
 from sui_bot.reminders.models import Kind, Observation, Policy, Target
 from sui_bot.reminders.queue import ReminderQueue
@@ -213,6 +216,51 @@ def export(root, payload):
     source = root / "export.json"
     source.write_text(json.dumps(payload))
     return source, hashlib.sha256(source.read_bytes()).hexdigest()
+
+
+async def test_history_and_explicit_cutover_approval_share_the_staged_evidence(tmp_path):
+    payload = package()
+    payload["orders"] = [dict(payload["orders"][0], id="166")]
+    payload["unmapped"] = {}
+    source, digest = export(tmp_path, payload)
+    target = tmp_path / "candidate.sqlite"
+    await stage(tmp_path, source, digest, target)
+    db = Database(target)
+    history = History(db, lambda actor: actor == 200)
+    customer = await history.page(101, staff=False)
+    (archived,) = customer.records
+    assert isinstance(archived, ArchivedRecord) and archived.order.id == "166"
+    assert (await history.page(102, staff=False)).records == ()
+    assert (await history.page(200, staff=True, number="166")).records == (archived,)
+    _, ident = replay(target, digest)
+    native = tmp_path / "native-review.json"
+    native.write_text(
+        json.dumps(
+            {
+                "rehearsal_digest": ident.hex(),
+                "inventory": dict.fromkeys(
+                    ("unknown_owners", "wrong_group", "changed_groups", "unready"), 0
+                ),
+            }
+        )
+    )
+    review = tmp_path / "approval.json"
+    review.write_text(
+        json.dumps(
+            {
+                "version": "activate-business-v1",
+                "export_digest": digest,
+                "rehearsal_digest": ident.hex(),
+                "native_comparison_digest": hashlib.sha256(native.read_bytes()).hexdigest(),
+                "media_checked": False,
+            }
+        )
+    )
+    with pytest.raises(ValueError, match="Attachment identity"):
+        await approve(tmp_path, review, hashlib.sha256(review.read_bytes()).hexdigest(), target)
+    review.write_text(review.read_text().replace("false", "true"))
+    await approve(tmp_path, review, hashlib.sha256(review.read_bytes()).hexdigest(), target)
+    await require_active(db)
 
 
 async def test_offline_preview_restart_backup_and_duplicate_reminder_guard(tmp_path):

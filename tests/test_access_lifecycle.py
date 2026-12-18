@@ -179,6 +179,28 @@ async def test_owner_change_and_zero_counter_ambiguity_stop_before_charge(issuan
     assert not issuance.panel.writes
 
 
+@pytest.mark.parametrize("price", [10000, 13000])
+async def test_active_change_at_expiry_keeps_money_and_never_resends(issuance, price):
+    from datetime import UTC, datetime
+
+    expiry = STAMP + 20 * DAY
+    service, view, key, _ = await selection(issuance, "change", price=price, expiry=expiry)
+    order = await service.confirm(view, key, NOW)
+    if price > 10000:
+        await fund(issuance, order)
+
+    def clock():
+        return datetime.fromtimestamp(expiry, UTC)
+
+    for _ in range(2):
+        await AccessWorker(issuance.database, issuance.panel, "primary", clock).scan()
+    value = await FinancialOrders(issuance.database).get(order.id, order.customer_ref)
+    assert value.expired_change
+    assert value.application is None
+    assert value.held == bool(value.receipt) == (price > 10000)
+    assert not issuance.panel.writes
+
+
 @pytest.mark.parametrize("kind", ["renew", "change"])
 async def test_selected_card_to_order_with_replay_and_back(tmp_path, kind):
     from datetime import UTC, datetime

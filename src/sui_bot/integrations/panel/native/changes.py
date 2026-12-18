@@ -22,6 +22,10 @@ def fingerprint(card: NativeClient) -> str:
     return hashlib.sha256(stable.encode()).hexdigest()
 
 
+def can_preserve(card: NativeClient) -> bool:
+    return bool(card.up or card.down or card.guarded_write)
+
+
 class ExistingEdit(NativeValue):
     client_id: ClientID
     name: str = Field(repr=False, min_length=1)
@@ -67,7 +71,7 @@ class ExistingEdit(NativeValue):
         ):
             raise PanelError("client_identity_conflict")
         # A zero pair means reset. Never invent a positive counter to select preserve.
-        if not self.reset and not (card.up or card.down):
+        if not self.reset and not can_preserve(card):
             raise PanelError("native_preservation_unavailable")
         return {
             **self.fields(),

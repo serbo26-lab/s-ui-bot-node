@@ -19,7 +19,6 @@ from sui_bot.payments.issuance.repository import InvoiceIntents
 from sui_bot.payments.issuance.service import InvoiceIssuer
 from sui_bot.payments.reading.history import History, Mode
 from sui_bot.payments.reading.repository import FinancialOrders
-from sui_bot.payments.repository import PaymentEvidenceLedger
 from sui_bot.storage import migrations
 from sui_bot.storage.database import Database
 from sui_bot.telegram.accounts.history import retryable
@@ -27,6 +26,7 @@ from sui_bot.telegram.catalog.checkout_views import status_key
 from tests.callback_fixtures import encoded_callback, receive
 from tests.native_panel_fixtures import detail
 from tests.reconciliation_fixtures import system
+from tests.support.payment_ledger import PaymentEvidenceLedger
 from tests.test_access_lifecycle import selection
 from tests.test_catalog_publication import catalog as catalog
 from tests.test_customer_checkout import Creator

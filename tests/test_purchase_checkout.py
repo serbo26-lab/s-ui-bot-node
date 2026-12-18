@@ -13,10 +13,10 @@ from sui_bot.navigation.repository import NavigationRepository
 from sui_bot.orders.checkout.models import PurchaseProposal, PurchaseUnavailable, RetainedTrial
 from sui_bot.orders.checkout.service import PurchaseCheckout
 from sui_bot.orders.models import ActiveOrderConflict, Charge, OrderConflict, OrderDisabled
-from sui_bot.orders.repository import OrderLedger
 from sui_bot.orders.targets import TrialWindow
 from sui_bot.users.models import TelegramIdentity
 from sui_bot.users.repository import CustomerRepository
+from tests.support.order_ledger import OrderLedger
 from tests.test_catalog_drafts import NOW
 from tests.test_catalog_group_binding import Reader
 from tests.test_catalog_publication import catalog as catalog

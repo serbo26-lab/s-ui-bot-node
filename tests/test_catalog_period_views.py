@@ -12,7 +12,6 @@ from sui_bot.catalog.periods.queries import PeriodQueries
 from sui_bot.catalog.periods.store import cancel_context
 from sui_bot.catalog.periods.values import GIB, PeriodField
 from sui_bot.catalog.queries import CatalogQueries
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.repository import ContentRepository
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.telegram.catalog.params import (
@@ -27,6 +26,7 @@ from sui_bot.telegram.catalog.period_values import decimal_ratio
 from sui_bot.telegram.catalog.period_views import PeriodViews
 from sui_bot.telegram.catalog.views import CatalogViews
 from sui_bot.telegram.copy import SqlCopy
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.support.telegram_app import create_harness
 from tests.test_catalog_drafts import NOW
 from tests.test_catalog_editing import source

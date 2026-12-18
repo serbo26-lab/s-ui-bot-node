@@ -64,6 +64,7 @@ class ReminderViews:
                 "history_sent",
                 "history_errors",
                 "history_runs",
+                "history_archive",
                 "statistics",
             ):
                 actions[action] = {}

@@ -8,7 +8,6 @@ from aiogram.types import User
 
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.catalog.models import OfferMetadata
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import Entity, RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.features.models import Feature
@@ -17,6 +16,7 @@ from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS
 from tests.native_panel_fixtures import detail, envelope, summary
 from tests.native_panel_fixtures import native_settings as native_settings
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.support.telegram_app import NOW, Harness, create_harness
 
 

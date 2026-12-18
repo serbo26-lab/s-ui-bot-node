@@ -52,13 +52,33 @@ must report which existing clients match, do not match or have invalid markers. 
 native traffic updates are accounted for separately. This rehearsal has not
 been performed by the architecture-only review.
 
-## Offline rehearsal, migration 58
+## Offline rehearsal and source extraction
 
 Use the bot CLI in an isolated private directory. The only supported input is
-a reviewed normalized business-v1 JSON package. The legacy program and exact
-source schema were unavailable on this cloud pass. Never use the normalized
-fixture as evidence of actual HOTFIX166 compatibility. No command opens a
-legacy database, starts a worker or loads a bot token.
+a reviewed normalized business-v1 JSON package. Migration 62 also supplies
+an offline adapter for HOTFIX166's bot database. The source must be a detached,
+checkpointed SQLite copy with its independently recorded digest. Extraction
+uses SQLite read-only and immutable mode. It starts no worker and loads no
+Telegram, panel or merchant credentials.
+
+The reviewed settings package supplies the target tariff/group mapping,
+configuration-owned defaults and editable text conversion. The adapter extracts
+the known-user directory, dated financial evidence and events, support and
+albums, FAQ, restrictions, referrals, proxy/source metadata and reminder
+history from the actual source columns. Reviewed payment overrides must match
+the original identity, amount and transaction. They can supply independently
+reviewed historical terms or classify historical Stars tests. Missing payment
+proof never becomes a new receipt.
+
+```sh
+sui-bot export-hotfix166 --source legacy.sqlite --sha256 "$SOURCE_DIGEST" \
+  --mapping reviewed-settings.json --mapping-sha256 "$MAPPING_DIGEST" \
+  --destination export.json
+```
+
+The source and mapping are in the private working directory. The destination
+must be a new JSON file in that directory. The command emits its digest.
+It preserves the source and rejects live WAL/SHM/journal files.
 
 1. Export the schema with `sui-bot export-schema`. Build the transform against
    a verified read-only source snapshot. Compare the program digest documented
@@ -66,7 +86,8 @@ legacy database, starts a worker or loads a bot token.
    digests independently. Retain the originals, including excluded records,
    old reminders, external ownership evidence and unmapped fields. The package
    carries their provenance, not the originals. The transform and final counts
-   still need review against that source.
+   must be reviewed against the source before cutover. Existing panel clients
+   are matched by desc and never need registration in a second registry.
 2. Run `sui-bot inspect-export --source export.json --sha256 "$DIGEST"` with
    the independently calculated exchange-file digest. It builds and removes a
    disposable candidate. No personal data appears in the count report. The
@@ -86,10 +107,11 @@ legacy database, starts a worker or loads a bot token.
    verify aliases, names, current credentials, active HAPP/Clash responses,
    support/media portability on the authorized bot, ownership of every external
    item and all pending merchant liabilities. No live reads occurred here.
-5. The rehearsal is deliberately ineligible for intake. Runtime initialization
-   rejects a migration checkpoint. Do not delete the checkpoint to bypass this
-   gate. A reviewed source adapter, settled historical projections, final owner
-   approval and the reconciliation below are still needed for a real cutover.
+5. The rehearsal is ineligible for intake until an explicit offline activation
+   has been recorded. Retain the checkpoint. Resolve every unmapped field,
+   unresolved payment and pending application against its source before
+   activation. No archived order can issue an invoice or native command.
+   Actual-copy reconciliation and owner cutover approval are still required.
 
 ### What gets restored
 
@@ -110,7 +132,35 @@ corresponding contribution. Old tests do not become trial grants. Independent
 legacy reminder outcomes suppress both queued and direct admission under the
 same native expiry and stage identity. Unmatched periods, legacy runs, old
 links and ambiguous evidence require separate source reconciliation. Historical
-orders are archived separately from the live register and monitoring totals.
+orders use the same paged payment directory, profile totals and dated monitoring
+as new orders. They keep separate evidence and cannot create new payments or
+delivery commands. Historical Stars keep their currency and are excluded from
+RUB totals. Complete reminder records retain their private payloads, and the
+reminder administration includes a legacy-history view.
+
+### Explicit activation
+
+Save the native inspection output as `native-review.json`. Its
+`rehearsal_digest` identifies the logical candidate contents. After the
+source, monetary reconciliation and media identity have been checked, prepare
+a private approval JSON with these fields:
+
+```json
+{
+  "version": "activate-business-v1",
+  "export_digest": "<SHA-256 of export.json>",
+  "rehearsal_digest": "<logical candidate digest from inspection>",
+  "native_comparison_digest": "<SHA-256 of native-review.json>",
+  "media_checked": true
+}
+```
+
+Run `sui-bot approve-stage --source approval.json --sha256 "$APPROVAL_DIGEST"
+--destination candidate.sqlite` in the same private directory. The command
+checks the exact inspection and candidate, refuses unresolved financial work
+and requires media confirmation when attachments exist. It adds only an
+activation record in the bot database. It neither contacts services nor
+starts intake. Deployment and the single-owner handoff remain separate.
 
 ### Freeze, rollback and restart
 

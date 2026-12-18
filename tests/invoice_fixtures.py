@@ -11,7 +11,7 @@ from sui_bot.payments.issuance.models import (
 )
 from sui_bot.payments.issuance.repository import InvoiceIntents
 from sui_bot.payments.issuance.service import InvoiceIssuer
-from sui_bot.payments.repository import PaymentEvidenceLedger
+from tests.support.payment_ledger import PaymentEvidenceLedger
 from tests.test_catalog_drafts import NOW
 from tests.test_orders import orders as orders
 from tests.test_orders import reserve

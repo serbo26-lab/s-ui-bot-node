@@ -87,7 +87,7 @@ class MonitoringViews:
                 trial_issued=await self.count(snapshot.trials_issued),
             ),
             payments=await self.copy.fill(
-                "monitoring.settled",
+                "monitoring.settled_with_gross",
                 manual=str(executed.manual),
                 free=str(executed.free),
                 refunds=str(executed.refunds),
@@ -95,6 +95,8 @@ class MonitoringViews:
                 unknown=str(executed.unknown),
                 count=str(snapshot.money.payments),
                 amount=decimal_ratio(snapshot.money.order_minor, 100, 2),
+                received=decimal_ratio(snapshot.money.received_minor, 100, 2),
+                unknown_received=str(snapshot.money.unknown_received),
             ),
             coverage=await self.copy.fill(
                 "monitoring.coverage", unknown_dates=str(snapshot.users.unknown_first_seen)

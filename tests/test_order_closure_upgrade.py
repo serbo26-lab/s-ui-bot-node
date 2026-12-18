@@ -8,8 +8,8 @@ import pytest
 
 from sui_bot.orders.closure.service import LocalOrderClosure
 from sui_bot.payments.reading.repository import FinancialOrders
-from sui_bot.payments.repository import PaymentEvidenceLedger
 from sui_bot.storage import migrations
+from tests.support.payment_ledger import PaymentEvidenceLedger
 from tests.test_catalog_drafts import NOW
 from tests.test_invoice_expiry_upgrade import versions
 from tests.test_orders import order_setup, reserve

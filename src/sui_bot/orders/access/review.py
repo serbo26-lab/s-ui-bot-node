@@ -55,6 +55,8 @@ class Review(Value):
     previous_quota: int
     previous_expiry: int
     window_revision: int
+    resulting_quota: int | None = None
+    previous_next_reset: int | None = None
 
 
 async def window(conn: aiosqlite.Connection) -> tuple[int, int]:
@@ -76,8 +78,9 @@ async def owner(conn: aiosqlite.Connection, actor: int, client: NativeClient) ->
 async def require_idle(conn: aiosqlite.Connection, panel_key: str, client_id: int) -> None:
     async with conn.execute(
         "SELECT 1 FROM access_maintenance WHERE panel_key=? AND client_id=? "
-        "AND (phase IN ('claimed','review') OR (phase='pending' AND transfer_id IS NOT NULL))",
-        (panel_key, client_id),
+        "AND (phase IN ('claimed','review') OR (phase='pending' AND transfer_id IS NOT NULL)) "
+        "UNION ALL SELECT 1 FROM trial_pruning WHERE panel_key=? AND client_id=? LIMIT 1",
+        (panel_key, client_id, panel_key, client_id),
     ) as cur:
         if await cur.fetchone():
             raise ApplicationUnavailable()
@@ -183,6 +186,8 @@ async def quote(
         previous_quota=card.volume,
         previous_expiry=card.expiry,
         window_revision=rev,
+        resulting_quota=edit.volume,
+        previous_next_reset=card.next_reset,
     )
 
 

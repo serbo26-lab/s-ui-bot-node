@@ -6,6 +6,7 @@ from sui_bot.content.models import RichText
 from sui_bot.content.rendering import render
 from sui_bot.content.splitting import split
 from sui_bot.navigation.models import ViewState
+from sui_bot.reminders.archive import ArchiveRow
 from sui_bot.reminders.history import DeliveryRow, HistoryKind, ReminderHistory, RunRow
 from sui_bot.storage.timestamps import from_timestamp
 from sui_bot.telegram import controls
@@ -62,10 +63,23 @@ class ReminderHistoryViews:
             code=row.error_code or unknown,
         )
 
+    async def archived(self, row: ArchiveRow) -> RichText:
+        state = "run"
+        if row.kind == "delivery":
+            state = "sent" if row.details.get("delivery_status") == "sent" else "other"
+        return await self.copy.fill(
+            PREFIX + "archive_row",
+            id=str(row.legacy_id),
+            time=await self.copy.format_time(from_timestamp(row.observed_at), "access.date_format"),
+            state=await self.copy.text(PREFIX + "archive." + state),
+            client=str(row.details.get("client_name") or ""),
+        )
+
     async def frame(self, params: HistoryParams) -> Screen:
         history = await self.history.page(params.kind, params.page)
         entries = [await self.delivery(row) for row in history.deliveries]
         entries.extend([await self.run(row) for row in history.runs])
+        entries.extend([await self.archived(row) for row in history.archived])
         body = await self.copy.content.get(PREFIX + "empty")
         join = await self.copy.content.get("reminders.join")
         for index, value in enumerate(entries):

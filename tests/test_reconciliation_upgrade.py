@@ -8,11 +8,11 @@ import pytest
 from sui_bot.integrations.platega.callbacks import decode_callback
 from sui_bot.payments.inbox.codec import encode
 from sui_bot.payments.reconciliation.repository import ReconciliationWork
-from sui_bot.payments.repository import PaymentEvidenceLedger
 from sui_bot.storage import migrations
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.users.models import TelegramIdentity
 from tests.callback_fixtures import encoded_callback
+from tests.support.payment_ledger import PaymentEvidenceLedger
 from tests.test_callback_inbox_upgrade import assert_old_history, schema30
 from tests.test_catalog_drafts import NOW
 from tests.test_invoice_expiry_upgrade import versions

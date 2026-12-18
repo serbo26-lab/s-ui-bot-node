@@ -4,12 +4,12 @@ from aiogram.types import User
 
 from sui_bot.catalog.entries import CatalogEntries
 from sui_bot.catalog.models import OfferMetadata
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import Entity, RichText
 from sui_bot.prototype.composition import compose
 from sui_bot.telegram.catalog.params import OFFER
 from sui_bot.telegram.catalog.preview import PREVIEW
 from tests.native_panel_fixtures import native_settings as native_settings
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.support.telegram_app import NOW, create_harness
 from tests.test_catalog_browser import directory
 from tests.test_catalog_drafts import TERMS

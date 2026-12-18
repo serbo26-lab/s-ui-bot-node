@@ -1,5 +1,6 @@
 """Normalize business records with no external I/O and no synthetic payment receipts."""
 
+import json
 from datetime import datetime
 from uuid import NAMESPACE_OID, uuid5
 
@@ -118,19 +119,28 @@ async def catalog(conn: aiosqlite.Connection, data: Package) -> None:
 def unresolved(order: HistoricalOrder, plans: set[str]) -> bool:
     return (
         order.unresolved
-        or not order.charge
-        or not order.terms
-        or order.offer not in plans
+        or (
+            order.applied_at is None
+            and (order.verified_at or order.manual_at)
+            and (not order.charge or not order.terms or order.offer not in plans)
+            and order.refunded_minor != (order.received_minor or order.verified_minor)
+        )
         or bool(
             (order.verified_at or order.manual_at)
             and not order.applied_at
-            and (not order.refunded_minor or order.verified_minor != order.refunded_minor)
+            and (
+                not order.refunded_minor
+                or (order.received_minor or order.verified_minor) != order.refunded_minor
+            )
         )
         or (
             order.provider == "platega"
             and not order.verified_at
             and not order.manual_at
             and order.status != "CANCELED"
+            and not (
+                order.applied_at and order.charge is not None and order.charge.amount_minor == 0
+            )
         )
     )
 
@@ -144,7 +154,9 @@ def check_dates(order: HistoricalOrder, exported_at: datetime) -> None:
         order.applied_at,
         order.qualification_at,
     )
-    if any(moment and moment > exported_at for moment in moments):
+    if any(moment and moment > exported_at for moment in moments) or any(
+        event.at > exported_at for event in order.events
+    ):
         raise ValueError("Order evidence postdates the export")
 
 
@@ -185,7 +197,9 @@ async def finances(conn: aiosqlite.Connection, data: Package) -> None:
                 "INSERT INTO referral_contributions VALUES(?,?,?,'import')",
                 (key, order.owner, stamp(order.qualification_at)),
             )
-            if order.refunded_at and order.refunded_minor == order.verified_minor:
+            if order.refunded_at and order.refunded_minor == (
+                order.received_minor or order.verified_minor
+            ):
                 await conn.execute(
                     "INSERT INTO referral_reversals VALUES(?,?,?)",
                     (key, key, stamp(order.refunded_at)),
@@ -208,3 +222,10 @@ async def reminders(conn: aiosqlite.Connection, data: Package) -> None:
                 mark.model_dump_json(),
             ),
         )
+    await conn.executemany(
+        "INSERT INTO historical_reminder_events VALUES(?,?,?,?,?)",
+        [
+            (event.kind, event.id, stamp(event.at), event.digest, json.dumps(event.payload))
+            for event in data.reminder_archive
+        ],
+    )

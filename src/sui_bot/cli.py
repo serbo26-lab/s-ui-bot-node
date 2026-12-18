@@ -100,6 +100,52 @@ def inspect_panel(parser: argparse.ArgumentParser, arguments: argparse.Namespace
         parser.error("Inspection failed. Check isolated candidate and native read configuration.")
 
 
+def offline_source(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> None:
+    from sui_bot.migration.activation import approve
+    from sui_bot.migration.exchange import load
+    from sui_bot.migration.hotfix166 import extract
+
+    root = Path.cwd().resolve(strict=True)
+    if (
+        not arguments.source
+        or not arguments.sha256
+        or not arguments.destination
+        or arguments.config
+    ):
+        parser.error("Provide source, sha256 and destination in the private rehearsal directory.")
+    try:
+        if arguments.command == "approve-stage":
+            if arguments.destination.absolute() != root / "candidate.sqlite":
+                raise ValueError("Unexpected candidate path")
+            asyncio.run(
+                approve(root, arguments.source, arguments.sha256, root / "candidate.sqlite")
+            )
+            return
+        if not arguments.mapping or not arguments.mapping_sha256:
+            raise ValueError("Missing versioned settings and tariff mapping")
+        dest = arguments.destination.absolute()
+        if (
+            dest.parent != root
+            or arguments.source.absolute().parent != root
+            or dest.is_symlink()
+            or dest.suffix != ".json"
+        ):
+            raise ValueError("Invalid source or destination")
+        mapping = load(root, arguments.mapping, arguments.mapping_sha256)
+        converted = extract(arguments.source, arguments.sha256, mapping)
+        encoded = converted.model_dump_json().encode("utf-8")
+        if len(encoded) > 64 * 1024 * 1024:
+            raise ValueError("Exchange exceeds supported stage size")
+        import hashlib
+        import os
+
+        with os.fdopen(os.open(dest, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600), "wb") as stream:
+            stream.write(encoded)
+        print(json.dumps({"sha256": hashlib.sha256(encoded).hexdigest()}))
+    except Exception:
+        parser.error("Offline operation rejected. Verify detached sources and reviewed mappings.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="S-UI Node Bot maintenance")
     parser.add_argument(
@@ -112,18 +158,25 @@ def main() -> None:
             "inspect-export",
             "inspect-native",
             "export-schema",
+            "export-hotfix166",
+            "approve-stage",
         ],
     )
     parser.add_argument("--config", type=Path)
     parser.add_argument("--sha256")
     parser.add_argument("--destination", type=Path)
     parser.add_argument("--source", type=Path)
+    parser.add_argument("--mapping", type=Path)
+    parser.add_argument("--mapping-sha256")
     arguments = parser.parse_args()
     if arguments.command == "export-schema":
         print(json.dumps(Package.model_json_schema()))
         return
     if arguments.command in ("stage", "inspect-export"):
         rehearse(parser, arguments)
+        return
+    if arguments.command in ("export-hotfix166", "approve-stage"):
+        offline_source(parser, arguments)
         return
     if arguments.config is None or arguments.destination or arguments.sha256:
         parser.error("Expected configuration")

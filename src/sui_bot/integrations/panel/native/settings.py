@@ -18,6 +18,7 @@ class NativePanelSettings(BaseModel):
     api_url: str
     token_file: Path
     timeout_seconds: float = Field(default=15, gt=0, le=60)
+    conditional_client_writes: bool = False
 
     @field_validator("api_url")
     @classmethod

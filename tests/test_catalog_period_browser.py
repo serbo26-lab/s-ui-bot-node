@@ -6,9 +6,9 @@ from aiogram.types import Chat, Message, PhotoSize, User
 from sui_bot.catalog.models import OfferMetadata, PeriodTerms
 from sui_bot.catalog.periods.interaction import FEATURE
 from sui_bot.catalog.periods.queries import PeriodQueries
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.telegram.catalog.params import OFFER, PERIOD, PERIOD_FORM, PERIODS
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.support.telegram_app import NOW, OWNER, Harness, create_harness
 from tests.test_catalog_browser import create, directory
 

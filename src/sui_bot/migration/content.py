@@ -10,7 +10,7 @@ from sui_bot.external_sources.models import require_capacity
 from sui_bot.faq.validation import validate_route, validate_title, validate_url
 from sui_bot.migration.business import stamp
 from sui_bot.migration.exchange import Package, Ticket
-from sui_bot.support.media import stored_media
+from sui_bot.support.media import group_snapshot, stored_media
 from sui_bot.support.models import Payload
 
 
@@ -136,11 +136,16 @@ async def messages(conn: aiosqlite.Connection, t: Ticket, data: Package) -> None
         ):
             raise ValueError("Unmatched support message")
         body = decode_text(msg.text, json.dumps(msg.entities))
-        Payload(body, msg.kind, msg.file_id, msg.file_name, msg.mime_type)
+        if msg.album:
+            if msg.kind != "album" or msg.file_id is not None:
+                raise ValueError("An imported album has conflicting media references")
+            value = group_snapshot(tuple(part.part(body) for part in msg.album))
+        else:
+            value = Payload(body, msg.kind, msg.file_id, msg.file_name, msg.mime_type)
         if msg.kind != "text":
             if not data.media_bot_id:
                 raise ValueError("Missing media provenance")
-            stored_media(msg.kind, body, msg.file_id, msg.file_name, msg.mime_type)
+            stored_media(msg.kind, value.body, value.file_id, value.file_name, value.mime_type)
         await conn.execute(
             "INSERT INTO support_messages VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
@@ -148,13 +153,13 @@ async def messages(conn: aiosqlite.Connection, t: Ticket, data: Package) -> None
                 t.id,
                 msg.sender,
                 msg.role,
-                msg.text,
-                encode_entities(body),
+                value.body.text,
+                encode_entities(value.body),
                 msg.role == "note",
                 msg.kind,
-                msg.file_id,
-                msg.file_name,
-                msg.mime_type,
+                value.file_id,
+                value.file_name,
+                value.mime_type,
                 stamp(msg.at),
                 1,
             ),

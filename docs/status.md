@@ -1,5 +1,10 @@
 # Implementation status
 
+The local follow-up to PR #105 is documented in
+[PR 105 corrections](pr105-corrections.md). It adds migration 62 and requires
+separate review of the optional conditional native API in panel PR #47.
+Earlier acceptance statements below apply to their recorded revisions.
+
 The assembled review branch is `fix/bot-review`, based on #104 at
 `efee11b26e12` and compared directly with `main`. Use the exact
 reviewed head, including its recorded ancestors. Do not select unrelated

@@ -88,13 +88,15 @@ async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder
     application = await applications.read(connection, order.id)
     async with connection.execute(
         "SELECT EXISTS(SELECT 1 FROM access_decisions WHERE order_id=?),"
-        "EXISTS(SELECT 1 FROM refunded_before_service WHERE order_id=?)",
-        (order.id, order.id),
+        "EXISTS(SELECT 1 FROM refunded_before_service WHERE order_id=?),"
+        "EXISTS(SELECT 1 FROM expired_access_changes WHERE order_id=?),"
+        "EXISTS(SELECT 1 FROM invoice_dismissals WHERE order_id=?)",
+        (order.id,) * 4,
     ) as cursor:
         row = await cursor.fetchone()
         if row is None:
             raise StoredDataError("Missing order disposition")
-        reviewed, refunded = map(bool, row)
+        reviewed, refunded, expired, dismissed = map(bool, row)
     return FinancialOrder(
         order,
         creation,
@@ -111,4 +113,6 @@ async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder
         int(manual[0]) if manual else None,
         await refunds.latest(connection, order.id),
         refunded,
+        expired,
+        dismissed,
     )

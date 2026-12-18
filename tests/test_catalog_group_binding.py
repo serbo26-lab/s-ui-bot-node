@@ -15,7 +15,6 @@ from sui_bot.catalog.editing.interaction import CatalogEdits
 from sui_bot.catalog.editing.models import EditField
 from sui_bot.catalog.editing.store import cancel_context as cancel_metadata
 from sui_bot.catalog.models import CatalogConflict, CatalogUnavailable, OfferMetadata
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import RichText
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.groups import NativeGroupFacts
@@ -24,6 +23,7 @@ from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.navigation.models import NavigationUnavailable
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.test_catalog_drafts import NOW
 from tests.test_catalog_editing import source
 

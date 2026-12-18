@@ -6,15 +6,15 @@ import pytest
 from sui_bot.catalog.entries import CatalogEntries
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.catalog.models import CatalogUnavailable, OfferMetadata
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.integrations.panel.native.client import NativePanelClient
-from sui_bot.orders.repository import OrderLedger
 from sui_bot.prototype.composition import compose
 from sui_bot.telegram.catalog.params import DIRECTORY, OFFER, PERIOD, PERIODS, REMOVE
 from sui_bot.users.models import TelegramIdentity
 from sui_bot.users.repository import CustomerRepository
 from tests.native_panel_fixtures import envelope, summary
 from tests.native_panel_fixtures import native_settings as native_settings
+from tests.support.catalog_ledger import CatalogDrafts
+from tests.support.order_ledger import OrderLedger
 from tests.support.telegram_app import NOW, create_harness
 from tests.test_catalog_browser import directory
 from tests.test_catalog_drafts import TERMS

@@ -27,14 +27,24 @@ request requires a real nonzero observation. If both counters are zero the
 ordinary API cannot promise preservation in the presence of fresh traffic.
 Do not invent a counter or bill that case. Mode transitions on renewal,
 overdue renewal cycles and full acquisitions explicitly select native reset.
-No new panel endpoint or behavior is used.
+The default adapter uses the existing endpoints.
 
 A worker stores an absolute target before one edit. It rereads identity,
 technical terms and counter bounds after timeout or restart. Already applied
 evidence is final. A missing or ambiguous read cannot authorize a second
 increment. Review mismatches separately. A concurrent administrator can
 still edit between the last read and native Save. There is no compare-and-set
-contract. No claim is made for end-to-end remote node propagation.
+contract on those endpoints. The optional conditional native API wraps the
+same save with a revision comparison inside its transaction. A checked zero
+pair can then be preserved through the standard counter logic. Enable this
+only after the separate panel API change is available.
+
+A remaining-time change whose original expiry passes before a send claim
+receives a durable outcome in migration 62. Paid changes retain the financial
+fence for a verified refund. A free change releases its hold without editing
+the native client. Neither path recalculates the bill or creates a new period.
+An observed regular reset-cycle advance can update the renewal precondition
+when all other reviewed technical fields still match.
 
 ## Evidence
 
