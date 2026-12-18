@@ -157,9 +157,9 @@ class NativePanelClient:
                 raise PanelError("unexpected_response", status=reply.status)
             return envelope(reply.content)
         except PanelError as error:
-            if error.code in {"connection_unavailable", "native_operation_failed"} or (
-                error.status is not None and 400 <= error.status < 500 and error.status != 408
-            ):
+            status = error.status
+            refused = status is not None and 400 <= status < 500 and status != 408
+            if error.code in {"connection_unavailable", "native_operation_failed"} or refused:
                 raise
             raise PanelCommandOutcomeUnknown(status=error.status) from None
 

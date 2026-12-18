@@ -68,7 +68,9 @@ async def test_manual_match_during_conflict_never_grants_or_reverses(issuance, k
     assert denied.edit_outcome == Outcome.REJECTED
     assert await other.apply(order.id) == denied
     saved = await FinancialOrders(db).get(order.id, order.customer_ref)
-    assert saved.held and saved.receipt and not retryable(saved)
+    assert saved.held
+    assert saved.receipt
+    assert not retryable(saved)
     await refund(db, order, NOW)
     await assert_settled(db, order)
     for _ in range(2):
@@ -116,7 +118,9 @@ async def test_rejected_inverse_does_not_certify_an_operator_change(issuance):
 
 async def assert_settled(db, order):
     saved = await FinancialOrders(db).get(order.id, order.customer_ref)
-    assert saved.receipt and saved.refunded_before_service and not saved.held
+    assert saved.receipt
+    assert saved.refunded_before_service
+    assert not saved.held
     assert saved.application.edit_outcome == Outcome.REJECTED
     async with db.connect() as conn:
         await require_clear(conn, order.customer_ref)
