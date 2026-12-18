@@ -48,13 +48,14 @@ async def test_proven_legacy_upgrade_keeps_native_edits_and_rejects_stale_editor
     store, path = registry
     result = await defaults.synchronize(store.database, path)
     assert result.report() == {
-        "checked": 8,
+        # The FAQ migration adds two blank root slots before seeding.
+        "checked": 10,
         "counts": {
             "added": 1,
             "updated": 1,
             "edited": 1,
             "deleted": 1,
-            "empty": 1,
+            "empty": 3,
             "review": 2,
             "unchanged": 1,
         },
@@ -81,7 +82,10 @@ async def test_two_upgrades_racing_and_subsequent_identical_manual_edit(registry
     await store.update("normal", NEW, 2)
     monkeypatch.setattr(defaults, "stock", lambda: {"normal": OLD, "fresh": OLD})
     result = await defaults.synchronize(store.database, path)
-    assert result.counts == {"edited": 1, "updated": 1}
+    assert result.counts == {"edited": 1, "updated": 1, "deleted": 1, "empty": 3, "unmanaged": 4}
+    assert len(result.review) == 4
+    assert all(key.startswith("sha256:") for key in result.review)
+    assert "private" not in json.dumps(result.report())
     assert await store.get("normal") == NEW
     assert await store.get("fresh") == OLD
 
@@ -122,3 +126,47 @@ def test_known_history_includes_precise_reviewed_resource():
         in defaults.history()["support.input.create_button"]
     )
     assert len(defaults.stock()) >= 1199
+
+
+@pytest.mark.parametrize("malformed", ["{}", '""', "null", "false"])
+async def test_non_array_entity_encodings_are_never_rewritten(registry, malformed):
+    store, path = registry
+    async with store.database.transaction() as conn:
+        await conn.execute("UPDATE content SET entities_json=? WHERE key='normal'", (malformed,))
+    result = await defaults.synchronize(store.database, path)
+    assert "normal" in result.review
+    async with store.database.connect() as conn:
+        rows = await conn.execute_fetchall(
+            "SELECT entities_json,revision FROM content WHERE key='normal'"
+        )
+        assert tuple(rows[0]) == (malformed, 1)
+
+
+async def test_verified_old_bundle_cannot_pin_the_upgrade(registry):
+    import hashlib
+
+    store, path = registry
+    path.write_text(
+        json.dumps({"normal": {"text": OLD.text, "entities": [e.to_dict() for e in OLD.entities]}})
+    )
+    unknown = await defaults.synchronize(store.database, path)
+    assert "normal" in unknown.review
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    defaults.history()["$bundles"] = [digest]
+    upgraded = await defaults.synchronize(store.database, path)
+    assert upgraded.counts["updated"] == 1
+    assert await store.get("normal") == NEW
+
+
+async def test_content_only_upgrade_before_album_protection(tmp_path, monkeypatch):
+    db = Database(tmp_path / "transition.db")
+    with monkeypatch.context() as legacy:
+        legacy.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:64])
+        await migrations.migrate(db)
+    store = ContentRepository(db)
+    await store.seed({"unchanged": OLD})
+    await migrations.migrate(db)
+    await migrations.migrate(db)
+    assert await store.get("unchanged") == OLD
+    async with db.connect() as conn:
+        assert not await conn.execute_fetchall("SELECT * FROM support_rejected_groups")

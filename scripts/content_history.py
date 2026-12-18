@@ -13,14 +13,17 @@ TARGET = Path("src/sui_bot/content/defaults.v63.json")
 
 def main():
     commits = subprocess.check_output(["git", "rev-list", BASE, "--", SOURCE], text=True)
+    bundles = set()
     by_key = defaultdict(set)
     for commit in commits.splitlines():
         blob = subprocess.check_output(["git", "show", f"{commit}:{SOURCE}"])
+        bundles.add(hashlib.sha256(blob).hexdigest())
         for key, raw in json.loads(blob).items():
             if raw["text"].strip():
                 value = json.dumps([raw["text"], raw.get("entities", [])], sort_keys=True)
                 by_key[key].add(hashlib.sha256(value.encode()).hexdigest())
     record = {key: sorted(values) for key, values in by_key.items()}
+    record["$bundles"] = sorted(bundles)
     TARGET.write_text(json.dumps(record, sort_keys=True, indent=2) + "\n", encoding="utf-8")
 
 

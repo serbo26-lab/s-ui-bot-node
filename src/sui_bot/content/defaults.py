@@ -31,8 +31,13 @@ def fingerprint(value: RichText) -> str:
     return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
 
 
-def read(path: Path) -> Content:
-    raw = json.loads(path.read_text(encoding="utf-8"))
+def parse(data: bytes) -> Content:
+    raw = json.loads(data)
+    if not isinstance(raw, dict) or any(
+        not isinstance(item, dict) or not isinstance(item.get("entities", []), list)
+        for item in raw.values()
+    ):
+        raise ValueError("Invalid content resource")
     return {
         key: decode_text(item["text"], json.dumps(item.get("entities", [])))
         for key, item in raw.items()
@@ -48,7 +53,8 @@ def history() -> dict[str, list[str]]:
 def stock() -> Content:
     root = Path(__file__).resolve().parents[1]
     bundle = root / "resources" / "ru.json"
-    values = read(bundle if bundle.is_file() else root.parents[1] / "resources/prototype.ru.json")
+    path = bundle if bundle.is_file() else root.parents[1] / "resources/prototype.ru.json"
+    values = parse(path.read_bytes())
     for key, value in values.items():
         if key in TEMPLATES and value.text:
             TEMPLATES[key].validate(value)
@@ -92,15 +98,22 @@ def action(state: Snapshot, key: str, target: RichText) -> str:
     if not row["text"].strip():
         return "empty"
     try:
+        if not isinstance(json.loads(row["entities_json"]), list):
+            return "review"
         old = decode_text(row["text"], row["entities_json"])
     except TypeError, KeyError, ValueError, AttributeError:
         return "review"
     if old == target:
-        return "unchanged"
+        return "review" if key in stock() and target != stock()[key] else "unchanged"
     if key in state.editing:
         return "draft"
     if target != stock().get(key):
         return "review"
+    return provenance(state, key, old)
+
+
+def provenance(state: Snapshot, key: str, old: RichText) -> str:
+    row = state.rows[key]
     if row["managed"] is not None:
         if row["revision"] != row["managed"]:
             return "edited"
@@ -112,19 +125,39 @@ def action(state: Snapshot, key: str, target: RichText) -> str:
     return "updated"
 
 
+def reference(key: str) -> str:
+    return key if key in stock() else "sha256:" + hashlib.sha256(key.encode()).hexdigest()
+
+
+def unmanaged(state: Snapshot, values: Content, changes: Changes) -> None:
+    # Legacy deployments may contain tenant-specific keys. A digest lets
+    # the owner find the row locally without logging its name or content.
+    for key in sorted(state.rows.keys() - values.keys()):
+        row = state.rows[key]
+        if row["deleted"]:
+            changes.counts["deleted"] += 1
+        elif not row["text"].strip():
+            changes.counts["empty"] += 1
+        else:
+            changes.counts["unmanaged"] += 1
+            changes.review.append(reference(key))
+
+
 async def synchronize(database: Database, resource: Path) -> Changes:
     """Compare inside the same writer transaction that invalidates stale editor revisions."""
-    configured = read(resource)
-    values = stock() | configured
+    raw = resource.read_bytes()
+    archived = hashlib.sha256(raw).hexdigest() in history().get("$bundles", [])
+    values = stock() if archived else stock() | parse(raw)
     changes = Changes()
     async with database.transaction() as conn:
         state = await snapshot(conn)
+        unmanaged(state, values, changes)
         writes, stamps = [], []
         for key, target in values.items():
             decision = action(state, key, target)
             changes.counts[decision] += 1
-            if decision in {"review", "draft"} and key in stock():
-                changes.review.append(key)
+            if decision in {"review", "draft"}:
+                changes.review.append(reference(key))
             if decision not in {"added", "updated"}:
                 continue
             revision = state.rows[key]["revision"] + 1 if decision == "updated" else 1
