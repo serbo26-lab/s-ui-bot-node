@@ -8,8 +8,7 @@ from pathlib import Path
 
 from sui_bot.catalog.markers.importing import MarkerSource, import_markers
 from sui_bot.config import Settings, load_settings
-from sui_bot.content.models import Entity, RichText
-from sui_bot.content.repository import ContentRepository
+from sui_bot.content.defaults import Changes, synchronize
 from sui_bot.migration.exchange import Package
 from sui_bot.migration.stage import require_active, stage
 from sui_bot.monitoring.tracking import initialize as initialize_monitoring
@@ -24,17 +23,13 @@ async def initialize(config_path: Path) -> None:
     await prepare(load_settings(config_path))
 
 
-async def prepare(settings: Settings) -> None:
+async def prepare(settings: Settings) -> Changes:
     database = Database(settings.database)
     await migrate(database)
     await require_active(database)
-    data = json.loads(settings.content_file.read_text(encoding="utf-8"))
-    resources = {
-        key: RichText(value["text"], tuple(Entity.from_dict(e) for e in value.get("entities", [])))
-        for key, value in data.items()
-    }
-    await ContentRepository(database).seed(resources)
+    changes = await synchronize(database, settings.content_file)
     await initialize_monitoring(database, now=datetime.now(UTC))
+    return changes
 
 
 async def import_commercial_markers(config_path: Path, source_path: Path) -> None:
@@ -170,6 +165,7 @@ def dispatch() -> None:
         "command",
         choices=[
             "initialize",
+            "sync-content",
             "serve",
             "import-commercial-markers",
             "stage",
@@ -216,6 +212,12 @@ def maintenance(parser: argparse.ArgumentParser, arguments: argparse.Namespace) 
         if arguments.source is not None:
             parser.error("Unexpected source")
         run_service(arguments.config)
+        return
+    if arguments.command == "sync-content":
+        if arguments.source is not None:
+            parser.error("Unexpected source")
+        result = asyncio.run(prepare(load_settings(arguments.config)))
+        print(json.dumps(result.report(), sort_keys=True))
         return
     if arguments.command == "initialize":
         if arguments.source is not None:

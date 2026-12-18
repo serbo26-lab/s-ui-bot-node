@@ -1,0 +1,124 @@
+"""Protect SQL copy during a version change, including deliberately identical edits."""
+
+import asyncio
+import json
+import sqlite3
+
+import pytest
+
+from sui_bot.content import defaults
+from sui_bot.content.models import Entity, RichText
+from sui_bot.content.repository import ContentConflict, ContentRepository
+from sui_bot.storage import migrations
+from sui_bot.storage.database import Database
+
+OLD = RichText("Old 🎙", (Entity("bold", 0, 3),))
+NEW = RichText("New 🎙", (Entity("italic", 0, 3),))
+
+
+@pytest.fixture
+async def registry(tmp_path, monkeypatch):
+    path = tmp_path / "resources.json"
+    path.write_text("{}")
+    keys = ("normal", "same", "tomb", "empty", "variant", "unknown", "changed", "fresh")
+    monkeypatch.setattr(defaults, "stock", lambda: dict.fromkeys(keys, NEW))
+    previous = dict.fromkeys(keys, [defaults.fingerprint(OLD)])
+    monkeypatch.setattr(defaults, "history", lambda: previous)
+    db = Database(tmp_path / "copy.db")
+    with monkeypatch.context() as legacy:
+        legacy.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:63])
+        await migrations.migrate(db)
+    store = ContentRepository(db)
+    await store.seed(
+        dict.fromkeys(keys[:-1], OLD)
+        | {
+            "empty": RichText(""),
+            "variant": RichText(OLD.text),
+            "unknown": RichText("private change"),
+            "same": NEW,
+        }
+    )
+    await store.delete("tomb", 1)
+    await store.update("changed", OLD, 1)
+    await migrations.migrate(db)
+    return store, path
+
+
+async def test_proven_legacy_upgrade_keeps_native_edits_and_rejects_stale_editor(registry):
+    store, path = registry
+    result = await defaults.synchronize(store.database, path)
+    assert result.report() == {
+        "checked": 8,
+        "counts": {
+            "added": 1,
+            "updated": 1,
+            "edited": 1,
+            "deleted": 1,
+            "empty": 1,
+            "review": 2,
+            "unchanged": 1,
+        },
+        "review": ["variant", "unknown"],
+    }
+    assert "private" not in json.dumps(result.report())
+    assert await store.get("normal") == await store.get("fresh") == NEW
+    with pytest.raises(KeyError):
+        await store.get("tomb")
+    assert await store.get("changed") == OLD
+    assert await store.get("variant") == RichText(OLD.text)
+    assert await store.get("empty") == RichText("")
+    with pytest.raises(ContentConflict):
+        await store.update("normal", OLD, 1)
+    repeat = await defaults.synchronize(store.database, path)
+    assert repeat.counts["updated"] == repeat.counts["added"] == 0
+    assert (await store.snapshot("normal")).revision == 2
+
+
+async def test_two_upgrades_racing_and_subsequent_identical_manual_edit(registry, monkeypatch):
+    store, path = registry
+    results = await asyncio.gather(*(defaults.synchronize(store.database, path) for _ in range(2)))
+    assert sum(r.counts["updated"] for r in results) == 1
+    await store.update("normal", NEW, 2)
+    monkeypatch.setattr(defaults, "stock", lambda: {"normal": OLD, "fresh": OLD})
+    result = await defaults.synchronize(store.database, path)
+    assert result.counts == {"edited": 1, "updated": 1}
+    assert await store.get("normal") == NEW
+    assert await store.get("fresh") == OLD
+
+
+async def test_import_marker_and_nonstandard_seed_never_claim_legacy_origin(registry):
+    store, path = registry
+    path.write_text(json.dumps({"normal": {"text": "Other"}}))
+    result = await defaults.synchronize(store.database, path)
+    assert "normal" in result.review
+    assert await store.get("normal") == OLD
+    path.write_text("{}")
+    async with store.database.transaction() as conn:
+        await conn.execute("INSERT INTO migration_checkpoint VALUES(1,'x','y','z','{}')")
+    result = await defaults.synchronize(store.database, path)
+    assert "normal" in result.review
+    assert await store.get("normal") == OLD
+
+
+async def test_unexpected_error_rolls_back_copy_and_stamps_together(registry):
+    store, path = registry
+    async with store.database.transaction() as conn:
+        await conn.execute(
+            "CREATE TRIGGER reject BEFORE INSERT ON content_defaults "
+            "BEGIN SELECT RAISE(ABORT,'interrupted'); END"
+        )
+    with pytest.raises(sqlite3.IntegrityError, match="interrupted"):
+        await defaults.synchronize(store.database, path)
+    assert await store.get("normal") == OLD
+    with pytest.raises(KeyError):
+        await store.get("fresh")
+    async with store.database.connect() as conn:
+        assert not await conn.execute_fetchall("SELECT * FROM content_defaults")
+
+
+def test_known_history_includes_precise_reviewed_resource():
+    assert (
+        defaults.fingerprint(RichText("✍️ Новое обращение"))
+        in defaults.history()["support.input.create_button"]
+    )
+    assert len(defaults.stock()) >= 1199

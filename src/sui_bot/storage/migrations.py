@@ -11,6 +11,7 @@ from sui_bot.catalog.editing.schema import SCHEMA as CATALOG_EDIT_SCHEMA
 from sui_bot.catalog.markers.schema import SCHEMA as CATALOG_MARKER_SCHEMA
 from sui_bot.catalog.periods.schema import SCHEMA as CATALOG_PERIOD_SCHEMA
 from sui_bot.catalog.schema import SCHEMA as CATALOG_SCHEMA
+from sui_bot.content.defaults import SCHEMA as CONTENT_DEFAULTS
 from sui_bot.content.editing.schema import SCHEMA as CONTENT_EDIT_SCHEMA
 from sui_bot.direct_messages.schema import SCHEMA as DIRECT_MESSAGE_SCHEMA
 from sui_bot.external_sources.form_store import SCHEMA as SOURCE_FORMS
@@ -214,6 +215,7 @@ MIGRATIONS = (
     Migration(61, REFUND_COMPLETION),
     Migration(62, ACCESS_DISPOSITIONS + INVOICE_DISMISSALS + TRIAL_PRUNING + ACTIVATION),
     Migration(63, EDIT_RECEIPTS),
+    Migration(64, CONTENT_DEFAULTS),
 )
 
 
