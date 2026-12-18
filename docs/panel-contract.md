@@ -112,6 +112,15 @@ state can restore a current service observation, while automatic correction
 requires an acknowledged application. A full verified refund can settle a
 definitively rejected command in either arrival order.
 
+The ordinary `POST save` route can commit a client change before assembling
+its response. Older panels may even return HTTP 200 with `success=false`
+when a subsequent refresh fails. Treat this as unknown, regardless of
+diagnostic text. A success with `msg=saved_refresh_required` and
+`obj={"reloadRequired":true}` acknowledges the commit. Neither response
+replaces fresh, exact readback. The conditional route has no post-commit
+refresh and retains its separate rejection contract. Incomplete envelopes
+on either write route leave the result unknown.
+
 No universal exactly-once, ABA detection, independent authorization scope,
 disable-reason or complete physical-delivery guarantee is inferred from the
 native client fields. The [guarantee table](panel-api-reassessment.md#guarantees-under-an-unchanged-panel)

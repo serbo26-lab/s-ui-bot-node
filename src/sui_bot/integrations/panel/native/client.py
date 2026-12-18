@@ -137,7 +137,7 @@ class NativePanelClient:
         await self._save_client("editbulk", [edit_wire(card, target)])
 
     async def _save_client(self, action: str, data: object) -> None:
-        await self._write(
+        result = await self._write(
             "save",
             {
                 "object": "clients",
@@ -145,6 +145,11 @@ class NativePanelClient:
                 "data": json.dumps(data, separators=(",", ":")),
             },
         )
+
+        # A partial reload and a reloadRequired response both acknowledge
+        # the save. The application still reads the exact native target.
+        if not isinstance(result, dict):
+            raise PanelCommandOutcomeUnknown(status=200)
 
     async def _write(self, path: str, form: dict[str, str]) -> object:
         # Only a failure during the mutating request can hide a committed edit.
@@ -159,7 +164,11 @@ class NativePanelClient:
         except PanelError as error:
             status = error.status
             refused = status is not None and 400 <= status < 500 and status != 408
-            if error.code in {"connection_unavailable", "native_operation_failed"} or refused:
+            # Legacy save can return success=false after its transaction commits
+            # if the subsequent response refresh fails. Diagnostic text is not
+            # a stable transaction receipt. The conditional route has no refresh.
+            rejected = path == "saveClientIfCurrent" and error.code == "native_operation_failed"
+            if error.code == "connection_unavailable" or refused or rejected:
                 raise
             raise PanelCommandOutcomeUnknown(status=error.status) from None
 

@@ -57,6 +57,11 @@ cannot claim a matching manual change. Both arrival orders of a verified full
 refund and rejection close just that obligation. Partial payments, disputed
 amounts and missing command results do not authorize a release.
 
+On the ordinary save route, a failure envelope can describe a failed
+post-commit refresh. Its receipt remains unknown even when a fresh check
+confirms the target state. A refresh-required success also needs readback.
+See the [write contract](panel-contract.md#writes-and-recovery).
+
 A lost response still permits exact readback for service recovery. Automatic
 reversal additionally requires an affirmative response to the original
 command, a matching observed result and all existing last-contribution checks.

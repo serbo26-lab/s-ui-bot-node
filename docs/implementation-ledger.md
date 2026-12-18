@@ -2974,3 +2974,11 @@ cannot confer trial rights or authorize conversion, group inheritance, source
 reconciliation or completion. The upgrade retains historical issuance facts.
 First issuance requires consistent positive timestamps in both native reads.
 See [new trials](new-trials.md) for the read and recovery rules.
+
+## Native save and post-commit refresh
+
+An ordinary save may commit before its response data is assembled. Older
+failure envelopes and incomplete responses now retain an unknown outcome.
+A refresh-required success acknowledges the write and still needs exact
+readback. Tests cover both adapter configurations, missing commits, held
+orders, recovery without resending and conditional rejection handling.

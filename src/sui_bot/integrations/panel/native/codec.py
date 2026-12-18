@@ -28,8 +28,10 @@ def envelope(content: bytearray) -> object:
         raise PanelError("protocol_error", status=200) from None
     if not isinstance(value, dict) or type(value.get("success")) is not bool:
         raise PanelError("protocol_error", status=200)
-    if not value["success"]:
-        raise PanelError("native_operation_failed", status=200)
     if not isinstance(value.get("msg"), str) or "obj" not in value:
         raise PanelError("protocol_error", status=200)
+    if not value["success"]:
+        if value["obj"] is not None:
+            raise PanelError("protocol_error", status=200)
+        raise PanelError("native_operation_failed", status=200)
     return value["obj"]
