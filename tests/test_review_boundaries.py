@@ -181,7 +181,20 @@ async def test_upgrade_v60_backfills_unsent_full_refund_without_provider(tmp_pat
         env = await checkout.__wrapped__(previous)
         order = await order_for(env)
         await fund(env, order)
+        # Only the fixture writer runs modern code against a v60 database.
+        # Expose its historical reads to the current reconciliation query
+        # while creating the refund. Migrate the original v60 schema.
+        async with env.database.transaction() as conn:
+            await conn.execute(
+                """CREATE VIEW settlement_evidence AS
+                   SELECT order_id,state,cumulative,observed_at,id AS sequence
+                   FROM payment_adjustments"""
+            )
         await refund(env.database, order, env.clock.now)
+        async with env.database.transaction() as conn:
+            await conn.execute("DROP VIEW settlement_evidence")
+            async with conn.execute("SELECT MAX(version) FROM schema_migrations") as cur:
+                assert (await cur.fetchone())[0] == 60
         assert await env.ledger.active(order.customer_ref) == order
     for _ in range(2):
         await migrations.migrate(env.database)
@@ -190,6 +203,11 @@ async def test_upgrade_v60_backfills_unsent_full_refund_without_provider(tmp_pat
     assert not saved.held
     assert saved.receipt
     assert saved.obligation
+    async with (
+        env.database.connect() as conn,
+        conn.execute("SELECT state FROM settlement_evidence WHERE order_id=?", (order.id,)) as cur,
+    ):
+        assert [row[0] for row in await cur.fetchall()] == ["full"]
     await issue(env, await order_for(env))
 
 
