@@ -96,3 +96,38 @@ jobs:
             dist/uv.lock
             dist/SHA256SUMS
           if-no-files-found: error
+
+  screen-catalog:
+    name: Offline screen catalogue
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.14'
+          enable-cache: true
+      - name: Capture the synthetic UI and validate both roles
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          uv sync --frozen --extra dev
+          uv run --no-sync python scripts/catalog_export.py "$RUNNER_TEMP/catalog"
+          cd "$RUNNER_TEMP/catalog"
+          sha256sum index.html catalog.json > SHA256SUMS
+      - name: Upload the self-contained catalogue
+        uses: actions/upload-artifact@v7
+        with:
+          name: s-ui-bot-screens-${{ env.SOURCE_SHA }}
+          path: ${{ runner.temp }}/catalog/
+          if-no-files-found: error
+          retention-days: 30

@@ -54,7 +54,7 @@ async def test_real_private_start_binds_after_registration_and_profile_survives_
 
 
 async def test_invite_without_username_never_discloses_the_invitee_id(tmp_path):
-    actor = User(id=978654321, is_bot=False, first_name="Example")
+    actor = User(id=987654321, is_bot=False, first_name="Example")
     app = await create_harness(tmp_path, test_users=(actor.id,))
     try:
         await app.text("/start")

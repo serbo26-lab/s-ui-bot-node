@@ -1,5 +1,9 @@
 # Implementation status
 
+The current schema is 65. Review [SQL upgrades](stock-upgrade.md),
+[settlement checks](settlement-and-renewal.md), [support](support-input.md)
+and the [offline catalogue](screen-catalogue.md) for the latest changes.
+
 [PR 105 corrections](pr105-corrections.md) covers migrations 62 and 63.
 Migration 63 records native responses separately from observed state.
 Conditional writes require a compatible build of the panel API introduced

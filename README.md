@@ -6,6 +6,13 @@ authority for VPN credentials, access and subscription content.
 The new bot is developed independently of the legacy service. Migration and
 activation require a separate release decision.
 
+## Interface and upgrades
+
+Review the [offline screen catalogue](docs/screen-catalogue.md),
+[interface copy](docs/interface-copy.md), [support flow](docs/support-input.md)
+and [settlement safeguards](docs/settlement-and-renewal.md). Follow the
+[SQL copy upgrade](docs/stock-upgrade.md) for schema 65 before starting workers.
+
 ## Review candidate
 
 Start with the [candidate audit](docs/final-audit.md), [review sequence](docs/status.md)
