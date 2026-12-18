@@ -110,7 +110,12 @@ async def test_both_histories_manual_authorization_and_profile_back(customer_che
     assert (await app.view()).state.route == CONFIRM
     assert (await services.payments.active(1)).manual_at is None
     await app.click("save")
-    assert (await services.payments.active(1)).manual_actor == 1
+    authorized = await services.payments.active(1)
+    assert authorized.manual_actor == 1
+    assert authorized.receipt is None
+    assert authorized.application is None
+    assert (await app.view()).state.route == STAFF_ENTRY
+    assert "retry" not in (await app.view()).state.actions
     assert len(creation.calls) == 1
     await app.click("back")
     await app.click("back")

@@ -73,13 +73,9 @@ def retryable(value: FinancialOrder) -> bool:
         return False
     if value.adjustment and value.adjustment.state == "full" and not value.application:
         return False
-    return bool(
-        (
-            value.receipt
-            or value.manual_at
-            or (value.reviewed_change and not value.order.snapshot.charge.amount_minor)
-        )
-        and (not value.application or value.application.phase != "applied")
+    return (
+        value.receipt is not None
+        and (value.application is None or value.application.phase != "applied")
         and isinstance(value.order.snapshot, NativeOrderSnapshot)
     )
 

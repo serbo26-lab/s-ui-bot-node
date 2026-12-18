@@ -216,9 +216,16 @@ invoice creation from service delivery, manual authorization and verified cash.
 Refresh only rereads SQL. Check payment requests a durable, rate-limited GET.
 For an ambiguous creation, use the transaction UUID obtained independently
 from the merchant. The read must match the immutable order and merchant before
-it can register a reference. Never create a replacement invoice. Retry uses
-the same application path. Once a native claim exists it only rereads the
-stored target. An unsent invoice may be abandoned after confirmation. The
+it can register a reference. Never create a replacement invoice.
+
+The register offers retry only for an unapplied native order with a verified
+payment receipt. The callback rechecks eligibility against the current order.
+Once a native claim exists, recovery only rereads the stored target. Workers
+continue to process approved manual fulfillment and confirmed free changes
+under their own authorizations. Neither authorization alone enables retry
+from the register.
+
+An unsent invoice may be abandoned after confirmation. The
 decision stores the actual administrator separately from the owner. Created
 provider invoices require independent cancellation evidence. Late payments
 retain their original order identity. There is no provider refund command.

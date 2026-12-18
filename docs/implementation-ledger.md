@@ -2991,3 +2991,10 @@ A manual panel owner alone receives no automatic notice. Imported customers
 retain eligibility under the same evidence and role checks. This change
 leaves commercial ownership, direct numeric messages and explicitly selected
 broadcast audiences unchanged.
+
+## Payment register recovery
+
+The staff action and its callback require a verified payment receipt before
+recovery. Regressions cover a manually authorized purchase, a free change,
+a verified paid change and completion. Background processing still honors
+the original service authorizations. No schema or payment state changed.

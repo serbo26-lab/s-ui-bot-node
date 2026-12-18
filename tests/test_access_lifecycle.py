@@ -15,6 +15,7 @@ from sui_bot.orders.application.models import ApplicationPhase, ApplicationUnava
 from sui_bot.orders.models import OrderKind
 from sui_bot.payments.reading.history import History, Mode
 from sui_bot.payments.reading.repository import FinancialOrders
+from sui_bot.telegram.accounts.history import retryable
 from tests.native_panel_fixtures import detail
 from tests.test_native_paid_application import fund
 from tests.trial_fixtures import NOW, offer
@@ -279,3 +280,22 @@ async def test_selected_card_to_order_with_replay_and_back(tmp_path, kind, hidde
         assert (await app.view()).state.params["client_id"] == 10
     finally:
         await app.bot.session.close()
+
+
+@pytest.mark.parametrize("price", [10000, 13000])
+async def test_staff_retry_requires_payment_while_worker_honors_free_changes(issuance, price):
+    service, view, key, _ = await selection(issuance, "change", price=price, acknowledged=True)
+    order = await service.confirm(view, key, NOW)
+    orders = FinancialOrders(issuance.database)
+    initial = await orders.get(order.id, order.customer_ref)
+    assert not retryable(initial)
+    if order.snapshot.charge.amount_minor:
+        await fund(issuance, order)
+        paid = await orders.get(order.id, order.customer_ref)
+        assert retryable(paid)
+
+    await AccessWorker(issuance.database, issuance.panel, "primary", lambda: NOW).scan()
+    completed = await orders.get(order.id, order.customer_ref)
+    assert completed.application.phase == ApplicationPhase.APPLIED
+    assert not retryable(completed)
+    assert len(issuance.panel.writes) == 1
