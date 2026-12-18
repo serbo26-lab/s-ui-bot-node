@@ -28,9 +28,9 @@ FILTERS = {
     Mode.AWAITING: "o.amount_minor>0 AND s.order_id IS NULL AND x.order_id IS NULL "
     "AND NOT EXISTS (SELECT 1 FROM payment_adjustments p WHERE p.order_id=o.id)",
     Mode.APPLIED: "a.phase='applied'",
-    Mode.CLOSED: "s.order_id IS NULL AND (x.order_id IS NOT NULL OR EXISTS "
-    "(SELECT 1 FROM expired_access_changes e WHERE e.order_id=o.id AND o.amount_minor=0))",
-    Mode.PROBLEMS: "s.order_id IS NOT NULL AND coalesce(a.phase,'')!='applied'",
+    Mode.CLOSED: "((s.order_id IS NULL AND x.order_id IS NOT NULL) OR e.order_id IS NOT NULL)",
+    Mode.PROBLEMS: "s.order_id IS NOT NULL AND coalesce(a.phase,'')!='applied' "
+    "AND e.order_id IS NULL",
     Mode.REFUNDS: "EXISTS (SELECT 1 FROM payment_adjustments p WHERE p.order_id=o.id)",
 }
 ARCHIVE_FILTERS = {
@@ -97,6 +97,7 @@ class History:
             "LEFT JOIN service_authorizations s ON s.order_id=o.id "
             "LEFT JOIN commercial_order_closures x ON x.order_id=o.id "
             "LEFT JOIN commercial_access_applications a ON a.order_id=o.id "
+            "LEFT JOIN expired_access_changes e ON e.order_id=o.id AND o.amount_minor=0 "
             "WHERE (? OR c.telegram_id=?) AND (? IS NULL OR o.id=?) "
             "AND (? IS NULL OR c.telegram_id=?) "
             "AND (? IS NULL OR substr(o.id,1,length(?))=?) AND " + FILTERS[mode]

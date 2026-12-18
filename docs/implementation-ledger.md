@@ -1,5 +1,12 @@
 # Historical implementation ledger
 
+## Expiry dispositions in order history
+
+The staff filters classify expired free changes as closed while retaining
+the original authorization. Funded changes remain visible for refund handling.
+Both expiry cases passed, including searches scoped by owner and order. The
+read projection preserves every stored financial fact and schema checksum.
+
 ## Catalog readiness
 
 Both publication reads now require a compatible group with an enabled node.

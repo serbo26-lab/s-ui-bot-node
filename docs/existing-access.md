@@ -42,7 +42,10 @@ only after the separate panel API change is available.
 A remaining-time change whose original expiry passes before a send claim
 receives a durable outcome in migration 62. Paid changes retain the financial
 fence for a verified refund. A free change releases its hold without editing
-the native client. Neither path recalculates the bill or creates a new period.
+the native client. The staff history lists an expired free change under Closed
+even though the original authorization remains in the audit trail. A funded
+change awaiting its refund stays under Problems. Both keep the original bill
+and expiry.
 An observed regular reset-cycle advance can update the renewal precondition
 when all other reviewed technical fields still match.
 

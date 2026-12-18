@@ -13,6 +13,7 @@ from sui_bot.orders.access.review import AccessReviews, Choice
 from sui_bot.orders.access.terms import DAY, renewable, schedule
 from sui_bot.orders.application.models import ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.models import OrderKind
+from sui_bot.payments.reading.history import History, Mode
 from sui_bot.payments.reading.repository import FinancialOrders
 from tests.native_panel_fixtures import detail
 from tests.test_native_paid_application import fund
@@ -198,6 +199,17 @@ async def test_active_change_at_expiry_keeps_money_and_never_resends(issuance, p
     assert value.expired_change
     assert value.application is None
     assert value.held == bool(value.receipt) == (price > 10000)
+    history = History(issuance.database, lambda actor: actor == 200)
+    expected = Mode.PROBLEMS if value.held else Mode.CLOSED
+    for mode in Mode:
+        page = await history.page(200, staff=True, mode=mode)
+        if mode in {Mode.ALL, expected}:
+            assert [record.value for record in page.records] == [value]
+        else:
+            assert not page.records
+    assert not (await history.page(200, staff=True, mode=expected, owner=101)).records
+    assert not (await history.page(200, staff=True, mode=expected, number="absent")).records
+    assert not (await history.page(101, staff=False)).records
     assert not issuance.panel.writes
 
 
