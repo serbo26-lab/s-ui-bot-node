@@ -69,10 +69,11 @@ RECHECKS = (
         for action in ("update", "delete")
     ),
     """CREATE TABLE recovery_rechecks (
+        id INTEGER PRIMARY KEY,
         recovery_id INTEGER NOT NULL REFERENCES payment_recovery_observations(id),
         observed_at INTEGER NOT NULL,
         actor_id INTEGER NOT NULL CHECK(actor_id>0),
-        PRIMARY KEY(recovery_id,observed_at,actor_id)
+        UNIQUE(recovery_id,observed_at,actor_id)
     ) STRICT""",
     *(
         f"""CREATE TRIGGER recovery_recheck_no_{action} BEFORE {action} ON recovery_rechecks
@@ -80,11 +81,12 @@ RECHECKS = (
         for action in ("update", "delete")
     ),
     """CREATE VIEW recovery_history AS
-       SELECT id,order_id,transaction_id,evidence_json,evidence_hash,actor_id,observed_at
+       SELECT id,order_id,transaction_id,evidence_json,evidence_hash,actor_id,observed_at,
+              0 AS recheck
        FROM payment_recovery_observations
        UNION ALL
        SELECT r.id,r.order_id,r.transaction_id,r.evidence_json,r.evidence_hash,
-              c.actor_id,c.observed_at FROM recovery_rechecks c
+              c.actor_id,c.observed_at,c.id FROM recovery_rechecks c
        JOIN payment_recovery_observations r ON r.id=c.recovery_id""",
     """CREATE VIEW partial_recoveries AS
        SELECT order_id,observed_at FROM recovery_history

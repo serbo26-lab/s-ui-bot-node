@@ -24,7 +24,8 @@ async def last_recovery(
     connection: aiosqlite.Connection, reference: PaymentReference
 ) -> RecoveryObservation | None:
     async with connection.execute(
-        "SELECT * FROM recovery_history WHERE order_id=? ORDER BY observed_at DESC,id DESC LIMIT 1",
+        "SELECT * FROM recovery_history WHERE order_id=? "
+        "ORDER BY observed_at DESC,recheck DESC,id DESC LIMIT 1",
         (reference.order_id,),
     ) as cursor:
         row = await cursor.fetchone()

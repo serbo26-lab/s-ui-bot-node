@@ -42,7 +42,10 @@ async def append(
         saved = decode(previous)
         if saved.evidence != value:
             raise PaymentReferenceConflict()
-        if value.provider_status == "PARTIALLY_REFUNDED" and saved.observed_at != now:
+        if value.provider_status == "PARTIALLY_REFUNDED" and (
+            saved.observed_at,
+            saved.actor_id,
+        ) != (now, actor_id):
             await connection.execute(
                 "INSERT INTO recovery_rechecks(recovery_id,observed_at,actor_id) VALUES(?,?,?) "
                 "ON CONFLICT DO NOTHING",

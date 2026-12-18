@@ -343,3 +343,26 @@ async def test_repeated_staff_evidence_requires_a_later_verified_read(checkout):
     await PaidPurchaseWorker(service).apply_pending()
     assert len(panel.writes) == 1
     assert (await history.page(200, staff=True, mode=Mode.PROBLEMS)).count == 0
+
+
+async def test_same_time_rechecks_preserve_both_staff_actors(checkout):
+    invoice = await issue(checkout, await order_for(checkout))
+    await reconcile(checkout, invoice)
+    recovery = PaymentRecovery(checkout.database, lambda actor: actor in (200, 201))
+    checkout.clock.now += timedelta(hours=6)
+    for actor in (200, 200, 201, 201):
+        result = await recovery.recover(
+            actor,
+            invoice.order.id,
+            invoice.order.customer_ref,
+            invoice.reference.expected.transaction_id,
+            response(invoice, "PARTIALLY_REFUNDED"),
+            now=checkout.clock.now,
+        )
+        assert result.observation.actor_id == actor
+        assert (await state(checkout, invoice)).last_recovery == result.observation
+    async with (
+        checkout.database.connect() as conn,
+        conn.execute("SELECT actor_id FROM recovery_history ORDER BY recheck") as cur,
+    ):
+        assert [r[0] for r in await cur.fetchall()] == [200, 201]
