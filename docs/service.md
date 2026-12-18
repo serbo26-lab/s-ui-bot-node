@@ -13,8 +13,11 @@ Retain the revision, lockfile, built wheel and its SHA-256 together.
 Before initialization, stop writers and snapshot the bot database. Migration
 61 backfills confirmed full refunds without a native send claim. Migration 62
 adds bot-local expiry outcomes, invoice dismissals, trial cleanup fences and
-historical projections. Inspect
-payment history and outstanding claims before enabling consumers. To roll
+historical projections. Migration 63 records native command outcomes
+separately from readback. Inspect payment history and outstanding claims
+before enabling consumers. Suspended edits and corrections from earlier
+versions require review. Keep unknown effects under reconciliation, even
+when a manual edit has produced matching terms. To roll
 back restore the matching pre-upgrade data and code together, reconciling
 any intervening provider events before reactivation.
 

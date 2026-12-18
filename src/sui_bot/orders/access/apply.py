@@ -2,7 +2,6 @@
 
 import logging
 from collections.abc import Callable
-from contextlib import suppress
 from datetime import UTC, datetime
 
 from sui_bot.catalog.binding.models import GroupUnavailable
@@ -15,7 +14,7 @@ from sui_bot.orders import store as orders
 from sui_bot.orders.access.disposition import record_expiry
 from sui_bot.orders.access.review import Panel, Review, bound, owner
 from sui_bot.orders.access.terms import destination
-from sui_bot.orders.application import store
+from sui_bot.orders.application import edits, store
 from sui_bot.orders.application.models import Application, ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.models import NativeOrderSnapshot, Order, OrderKind
 from sui_bot.storage.database import Database
@@ -112,7 +111,7 @@ class AccessWorker(PeriodicWorker):
             raise ApplicationUnavailable()
         if not isinstance(saved.target, ExistingEdit) or saved.panel_key != self.key:
             raise ApplicationUnavailable()
-        if saved.phase == ApplicationPhase.APPLIED:
+        if saved.phase == ApplicationPhase.APPLIED or not saved.can_readback:
             return saved
         card = await self.panel.client(saved.target.client_id)
         async with self.db.transaction() as conn:
@@ -150,11 +149,13 @@ class AccessWorker(PeriodicWorker):
             edit = destination(card, snapshot, now=stamp, full=review.full)
             if edit.reset != review.reset:
                 raise ApplicationUnavailable()
-            saved = await store.claim(conn, order, actor, self.key, edit, conversion=None, at=now)
+            await store.claim(conn, order, actor, self.key, edit, conversion=None, at=now)
             await conn.execute(
                 "INSERT INTO service_before VALUES(?,?)",
                 (order.id, NativeClient.model_validate(card).model_dump_json(by_alias=True)),
             )
-        with suppress(PanelError):
-            await self.panel.edit_access(edit)
-        return saved
+        await edits.send(
+            self.db, edits.Operation.APPLICATION, order.id, self.panel.edit_access(edit)
+        )
+        async with self.db.connect() as conn:
+            return await store.require(conn, order.id)

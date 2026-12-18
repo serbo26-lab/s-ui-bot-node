@@ -7,7 +7,7 @@ from types import TracebackType
 import httpx
 from pydantic import Field, TypeAdapter, ValidationError
 
-from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.integrations.panel.errors import PanelCommandOutcomeUnknown, PanelError
 from sui_bot.integrations.panel.native.changes import ExistingEdit
 from sui_bot.integrations.panel.native.client_ip import MAX_QUERY_ID, ClientIP, ClientIPStatuses
 from sui_bot.integrations.panel.native.codec import envelope
@@ -137,21 +137,31 @@ class NativePanelClient:
         await self._save_client("editbulk", [edit_wire(card, target)])
 
     async def _save_client(self, action: str, data: object) -> None:
-        reply = await self._connection.exchange(
-            "POST",
+        await self._write(
             "save",
-            {},
-            form={
+            {
                 "object": "clients",
                 "action": action,
                 "data": json.dumps(data, separators=(",", ":")),
             },
         )
-        if reply.status != 200:
-            raise PanelError("unexpected_response", status=reply.status)
-        # Save returns a partial load, not a durable operation receipt. Retain
-        # the attempt in the bot and correlate a separate native read.
-        envelope(reply.content)
+
+    async def _write(self, path: str, form: dict[str, str]) -> object:
+        # Only a failure during the mutating request can hide a committed edit.
+        # A failed preflight read or local identity check never reaches here.
+        try:
+            reply = await self._connection.exchange("POST", path, {}, form=form)
+            if reply.status == 412:
+                raise PanelError("client_identity_conflict", status=412)
+            if reply.status != 200:
+                raise PanelError("unexpected_response", status=reply.status)
+            return envelope(reply.content)
+        except PanelError as error:
+            if error.code in {"connection_unavailable", "native_operation_failed"} or (
+                error.status is not None and 400 <= error.status < 500 and error.status != 408
+            ):
+                raise
+            raise PanelCommandOutcomeUnknown(status=error.status) from None
 
     async def check_external_subscription(self, url: str) -> int:
         """Use existing conversion without retaining outbound keys or saving a client."""
@@ -199,21 +209,17 @@ class NativePanelClient:
     async def save_current(self, current: ClientForSave, action: str, data: object) -> None:
         if not self.settings.conditional_client_writes:
             raise PanelError("native_preservation_unavailable")
-        reply = await self._connection.exchange(
-            "POST",
+        result = await self._write(
             "saveClientIfCurrent",
-            {},
-            form={
+            {
                 "id": str(current.client.id),
                 "revision": current.revision,
                 "action": action,
                 "data": json.dumps(data, separators=(",", ":")),
             },
         )
-        if reply.status == 412:
-            raise PanelError("client_identity_conflict", status=412)
-        if reply.status != 200 or envelope(reply.content) is not True:
-            raise PanelError("unexpected_response", status=reply.status)
+        if result is not True:
+            raise PanelCommandOutcomeUnknown(status=200)
 
     async def _client[T: NativeClient](self, client_id: int, adapter: TypeAdapter[list[T]]) -> T:
         identifier = IDENTIFIER.validate_python(client_id)

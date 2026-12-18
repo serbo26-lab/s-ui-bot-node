@@ -2,7 +2,6 @@
 
 import secrets
 from collections.abc import Callable
-from contextlib import suppress
 from datetime import UTC, datetime
 from typing import Protocol
 
@@ -14,7 +13,7 @@ from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.creation import NewClient, matches_created
 from sui_bot.integrations.panel.native.models import NativeClient, NativeClientSummary
 from sui_bot.integrations.panel.native.trial_conversion import TrialConversion, trial_fingerprint
-from sui_bot.orders.application import source, store
+from sui_bot.orders.application import edits, source, store
 from sui_bot.orders.application.models import Application, ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.application.source import PurchaseSource
 from sui_bot.orders.models import Order
@@ -141,16 +140,18 @@ class PaidPurchase:
                     conversion=conversion,
                     at=now,
                 )
-        if not isinstance(saved.target, NewClient):
+        target = saved.target
+        if not isinstance(target, NewClient):
             raise ApplicationUnavailable()
         if send:
-            # A transport error may follow a committed Save. The persisted claim
-            # grants exactly one send and recovery can only read the client.
-            with suppress(PanelError):
-                if saved.conversion is None:
-                    await self.panel.create_client(saved.target)
-                else:
-                    await self.panel.convert_trial(saved.conversion, saved.target)
+            command = (
+                self.panel.convert_trial(saved.conversion, target)
+                if saved.conversion is not None
+                else self.panel.create_client(target)
+            )
+            await edits.send(self.database, edits.Operation.APPLICATION, order.id, command)
+            async with self.database.connect() as connection:
+                saved = await store.require(connection, order.id)
         return await self.recover(order, saved)
 
     async def check_destination(
@@ -183,7 +184,7 @@ class PaidPurchase:
     async def recover(self, order: Order, saved: Application) -> Application:
         if saved.panel_key != self.panel_key:
             raise ApplicationUnavailable()
-        if saved.phase == ApplicationPhase.APPLIED:
+        if saved.phase == ApplicationPhase.APPLIED or not saved.can_readback:
             return saved
         card = await self.observed_client(saved)
         async with self.database.transaction() as connection:

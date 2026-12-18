@@ -21,8 +21,14 @@ EVENTS = """
  UNION ALL SELECT requested_at,'dismissed',NULL FROM invoice_dismissals WHERE order_id=:key
  UNION ALL SELECT detected_at,'change_expired',NULL FROM expired_access_changes WHERE order_id=:key
  UNION ALL SELECT claimed_at,'claimed',NULL FROM commercial_access_applications WHERE order_id=:key
- UNION ALL SELECT observed_at,'executed',phase
- FROM commercial_access_applications WHERE order_id=:key
+ UNION ALL SELECT recorded_at,'native_'||outcome,NULL
+ FROM native_edit_receipts WHERE application=:key
+ UNION ALL SELECT recorded_at,'inverse_'||outcome,NULL
+ FROM native_edit_receipts WHERE correction=:key
+ UNION ALL SELECT a.observed_at,
+ CASE WHEN e.outcome='acknowledged' THEN 'executed' ELSE 'observed' END,NULL
+ FROM commercial_access_applications a
+ LEFT JOIN native_edit_receipts e ON e.application=a.order_id WHERE a.order_id=:key
  UNION ALL SELECT finished_at,'notice',state FROM delivery_notices WHERE order_id=:key
  UNION ALL SELECT observed_at,'adjusted',state FROM payment_adjustments WHERE order_id=:key
  UNION ALL SELECT p.observed_at,'refunded_before_service',NULL FROM refunded_before_service f

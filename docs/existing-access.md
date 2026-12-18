@@ -49,6 +49,22 @@ and expiry.
 An observed regular reset-cycle advance can update the renewal precondition
 when all other reviewed technical fields still match.
 
+## Command outcomes and verified refunds
+
+The bot records a claim before each edit, then an immutable transport outcome
+in migration 63. An explicit rejection, failed preflight or failed connection
+cannot claim a matching manual change. Both arrival orders of a verified full
+refund and rejection close just that obligation. Partial payments, disputed
+amounts and missing command results do not authorize a release.
+
+A lost response still permits exact readback for service recovery. Automatic
+reversal additionally requires an affirmative response to the original
+command, a matching observed result and all existing last-contribution checks.
+An interrupted correction can finish through readback only after its own
+acknowledgment. Missing or uncertain proof leaves the compensation under
+review. Staff can inspect the response and observation as separate events.
+There is no automatic replay of a claimed native mutation.
+
 ## Evidence
 
 Run the access lifecycle cases and the opt-in stand described in

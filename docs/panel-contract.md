@@ -105,6 +105,13 @@ panel edits or unmatched restores. Readback proves current state, not the cause
 or unique historical application of a paid order. Keep such money/work visible
 for reconciliation rather than silently granting another period.
 
+A rejected precondition (HTTP 412), a failed preflight or failure to obtain
+a connection leaves the edit unapplied. A lost response after dispatch leaves
+its effect unknown. The bot stores that distinction across restarts. Matching
+state can restore a current service observation, while automatic correction
+requires an acknowledged application. A full verified refund can settle a
+definitively rejected command in either arrival order.
+
 No universal exactly-once, ABA detection, independent authorization scope,
 disable-reason or complete physical-delivery guarantee is inferred from the
 native client fields. The [guarantee table](panel-api-reassessment.md#guarantees-under-an-unchanged-panel)

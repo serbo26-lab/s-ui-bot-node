@@ -1,4 +1,4 @@
-"""Offline v48 and v50 to v62 rehearsals. Run with the pinned predecessor on PYTHONPATH."""
+"""Offline v48 and v50 to v63 rehearsals. Run with the pinned predecessor on PYTHONPATH."""
 
 import asyncio
 import json
@@ -14,7 +14,7 @@ from sui_bot.content.repository import ContentRepository
 from sui_bot.storage.migrations import MIGRATIONS
 
 START = len(MIGRATIONS)
-TARGET = 62
+TARGET = 63
 
 TABLES = (
     "schema_migrations",
@@ -52,6 +52,7 @@ def verify_upgrade(file: Path, original):
             "service_corrections",
             "issued_trial_identity",
             "trial_pruning",
+            "native_edit_receipts",
         ):
             assert connection.execute("SELECT 1 FROM " + table).fetchone() is None, table
     return current

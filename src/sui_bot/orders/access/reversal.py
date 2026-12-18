@@ -1,7 +1,6 @@
 """One exact inverse for a proven final contribution, never a reconstruction of usage."""
 
 import logging
-from contextlib import suppress
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -15,6 +14,7 @@ from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.jobs.periodic import PeriodicWorker
 from sui_bot.orders import admission
 from sui_bot.orders.access.review import Panel, bound, owner, require_idle
+from sui_bot.orders.application import edits
 from sui_bot.orders.application.models import ApplicationUnavailable
 from sui_bot.orders.models import ActiveOrderConflict
 from sui_bot.storage.database import Database
@@ -89,6 +89,10 @@ async def proof_for(conn: aiosqlite.Connection, order: str) -> Proof | None:
     ) as cur:
         row = await cur.fetchone()
     if not row:
+        return None
+    # Matching fields after a lost response establish current service only.
+    # An automatic inverse also needs evidence that this command was accepted.
+    if await edits.recorded(conn, edits.Operation.APPLICATION, order) != edits.Outcome.ACKNOWLEDGED:
         return None
     return Proof(
         order,
@@ -195,14 +199,17 @@ class Corrections(PeriodicWorker):
             await permitted(conn, proof, self.key)
             if not await register(conn, order, target):
                 return
-        with suppress(PanelError):
-            await self.panel.edit_access(target)
+        await edits.send(self.db, edits.Operation.CORRECTION, order, self.panel.edit_access(target))
         await self.readback(order, target)
 
     async def readback(self, order: str, target: ExistingEdit) -> None:
+        if not await edits.issued(self.db, edits.Operation.CORRECTION, order):
+            return
         card = await self.panel.client(target.client_id)
-        state = "corrected" if target.applied(card) else "review"
         async with self.db.transaction() as conn:
+            result = await edits.recorded(conn, edits.Operation.CORRECTION, order)
+            confirmed = result == edits.Outcome.ACKNOWLEDGED and target.applied(card)
+            state = "corrected" if confirmed else "review"
             await conn.execute(
                 "UPDATE service_corrections SET phase=?,observed_at=max(observed_at,?) "
                 "WHERE order_id=? AND phase='claimed' AND proposal=?",

@@ -7,7 +7,7 @@ import pytest
 from sui_bot.catalog.binding.maintenance import Maintenance
 from sui_bot.catalog.binding.models import GroupChanged, GroupUnavailable
 from sui_bot.catalog.binding.transfers import Transfers
-from sui_bot.integrations.panel.errors import PanelCommandOutcomeUnknown
+from sui_bot.integrations.panel.errors import PanelCommandOutcomeUnknown, PanelError
 from sui_bot.integrations.panel.native.trial_conversion import EditableTrial
 from sui_bot.navigation.models import ViewState
 from sui_bot.navigation.repository import NavigationRepository
@@ -162,3 +162,19 @@ async def test_retention_inventory_requires_recorded_expiry_and_never_deletes(is
     assert (await inventory(source, now)).retained == 0
     assert len(panel.writes) == 1
     assert len(panel.cards) == 1
+
+
+async def test_rejected_group_move_cannot_claim_a_matching_manual_move(issuance):
+    db, panel = issuance.database, issuance.panel
+    ops, plan, view = await move(issuance)
+    await ops.approve(view, plan, NOW)
+
+    async def concurrent(edit):
+        panel.cards[0]["group"] = edit.group
+        raise PanelError("client_identity_conflict", status=412)
+
+    panel.edit_access = concurrent
+    for _ in range(2):
+        await Maintenance(db, panel, "primary").scan()
+    assert await phases(db) == ["review"]
+    assert not panel.writes

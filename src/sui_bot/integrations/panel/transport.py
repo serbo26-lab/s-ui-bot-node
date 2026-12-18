@@ -73,5 +73,7 @@ class PanelTransport:
                 return PanelReply(response.status_code, body)
         except ResponseTooLarge as error:
             raise PanelError("response_too_large", status=error.status) from None
+        except httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout:
+            raise PanelError("connection_unavailable", retryable=True) from None
         except TimeoutError, httpx.TransportError:
             raise PanelError("transport_error", retryable=True) from None

@@ -194,4 +194,5 @@ against the original snapshot, checks database integrity and foreign keys,
 and confirms the second initialization is stable. Delivery, referral,
 correction and pruning tables must remain empty. A pre-existing trial cannot
 acquire fabricated creation evidence during upgrade. The fixed target is
-schema 62. The initializer starts no consumer. Run only trusted builds.
+schema 63. Native edit outcomes also stay empty during these upgrades.
+The initializer starts no consumer. Run only trusted builds.

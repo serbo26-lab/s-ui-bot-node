@@ -81,7 +81,15 @@ async def frame(db, now, parent=None, actor=100):
     return await nav.origin(view.token, actor, actor, now=now)
 
 
-async def selection(issuance, kind, *, price=10000, expiry=STAMP + 20 * DAY, group="Example Group"):
+async def selection(
+    issuance,
+    kind,
+    *,
+    price=10000,
+    expiry=STAMP + 20 * DAY,
+    group="Example Group",
+    acknowledged=False,
+):
     db, panel = issuance.database, issuance.panel
     await offer(db, "second", price=price)
     panel.cards = [
@@ -97,7 +105,7 @@ async def selection(issuance, kind, *, price=10000, expiry=STAMP + 20 * DAY, gro
         )
     ]
 
-    async def lost(edit):
+    async def write(edit):
         original = panel.cards[0]
         wire = edit.wire(EditableTrial.model_validate(original))
         panel.writes.append(edit)
@@ -108,9 +116,10 @@ async def selection(issuance, kind, *, price=10000, expiry=STAMP + 20 * DAY, gro
                 totalDown=original["totalDown"] + original["down"],
             )
         panel.cards = [result]
-        raise PanelCommandOutcomeUnknown()
+        if not acknowledged:
+            raise PanelCommandOutcomeUnknown()
 
-    panel.edit_access = lost
+    panel.edit_access = write
     service = AccessReviews(db, panel, "primary", lambda actor: actor == 100)
     origin = await frame(db, NOW)
     choice = Choice(

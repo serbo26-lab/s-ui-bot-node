@@ -67,6 +67,8 @@ class Events(Selected):
 
 
 def retryable(value: FinancialOrder) -> bool:
+    if value.application and not value.application.can_readback:
+        return False
     if value.refunded_before_service or value.expired_change:
         return False
     if value.adjustment and value.adjustment.state == "full" and not value.application:

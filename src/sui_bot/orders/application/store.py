@@ -9,6 +9,7 @@ from sui_bot.integrations.panel.native.changes import ExistingEdit
 from sui_bot.integrations.panel.native.creation import NewClient
 from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.integrations.panel.native.trial_conversion import TrialConversion
+from sui_bot.orders.application.edits import Operation, recorded
 from sui_bot.orders.application.models import Application, ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.models import Order
 from sui_bot.storage.timestamps import from_timestamp, to_timestamp
@@ -34,6 +35,7 @@ async def read(connection: aiosqlite.Connection, order_id: str) -> Application |
         TrialConversion.model_validate_json(row["conversion_json"])
         if row["conversion_json"]
         else None,
+        await recorded(connection, Operation.APPLICATION, order_id),
     )
 
 
@@ -43,9 +45,8 @@ async def pending_for_actor(
     async with connection.execute(
         "SELECT 1 FROM customers c JOIN commercial_orders o ON o.customer_ref=c.customer_ref "
         "JOIN commercial_access_applications a ON a.order_id=o.id "
-        "LEFT JOIN service_corrections r ON r.order_id=o.id "
-        "WHERE c.telegram_id=? AND a.panel_key=? "
-        "AND (a.phase!='applied' OR r.phase='claimed') LIMIT 1",
+        "JOIN unresolved_service u ON u.id=o.id "
+        "WHERE c.telegram_id=? AND a.panel_key=? LIMIT 1",
         (actor_id, panel_key),
     ) as cursor:
         return await cursor.fetchone() is not None

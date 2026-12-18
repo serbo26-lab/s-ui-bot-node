@@ -15,6 +15,7 @@ from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.changes import ExistingEdit, can_preserve, fingerprint
 from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.jobs.periodic import PeriodicWorker
+from sui_bot.orders.application import edits
 from sui_bot.storage.database import Database
 from sui_bot.subscriptions.markers import paid_markers
 from sui_bot.subscriptions.reading import observe_clients
@@ -175,13 +176,18 @@ class Maintenance(PeriodicWorker):
         card = await self.panel.client(row["client_id"])
         edit: ExistingEdit | None
         if row["phase"] == "claimed":
+            if not await edits.issued(self.db, edits.Operation.MAINTENANCE, index):
+                return
             edit = ExistingEdit.model_validate_json(row["target"])
         else:
             edit = await self.claim(row, card)
             if edit is None:
                 return
-            with suppress(PanelError):
-                await self.panel.edit_access(edit)
+            outcome = await edits.send(
+                self.db, edits.Operation.MAINTENANCE, index, self.panel.edit_access(edit)
+            )
+            if outcome == edits.Outcome.REJECTED:
+                return
             card = await self.panel.client(row["client_id"])
         if edit.applied(card):
             await self.finish(index, "done")

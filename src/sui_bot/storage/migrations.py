@@ -29,6 +29,7 @@ from sui_bot.orders.access.disposition import SCHEMA as ACCESS_DISPOSITIONS
 from sui_bot.orders.access.reversal_schema import SCHEMA as REVERSALS
 from sui_bot.orders.access.schema import SCHEMA as ACCESS_DECISION_SCHEMA
 from sui_bot.orders.admission_schema import SCHEMA as ORDER_ADMISSION_SCHEMA
+from sui_bot.orders.application.edit_schema import SCHEMA as EDIT_RECEIPTS
 from sui_bot.orders.application.refund_schema import SCHEMA as REFUND_COMPLETION
 from sui_bot.orders.application.schema import SCHEMA as ACCESS_APPLICATION_SCHEMA
 from sui_bot.orders.application.settlement_schema import SCHEMA as SERVICE_SCHEMA
@@ -212,6 +213,7 @@ MIGRATIONS = (
     Migration(60, REVERSALS),
     Migration(61, REFUND_COMPLETION),
     Migration(62, ACCESS_DISPOSITIONS + INVOICE_DISMISSALS + TRIAL_PRUNING + ACTIVATION),
+    Migration(63, EDIT_RECEIPTS),
 )
 
 

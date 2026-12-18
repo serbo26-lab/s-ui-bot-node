@@ -252,6 +252,15 @@ API enabled, reconciliation rechecks native feed approval against the running
 configuration and uses a revision-guarded links patch. The original full-card
 edit remains unsuitable for this operation. See [the boundary](external-sources.md).
 
+## Native command evidence
+
+A single bot-side receipt records the response to each claimed commercial
+application, correction or maintenance edit. The service stores no native
+payload in the receipt. An acknowledgment, a lost response and rejection
+have distinct recovery paths. The current native card remains a separate
+observation. Refund handling joins both kinds of evidence before considering
+an inverse. See [existing access](existing-access.md#command-outcomes-and-verified-refunds).
+
 ## Assembled service
 
 The [service lifecycle](service.md) uses one composition root with distinct

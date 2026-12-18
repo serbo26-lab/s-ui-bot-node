@@ -63,7 +63,8 @@ async def clear(conn: aiosqlite.Connection, key: str) -> None:
         "SELECT 1 FROM access_maintenance m JOIN binding_transfers b ON m.transfer_id=b.id "
         "WHERE b.offer_key=? AND m.phase NOT IN ('done','superseded') "
         "UNION ALL SELECT 1 FROM commercial_access_applications a "
-        "JOIN commercial_orders o ON o.id=a.order_id WHERE o.offer_key=? AND a.phase!='applied'",
+        "JOIN commercial_orders o ON o.id=a.order_id JOIN unresolved_service u ON u.id=o.id "
+        "WHERE o.offer_key=? AND a.phase!='applied'",
         (key, key),
     ) as cur:
         if await cur.fetchone():

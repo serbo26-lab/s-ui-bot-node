@@ -1,6 +1,7 @@
 """Funded native purchase preserves payment evidence through claim, failure and retry."""
 
 import asyncio
+from dataclasses import replace
 from datetime import timedelta
 from types import SimpleNamespace
 
@@ -9,8 +10,9 @@ import pytest
 
 from sui_bot.features.models import Feature
 from sui_bot.features.repository import FeatureRepository
-from sui_bot.integrations.panel.errors import PanelCommandOutcomeUnknown
+from sui_bot.integrations.panel.errors import PanelCommandOutcomeUnknown, PanelError
 from sui_bot.integrations.panel.native.trial_conversion import trial_fingerprint
+from sui_bot.orders.application.edits import Outcome
 from sui_bot.orders.application.models import ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.application.service import PaidPurchase
 from sui_bot.orders.application.worker import PaidPurchaseWorker
@@ -136,7 +138,8 @@ async def test_existing_trial_target_stays_funded_without_an_unrequested_new_car
     assert panel.writes == []
 
 
-async def test_retained_trial_conversion_keeps_identity_and_lifetime_after_lost_reply(checkout):
+@pytest.mark.parametrize("rejected", [False, True])
+async def test_retained_trial_conversion_distinguishes_conflict_from_lost_reply(checkout, rejected):
     panel, application = service_for(checkout)
     issuance = TrialIssuance(
         checkout.database,
@@ -170,12 +173,24 @@ async def test_retained_trial_conversion_keeps_identity_and_lifetime_after_lost_
             | target.model_dump(by_alias=True)
             | {"enable": True, "up": 0, "down": 0, "totalUp": 115, "totalDown": 440}
         )
+        if rejected:
+            raise PanelError("client_identity_conflict", status=412)
         raise PanelCommandOutcomeUnknown()
 
     panel.convert_trial = convert
     checkout.clock.now += timedelta(hours=4)
     applied = await application.run(order.id, order.customer_ref)
+    if rejected:
+        assert applied.phase == ApplicationPhase.NEEDS_REVIEW
+        assert applied.edit_outcome == "rejected"
+        restored_db = Database(checkout.database.path)
+        restarted = PaidPurchase(restored_db, panel, "panel-one")
+        assert await restarted.run(order.id, order.customer_ref) == applied
+        assert (await FinancialOrders(restored_db).get(order.id, order.customer_ref)).held
+        assert len(converted) == 1
+        return
     assert applied.phase == ApplicationPhase.APPLIED
+    assert applied.edit_outcome == "unknown"
     assert applied.client_id == card.id == 20
     assert applied.target.name == card.name
     assert applied.target.expiry == int((checkout.clock.now + timedelta(days=30)).timestamp())
@@ -212,7 +227,8 @@ async def test_concurrent_application_and_lost_response_still_create_one_card(ch
     finally:
         release.set()
         original = await first
-    assert original == second
+    assert second.edit_outcome is None
+    assert original == replace(second, edit_outcome=Outcome.UNKNOWN)
     assert len(panel.writes) == 1
 
 

@@ -48,7 +48,11 @@ async def state(db, order):
 async def test_last_contribution_recovery_keeps_live_usage(issuance, kind, changed):
     db, panel = issuance.database, issuance.panel
     service, view, key, _ = await selection(
-        issuance, kind, price=13000, group="Manual" if changed == "unbound" else "Synthetic group"
+        issuance,
+        kind,
+        price=13000,
+        acknowledged=True,
+        group="Manual" if changed == "unbound" else "Synthetic group",
     )
     before = panel.cards[0].copy()
     order = await service.confirm(view, key, NOW)
@@ -112,7 +116,9 @@ async def test_exact_finite_quota_reversal_after_crash_before_readback(issuance,
         "detail",
         lambda **v: original(**(v | {"nextReset": 0, "resetDays": 0, "autoReset": False})),
     )
-    service, view, key, _ = await selection(issuance, "renew", group="Synthetic group")
+    service, view, key, _ = await selection(
+        issuance, "renew", group="Synthetic group", acknowledged=True
+    )
     order = await service.confirm(view, key, NOW)
     await fund(issuance, order)
     await AccessWorker(db, panel, "primary", lambda: NOW).scan()
@@ -174,3 +180,21 @@ async def test_refund_suppresses_prepared_access_notice_after_restart(checkout, 
         assert not app.session.calls
     finally:
         await app.bot.session.close()
+
+
+@pytest.mark.parametrize("kind", ["renew", "change"])
+async def test_unknown_edit_recovers_service_without_authorizing_automatic_reversal(issuance, kind):
+    db, panel = issuance.database, issuance.panel
+    service, view, key, _ = await selection(issuance, kind, price=13000, group="Synthetic group")
+    order = await service.confirm(view, key, NOW)
+    await fund(issuance, order)
+    applied = await AccessWorker(db, panel, "primary", lambda: NOW).apply(order.id)
+    assert applied.phase == "applied"
+    assert applied.edit_outcome == "unknown"
+    current = panel.cards[0].copy()
+    await refund(db, order, NOW)
+    for _ in range(2):
+        await Corrections(db, panel, "primary").scan()
+    assert await state(db, order) == "review"
+    assert len(panel.writes) == 1
+    assert panel.cards[0] == current

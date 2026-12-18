@@ -1,5 +1,15 @@
 # Historical implementation ledger
 
+## Native command evidence in migration 63
+
+An immutable outcome now separates explicit rejection, acknowledgment and
+uncertain dispatch from card readback. Unknown or missing proof blocks
+automatic reversal. A full verified refund settles a rejected operation in
+either event order. Staff history separates the response from observed access.
+Targeted tests exercise simultaneous manual edits, held funds, rejected
+conversion, correction and maintenance, lost replies and repeated attempts.
+Existing migrations 1–62 stay byte-for-byte unchanged in their SQL.
+
 ## Fresh payment evidence in reviewed exports
 
 The HOTFIX166 adapter reconstructs the live source snapshot before applying
