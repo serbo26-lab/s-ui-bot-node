@@ -215,8 +215,10 @@ async def issue_expired_trial(app, panel):
         clock=lambda: start,
     ).issue(1)
     original = await panel.client(grant.client_id)
-    assert original.enable and original.expiry == int(start.timestamp()) + 30 * 86400
-    assert original.up == original.down == 0
+    assert original.enable
+    assert original.expiry == int(start.timestamp()) + 30 * 86400
+    assert original.up == 0
+    assert original.down == 0
 
     # Shorten only this unused fixture. A zero pair requests reset on the legacy route.
     expiry = int(start.timestamp()) + 10 * 86400
