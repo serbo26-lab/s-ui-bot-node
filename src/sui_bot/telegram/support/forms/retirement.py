@@ -4,6 +4,7 @@ from datetime import datetime
 
 from aiogram.exceptions import TelegramAPIError, TelegramBadRequest
 
+from sui_bot.navigation.models import NavigationUnavailable
 from sui_bot.navigation.repository import retire_context
 from sui_bot.support.forms.models import Form
 from sui_bot.support.models import TicketRule
@@ -24,6 +25,26 @@ async def clear_keyboard(screens: ScreenPublisher, actor: int, message: int) -> 
     return known_message(result, actor, expected=message) is not None
 
 
+async def clear_before_replacement(
+    screens: ScreenPublisher, actor: int, form_id: str, message: int
+) -> None:
+    """Keep the original binding until Telegram confirms removal of a note keyboard."""
+    async with screens.navigation.database.connect() as conn:
+        targets = await conn.execute_fetchall(
+            "SELECT 1 FROM support_forms f JOIN support_form_ui u ON u.form_id=f.id "
+            "JOIN navigation_views v ON v.token=u.prompt_token AND v.actor_id=f.actor_id "
+            "JOIN navigation_messages m ON m.active_token=v.token AND m.actor_id=v.actor_id "
+            "AND m.chat_id=f.actor_id AND m.message_id=v.message_id "
+            "WHERE f.id=? AND f.actor_id=? AND f.kind='note' AND v.message_id=? "
+            "AND v.requires_admin=1 AND v.closed_at IS NULL "
+            "AND json_extract(v.state_json,'$.params.form_id')=f.id "
+            "AND json_extract(v.state_json,'$.params.inline')=1",
+            (form_id, actor, message),
+        )
+    if targets and not await clear_keyboard(screens, actor, message):
+        raise NavigationUnavailable()
+
+
 async def retire_notes(screens: ScreenPublisher, form: Form, now: datetime) -> None:
     """The actor lock covers lookup, fixed-message I/O and retirement, including retries."""
     db = screens.navigation.database
@@ -34,7 +55,7 @@ async def retire_notes(screens: ScreenPublisher, form: Form, now: datetime) -> N
             "JOIN navigation_views v ON v.token=u.prompt_token AND v.actor_id=f.actor_id "
             "JOIN navigation_messages m ON m.active_token=v.token AND m.actor_id=v.actor_id "
             "AND m.chat_id=f.actor_id AND m.message_id=v.message_id "
-            "WHERE f.actor_id=? AND f.kind='note' AND f.phase='cancelled' "
+            "WHERE f.actor_id=? AND f.kind='note' AND f.phase IN ('cancelled','saved') "
             "AND v.requires_admin=1 AND v.closed_at IS NULL AND m.message_id<>? "
             "AND json_extract(v.state_json,'$.params.form_id')=f.id "
             "AND json_extract(v.state_json,'$.params.inline')=1 ORDER BY f.created_at DESC",

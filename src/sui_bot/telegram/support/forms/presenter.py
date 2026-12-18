@@ -7,6 +7,7 @@ from sui_bot.navigation.models import NavigationUnavailable
 from sui_bot.support.models import Actor, TicketUnavailable
 from sui_bot.telegram.support.forms.controls import FormControls
 from sui_bot.telegram.support.forms.intents import SenderIntent, SenderIntents
+from sui_bot.telegram.support.forms.retirement import clear_before_replacement
 from sui_bot.telegram.support.forms.source import FormSource
 from sui_bot.telegram.support.params import ADMIN_DIRECTORY, DIRECTORY, HistoryParams
 from sui_bot.telegram.support.publication.models import Publication
@@ -66,6 +67,10 @@ class SenderPresenter:
         await self.controls.prompts.require_source(
             intent.form_id, origin, now=self.clock(), administrator=admin
         )
+        if intent.requires_admin:
+            await clear_before_replacement(
+                self.histories.screens, intent.actor_id, intent.form_id, origin.message_id
+            )
         history = (
             None
             if origin.state.route in {DIRECTORY, ADMIN_DIRECTORY}

@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 
 import pytest
-from aiogram.exceptions import TelegramRetryAfter
+from aiogram.exceptions import TelegramBadRequest, TelegramRetryAfter
 from aiogram.types import Chat, Message, PhotoSize
 
 from sui_bot.content.models import Entity, RichText
@@ -437,3 +437,34 @@ async def test_uncertain_note_retirement_cannot_arm_a_public_send(browser):
     history = await support.history(Actor(100), receipt.ticket_id)
     assert len(history) == 2
     assert history[-1].body.text == "Public answer"
+
+
+@pytest.mark.parametrize("editable", [True, False])
+async def test_saved_note_with_failed_refresh_keeps_public_input_safe(browser, editable):
+    app, support, receipt = browser
+    await open_administrative(app)
+    await app.click("ticket_0")
+    note = app.session.card_id
+    await app.click("note")
+    transport = app.session.make_request
+
+    async def blocked(bot, method, timeout=None):
+        if method.__api_method__.startswith("editMessage") and method.message_id == note:
+            raise TelegramBadRequest(method, "Bad Request: message can't be edited")
+        return await transport(bot, method, timeout)
+
+    app.session.make_request = blocked
+    await app.text("Internal discussion")
+    assert app.session.markups[note] is not None
+    assert len(await support.history(Actor(100), receipt.ticket_id)) == 1
+    assert len(await support.history(Actor(1, True), receipt.ticket_id)) == 3
+    if editable:
+        app.session.make_request = transport
+    await open_administrative(app)
+    await app.click("ticket_0")
+    await app.click("reply")
+    assert (app.session.markups[note] is None) == editable
+    await app.text("New text")
+    history = await support.history(Actor(100), receipt.ticket_id)
+    assert len(history) == (2 if editable else 1)
+    assert all(entry.body.text != "Internal discussion" for entry in history)

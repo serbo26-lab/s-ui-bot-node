@@ -20,7 +20,7 @@ from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.support.forms.binding import confirmed_mode
 from sui_bot.telegram.support.forms.presenter import SenderPresenter
 from sui_bot.telegram.support.forms.prompts import Prompts
-from sui_bot.telegram.support.forms.retirement import retire_notes
+from sui_bot.telegram.support.forms.retirement import clear_before_replacement, retire_notes
 from sui_bot.telegram.support.forms.views import ADMIN_FORM, FormParams, FormViews, prompt_key
 from sui_bot.telegram.support.params import HistoryParams
 
@@ -123,6 +123,10 @@ class FormController:
                 params.form_id, actor, action.source_update_id, now=datetime.now(UTC)
             )
         if params.inline:
+            if actor.administrator:
+                await clear_before_replacement(
+                    self.screens, actor.user_id, params.form_id, message_id
+                )
             await self._restore(action, message_id)
             return None
         await self.screens.close(

@@ -25,7 +25,10 @@ late parts cannot enter a newer form, including after a restart.
 The note and reply controls retain distinct labels on validation errors.
 To leave a note, choose the private control on the current ticket. An
 unquoted message belongs to the single current form. Before enabling a public reply the bot removes active keyboards of
-cancelled private note forms on other cards in that operator chat.
+cancelled or saved private note forms on other cards in that operator chat.
+When saving or cancelling a note, the bot first confirms that Telegram
+removed the note controls. A failed history refresh cannot orphan a private
+label on a card that the bot already considers a new public screen.
 An uncertain edit blocks the public mode. Open the intended ticket and
 retry. The original conversation remains in history.
 
