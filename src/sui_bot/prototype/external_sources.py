@@ -95,7 +95,7 @@ def compose_sources(
         TrialReads(database, panel, panel.settings.key) if panel else None,
     )
     application = (
-        ApplySources(database, panel, catalog)
+        ApplySources(database, panel, catalog, trust=trust)
         if panel is not None and getattr(panel.settings, "conditional_client_writes", False)
         else None
     )

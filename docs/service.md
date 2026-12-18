@@ -158,7 +158,10 @@ native outcomes for outstanding work before resuming one owner. See
 
 ### Optional feed approvals
 
-Both lists default to empty. Edit the private configuration only after the
+Both lists default to empty. Before enabling conditional writes, review
+stored and imported subscriptions against `native_feeds`. Once restarted,
+the worker removes unapproved bot-owned subscription rows during reconciliation.
+Edit the private configuration only after the
 resolver-specific checks in [external sources](external-sources.md). Example
 with no approved endpoints follows.
 

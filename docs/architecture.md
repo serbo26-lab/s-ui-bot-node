@@ -247,9 +247,10 @@ and bound both wire and decompressed data. Last-good publication uses a short
 source-revision transaction after the download; it never holds SQLite during a
 remote call. Pure ownership projection retains native/manual rows outside exact
 source markers. These components preserve the agreed source/proxy distinction and
-validate complete bounded inputs before publication. The existing native
-full-card edit's traffic/manual-link preservation limit must be resolved before
-automatic source application is connected. See [the boundary](external-sources.md).
+validate complete bounded inputs before publication. With the optional conditional
+API enabled, reconciliation rechecks native feed approval against the running
+configuration and uses a revision-guarded links patch. The original full-card
+edit remains unsuitable for this operation. See [the boundary](external-sources.md).
 
 ## Assembled service
 

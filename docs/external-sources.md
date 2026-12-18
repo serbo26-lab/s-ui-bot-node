@@ -3,10 +3,9 @@
 Sales connects the revisioned catalog, administrator forms and scheduled
 refresh. Text and TXT input can supply individual keys or a feed address.
 A native subscription retains one approved URL. The catalog assigns desired
-contributions to tariffs or current new trials. The installed bot checks and
-compares these facts without writing client links. A successful check alone
-does not change native delivery. See the preservation limit and resolver
-approvals below.
+contributions to tariffs or current new trials. The default configuration
+limits the bot to checks and comparison. Applying rows requires the conditional
+native API described below and explicit opt-in.
 
 ## Input boundary
 
@@ -136,36 +135,20 @@ Real Telegram navigation and scheduled feeds require separate acceptance.
 
 ## Existing native API and preservation limit
 
-The existing full client-detail read exposes native links. The normal client
-edit is already available through `POST save`; an extra API is not justified
-merely to reproduce that full-card operation. Native External Link/Subscription
-types are `external` and `sub`. Existing normal link generation preserves provided
-non-local string maps.
+The original full-card edit regenerates local links and interprets two
+submitted zero traffic counters as a reset. The disposable test on backend
+1104c5929694 also confirmed that `editbulk` restores original links. Neither
+operation can protect a concurrent manual edit with an atomic comparison.
 
-Normal editing is not a partial links patch. It receives a complete client,
-regenerates local links and interprets submitted zero upload/download counters as
-a reset. A bot GET followed by a full-card POST therefore cannot guarantee that
-traffic or concurrently added manual links are preserved. Bot serialization does
-not lock panel operators or its traffic job. There is no native per-client CAS
-being assumed. No sentinel counters, new reset behavior, panel business registry
-or hidden guarantee exception has been introduced. The required narrow-write API
-disposition remains pending before any automatic client mutation is connected.
-
-All catalog, assignment, last-valid-cache and attempt/recovery state belongs in
-bot SQL. Source ownership must remain explicit through stable imported IDs and
-native source markers, preserving manual and unrelated links. Existing API
-capabilities are reused first; any demonstrated exposure gap requires a separate
-minimal panel PR, with no autonomous merge or deployment. Staging imports reviewed source IDs, definitions and check metadata.
-
-On backend 1104c5929694 the disposable test submitted a different marked link
-through editbulk. The detail read returned the unchanged manual row. See
-service/client.go (editbulk and findInboundsChanges with fillOmitted), which
-restores the original Links and Config. Ordinary edit takes a full credential
-configuration. Neither operation exposes an atomic compare of identity and old
-links. A conditional patch preserving counters and concurrent manual rows would
-need a new panel behavior, outside this bot change. No automatic write or
-removal is enabled. Recheck both a coincident manual URI and independent
-concurrent edits before any future activation.
+The optional [conditional API](pr105-corrections.md) supports a links-only
+change. Deploy and verify that API before enabling
+`panel.conditional_client_writes`. The worker reads up to eight managed clients
+per pass, matches each current card to its observed identity and rereads the
+catalog, tariff markers and relevant trial grant before saving. It sends a
+merged set of link rows with the revision from `clientForSave`. A stale write
+or uncertain result causes a fresh read on a later pass. There is no fallback
+to full-card edits. Disabled and expired managed clients retain only unrelated
+rows. All assignment, source and check state stays in bot SQL.
 
 ## Destination policy in the service
 
@@ -183,3 +166,10 @@ source_trust.local_downloads. Local download approval does not grant panel
 access and vice versa. The same policy runs for add, replacement, manual check
 and scheduled expansion. Keep both lists private and empty unless needed.
 An invalid destination leaves the prior published data in place.
+
+
+On every application pass the same exact native approval is required for
+stored and imported subscription URLs. After a restart with approval withdrawn,
+reconciliation removes only the corresponding marked rows on eligible cards.
+Manual rows survive even when they share the same URI. Removing approval
+does not delete catalog entries or disable independent External Link delivery.

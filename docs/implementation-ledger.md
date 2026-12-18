@@ -1,5 +1,13 @@
 # Historical implementation ledger
 
+## Conditional source approval
+
+Native feed approval now covers stored and imported subscriptions during
+conditional application. The worker preserves manual rows and removes revoked
+marked subscriptions. Focused controller, projection, check, native adapter
+and reconciliation tests passed with synthetic inputs. Live acceptance of the
+optional API remains pending.
+
 ## 2026-12-16: assembled reminder delivery candidate
 
 The shared template candidate now includes confirmed manual passes, scheduled

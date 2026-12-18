@@ -41,7 +41,7 @@ Unknown or unavailable data is not zero.
 
 The adapter must bound transport and response size, preserve exact numeric and
 time semantics, reject invalid envelopes, redact secrets and revalidate the
-actual target. Current native API has no general paid-operation lookup,
+actual target. The original native API has no general paid-operation lookup,
 per-client monotonic revision or atomic conditional client write. Do not expose
 the old proposed capabilities as if the installed panel implemented them.
 
@@ -62,10 +62,12 @@ function introduces no panel API, proxy installer or infrastructure control.
 
 External-source input does not imply permission to issue a full native edit for
 only links. Submitted zero counters can invoke normal reset behavior, and
-concurrent manual edits cannot be fenced by a bot-only lock. The exact
-[preservation limitation](external-sources.md#existing-native-api-and-preservation-limit)
-is unresolved before that mutation is connected; no workaround or panel registry
-is assumed.
+concurrent manual edits cannot be fenced by a bot-only lock. Only the
+[conditional API](external-sources.md#existing-native-api-and-preservation-limit)
+can enable source application. The bot uses `GET clientForSave` and
+`POST saveClientIfCurrent` with action `links`. HTTP 412 discards the stale
+proposal. Both subscription validation and delivery require exact private
+approval for resolution by the panel.
 
 ## Membership and current ownership
 

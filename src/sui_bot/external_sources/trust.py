@@ -24,9 +24,12 @@ class SourceTrust(BaseModel):
             raise SourceFetchError(FetchProblem.URL)
         return await fetch(url)
 
+    def allows_native(self, url: str) -> bool:
+        return feed_url(url) in self.native_feeds
+
     def validator(self, native: SubscriptionValidator | None) -> SubscriptionValidator:
         async def checked(url: str) -> int:
-            if native is None or feed_url(url) not in self.native_feeds:
+            if native is None or not self.allows_native(url):
                 raise SourceFetchError(FetchProblem.URL)
             return await native(url)
 

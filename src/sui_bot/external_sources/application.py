@@ -7,9 +7,10 @@ from datetime import UTC, datetime
 from sui_bot.catalog.markers.models import Plan
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.external_sources.impact import Candidate
-from sui_bot.external_sources.models import Catalog
+from sui_bot.external_sources.models import Catalog, LinkKind
 from sui_bot.external_sources.projection import assigned_links, merge
 from sui_bot.external_sources.repository import SourceCatalog
+from sui_bot.external_sources.trust import SourceTrust
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.integrations.panel.native.models import NativeClientSummary
@@ -33,9 +34,11 @@ class ApplySources(PeriodicWorker):
         panel: NativePanelClient,
         catalog: SourceCatalog,
         *,
+        trust: SourceTrust | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self.panel, self.catalog, self.clock = panel, catalog, clock
+        self.trust = trust or SourceTrust()
         self.plans = CatalogMarkers(database)
         self.trials = TrialReads(database, panel, panel.settings.key)
         self.after = 0
@@ -86,7 +89,13 @@ class ApplySources(PeriodicWorker):
             return True
         proposed: tuple[dict[str, str], ...] = ()
         if fresh.enable and (fresh.expiry <= 0 or fresh.expiry > self.clock().timestamp()):
-            proposed = assigned_links(catalog, offer_key=selected.offer_key, trial=selected.trial)
+            assigned = assigned_links(catalog, offer_key=selected.offer_key, trial=selected.trial)
+            # Stored and imported subscriptions can outlive a deployment's approval.
+            proposed = tuple(
+                row
+                for row in assigned
+                if row["type"] != LinkKind.SUB or self.trust.allows_native(row["uri"])
+            )
         rows = merge(fresh.links, proposed)
         if tuple(fresh.links) == rows:
             return True
