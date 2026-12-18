@@ -196,9 +196,41 @@ async def confirm_purchase_twice(app):
     await app.click("confirm", data=replay)
 
 
+async def issue_expired_trial(app, panel):
+    """Issue a valid trial first so panel expiry cannot race the creation receipt."""
+    import asyncio
+    from datetime import UTC, datetime, timedelta
+
+    from sui_bot.catalog.binding.maintenance import preserve
+    from sui_bot.trials.issuance import TrialIssuance
+
+    start = datetime.now(UTC) - timedelta(days=21)
+    async with app.database.transaction() as conn:
+        await conn.execute("UPDATE trial_settings SET duration_days=30, revision=revision+1")
+    grant = await TrialIssuance(
+        app.database,
+        panel,
+        panel.settings.key,
+        app.settings.is_allowed_test_actor,
+        clock=lambda: start,
+    ).issue(1)
+    original = await panel.client(grant.client_id)
+    assert original.enable and original.expiry == int(start.timestamp()) + 30 * 86400
+    assert original.up == original.down == 0
+
+    # Shorten only this unused fixture. A zero pair requests reset on the legacy route.
+    expiry = int(start.timestamp()) + 10 * 86400
+    edit = preserve(original, original.group).model_copy(update={"expiry": expiry, "reset": True})
+    await panel.edit_access(edit)
+    async with asyncio.timeout(10):
+        while (ended := await panel.client(grant.client_id)).enable:
+            await asyncio.sleep(0.1)
+    assert ended == original.model_copy(update={"expiry": expiry, "enable": False})
+    return grant
+
+
 @pytest.mark.parametrize("scenario", ["none", "retained", "expired", "refund"])
 async def test_real_panel_and_composed_private_purchase(tmp_path, local_panel, scenario):
-    from datetime import UTC, datetime, timedelta
     from types import SimpleNamespace
     from uuid import UUID
 
@@ -231,12 +263,14 @@ async def test_real_panel_and_composed_private_purchase(tmp_path, local_panel, s
         app.dispatcher = compose(app.bot, db, app.settings, panel=panel, checkout=services)
         try:
             await app.text("/start")
-            if scenario in {"retained", "expired"}:
-                start = datetime.now(UTC) - timedelta(days=21 if scenario == "expired" else 0)
+            if scenario == "retained":
                 issued = await TrialIssuance(
-                    db, panel, settings.key, app.settings.is_allowed_test_actor, clock=lambda: start
+                    db, panel, settings.key, app.settings.is_allowed_test_actor
                 ).issue(1)
+            if scenario == "expired":
+                issued = await issue_expired_trial(app, panel)
                 original = await panel.client(issued.client_id)
+                assert not original.enable
             await confirm_purchase_twice(app)
             assert len(fake.calls) == 1
             order = (await services.payments.active(1)).order

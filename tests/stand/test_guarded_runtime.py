@@ -1,6 +1,6 @@
 """Both adapter modes use a disposable loopback panel and synthetic clients."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
 import httpx
 import pytest
@@ -15,9 +15,8 @@ from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.prototype.composition import compose
 from sui_bot.trials.history import TrialHistory
-from sui_bot.trials.issuance import TrialIssuance
 from sui_bot.trials.pruning import PruneTrials
-from tests.stand.test_native_runtime import HOST, LINK
+from tests.stand.test_native_runtime import HOST, LINK, issue_expired_trial
 from tests.stand.test_native_runtime import local_panel as local_panel
 from tests.support.telegram_app import create_harness
 from tests.trial_fixtures import offer
@@ -161,13 +160,7 @@ async def test_real_native_trial_cleanup_after_expiry_observation(runtime):
     await app.text("/start")
     original = await panel.clients()
     now = datetime.now(UTC)
-    issued = await TrialIssuance(
-        app.database,
-        panel,
-        panel.settings.key,
-        app.settings.is_allowed_test_actor,
-        clock=lambda: now - timedelta(days=21),
-    ).issue(1)
+    issued = await issue_expired_trial(app, panel)
     assert len(await panel.clients()) == len(original) + 1
     cleanup = workers(app, PruneTrials)
     if not panel.settings.conditional_client_writes:
