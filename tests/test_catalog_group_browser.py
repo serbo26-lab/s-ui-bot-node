@@ -311,6 +311,9 @@ async def test_exact_unicode_long_name_is_retained_without_long_telegram_callbac
     key = await create(bot)
     await bot.click("groups")
     assert (await bot.view()).state.actions["group_0"] == {"group_name": name}
+    label = bot.session.markup.inline_keyboard[0][0].text
+    assert "Group Ω /" in label and label.endswith("…gggggg")
+    assert len(label.encode("utf-16-le")) <= 84
     assert len(bot.button_data("group_0").encode()) <= 64
     await bot.click("group_0")
     assert name in bot.card_text()

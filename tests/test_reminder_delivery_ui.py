@@ -126,11 +126,15 @@ async def test_lost_owner_cannot_open_another_users_subscription_from_old_notice
 
 async def test_histories_and_statistics_refresh_are_readonly_and_keep_exact_source(app):
     message = await open_reminders(app)
-    for action in ("history_sent", "history_errors", "history_runs", "statistics"):
+    for action in (
+        "history_sent",
+        "history_errors",
+        "history_runs",
+        "history_archive",
+        "statistics",
+    ):
         await app.click(action)
-        assert (
-            "Записей пока нет" in app.card_text() or "Подготовленных решений: 0" in app.card_text()
-        )
+        assert "Записей пока нет" in app.card_text() or "Всего подготовлено: 0" in app.card_text()
         await app.click("refresh")
         await app.click("back")
         assert (await app.view()).state.route == HOME
@@ -244,3 +248,37 @@ async def test_special_trial_expiry_has_no_purchase_action(app):
     target = Target("primary", 10, 1, Kind.TRIAL, "example", "test", 1)
     assert await delivery.offer(QueueItem(target, Stage.EXPIRED)) == "buy"
     assert await delivery.offer(QueueItem(target, Stage.EXPIRED, True)) is None
+
+
+async def test_historical_reminders_are_readonly_and_page_with_real_admin_routing(app):
+    async with app.database.transaction() as connection:
+        await connection.executemany(
+            "INSERT INTO historical_reminder_events VALUES(?,?,?,?,?)",
+            [
+                (
+                    "delivery",
+                    i,
+                    1_700_000_000_000_000 + i,
+                    "example",
+                    '{"client_name":"Legacy ' + str(i) + '","delivery_status":"sent"}',
+                )
+                for i in range(9)
+            ],
+        )
+    source = await open_reminders(app)
+    await app.click("history_archive")
+    assert (await app.view()).state.route == HISTORY
+    assert "Архив напоминаний" in app.card_text()
+    assert "Legacy 8" in app.card_text()
+    assert "Legacy 0" not in app.card_text()
+    await app.click("next")
+    assert "Legacy 0" in app.card_text()
+    await app.click("refresh")
+    assert "Legacy 0" in app.card_text()
+    await app.click("previous")
+    assert "Legacy 8" in app.card_text()
+    await app.click("back")
+    assert (await app.view()).state.route == HOME
+    assert app.session.card_id == source
+    assert await manual_runs(app) == 0
+    assert app.panel.writes == []

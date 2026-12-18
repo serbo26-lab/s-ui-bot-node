@@ -64,13 +64,17 @@ async def test_native_seconds_and_unlimited_expiry_are_formatted_without_millise
     )
     assert expiry == "16.12.2026 03:00"
     assert days == "1 дн."
+    _, one_second = await expiry_fields(
+        copy, NativeClient.model_validate(detail(expiry=SECONDS + 1)), NOW
+    )
+    assert one_second == "1 сек."
     assert await expiry_fields(copy, NativeClient.model_validate(detail(expiry=0)), NOW) == (
         "Бессрочная",
-        "Бессрочная",
+        "без ограничения",
     )
-    assert (
-        await expiry_fields(copy, NativeClient.model_validate(detail(expiry=-1)), NOW)
-        == ("После первого подключения",) * 2
+    assert await expiry_fields(copy, NativeClient.model_validate(detail(expiry=-1)), NOW) == (
+        "После первого подключения",
+        "отсчёт ещё не начался",
     )
 
 
@@ -119,4 +123,4 @@ async def test_unknown_reset_date_is_not_guessed(copy, next_reset):
     )
     assert (
         await reset_policy(copy, client)
-    ).text == "\nИнтервал сброса: нет данных дн.\nСледующий сброс: нет данных"
+    ).text == "\nИнтервал сброса: нет данных\nСледующий сброс: нет данных"

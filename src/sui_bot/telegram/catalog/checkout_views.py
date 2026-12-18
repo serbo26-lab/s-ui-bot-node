@@ -35,6 +35,7 @@ def payment_url(value: FinancialOrder, now: datetime) -> str | None:
     intent = value.creation
     if (
         value.adjustment is not None
+        or value.settlement_review
         or value.dismissed
         or value.manual_at is not None
         or value.closure is not None
@@ -65,11 +66,15 @@ def status_key(value: FinancialOrder, url: str | None) -> str:
     if value.expired_change:
         return "change_expired" if value.order.snapshot.charge.amount_minor else "free_expired"
     if value.application is not None:
+        if value.application.phase == ApplicationPhase.APPLIED and value.settlement_review:
+            return "applied_review"
         phase = {ApplicationPhase.APPLIED: "applied", ApplicationPhase.NEEDS_REVIEW: "review"}.get(
             value.application.phase
         )
         if phase is not None:
             return phase
+    if value.settlement_review:
+        return "review"
     return payment_status(value, url)
 
 
@@ -98,6 +103,12 @@ class CheckoutViews:
     async def review(self, proposal: PurchaseProposal) -> Screen:
         terms = await period_fields(self.copy, PeriodValues.from_period(proposal.selection.period))
         charge = proposal.charge
+        limit = proposal.group.ip_limit.limit
+        access = (
+            await self.copy.fill("checkout.convert_trial", name=proposal.trial.client_name)
+            if proposal.trial is not None
+            else await self.copy.content.get("checkout.new_access")
+        )
         rows: list[tuple[ScreenButton, ...]] = [
             (await controls.button(self.copy, "checkout.confirm", "confirm"),)
         ]
@@ -112,11 +123,11 @@ class CheckoutViews:
                 price=terms["price"],
                 discount=decimal_ratio(charge.discount_minor, 100, 2),
                 charge=decimal_ratio(charge.amount_minor, 100, 2),
-                access=await self.copy.content.get(
-                    "checkout.convert_trial"
-                    if proposal.trial is not None
-                    else "checkout.new_access"
-                ),
+                locations=str(proposal.group.locations_count),
+                ip_limit=str(limit)
+                if limit is not None
+                else await self.copy.text("access.ip.unlimited"),
+                access=access,
             ),
             ViewState(
                 route=REVIEW,
@@ -144,6 +155,8 @@ class CheckoutViews:
             await self.copy.content.get("checkout.order"),
             await self.copy.fill(
                 "checkout.payment",
+                order=value.order.id,
+                kind=await self.copy.text("history." + snapshot.kind),
                 title=snapshot.metadata.title,
                 days=str(snapshot.terms.days),
                 charge=decimal_ratio(snapshot.charge.amount_minor, 100, 2),

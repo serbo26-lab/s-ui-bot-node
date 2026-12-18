@@ -5,8 +5,8 @@ from pydantic import Field, JsonValue
 from sui_bot.catalog.models import CatalogKey, Period
 from sui_bot.catalog.periods.values import PeriodValues
 from sui_bot.catalog.preview import OfferPreview, OfferPreviews
-from sui_bot.content.models import RichText
-from sui_bot.content.splitting import split
+from sui_bot.content.models import RichText, utf16_length
+from sui_bot.content.splitting import fragment, split
 from sui_bot.navigation.models import ViewState
 from sui_bot.telegram import controls
 from sui_bot.telegram.catalog.period_values import period_fields
@@ -89,13 +89,13 @@ class PreviewViews:
             limit = (
                 str(groups.ip_limit.limit)
                 if groups.ip_limit.limit is not None
-                else await self.copy.text("catalog.period.unlimited")
+                else await self.copy.text("access.ip.unlimited")
             )
         period_lines = []
         for period in item.page.periods:
             fields = await period_fields(self.copy, PeriodValues.from_period(period))
             period_lines.append((await self.copy.fill("catalog.preview.period", **fields)).text)
-        return await self.copy.fill(
+        body = await self.copy.fill(
             "catalog.preview.body",
             description=description,
             locations=locations,
@@ -103,6 +103,9 @@ class PreviewViews:
             periods="\n".join(period_lines) or await self.copy.text("catalog.preview.no_periods"),
             notice=await self.copy.content.get(notice_key(sale_only, purchasing)),
         )
+        if not description.text and body.text.startswith("\n\n"):
+            return fragment(body, 2, utf16_length(body.text))
+        return body
 
 
 def notice_key(sale_only: bool, purchasing: bool) -> str:

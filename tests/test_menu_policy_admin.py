@@ -100,7 +100,7 @@ async def test_information_switch_has_one_effect_from_both_admin_entries(app):
     await app.click("back")
     await app.click("information")
     assert "Раздел в меню: включено" in app.card_text()
-    assert "внутри раздела: выключено" in app.card_text()
+    assert "Обратная связь: выключено" in app.card_text()
     await app.click("menu")
     await app.click("confirm")
     assert not (await repository(app).get()).enabled(Feature.INFORMATION)

@@ -164,7 +164,7 @@ async def test_stale_unsent_decision_is_invalidated_and_never_sent(sending, chan
         current = await sending.service.content.snapshot(generation.template_key)
         await sending.service.content.update(
             current.key,
-            replace(current.value, text="Changed notice"),
+            replace(current.value, text="Changed notice", entities=()),
             expected_revision=current.revision,
         )
     elif change == "elapsed":

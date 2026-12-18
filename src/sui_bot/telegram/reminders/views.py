@@ -17,6 +17,7 @@ from sui_bot.subscriptions.catalog import CatalogChanged
 from sui_bot.telegram import controls
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.links import user_reference
+from sui_bot.telegram.reminders.history_views import DELIVERY_ACTIONS
 from sui_bot.telegram.reminders.params import HOME, QUEUE, QueueParams
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.trials.models import TrialUnavailable
@@ -59,14 +60,7 @@ class ReminderViews:
             else:
                 body, selected = await self.queue_body(queue, params, actions, rows)
         if params is None:
-            for action in (
-                "send_check",
-                "history_sent",
-                "history_errors",
-                "history_runs",
-                "history_archive",
-                "statistics",
-            ):
+            for action in DELIVERY_ACTIONS:
                 actions[action] = {}
                 rows.append((await controls.button(self.copy, "reminders.open." + action, action),))
             actions["settings"] = {}

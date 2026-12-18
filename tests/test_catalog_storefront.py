@@ -53,7 +53,7 @@ async def test_public_offer_lists_enabled_periods_and_reads_latest_native_terms(
     app.dispatcher = compose(app.bot, app.database, app.settings, panel=panel)
     server.detail_failure = True
     await app.click("refresh")
-    assert "Локации: Нет данных панели" in app.card_text(focused=True)
+    assert "Локации: нет данных" in app.card_text(focused=True)
     await app.click("back")
     assert (await app.view()).state.route == PUBLIC
     assert await entries.get("example") == saved

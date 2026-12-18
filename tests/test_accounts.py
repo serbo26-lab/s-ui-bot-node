@@ -53,6 +53,20 @@ async def test_real_private_start_binds_after_registration_and_profile_survives_
         await app.bot.session.close()
 
 
+async def test_invite_without_username_never_discloses_the_invitee_id(tmp_path):
+    actor = User(id=978654321, is_bot=False, first_name="Example")
+    app = await create_harness(tmp_path, test_users=(actor.id,))
+    try:
+        await app.text("/start")
+        await app.text("/start ref_1", actor=actor)
+        await app.text("/profile")
+        await app.click("invites")
+        assert "Участник 1 · присоединился" in app.card_text()
+        assert str(actor.id) not in app.card_text()
+    finally:
+        await app.bot.session.close()
+
+
 async def test_sales_requires_confirmed_current_mode(tmp_path):
     app = await create_harness(tmp_path)
     try:
@@ -104,6 +118,7 @@ async def test_both_histories_manual_authorization_and_profile_back(customer_che
     await app.click("order_0")
     await app.click("profile")
     assert (await app.view()).state.route == PROFILE
+    assert "\n\n\n" not in app.card_text()
     await app.click("back")
     assert (await app.view()).state.route == STAFF_ENTRY
     await app.click("manual")

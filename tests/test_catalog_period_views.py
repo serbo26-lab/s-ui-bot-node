@@ -62,7 +62,7 @@ async def test_unconfigured_review_requires_explicit_values_and_keeps_offer_cont
     assert frame.state.route == PERIOD_FORM
     assert set(frame.state.actions) == {"days", "price", "quota", "disable"}
     assert "Full <literal> tariff" in frame.body.text
-    assert "Не задано" in frame.body.text
+    assert "Срок: Не задано\nЦена: Не задано\n" in frame.body.text
     assert "ещё не сохранено" in frame.title.text
     assert "Full <literal> tariff" not in json.dumps(frame.state.model_dump())
     assert (await drafts.get("example")).periods == ()
@@ -91,7 +91,7 @@ async def test_ready_review_exposes_reset_interval_only_for_finite_quota(feature
     assert {"save", "reset_off", "reset_days", "enable"} <= set(finite.state.actions)
     assert "100,25 ₽" in finite.body.text
     assert "2 ГБ" in finite.body.text
-    assert "каждые 7 дн." in finite.body.text
+    assert "интервал 7 дн." in finite.body.text
     form = await edits.stage(
         form.id, 100, form.revision, 3, lambda values: values.unlimited(), now=NOW
     )

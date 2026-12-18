@@ -69,7 +69,7 @@ async def access(
         trial=str(trials),
         plans=", ".join(observation.plans) or await copy.text("staff.none"),
         date=await copy.format_time(now, "admin.profile.date_format"),
-        cards="\n".join(shown),
+        cards="\n".join(shown) or await copy.text("staff.none"),
         page=str(page + 1),
         pages=str(count),
     )

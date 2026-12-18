@@ -292,7 +292,13 @@ async def test_description_uses_existing_sql_text_editor_with_native_formatting_
     await app.click("texts")
     await app.click("slot_" + str(tuple(TEMPLATES).index("proxy.body")))
     assert (await app.view()).state.params["key"] == "proxy.body"
+    assert "Приветствие" not in app.card_text()
+    assert "Telegram-прокси" in app.card_text()
     await app.click("edit")
+    assert "Описание Telegram-прокси" in app.card_text()
+    captions = [b.text for row in app.session.markup.inline_keyboard for b in row]
+    assert "Убрать описание" in captions
+    assert "Убрать приветствие" not in captions
     await app.text(
         "Edited proxy information", entities=[MessageEntity(type="bold", offset=0, length=6)]
     )

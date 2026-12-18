@@ -16,6 +16,8 @@ from sui_bot.payments.reading.archive import ArchivedRecord
 from sui_bot.payments.reading.history import History, Mode, Record
 from sui_bot.payments.reading.models import FinancialOrder
 from sui_bot.payments.reading.timeline import events
+from sui_bot.payments.reconciliation.models import ReadAttempt
+from sui_bot.payments.recovery.models import RecoveryObservation
 from sui_bot.quantities import decimal_ratio
 from sui_bot.storage.timestamps import from_timestamp
 from sui_bot.telegram import controls
@@ -66,12 +68,22 @@ class Events(Selected):
     page: int = Field(default=0, strict=True, ge=0, le=1_000_000)
 
 
+def latest_check(value: FinancialOrder) -> ReadAttempt | RecoveryObservation | None:
+    """The operator can verify a payment more recently than the background worker."""
+    automatic, manual = value.last_reconciliation, value.last_recovery
+    if manual and (not automatic or manual.observed_at >= automatic.observed_at):
+        return manual
+    return automatic
+
+
 def retryable(value: FinancialOrder) -> bool:
     if value.application and not value.application.can_readback:
         return False
     if value.refunded_before_service or value.expired_change:
         return False
-    if value.adjustment and value.adjustment.state == "full" and not value.application:
+    if not value.application and (
+        value.settlement_review or (value.adjustment and value.adjustment.state == "full")
+    ):
         return False
     return (
         value.receipt is not None
@@ -89,6 +101,7 @@ def customer_can_close(value: FinancialOrder) -> bool:
         value.reference
         and value.held
         and not value.dismissed
+        and not value.settlement_review
         and not (value.receipt or value.manual_at or value.closure or value.adjustment)
     )
 
@@ -117,9 +130,12 @@ def payment_summary(
 
 async def amount_fields(copy: SqlCopy, amount: int | None, stars: int | None) -> dict[str, str]:
     if stars is not None:
-        return {"amount": str(stars), "currency": await copy.text("history.currency.stars")}
-    text = rub(amount) if amount is not None else await copy.text(UNKNOWN_COPY)
-    return {"amount": text, "currency": await copy.text("history.currency.rub")}
+        text, currency = str(stars), await copy.text("history.currency.stars")
+    elif amount is not None:
+        text, currency = rub(amount), await copy.text("history.currency.rub")
+    else:
+        text, currency = await copy.text(UNKNOWN_COPY), ""
+    return {"amount": text, "currency": currency, "display_amount": f"{text} {currency}".rstrip()}
 
 
 class PaymentViews:
@@ -237,6 +253,7 @@ class PaymentViews:
             )
         await controls.tail(self.copy, rows, back=True)
         amount = order.charge.amount_minor if order.charge else order.verified_minor
+        refund = await amount_fields(self.copy, order.refunded_minor, None)
         body = await self.copy.fill(
             "history.archive_currency",
             number=order.id,
@@ -246,7 +263,8 @@ class PaymentViews:
             paid=await date(order.verified_at),
             applied=await date(order.applied_at),
             **await amount_fields(self.copy, amount, order.stars),
-            refunded=rub(order.refunded_minor) if order.refunded_minor is not None else missing,
+            refunded=refund["amount"],
+            display_refund=refund["display_amount"],
             status=await self.copy.text(HISTORY_STATUS + item.status),
         )
         if staff and order.events:
@@ -335,7 +353,7 @@ class PaymentViews:
         order = value.order
         terms = order.snapshot
         missing = await self.copy.text(UNKNOWN_COPY)
-        last = value.last_reconciliation
+        last = latest_check(value)
         provider = last.evidence.provider_status if last and last.evidence else missing
         money = (
             await self.copy.format_time(value.receipt.verified_at, DATE)
@@ -458,6 +476,7 @@ class PaymentViews:
             reset = (
                 await self.copy.fill("catalog.period.reset_every", days=str(terms.reset_days))
             ).text
+        last = latest_check(value)
         return await self.copy.fill(
             "history.info_readable",
             order=order.id,
@@ -472,9 +491,7 @@ class PaymentViews:
             applied=await date(value.application.observed_at if value.application else None),
             notice=delivery,
             closed=await date(value.closure.closed_at if value.closure else None),
-            checked=await date(
-                value.last_reconciliation.observed_at if value.last_reconciliation else None
-            ),
+            checked=await date(last.observed_at if last else None),
             link=await self.copy.text(
                 "history.link_yes" if payment_url(value, datetime.now(UTC)) else "history.link_no"
             ),

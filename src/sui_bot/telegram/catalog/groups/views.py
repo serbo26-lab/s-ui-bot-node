@@ -6,7 +6,7 @@ from sui_bot.catalog.binding.directory import GroupDirectory
 from sui_bot.catalog.binding.interaction import GroupBindings
 from sui_bot.catalog.binding.models import BindingForm, GroupUnavailable
 from sui_bot.catalog.binding.transfers import Plan
-from sui_bot.content.models import RichText
+from sui_bot.content.models import RichText, utf16_length
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.groups import NativeGroupFacts
 from sui_bot.navigation.models import ViewState
@@ -66,6 +66,19 @@ class GroupViews:
                 pass
         return await self.copy.content.get("catalog.group.current_unavailable")
 
+    async def group_label(self, index: int, name: str) -> str:
+        compact = " ".join(name.split())
+        if utf16_length(compact) <= 38:
+            return compact
+        return (
+            await self.copy.fill(
+                "catalog.group.compact",
+                number=str(index + 1),
+                start=compact[:12],
+                end=compact[-6:],
+            )
+        ).text
+
     async def directory_screen(self, params: GroupListParams, *, back: bool) -> Screen:
         offer = await self.catalog.queries.offer_header(params.key)
         selected = params.model_copy(update={"revision": offer.revision})
@@ -79,7 +92,7 @@ class GroupViews:
                 for index, name in enumerate(page.items):
                     action = "group_" + str(index)
                     actions[action] = {"group_name": name}
-                    rows.append((ScreenButton(name, action),))
+                    rows.append((ScreenButton(await self.group_label(index, name), action),))
                 if page.next_cursor is not None:
                     actions["next"] = {"cursor": page.next_cursor, "page": params.page + 1}
                     rows.append((await self.catalog.button("catalog.next", "next"),))

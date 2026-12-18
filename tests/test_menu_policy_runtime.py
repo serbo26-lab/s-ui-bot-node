@@ -130,8 +130,8 @@ async def test_hidden_faq_root_preserves_existing_browse_context(app):
 async def test_existing_support_card_survives_hidden_support_root(app):
     await app.text("/support")
     await app.click("create")
-    await app.text("Existing topic")
     await app.text("Existing support message")
+    assert "Сохранено" in app.card_text()
     await app.text("/support")
     await app.click("ticket_0")
     before = await app.view()

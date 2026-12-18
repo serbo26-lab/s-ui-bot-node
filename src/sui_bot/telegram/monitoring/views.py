@@ -1,8 +1,8 @@
-"""A single SQL-backed business card distinguishes zero, missing data and partial history."""
+"""The overview and details distinguish zero, missing data and partial history."""
 
 from datetime import UTC, datetime
 
-from pydantic import JsonValue
+from pydantic import Field, JsonValue
 
 from sui_bot.content.models import RichText
 from sui_bot.monitoring.models import Count, MonitoringUnavailable, Period, Snapshot
@@ -19,6 +19,7 @@ ROUTE = "admin.monitoring"
 
 class MonitorParams(Params):
     period: Period = Period.TODAY
+    details: bool = Field(default=False, strict=True, exclude_if=lambda value: not value)
 
 
 class MonitoringViews:
@@ -44,12 +45,12 @@ class MonitoringViews:
             fields.update(new=str(value.new), active=str(value.active))
         return await self.copy.fill(key, **fields)
 
-    async def body(self, snapshot: Snapshot) -> RichText:
+    async def body(self, snapshot: Snapshot, *, details: bool = False) -> RichText:
         counts = {kind.value: await self.count(value) for kind, value in snapshot.events}
         executed = snapshot.executed
         users = await self.users(snapshot)
         return await self.copy.fill(
-            "monitoring.body",
+            "monitoring.detail" if details else "monitoring.body",
             users=users,
             actions=await self.copy.fill(
                 "monitoring.actions",
@@ -110,17 +111,20 @@ class MonitoringViews:
             snapshot = await self.source.read(
                 params.period, now=datetime.now(UTC), timezone=self.copy.timezone
             )
-            body = await self.body(snapshot)
+            body = await self.body(snapshot, details=params.details)
         except MonitoringUnavailable:
             body = await self.copy.content.get("monitoring.unavailable")
         actions: dict[str, dict[str, JsonValue]] = {
             value.value: {"period": value.value} for value in Period
         }
+        actions["toggle"] = {"details": not params.details}
+        toggle = "monitoring.summary" if params.details else "monitoring.open_detail"
         buttons = []
         for value in Period:
             buttons.append(await controls.button(self.copy, "monitoring.period." + value, value))
         rows: list[tuple[ScreenButton, ...]] = [
             tuple(buttons),
+            (await controls.button(self.copy, toggle, "toggle"),),
             (await controls.button(self.copy, "texts.refresh", "refresh"),),
         ]
         await controls.tail(self.copy, rows, back=True)

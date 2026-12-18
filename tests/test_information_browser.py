@@ -273,7 +273,7 @@ async def test_one_explicit_contact_does_not_invent_the_other(app, contact):
     await configured.text("/information")
     await configured.click("feedback")
     assert ("Telegram:" in configured.card_text()) == (contact.telegram_username is not None)
-    assert ("Email:" in configured.card_text()) == (contact.email is not None)
+    assert ("Электронная почта:" in configured.card_text()) == (contact.email is not None)
 
 
 async def test_fixed_document_slots_validate_replace_and_clear_independently(app):

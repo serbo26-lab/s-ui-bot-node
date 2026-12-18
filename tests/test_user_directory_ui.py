@@ -126,7 +126,7 @@ async def test_ambiguous_username_lists_every_match_and_never_opens_the_first_im
     await app.click("search")
     await app.text("@sHaReDnAmE")
     assert "Найдено: 13" in app.card_text()
-    assert "Проверьте TGID" in app.card_text()
+    assert "Проверьте Telegram ID" in app.card_text()
     assert len(identifiers(await app.view())) == 10
     await app.click("next")
     assert len(identifiers(await app.view())) == 3
@@ -148,7 +148,7 @@ async def test_invalid_queries_keep_prompt_while_unknown_username_is_a_real_empt
         assert "Найдено: 0" in app.card_text()
     else:
         assert result.state.route == SEARCH
-        assert "Введите TGID" in app.card_text()
+        assert "Введите Telegram ID" in app.card_text()
 
 
 async def test_search_and_profile_context_survive_recomposition_restart(app):

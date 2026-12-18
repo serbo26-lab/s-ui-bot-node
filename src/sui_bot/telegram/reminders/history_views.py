@@ -15,6 +15,8 @@ from sui_bot.telegram.form_params import Params
 from sui_bot.telegram.links import user_reference
 from sui_bot.telegram.screens import Screen, ScreenButton
 
+HISTORY_ACTIONS = {"history_" + kind.value: kind for kind in HistoryKind}
+DELIVERY_ACTIONS = ("send_check", *HISTORY_ACTIONS, "statistics")
 HISTORY = "admin.reminders.history"
 STATISTICS = "admin.reminders.statistics"
 PREFIX = "reminders.history."

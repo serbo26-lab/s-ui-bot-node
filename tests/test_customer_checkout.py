@@ -76,7 +76,11 @@ async def test_bound_review_survives_restart_and_creates_exactly_one_invoice(cus
     app, services, creation, wakes, panel, _ = customer_checkout
     review = await app.view()
     assert set(review.state.params) == {"request_key"}
-    assert "К оплате: 90 ₽" in app.card_text(focused=True)
+    review_text = app.card_text(focused=True)
+    assert "К оплате: 90 ₽" in review_text
+    assert "Локации: 1" in review_text
+    assert "Лимит IP: " in review_text
+    assert "К сумме заказа может добавиться комиссия" in review_text
     assert creation.calls == []
     assert await services.payments.active(1) is None
     confirm = app.button_data("confirm")
@@ -90,6 +94,7 @@ async def test_bound_review_survives_restart_and_creates_exactly_one_invoice(cus
     assert payment.message_id == review.message_id
     assert payment.parent_token == review.parent_token
     assert set(payment.state.params) == {"order_id"}
+    assert f"Заказ #{payment.state.params['order_id']} · Покупка" in app.card_text(focused=True)
     assert creation.calls[0][0].amount_minor == 9000
     assert any(
         button.url == "https://pay.example.test/checkout"
@@ -145,7 +150,7 @@ async def test_unknown_provider_creation_never_reoffers_invoice_or_resends(custo
     creation.failure = True
     await app.click("confirm")
     assert (await app.view()).state.route == PAYMENT
-    assert "Платёга пока не подтвердила создание счёта" in app.card_text(focused=True)
+    assert "Platega пока не подтвердила создание счёта" in app.card_text(focused=True)
     assert set((await app.view()).state.actions) == {"refresh"}
     await app.click("refresh")
     await app.text("/payment")
@@ -183,7 +188,7 @@ async def test_unready_sale_card_suppresses_purchase_and_recovers_on_refresh(cus
 
     server.detail_failure = True
     await app.click("refresh")
-    assert "Локации: Нет данных панели" in app.card_text(focused=True)
+    assert "Локации: нет данных" in app.card_text(focused=True)
     assert "purchase_0" not in (await app.view()).state.actions
     server.detail_failure = False
     server.change(0, nodes=(1,))

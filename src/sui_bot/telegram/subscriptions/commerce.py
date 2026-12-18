@@ -89,7 +89,7 @@ class AccessController:
                 except ApplicationUnavailable, PricingUnavailable:
                     continue
                 label = await self.copy.fill(
-                    "access.option",
+                    "access.option_remaining" if period is None else "access.option",
                     title=target.metadata.title,
                     days=str(term.terms.days),
                     price=decimal_ratio(charge.base_minor, 100, 2),
@@ -99,7 +99,9 @@ class AccessController:
 
     async def options(self, actor: int, params: Options) -> Screen:
         options = await self.choices(actor, params)
-        start = params.page * 6
+        page = min(params.page, max(0, (len(options) - 1) // 6))
+        params = params.model_copy(update={"page": page})
+        start = page * 6
         actions: dict[str, dict[str, JsonValue]] = {}
         rows: list[tuple[ScreenButton, ...]] = []
         for index, (choice, label) in enumerate(options[start : start + 6]):
@@ -112,9 +114,7 @@ class AccessController:
         await controls.tail(self.copy, rows, back=True)
         return Screen(
             await self.copy.content.get(HISTORY_PREFIX + params.kind),
-            await self.copy.content.get(
-                "access.choose" if rows and options else "access.no_periods"
-            ),
+            await self.copy.content.get("access.choose" if options else "access.no_periods"),
             ViewState(route=OPTIONS, params=params.model_dump(), actions=actions),
             tuple(rows),
         )
@@ -134,7 +134,9 @@ class AccessController:
         mode = "full" if plan.full else "remaining"
         if value.kind == OrderKind.RENEW:
             mode = "renew"
-        expiry = await self.copy.text("admin.profile.unknown")
+        expiry = await self.copy.text(
+            "access.no_expiry" if plan.previous_expiry == 0 else "admin.profile.unknown"
+        )
         if plan.previous_expiry > 0:
             try:
                 stamp = datetime.fromtimestamp(plan.previous_expiry, UTC)
@@ -156,6 +158,12 @@ class AccessController:
             await self.copy.content.get(HISTORY_PREFIX + value.kind),
             await self.copy.fill(
                 "access.invoice_comparison",
+                plan=await self.copy.fill(
+                    "access.plan." + value.kind,
+                    source=plan.source_title,
+                    target=value.metadata.title,
+                ),
+                fee=await self.copy.content.get("access.fee") if charge.amount_minor else "",
                 source=plan.source_title,
                 target=value.metadata.title,
                 name=value.target.client_name or "",

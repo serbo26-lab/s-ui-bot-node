@@ -62,7 +62,7 @@ async def test_full_finite_period_review_saves_once_and_returns_to_original_list
     assert "save" not in (await app.view()).state.actions
     await field(app, "reset_days", "7")
     await app.click("disable")
-    assert "каждые 7 дн." in app.card_text()
+    assert "интервал 7 дн." in app.card_text()
     assert "выключен" in app.card_text()
     assert (await CatalogDrafts(app.database).get(key)).periods == ()
     duplicate, source_message = app.button_data("save"), app.session.card_id

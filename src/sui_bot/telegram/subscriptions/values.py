@@ -7,6 +7,7 @@ from sui_bot.integrations.panel.native.client_ip import ClientIP
 from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.quantities import GIB, decimal_ratio
 from sui_bot.telegram.copy import SqlCopy
+from sui_bot.telegram.reminders.rendering import remaining
 
 UNKNOWN = "access.unknown"
 
@@ -35,19 +36,18 @@ def status_key(client: NativeClient, observed: datetime) -> str:
 async def expiry_fields(copy: SqlCopy, client: NativeClient, observed: datetime) -> tuple[str, str]:
     if client.expiry < 0 or (client.delay_start and client.expiry == 0):
         pending = await copy.text("access.waiting_start")
-        return pending, pending
+        return pending, await copy.text("access.remaining.waiting")
     if client.expiry == 0:
         unlimited = await copy.text("access.no_expiry")
-        return unlimited, unlimited
+        return unlimited, await copy.text("access.remaining.unlimited")
     try:
         expiry = datetime.fromtimestamp(client.expiry, UTC)
     except ValueError, OverflowError, OSError:
         unknown = await copy.text(UNKNOWN)
         return unknown, unknown
-    days = max(0, (client.expiry - int(observed.timestamp()) + 86399) // 86400)
     return (
         await copy.format_time(expiry, "access.date_format"),
-        (await copy.fill("access.days", days=str(days))).text,
+        await remaining(copy, client.expiry, observed),
     )
 
 
@@ -84,8 +84,10 @@ async def reset_policy(copy: SqlCopy, client: NativeClient) -> RichText:
             pass
         else:
             next_reset = await copy.format_time(value, "access.date_format")
+    if client.reset_days <= 0:
+        return await copy.fill("access.reset.unknown", interval=unknown, next_reset=next_reset)
     return await copy.fill(
         "access.reset.policy",
-        days=str(client.reset_days) if client.reset_days > 0 else unknown,
+        days=str(client.reset_days),
         next_reset=next_reset,
     )

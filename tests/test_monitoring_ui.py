@@ -147,3 +147,24 @@ async def test_failed_counter_admission_does_not_run_the_section_handler(app):
         await connection.execute("DROP TABLE monitoring_events")
     await app.text("/start", actor=CUSTOMER)
     assert "Не удалось обработать вход" in app.card_text()
+
+
+async def test_sales_detail_round_trip_keeps_period_and_current_message(app):
+    await app.text("/admin")
+    await app.click("monitoring")
+    await app.click("week")
+    message = app.session.card_id
+    assert "Подтверждённые оплаты:" in app.card_text()
+    assert "Открытий:" not in app.card_text()
+    await app.click("toggle")
+    assert "Открытий:" in app.card_text()
+    assert "Подтверждённые оплаты:" not in app.card_text()
+    app.dispatcher = compose(app.bot, app.database, app.settings)
+    await app.click("refresh")
+    assert (await app.view()).state.params == {"period": "week", "details": True}
+    await app.click("toggle")
+    assert (await app.view()).state.params == {"period": "week"}
+    assert "Подтверждённые оплаты:" in app.card_text()
+    assert app.session.card_id == message
+    await app.click("back")
+    assert (await app.view()).state.route == "admin.home"

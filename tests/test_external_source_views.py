@@ -71,7 +71,7 @@ async def test_add_preview_uses_sql_copy_and_does_not_read_panel_for_unassigned_
     form = await add_preview(editor)
     screen = await views.form(form)
     assert "save" in screen.state.actions
-    assert "0 активных подписок" in screen.body.text
+    assert "Число активных подписок: 0" in screen.body.text
     assert "Нигде" in screen.body.text
     assert VLESS not in screen.body.text
     audience.read.assert_not_awaited()
@@ -123,7 +123,7 @@ async def test_unavailable_audience_hides_confirmation_instead_of_claiming_zero(
     screen = await views.form(form)
     assert "save" not in screen.state.actions
     assert "Не удалось получить" in screen.body.text
-    assert "0 активных подписок" not in screen.body.text
+    assert "Число активных подписок: 0" not in screen.body.text
 
 
 async def test_aggregate_capacity_is_visible_before_confirmation(screens, editor, monkeypatch):

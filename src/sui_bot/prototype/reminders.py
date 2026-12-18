@@ -26,7 +26,12 @@ from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.navigation import NavigationController
 from sui_bot.telegram.reminders.controller import ReminderController
 from sui_bot.telegram.reminders.delivery_controller import SEND, ReminderDeliveryController
-from sui_bot.telegram.reminders.history_views import HISTORY, STATISTICS, ReminderHistoryViews
+from sui_bot.telegram.reminders.history_views import (
+    DELIVERY_ACTIONS,
+    HISTORY,
+    STATISTICS,
+    ReminderHistoryViews,
+)
 from sui_bot.telegram.reminders.notice_controller import ReminderNoticeController
 from sui_bot.telegram.reminders.params import HOME, QUEUE
 from sui_bot.telegram.reminders.policy_controller import ReminderPolicyController
@@ -129,10 +134,7 @@ def compose_reminders(
         {
             "settings": open_settings,
             "templates": open_templates,
-            **dict.fromkeys(
-                ("send_check", "history_sent", "history_errors", "history_runs", "statistics"),
-                open_delivery,
-            ),
+            **dict.fromkeys(DELIVERY_ACTIONS, open_delivery),
         },
     )
     policy = ReminderPolicyController(

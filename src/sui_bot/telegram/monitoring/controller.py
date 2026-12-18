@@ -58,7 +58,7 @@ class MonitoringController(AdminScreens):
                 parent=origin.parent_token,
                 message_id=message_id,
             )
-        elif action.name in {"refresh", "today", "week", "month", "all"}:
+        elif action.name in {"refresh", "today", "week", "month", "all", "toggle"}:
             params = MonitorParams.model_validate({**view.state.params, **action.params})
             await self.show(
                 view.actor_id,

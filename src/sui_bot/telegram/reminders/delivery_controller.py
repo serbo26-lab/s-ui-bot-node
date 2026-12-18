@@ -10,6 +10,7 @@ from sui_bot.telegram import controls
 from sui_bot.telegram.admin.screens import AdminScreens
 from sui_bot.telegram.reminders.history_views import (
     HISTORY,
+    HISTORY_ACTIONS,
     STATISTICS,
     HistoryParams,
     ReminderHistoryViews,
@@ -44,8 +45,8 @@ class ReminderDeliveryController(AdminScreens):
             frame = await self.confirmation()
         elif action.name == "statistics":
             frame = await self.views.statistics()
-        elif action.name in {"history_sent", "history_errors", "history_runs", "history_archive"}:
-            frame = await self.views.frame(HistoryParams(kind=HistoryKind(action.name[8:])))
+        elif action.name in HISTORY_ACTIONS:
+            frame = await self.views.frame(HistoryParams(kind=HISTORY_ACTIONS[action.name]))
         else:
             raise NavigationUnavailable()
         await self.show(action.view.actor_id, frame, parent=action.view.token, message_id=message)

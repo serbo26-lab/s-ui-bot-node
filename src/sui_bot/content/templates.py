@@ -70,7 +70,7 @@ TEMPLATES = MappingProxyType(
                 )
                 for key in REMINDER_TEMPLATES
             ),
-            TextTemplate("proxy.body", frozenset({"bot_name"})),
+            TextTemplate("proxy.body", frozenset({"bot_name"}), "proxy"),
             *(
                 TextTemplate(
                     "information." + name + ".url",

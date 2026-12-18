@@ -19,11 +19,10 @@ async def period_fields(copy: SqlCopy, values: PeriodValues) -> dict[str, str]:
     reset = await copy.text("catalog.period.reset_off")
     if values.auto_reset:
         reset = (
-            await copy.fill(
-                "catalog.period.reset_every",
-                days=str(values.reset_days) if values.reset_days else unset,
-            )
-        ).text
+            (await copy.fill("catalog.period.reset_every", days=str(values.reset_days))).text
+            if values.reset_days
+            else unset
+        )
     return {
         "days": str(values.days) if values.days else unset,
         "price": decimal_ratio(values.price_minor, 100, 2) if values.price_minor else unset,

@@ -41,16 +41,18 @@ async def invitees(conn: aiosqlite.Connection, actor: int, page: int) -> tuple[a
         return tuple(await cursor.fetchall())
 
 
-async def invited_names(copy: SqlCopy, people: tuple[aiosqlite.Row, ...]) -> str:
+async def invited_names(copy: SqlCopy, people: tuple[aiosqlite.Row, ...], page: int) -> str:
     lines = []
-    for person, name, qualified in people:
+    for index, (_, name, qualified) in enumerate(people, start=1 + page * 10):
         state = await copy.text("refs.qualified" if qualified else "refs.joined")
         lines.append(
             (
                 await copy.fill(
                     "refs.person",
-                    actor=str(person),
-                    name="@" + name if name else "",
+                    actor=str(index),
+                    name="@" + name
+                    if name
+                    else (await copy.fill("refs.anonymous", number=str(index))).text,
                     status=state,
                 )
             ).text
@@ -87,7 +89,7 @@ async def profile(
             invited=str(value.invited),
             qualified=str(value.qualified),
             link=link or unknown,
-            people=await invited_names(copy, people),
+            people=await invited_names(copy, people, page),
             **await conditions(copy, value.policy),
         )
     else:

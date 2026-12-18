@@ -37,8 +37,16 @@ class PeriodFormViews:
                 rows.append((await self.catalog.button("catalog.period.unlimited", "unlimited"),))
             rows.append((await self.catalog.button("catalog.period.review", "review"),))
         else:
+            fields = await period_fields(self.copy, form.values)
             body = await self.copy.fill(
-                "catalog.period.review_body", **await period_fields(self.copy, form.values)
+                "catalog.period.review_body",
+                **fields,
+                duration=await self.copy.fill("access.days", days=fields["days"])
+                if form.values.days
+                else fields["days"],
+                amount=await self.copy.fill("catalog.period.amount", price=fields["price"])
+                if form.values.price_minor
+                else fields["price"],
             )
             await self._review_buttons(form.values, actions, rows)
         await self.catalog.tail(rows, back=True, back_key="catalog.form.cancel")

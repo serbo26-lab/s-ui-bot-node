@@ -19,7 +19,9 @@ async def test_hidden_branch_remains_editable_and_reenabling_preserves_child_fla
     await admin.manage()
     await admin.click("open_" + str(parent.id))
     assert any(
-        button.text == "🙈 Child" for row in admin.session.markup.inline_keyboard for button in row
+        button.text == "Скрыто · Child"
+        for row in admin.session.markup.inline_keyboard
+        for button in row
     )
     await admin.click("settings")
     assert (await admin.view()).state.route == SETTINGS

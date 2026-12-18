@@ -47,7 +47,7 @@ async def test_preview_reads_current_group_preserves_format_and_returns_after_re
     assert (await app.view()).token == preview.token
     await app.click("refresh")
     assert "Локации: 1" in app.card_text(focused=True)
-    assert "Лимит IP: Безлимит" in app.card_text(focused=True)
+    assert "Лимит IP: без лимита" in app.card_text(focused=True)
     await app.click("back")
     assert (await app.view()).state.route == OFFER
     assert (await app.view()).parent_token == origin.parent_token
@@ -60,8 +60,9 @@ async def test_missing_group_facts_never_become_zero_locations_or_unlimited_ip(s
     server.detail_failure = True
     await app.click("preview")
     text = app.card_text(focused=True)
-    assert "Локации: Нет данных панели" in text
-    assert "Лимит IP: Нет данных панели" in text
+    assert "\n\n\n" not in text
+    assert "Локации: нет данных" in text
+    assert "Лимит IP: нет данных" in text
     assert "Оплата недоступна" in text
     assert (await app.view()).state.route == PREVIEW
 
