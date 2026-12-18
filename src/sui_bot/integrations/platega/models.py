@@ -65,10 +65,13 @@ class Transaction(Value):
     payment_method: str | None = Field(default=None, strict=True, max_length=64)
     paid_amount: Money | None = None
     pending_amount: Money | None = None
+    refunded_amount: Money | None = None
 
     _identifiers = field_validator("id", "merchant_id", mode="before")(identifier)
 
-    @field_validator("amount", "commission", "paid_amount", "pending_amount", mode="before")
+    @field_validator(
+        "amount", "commission", "paid_amount", "pending_amount", "refunded_amount", mode="before"
+    )
     @classmethod
     def exact_amounts(cls, value: Any) -> Decimal | None:
         return None if value is None else decimal_value(value)

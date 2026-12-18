@@ -2,20 +2,16 @@
 
 ## Explicit activation
 
-Optional `payments` configuration starts the authenticated callback inbox and
-independent reconciliation mechanism. It does not expose checkout, create
-invoices, apply access, release holds or send notifications. These effects
-require their own complete application workflows.
+The dedicated test entry can omit `payments`. In that case credentials,
+listener, checkout and provider reconciliation are absent. The release service
+requires provider credentials and the native panel. With provider settings
+alone the worker uses polling. Adding payments.http enables callback intake.
 
-Omitting `payments` disables the runtime: no provider credentials are read, no
-HTTP listener opens and no reconciliation task starts. Configuring only
-`payments.provider` enables polling without callback HTTP. Adding `payments.http`
-enables intake. Validation reads no credential files and opens no database.
-
-The prototype enters this context only after its dedicated test-bot identity
-and existing Telegram webhook checks succeed. Production and its token are
-excluded. Provider credentials must belong to an authorized test integration.
-No real payment collection is enabled by the prototype.
+Both entry points check the expected Telegram identity and existing webhook
+before activating payment processing. Supplying integrations can create
+real transactions and issue access. Use only separately authorized sandbox
+services for tests. The callback layer records signals, independent provider
+reads establish evidence and separate workers handle grants and notices.
 
 These optional TOML sections belong in the existing protected configuration.
 Paths are illustrative; secret contents never belong in the repository.
@@ -41,9 +37,19 @@ batch_size = 8
 wake_limit = 256
 ```
 
-Apply migrations 1–32 through explicit initialization before activation. This
-runtime adds no migration and leaves existing definitions unchanged. Credential
-files are loaded once at startup into a shared validated snapshot for the inbox,
+Use schema 68 for this candidate. Back up the previous application and
+its matching database before running initialization. Migration 61 settles
+eligible refunds that predate a service attempt. Migration 62 separates
+dismissal and expiry from payment evidence. Migration 63 stores the native
+command outcome independently of card readback. Missing evidence on a
+historical attempt must be reviewed before an automatic reversal can proceed.
+See [service startup](service.md) for admission and recovery.
+
+Omitting the provider leaves prior authorizations in place. A configured
+panel can still receive access changes and corrections from the bot. Inspect
+existing obligations and isolate the integrations before rehearsing a restart.
+
+Credential files are loaded once at startup into a shared snapshot for the inbox,
 queue and provider client. Restart after controlled rotation; replacing files
 cannot mix accounts or secrets in one process. Missing or invalid files fail
 startup with a redacted diagnostic.
@@ -107,7 +113,7 @@ and test-server facilities. See the upstream
 [advanced server documentation](https://docs.aiohttp.org/en/stable/web_advanced.html)
 and [testing reference](https://docs.aiohttp.org/en/stable/testing.html).
 
-## Verification and limits
+## Historical checks for the original adapter
 
 The 155-case local adapter, lifecycle, configuration, client and database set
 passed at 98% combined runtime/database statement and branch coverage. Native
@@ -122,7 +128,7 @@ PR #70 final head `1443494` passed 2,160 Linux CI cases at 95% coverage, both
 required checks and an OK Sonar gate with zero unresolved findings before merge
 at `cbc0dea`.
 
-## Dedicated test-host acceptance
+## Historical dedicated test-host acceptance at schema 32
 
 The reviewed application revision `1443494` was installed after a new protected
 online schema-25 snapshot. The direct upgrade to schema 32 preserved all 48

@@ -2,6 +2,8 @@
 
 from pydantic import JsonValue
 
+from sui_bot.catalog.models import SaleState
+from sui_bot.catalog.ordering import Direction, Neighbors
 from sui_bot.catalog.queries import CatalogQueries
 from sui_bot.content.models import RichText
 from sui_bot.content.splitting import split
@@ -26,25 +28,42 @@ class CatalogViews:
     async def button(self, key: str, action: str) -> ScreenButton:
         return await controls.button(self.copy, key, action)
 
+    async def group_name(self, value: str | None) -> str:
+        return value if value is not None else await self.copy.text("catalog.overview.no_group")
+
     async def sales(self, *, back: bool) -> Screen:
-        rows: list[tuple[ScreenButton, ...]] = [(await self.button("catalog.menu", "catalog"),)]
+        rows: list[tuple[ScreenButton, ...]] = [
+            (await self.button("catalog.menu", "catalog"),),
+            (await self.button("admin.sources", "sources"),),
+            (await self.button("trial.admin.title", "trial"),),
+            (await self.button("refs.title", "referrals"),),
+            (await self.button("window.title", "window"),),
+        ]
         await self.tail(rows, back=back)
         return Screen(
             await self.copy.content.get("admin.sales"),
-            await self.copy.content.get("catalog.sales.body"),
-            ViewState(route=SALES, actions={"catalog": {}}),
+            await self.copy.content.get("sales.management"),
+            ViewState(
+                route=SALES,
+                actions={"catalog": {}, "trial": {}, "sources": {}, "referrals": {}, "window": {}},
+            ),
             tuple(rows),
         )
 
     async def directory(self, params: DirectoryParams, *, back: bool) -> Screen:
-        page = await self.queries.drafts(after=params.after.value() if params.after else None)
+        page = await self.queries.offers(after=params.after.value() if params.after else None)
         actions: dict[str, dict[str, JsonValue]] = {"new": {}, "refresh": {}}
         rows: list[tuple[ScreenButton, ...]] = [(await self.button("catalog.new", "new"),)]
         for index, item in enumerate(page.items):
             action = "offer_" + str(index)
             actions[action] = {"key": item.key, "revision": item.revision}
             label = await self.copy.fill(
-                "catalog.directory.row", title=item.title, periods=str(item.period_count)
+                "catalog.overview.row",
+                title=item.title,
+                periods=str(item.period_count),
+                available=str(item.available_periods),
+                group=await self.group_name(item.group_name),
+                status=await self.copy.text("catalog.state." + item.state),
             )
             rows.append((ScreenButton(label.text, action),))
         if page.next_position:
@@ -54,16 +73,16 @@ class CatalogViews:
         rows.append((await self.button("catalog.refresh", "refresh"),))
         await self.tail(rows, back=back)
         return Screen(
-            await self.copy.content.get("catalog.directory.title"),
+            await self.copy.content.get("catalog.overview.title"),
             await self.copy.fill(
-                "catalog.directory.body", count=str(page.total), page=str(params.page)
+                "catalog.overview.directory", count=str(page.total), page=str(params.page)
             ),
             ViewState(route=DIRECTORY, params=params.model_dump(), actions=actions),
             tuple(rows),
         )
 
     async def offer(self, params: OfferParams, *, back: bool) -> Screen:
-        offer = await self.queries.header(params.key)
+        offer = await self.queries.offer_header(params.key)
         parts = split(offer.metadata.description, 3000) or (
             await self.copy.content.get("catalog.description.empty"),
         )
@@ -72,7 +91,6 @@ class CatalogViews:
             "title": {},
             "description": {},
             "periods": {},
-            "groups": {},
             "refresh": {},
         }
         rows: list[tuple[ScreenButton, ...]] = [
@@ -81,16 +99,32 @@ class CatalogViews:
                 await self.button("catalog.edit.description", "description"),
             )
         ]
+        if offer.state == SaleState.DRAFT:
+            actions["groups"] = {}
+            rows.append((await self.button("catalog.group.menu", "groups"),))
+        else:
+            actions["transfer"] = {}
+            rows.append((await self.button("transfer.open", "transfer"),))
         rows.append((await self.button("catalog.period.menu", "periods"),))
-        rows.append((await self.button("catalog.group.menu", "groups"),))
+        actions["preview"] = {}
+        rows.append((await self.button("catalog.preview.open", "preview"),))
+        visibility = "hide" if offer.state == SaleState.PUBLISHED else "publish"
+        actions[visibility] = {}
+        rows.append((await self.button("catalog.visibility." + visibility, visibility),))
+        await self.order_buttons(offer.neighbors, actions, rows)
+        actions["remove"] = {}
+        rows.append((await self.button("catalog.remove.button", "remove"),))
         await self.text_pages(page, len(parts), actions, rows)
         rows.append((await self.button("catalog.refresh", "refresh"),))
         await self.tail(rows, back=back)
         return Screen(
             RichText(offer.metadata.title),
             await self.copy.fill(
-                "catalog.offer.body",
+                "catalog.overview.offer",
+                status=await self.copy.text("catalog.state." + offer.state),
                 periods=str(offer.period_count),
+                available=str(offer.available_periods),
+                group=await self.group_name(offer.group_name),
                 description=parts[page],
                 page=str(page + 1),
                 pages=str(len(parts)),
@@ -104,6 +138,20 @@ class CatalogViews:
             ),
             tuple(rows),
         )
+
+    async def order_buttons(
+        self,
+        adjacent: Neighbors,
+        actions: dict[str, dict[str, JsonValue]],
+        rows: list[tuple[ScreenButton, ...]],
+    ) -> None:
+        buttons = []
+        for direction, key in ((Direction.UP, adjacent.previous), (Direction.DOWN, adjacent.next)):
+            if key is not None:
+                actions[direction.value] = {"neighbor": key}
+                buttons.append(await self.button("catalog.order." + direction, direction.value))
+        if buttons:
+            rows.append(tuple(buttons))
 
     async def text_pages(
         self,

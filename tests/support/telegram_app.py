@@ -1,7 +1,7 @@
 """The actual test application with real SQL and a local, deterministic Telegram transport."""
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from aiogram import Bot
@@ -9,11 +9,12 @@ from aiogram.client.session.base import BaseSession
 from aiogram.types import BotFullInfo, CallbackQuery, Chat, Message, Update, User
 
 from sui_bot.config import TelegramSettings
-from sui_bot.content.models import RichText
+from sui_bot.content.models import Entity, RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.faq.editing.repository import FaqEdits
 from sui_bot.faq.models import EntryDraft
 from sui_bot.faq.repository import FaqRepository
+from sui_bot.monitoring.tracking import initialize as initialize_monitoring
 from sui_bot.navigation.callbacks import callback_data
 from sui_bot.navigation.repository import NavigationRepository
 from sui_bot.prototype.composition import compose
@@ -83,6 +84,15 @@ class LocalSession(BaseSession):
         return True
 
 
+def next_message_date():
+    """A synthetic message typed in the first full second after the last callback.
+
+    Telegram rounds its wire format to seconds. Boundary and pre-acknowledgment
+    updates use explicit timestamps in the dedicated support tests.
+    """
+    return datetime.now(UTC).replace(microsecond=0) + timedelta(seconds=1)
+
+
 class Harness:
     def __init__(self, bot, database, settings, session, *, panel=None, public_contacts=None):
         self.bot, self.database, self.settings, self.session = bot, database, settings, session
@@ -101,7 +111,7 @@ class Harness:
         await self.feed(
             message=Message(
                 message_id=self.session.counter,
-                date=NOW,
+                date=next_message_date(),
                 chat=Chat(id=actor.id, type="private"),
                 from_user=actor,
                 text=value,
@@ -179,6 +189,7 @@ class Harness:
 
     async def manage(self):
         await self.text("/admin")
+        await self.click("interface")
         await self.click("faq")
 
 
@@ -190,18 +201,27 @@ def rich_text(value):
     return rich_text(getattr(value, "text", ""))
 
 
-async def create_harness(tmp_path: Path, *, panel=None) -> Harness:
+async def create_harness(tmp_path: Path, *, panel=None, test_users=()) -> Harness:
     database = Database(tmp_path / "admin.sqlite")
     await migrate(database)
+    await initialize_monitoring(database, now=datetime.now(UTC))
     resources = json.loads(
         (Path(__file__).parents[2] / "resources/prototype.ru.json").read_text(encoding="utf-8")
     )
     await ContentRepository(database).seed(
-        {key: RichText(item["text"]) for key, item in resources.items()}
+        {
+            key: RichText(
+                item["text"], tuple(Entity.from_dict(value) for value in item.get("entities", []))
+            )
+            for key, item in resources.items()
+        }
     )
     session = LocalSession()
     bot = Bot("123456789:TEST_ONLY_LOCAL_TRANSPORT", session=session)
     settings = TelegramSettings(
-        token_file=tmp_path / "unused", expected_bot_id=123456789, administrators=(1,)
+        token_file=tmp_path / "unused",
+        expected_bot_id=123456789,
+        administrators=(1,),
+        test_users=test_users,
     )
     return Harness(bot, database, settings, session, panel=panel)

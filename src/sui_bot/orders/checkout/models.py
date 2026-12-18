@@ -10,7 +10,7 @@ from sui_bot.integrations.panel.models import Reference
 from sui_bot.integrations.panel.native.groups import NativeGroupFacts
 from sui_bot.navigation.callbacks import TOKEN
 from sui_bot.orders.models import Charge, NativeOrderSnapshot, OrderKind, RequestKey
-from sui_bot.orders.targets import Digest, NativeName, NativeTarget
+from sui_bot.orders.targets import NativeName, NativeTarget, TrialWindow
 
 
 class RetainedTrial(Value):
@@ -20,13 +20,13 @@ class RetainedTrial(Value):
     panel_key: Reference
     client_id: Positive = Field(repr=False)
     client_name: NativeName = Field(repr=False)
-    client_fingerprint: Digest = Field(repr=False)
+    window: TrialWindow = Field(repr=False)
 
 
 class PurchaseAdmission(Protocol):
-    async def retained_trial(self, customer_ref: str, panel_key: str) -> RetainedTrial | None: ...
+    async def observe_trial(self, customer_ref: str, panel_key: str) -> RetainedTrial | None: ...
 
-    async def require_available(self, panel_key: str, *, convert_trial: bool) -> None: ...
+    def require_available(self, panel_key: str, *, convert_trial: bool) -> None: ...
 
 
 class PurchasePricing(Protocol):
@@ -55,6 +55,7 @@ class PurchaseProposal(Value):
     group: NativeGroupFacts
     trial: RetainedTrial | None = Field(repr=False)
     charge: Charge
+    expired_trial: TrialWindow | None = Field(default=None, repr=False)
 
     def snapshot(self) -> NativeOrderSnapshot:
         selected = self.selection
@@ -71,8 +72,9 @@ class PurchaseProposal(Value):
                 panel_key=selected.binding.panel_key,
                 group_name=self.group.name,
                 group_fingerprint=self.group.fingerprint(),
+                expired_trial=self.expired_trial,
                 client_id=self.trial.client_id if self.trial else None,
                 client_name=self.trial.client_name if self.trial else None,
-                client_fingerprint=self.trial.client_fingerprint if self.trial else None,
+                client_fingerprint=self.trial.window.client_fingerprint if self.trial else None,
             ),
         )

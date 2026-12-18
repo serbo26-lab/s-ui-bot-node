@@ -39,7 +39,9 @@ class InformationAdmin(AdminScreens):
     async def restore(self, origin: View, message_id: int) -> None:
         self.require(origin)
         if origin.state.route == HOME:
-            frame = await home_screen(self.views.copy.content)
+            frame = await home_screen(
+                self.views.copy.content, interface=bool(origin.state.params.get("interface"))
+            )
         elif origin.state.route == ADMIN:
             frame = await self.views.settings(back=origin.parent_token is not None)
         else:
@@ -96,6 +98,9 @@ class InformationAdmin(AdminScreens):
         params = SettingsParams.model_validate(view.state.params)
         if action.name == "links":
             await self.open_links(view, message_id)
+            return
+        if action.name in {"privacy", "agreement"}:
+            await self.open_text(view, "information." + action.name + ".url", message_id)
             return
         if action.name in {"body", "feedback_body"}:
             key = "information.body" if action.name == "body" else "information.feedback.body"

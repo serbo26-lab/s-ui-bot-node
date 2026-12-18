@@ -34,6 +34,7 @@ def correlate_transaction(
     for matches, reason in comparisons:
         if not matches:
             raise PaymentConflict(reason)
+    _check_settlement(observed)
     with localcontext() as context:
         context.prec = 96
         base = Decimal(expected.amount_minor) / 100
@@ -50,6 +51,19 @@ def correlate_transaction(
         )
 
 
+def _check_settlement(value: Transaction) -> None:
+    # Optional provider totals may be absent, but cannot contradict a final status.
+    if value.status == "CONFIRMED":
+        if (
+            value.paid_amount not in (None, value.amount)
+            or value.pending_amount
+            or value.refunded_amount
+        ):
+            raise PaymentConflict("amount")
+    elif value.status == "CANCELED" and (value.paid_amount or value.refunded_amount):
+        raise PaymentConflict("amount")
+
+
 def _minor(amount: Decimal) -> int:
     value = amount * 100
     if value != value.to_integral_value():
@@ -59,6 +73,8 @@ def _minor(amount: Decimal) -> int:
 
 def _customer_fee(base: Decimal, value: Transaction) -> tuple[Decimal, Decimal]:
     if value.amount == base:
+        if value.commission_type == 0 and value.commission:
+            raise PaymentConflict("amount")
         return Decimal(0), Decimal(0)
     fee = value.commission
     if value.amount <= base or value.commission_type != 0 or fee is None or fee <= 0:

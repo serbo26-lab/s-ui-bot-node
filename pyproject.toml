@@ -58,3 +58,6 @@ relative_files = true
 [tool.coverage.report]
 show_missing = true
 fail_under = 85
+
+[tool.hatch.build.targets.wheel.force-include]
+"resources/prototype.ru.json" = "sui_bot/resources/ru.json"

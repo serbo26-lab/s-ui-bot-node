@@ -13,6 +13,7 @@ from sui_bot.direct_messages.forms import DirectMessages
 from sui_bot.direct_messages.recipients import Recipients
 from sui_bot.direct_messages.store import FEATURE, cancel_context
 from sui_bot.interaction.repository import InputCoordinator
+from sui_bot.service import CustomerIntake
 from sui_bot.telegram.delivery.repository import DeliveryRepository
 from sui_bot.telegram.direct_messages.params import FORM
 from sui_bot.telegram.direct_messages.worker import DirectMessageWorker
@@ -23,7 +24,7 @@ from tests.support.telegram_app import OWNER, Harness, create_harness
 
 @pytest.fixture
 async def app(tmp_path):
-    return await create_harness(tmp_path)
+    return await create_harness(tmp_path, test_users=(*range(10, 23), 42))
 
 
 async def open_direct(app):
@@ -71,6 +72,41 @@ async def observe(app, identifier, username):
         TelegramIdentity(telegram_id=identifier, username=username, first_name="Example"),
         datetime.now(UTC),
     )
+
+
+async def test_prototype_rejects_non_test_recipient_at_confirmation(app):
+    await preview(app, recipient="44")
+    await app.click("confirm")
+    assert not await jobs(app)
+    assert not sent(app, 44)
+    assert (await form(app)).phase == "preview"
+
+
+async def test_restored_unstarted_send_checks_current_recipient_policy(app):
+    await preview(app)
+    with patch("sui_bot.direct_messages.delivery.DirectDeliveries.advance", AsyncMock()):
+        await app.click("confirm")
+    assert (await jobs(app))[0].phase == "ready"
+    restricted = app.settings.model_copy(update={"test_users": ()})
+    for settings in (restricted, app.settings):
+        delivery = DirectDeliveries(
+            app.bot,
+            app.database,
+            settings.is_administrator,
+            recipient_allowed=settings.allows_customer,
+        )
+        await delivery.tick()
+        assert (await jobs(app))[0].phase == "failed"
+        assert not sent(app)
+
+
+async def test_public_intake_still_sends_to_valid_numeric_id_outside_registry(app):
+    settings = CustomerIntake.model_validate(app.settings.model_dump() | {"test_users": ()})
+    public = Harness(app.bot, app.database, settings, app.session)
+    await preview(public, recipient="44")
+    await public.click("confirm")
+    assert (await jobs(public))[0].phase == "done"
+    assert len(sent(public, 44)) == 1
 
 
 async def test_numeric_unknown_preview_keeps_native_format_and_confirmation_sends_once(app):
@@ -213,7 +249,12 @@ async def test_preview_survives_composition_restart_and_queued_work_is_not_dupli
     with patch("sui_bot.direct_messages.delivery.DirectDeliveries.advance", AsyncMock()):
         await restarted.click("confirm")
     assert (await jobs(app))[0].phase == "ready"
-    delivery = DirectDeliveries(app.bot, app.database, app.settings.is_administrator)
+    delivery = DirectDeliveries(
+        app.bot,
+        app.database,
+        app.settings.is_administrator,
+        recipient_allowed=app.settings.allows_customer,
+    )
     await delivery.tick()
     await delivery.tick()
     assert len(sent(app)) == 1
@@ -280,6 +321,7 @@ async def test_opening_another_form_cancels_the_unconfirmed_direct_message(app):
     await preview(app)
     confirmation = app.button_data("confirm")
     await app.text("/admin")
+    await app.click("interface")
     await app.click("faq")
     await app.click("confirm", data=confirmation)
     assert not await jobs(app)
@@ -298,7 +340,7 @@ async def test_worker_starts_explicitly_retains_failures_and_stops_cleanly():
             completed.set()
         await sleep(0.001)
 
-    with patch("sui_bot.telegram.direct_messages.worker.asyncio.sleep", pause):
+    with patch("sui_bot.jobs.periodic.asyncio.sleep", pause):
         await worker.start()
         with pytest.raises(RuntimeError, match="already running"):
             await worker.start()

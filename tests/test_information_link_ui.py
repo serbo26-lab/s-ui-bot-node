@@ -25,6 +25,7 @@ def repository(app):
 
 async def open_links(app):
     await app.text("/admin")
+    await app.click("interface")
     await app.click("information")
     await app.click("links")
 

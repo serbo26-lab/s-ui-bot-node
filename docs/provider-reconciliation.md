@@ -86,7 +86,7 @@ current independently matched `CANCELED` without money or a newer callback
 generation. Other observations retain the barrier. Verified money atomically
 enrolls a separate durable application obligation and survives later negatives.
 
-## Validation and remaining work
+## Historical validation of the queue and schema 32
 
 Validation uses invented data, native SQLite and the actual HTTP adapter with
 mocked responses. It covers payment without callbacks, lost-create recovery,

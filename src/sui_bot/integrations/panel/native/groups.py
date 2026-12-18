@@ -15,6 +15,19 @@ IPLimit = Annotated[int, Field(strict=True, ge=0, le=2**32 - 1)]
 class NodeMembership(NativeValue):
     id: ClientID
     groups: list[GroupName]
+    enable: bool = False
+    assignment_mode: str = ""
+    agent_protocol: int = 0
+    template_target_version: int = 0
+
+    @property
+    def assignable(self) -> bool:
+        # nodes/client_assignments.go validates the full selection, not just one member.
+        return (
+            self.assignment_mode == "node"
+            and self.agent_protocol == 2
+            and self.template_target_version > 0
+        )
 
     @model_validator(mode="after")
     def unique_membership(self) -> NodeMembership:
@@ -58,6 +71,11 @@ class NativeGroupFacts(NativeValue):
     name: GroupName
     node_ids: tuple[ClientID, ...]
     ip_limit: GroupIP
+    compatible: bool = True
+
+    @property
+    def ready(self) -> bool:
+        return bool(self.node_ids) and self.compatible
 
     @model_validator(mode="after")
     def canonical_membership(self) -> NativeGroupFacts:
@@ -93,8 +111,11 @@ def project_group(
         configuration.default_limit,
     )
     limit = configured if configuration.enabled else 0
+    members = [node for node in nodes if name in node.groups]
     return NativeGroupFacts(
         name=name,
+        compatible=all(node.assignable for node in members)
+        and any(node.enable for node in members),
         node_ids=tuple(sorted(node.id for node in nodes if name in node.groups)),
         ip_limit=GroupIP(mode="limited", limit=limit)
         if limit

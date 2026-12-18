@@ -17,6 +17,8 @@ from sui_bot.telegram.direct_messages.params import PREFIX, FormParams
 from sui_bot.telegram.direct_messages.views import DirectMessageViews
 from sui_bot.telegram.form_input import TextFormRuntime
 from sui_bot.telegram.form_navigation import administrative_origin, leave_form, update_id
+from sui_bot.telegram.profiles.controller import ProfileController
+from sui_bot.telegram.profiles.views import PROFILE, ProfileParams
 
 
 class DirectMessageController(AdminScreens):
@@ -29,7 +31,21 @@ class DirectMessageController(AdminScreens):
     ) -> None:
         super().__init__(runtime.publisher, runtime.administrator)
         self.forms, self.views, self.delivery = forms, views, delivery
+        self.profiles: ProfileController | None = None
         self.input = DirectMessageInput(runtime, forms, self.show_form)
+
+    async def from_profile(self, action: ResolvedAction, _data: str, _message_id: int) -> None:
+        self.require(action.view)
+        if action.view.state.route != PROFILE or action.name != "direct_message":
+            raise NavigationUnavailable()
+        identifier = ProfileParams.model_validate(action.view.state.params).telegram_id
+        selected = await self.forms.recipients.lookup(str(identifier))
+        if isinstance(selected, str) or selected.telegram_id != identifier:
+            raise NavigationUnavailable()
+        form = await self.forms.begin(
+            action.view, update_id(action), now=datetime.now(UTC), recipient=selected
+        )
+        await self.show_form(form)
 
     async def from_admin(self, action: ResolvedAction, _data: str, _message_id: int) -> None:
         self.require(action.view)
@@ -52,6 +68,9 @@ class DirectMessageController(AdminScreens):
 
     async def restore(self, origin: View, message_id: int) -> None:
         self.require(origin)
+        if origin.state.route == PROFILE and self.profiles:
+            await self.profiles.restore(origin, message_id)
+            return
         if origin.state.route != HOME:
             raise NavigationUnavailable()
         await self.show(

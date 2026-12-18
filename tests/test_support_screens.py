@@ -94,7 +94,7 @@ async def test_empty_directory_uses_editable_sql_copy_and_does_not_invent_demo_t
     value = await views.directory.build(OWNER, DirectoryParams(), back=False)
     assert value.state.route == DIRECTORY
     assert not ticket_rows(value)
-    assert "Обращений по этим условиям пока нет" in value.body.text
+    assert "Здесь пока нет обращений" in value.body.text
     await views.content.update(
         "support.directory.title", RichText("Custom tickets"), expected_revision=1
     )
@@ -119,7 +119,7 @@ async def test_directory_keeps_query_filter_and_full_pagination_in_navigation_st
     assert "next" not in second.state.actions
     assert not set(ticket_rows(first)).intersection(ticket_rows(second))
     assert len([name for name in second.state.actions if name.startswith("filter_")]) == 4
-    assert "✓ Ожидают администратора" in [button.label for row in second.buttons for button in row]
+    assert "✓ Ждут поддержки" in [button.label for row in second.buttons for button in row]
 
 
 async def test_directory_and_history_use_current_username_including_explicit_removal(views):
@@ -144,7 +144,9 @@ async def test_topic_preview_is_compact_without_truncating_the_stored_or_display
     subject = "Long topic " * 20
     receipt = await create(views, subject=subject)
     directory = await views.directory.build(ADMIN, DirectoryParams(), back=False)
-    assert "…" in ticket_rows(directory)[0]
+    assert "Long topic" in directory.body.text
+    assert "…" in directory.body.text
+    assert len(ticket_rows(directory)[0]) < 36
     assert subject in (await screen(views, receipt)).controls.body.text
     assert (await views.support.get(OWNER, receipt.ticket_id)).subject == subject
 
@@ -184,7 +186,7 @@ async def test_public_history_never_contains_private_notes_or_their_display_rece
     admin = await screen(views, receipt, actor=ADMIN)
     assert admin.controls.state.route == ADMIN_HISTORY
     assert admin.entries[-1].body.text == "PRIVATE NOTE"
-    assert "Внутренняя заметка" in admin.entries[-1].heading.text
+    assert "Заметка для команды" in admin.entries[-1].heading.text
     assert "900" in admin.entries[-1].heading.text
     assert note.message_id not in {item.message_id for item in admin.displayed}
 
@@ -289,7 +291,7 @@ async def test_unavailable_stored_attachment_reports_the_problem_without_marking
     receipt = await create(views, body=Payload(BODY.body, "album", "invalid-album-json"))
     value = await screen(views, receipt, actor=ADMIN)
     assert BODY.body.text in value.entries[0].body.text
-    assert "Вложение пока не удалось показать" in value.entries[0].body.text
+    assert "Вложение не открылось" in value.entries[0].body.text
     assert not value.entries[0].accessible
     assert not value.displayed
     assert (await views.support.history(ADMIN, receipt.ticket_id))[
@@ -302,9 +304,9 @@ async def test_auto_close_system_message_resolves_sql_copy_without_mutating_the_
     await views.support.reply(ADMIN, receipt.ticket_id, BODY, source_key="admin", now=NOW)
     await views.support.auto_close(now=NOW + timedelta(hours=48))
     value = await screen(views, receipt)
-    assert "Обращение закрыто автоматически" in value.entries[-1].body.text
+    assert "За 48 часов после ответа поддержки" in value.entries[-1].body.text
     assert value.entries[-1].source.body.text == "support.event.auto_closed"
-    assert "Система" in value.entries[-1].heading.text
+    assert "Событие" in value.entries[-1].heading.text
     assert value.controls.state.params["revision"] == 3
 
 
@@ -337,3 +339,26 @@ def test_stored_cursor_rejects_boolean_naive_and_invalid_identity(bad):
 def test_telegram_user_link_uses_a_strict_identity_instead_of_untrusted_url_text(identifier):
     with pytest.raises(ValueError):
         user_reference(identifier)
+
+
+async def test_owner_never_gets_staff_ids_or_profile_links_under_legacy_copy(views):
+    receipt = await create(views)
+    await views.content.update(
+        "support.history.entry", RichText("ID {sender} / {author}"), expected_revision=1
+    )
+    await views.content.update(
+        "support.history.summary", RichText("ID {tgid}"), expected_revision=1
+    )
+    operator = Actor(987654321, True)
+    await views.support.reply(operator, receipt.ticket_id, BODY, source_key="public", now=NOW)
+    owner = await screen(views, receipt)
+    assert "Вы" in owner.entries[0].heading.text
+    assert "Поддержка" in owner.entries[1].heading.text
+    native = owner.native()
+    assert native is not None
+    for message in (native, *owner.ordinary(OWNER.user_id)):
+        serialized = message.model_dump_json(fallback=str)
+        assert "987654321" not in serialized
+        assert "tg://user" not in serialized
+    staff = await screen(views, receipt, actor=operator)
+    assert "987654321" in staff.entries[-1].heading.text

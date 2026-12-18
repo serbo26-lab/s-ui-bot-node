@@ -67,6 +67,7 @@ async def cancel_context(connection: aiosqlite.Connection, context: InputContext
 
 async def apply(connection: aiosqlite.Connection, form: BindingForm, *, now: datetime) -> str:
     timestamp = to_timestamp(now)
+    await draft_store.require_draft(connection, form.offer_key)
     await draft_store.touch(connection, form.offer_key, form.base_revision, timestamp)
     await connection.execute(
         "INSERT INTO catalog_native_group_bindings(offer_key,panel_key,group_name,"

@@ -51,7 +51,12 @@ async def test_shared_admin_home_opens_real_support_and_restores_the_same_source
     assert (await app.view()).state.params == directory.state.params
     await app.click("back")
     assert (await app.view()).state.route == "admin.home"
+    assert app.button_data("support")
+    await app.click("interface")
     assert app.button_data("faq")
+    await app.click("back")
+    assert app.button_data("support")
+    assert app.session.card_id == source
 
 
 async def test_owner_view_filters_private_notes_even_when_the_owner_is_an_administrator(browser):
@@ -87,7 +92,9 @@ async def test_empty_owner_menu_and_sql_label_use_the_real_directory(browser):
     app, _, _ = browser
     await app.text("💬 Поддержка")
     assert (await app.view()).state.route == "support.directory"
-    assert "пока нет" in app.card_text()
+    assert "Расскажите, что случилось" in app.card_text()
+    assert app.button_data("create")
+    assert app.button_data("filter_all")
     assert "Демонстрационный диалог" not in app.card_text()
 
 
@@ -197,3 +204,14 @@ async def test_composition_has_explicit_worker_lifecycle_without_starting_it(bro
     assert worker.task is not None
     await app.dispatcher.emit_shutdown()
     assert worker.task is None
+
+
+async def test_support_home_returns_to_the_real_keyboard_without_prior_start(browser):
+    app, _, _ = browser
+    await app.text("/support")
+    before = len(app.session.calls)
+    await app.click("close")
+    prompts = [call for call in app.session.calls[before:] if call.__api_method__ == "sendMessage"]
+    assert len(prompts) == 1
+    assert prompts[0].reply_markup.keyboard
+    assert "Выберите раздел" in prompts[0].text

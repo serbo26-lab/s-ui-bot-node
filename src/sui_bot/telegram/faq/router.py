@@ -4,6 +4,7 @@ from aiogram import F, Router
 from aiogram.filters import BaseFilter, Command
 from aiogram.types import Message
 
+from sui_bot.monitoring.models import Event
 from sui_bot.telegram.faq.controller import FaqController
 
 
@@ -20,6 +21,10 @@ class MenuLabel(BaseFilter):
 def router(controller: FaqController) -> Router:
     result = Router(name="faq_browser")
     result.message.filter(F.chat.type == "private")
-    result.message.register(controller.open_message, Command("faq"))
-    result.message.register(controller.open_message, MenuLabel(controller))
+    result.message.register(
+        controller.open_message, Command("faq"), flags={"monitoring_event": Event.FAQ}
+    )
+    result.message.register(
+        controller.open_message, MenuLabel(controller), flags={"monitoring_event": Event.FAQ}
+    )
     return result

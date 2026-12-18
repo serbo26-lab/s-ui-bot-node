@@ -1,4 +1,7 @@
-# Panel command adapter
+# Historical panel command adapter
+
+The closed proposal survives only in tests/support/rejected_panel to run its
+contract vectors. The service wheel has no such endpoints or settings.
 
 Status: stopped proposal, 2026-12-15. This document records the adapter built for
 the rejected storage-backed panel command stack. It is not an accepted native

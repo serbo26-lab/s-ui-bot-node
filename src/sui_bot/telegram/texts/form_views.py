@@ -3,6 +3,7 @@
 from pydantic import JsonValue
 
 from sui_bot.content.editing.models import TextForm
+from sui_bot.content.editing.store import template
 from sui_bot.navigation.models import ViewState
 from sui_bot.telegram import controls
 from sui_bot.telegram.screens import Screen, ScreenButton
@@ -15,13 +16,14 @@ class TextFormViews:
         self.views, self.copy = views, views.copy
 
     async def build(self, form: TextForm, params: TextFormParams) -> Screen:
-        actions: dict[str, dict[str, JsonValue]] = {"empty": {}}
+        selected = template(form.content_key)
+        actions: dict[str, dict[str, JsonValue]] = {"empty": {}} if selected.allow_empty else {}
         rows: list[tuple[ScreenButton, ...]] = []
         if form.phase == "input":
             title = await self.copy.content.get(
                 self.views.slot_key("texts.input.title", form.content_key)
             )
-            body = await self.copy.content.get("texts.prompt." + form.content_key)
+            body = await self.copy.content.get(selected.input_prompt)
             actions["review"] = {}
             rows.append((await controls.button(self.copy, "texts.review", "review"),))
         else:
@@ -44,13 +46,16 @@ class TextFormViews:
             )
             rows.append((await controls.button(self.copy, "texts.edit_again", "edit_again"),))
             await self.views.view_controls(page, count, raw, actions, rows)
-        rows.append(
-            (
-                await controls.button(
-                    self.copy, self.views.slot_key("texts.empty_action", form.content_key), "empty"
-                ),
+        if selected.allow_empty:
+            rows.append(
+                (
+                    await controls.button(
+                        self.copy,
+                        self.views.slot_key("texts.empty_action", form.content_key),
+                        "empty",
+                    ),
+                )
             )
-        )
         await controls.tail(self.copy, rows, back=True, back_key="texts.cancel")
         return Screen(
             title,

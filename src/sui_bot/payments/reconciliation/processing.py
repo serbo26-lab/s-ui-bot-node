@@ -6,6 +6,7 @@ from pydantic import ValidationError
 
 from sui_bot.integrations.platega.models import CorrelatedTransaction, Transaction, VerifiedPayment
 from sui_bot.orders.closure.provider import close_canceled
+from sui_bot.payments import refunds
 from sui_bot.payments import store as payments
 from sui_bot.payments.models import PaymentReferenceConflict
 from sui_bot.payments.reconciliation import observations, queue, resolution
@@ -59,6 +60,7 @@ async def matched(
         attempt = await observations.record(
             connection, selected, Code.MATCHED, now, order_id=target.order_id, evidence=evidence
         )
+        await refunds.record(connection, attempt, observed, receipt)
         await close_canceled(connection, selected, reference, attempt, now)
         await queue.finish(
             connection, selected, Code.MATCHED, now, delay=interval(evidence.provider_status)

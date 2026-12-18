@@ -7,8 +7,9 @@ transaction. It does not create invoices, release commercial holds, apply access
 refund money or deploy anything. Its explicit administrator predicate is checked
 before lookup and again inside the final write transaction. Customer bans and
 new-sale switches are not admission conditions for this existing-money operation.
-Telegram controls and authenticated callback/inbox orchestration remain separate
-adapters; this component has no runtime entry point yet.
+The staff payment record offers recovery for an unknown create outcome when
+the provider is configured. It uses shared text input, the exact actor and
+the selected order. A successful lookup never authorizes a second invoice.
 
 An operator supplies the transaction UUID and the intended owner-bound order.
 The service rejects a prepared but unclaimed intent, a missing intent, a wrong
@@ -56,7 +57,7 @@ and even a terminal-unpaid observation do not release the global hold here.
 Terminal closure, late confirmations, serialized entitlement application and
 reversals require their own durable transitions before commercial acceptance.
 
-## Validation and remaining work
+## Historical checks for the original recovery component
 
 Tests use invented identities and provider responses with native SQLite. They
 cover strict correlation, authorization withdrawal, concurrent recovery, restart,

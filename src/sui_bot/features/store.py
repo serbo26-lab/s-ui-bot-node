@@ -64,5 +64,14 @@ async def configure(
         await connection.execute(
             "UPDATE feature_flags SET enabled=? WHERE key=?", (enabled, selected.value)
         )
+        if selected == Feature.PROXY:
+            # The proxy section uses this same switch, not a second visibility flag.
+            async with connection.execute(
+                "UPDATE telegram_proxy_settings SET revision=revision+1 "
+                "WHERE singleton=1 AND revision<?",
+                (SQLITE_INTEGER_MAX,),
+            ) as cursor:
+                if cursor.rowcount != 1:
+                    raise FeatureConflict()
     await connection.execute("UPDATE feature_settings SET revision=revision+1 WHERE singleton=1")
     return await snapshot(connection)

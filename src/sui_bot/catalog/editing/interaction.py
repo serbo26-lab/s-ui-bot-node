@@ -152,7 +152,7 @@ class CatalogEdits:
             return key
         if form.offer_key is None or form.base_revision is None:
             raise EditUnavailable()
-        row = await draft_store.require_draft(connection, form.offer_key)
+        row = await draft_store.require_offer(connection, form.offer_key)
         original = catalog_rows.metadata(row)
         metadata = OfferMetadata(
             title=form.value.text if form.selected == EditField.TITLE else row["title"],

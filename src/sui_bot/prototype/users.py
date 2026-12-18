@@ -16,6 +16,7 @@ from sui_bot.telegram.users.controller import UserController
 from sui_bot.telegram.users.params import FEATURE
 from sui_bot.telegram.users.search import UserSearch
 from sui_bot.telegram.users.views import UserViews
+from sui_bot.trials.reading import TrialReads
 from sui_bot.users.directory import UserDirectory
 from sui_bot.users.repository import CustomerRepository
 
@@ -41,7 +42,13 @@ def compose_users(
 
     browser = UserController(
         UserViews(
-            copy, UserDirectory(CustomerRepository(database), panel, CatalogMarkers(database), None)
+            copy,
+            UserDirectory(
+                CustomerRepository(database),
+                panel,
+                CatalogMarkers(database),
+                TrialReads(database, panel, panel.settings.key) if panel is not None else None,
+            ),
         ),
         profiles,
         begin,

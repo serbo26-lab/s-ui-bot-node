@@ -9,7 +9,6 @@ import pytest
 from pydantic import ValidationError
 
 from sui_bot.catalog.models import OfferMetadata, PeriodTerms
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import Entity, RichText
 from sui_bot.features.models import Feature, FeatureUnavailable
 from sui_bot.features.repository import FeatureRepository
@@ -22,11 +21,12 @@ from sui_bot.orders.models import (
     OrderSnapshot,
     OrderUnavailable,
 )
-from sui_bot.orders.repository import OrderLedger
 from sui_bot.storage import migrations
 from sui_bot.storage.database import Database
 from sui_bot.users.models import TelegramIdentity
 from sui_bot.users.repository import CustomerRepository
+from tests.support.catalog_ledger import CatalogDrafts
+from tests.support.order_ledger import OrderLedger
 from tests.test_catalog_drafts import NOW, TERMS
 
 
@@ -266,15 +266,15 @@ async def test_failure_after_order_insert_rolls_back_order_and_active_gate(order
 async def test_cancelled_transaction_does_not_reserve_or_leave_partial_snapshot(
     orders, monkeypatch
 ):
-    from sui_bot.orders import repository
+    from sui_bot.orders import store
 
-    original = repository.store.reserve
+    original = store.reserve
 
     async def cancel(*args, **kwargs):
         await original(*args, **kwargs)
         raise asyncio.CancelledError()
 
-    monkeypatch.setattr(repository.store, "reserve", cancel)
+    monkeypatch.setattr(store, "reserve", cancel)
     with pytest.raises(asyncio.CancelledError):
         await reserve(orders)
     assert await count(orders) == 0

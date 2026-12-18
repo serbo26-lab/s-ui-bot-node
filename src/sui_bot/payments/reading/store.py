@@ -3,8 +3,10 @@
 import aiosqlite
 
 from sui_bot.integrations.platega.models import ExpectedPayment
+from sui_bot.orders.application import store as applications
 from sui_bot.orders.closure import store as closures
 from sui_bot.orders.models import Order
+from sui_bot.payments import refunds
 from sui_bot.payments import store as payments
 from sui_bot.payments.issuance import store as issuance
 from sui_bot.payments.models import PaymentReference, matches_reference
@@ -15,13 +17,15 @@ from sui_bot.payments.reconciliation.models import ReadAttempt
 from sui_bot.payments.recovery.models import RecoveryObservation
 from sui_bot.payments.recovery.store import decode
 from sui_bot.storage.errors import StoredDataError
+from sui_bot.storage.timestamps import from_timestamp
 
 
 async def last_recovery(
     connection: aiosqlite.Connection, reference: PaymentReference
 ) -> RecoveryObservation | None:
     async with connection.execute(
-        "SELECT * FROM payment_recovery_observations WHERE order_id=? ORDER BY id DESC LIMIT 1",
+        "SELECT * FROM recovery_history WHERE order_id=? "
+        "ORDER BY observed_at DESC,recheck DESC,id DESC LIMIT 1",
         (reference.order_id,),
     ) as cursor:
         row = await cursor.fetchone()
@@ -78,6 +82,40 @@ async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder
         held = await cursor.fetchone() is not None
     closure = await closures.read(connection, order)
     obligation = await obligations.read(connection, order, receipt)
+    async with connection.execute(
+        "SELECT actor_id,authorized_at FROM manual_fulfillments WHERE order_id=?", (order.id,)
+    ) as cursor:
+        manual = await cursor.fetchone()
+    application = await applications.read(connection, order.id)
+    async with connection.execute(
+        "SELECT EXISTS(SELECT 1 FROM access_decisions WHERE order_id=?),"
+        "EXISTS(SELECT 1 FROM refunded_before_service WHERE order_id=?),"
+        "EXISTS(SELECT 1 FROM expired_access_changes WHERE order_id=?),"
+        "EXISTS(SELECT 1 FROM invoice_dismissals WHERE order_id=?)",
+        (order.id,) * 4,
+    ) as cursor:
+        row = await cursor.fetchone()
+        if row is None:
+            raise StoredDataError("Missing order disposition")
+        reviewed, refunded, expired, dismissed = map(bool, row)
+    adjustment = await refunds.latest(connection, order.id)
     return FinancialOrder(
-        order, creation, reference, latest, receipt, held, provider, closure, obligation
+        order,
+        creation,
+        reference,
+        latest,
+        receipt,
+        held,
+        provider,
+        closure,
+        obligation,
+        application,
+        reviewed,
+        from_timestamp(manual[1]) if manual else None,
+        int(manual[0]) if manual else None,
+        adjustment,
+        refunded,
+        expired,
+        dismissed,
+        await refunds.review_required(connection, order.id, adjustment),
     )

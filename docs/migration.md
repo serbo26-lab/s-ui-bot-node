@@ -51,3 +51,197 @@ views and triggers, not just table names. It must need no enrollment CLI and
 must report which existing clients match, do not match or have invalid markers. Ordinary
 native traffic updates are accounted for separately. This rehearsal has not
 been performed by the architecture-only review.
+
+## Offline rehearsal and source extraction
+
+Use the bot CLI in an isolated private directory. The only supported input is
+a reviewed normalized business-v1 JSON package. Migration 62 also supplies
+an offline adapter for HOTFIX166's bot database. The source must be a detached,
+checkpointed SQLite copy with its independently recorded digest. Extraction
+uses SQLite read-only and immutable mode. It starts no worker and loads no
+Telegram, panel or merchant credentials.
+
+The reviewed settings package supplies the target tariff/group mapping,
+configuration-owned defaults and editable text conversion. The adapter extracts
+the known-user directory, dated financial evidence and events, support and
+albums, FAQ, restrictions, referrals, proxy/source metadata and reminder
+history from the actual source columns. A reviewed override must match a
+unique source payment, its owner, timestamp, operation, tariff, provider,
+transaction, currency, amount and discount. Both extraction paths accept RUB
+for Platega and manual orders, and XTR for Stars. Marking historical Stars as
+tests still requires the source count and excludes them from working reports.
+An unsupported currency blocks export for independent reconciliation. Keep
+the original archive intact. No conversion to RUB is inferred.
+
+Always regenerate the payment review after a change to the source copy.
+The exporter rebuilds the order from current rows and every verification event
+before comparing a review. The only approved additions are historical terms
+and an explicit test classification for a Stars payment. A stale cancellation,
+changed timeline, different receipt, invented execution date or changed status
+blocks export. An incompatible second verification also blocks export.
+
+The adapter preserves each original `payment_events.payment_method` label
+in `orders[].events[].payment_method`, including empty text and different
+labels on successive attempts. A missing or SQL NULL label stays absent.
+The separate order-level `method` requires independent evidence. For example,
+the label `platega` identifies the provider in a verification event. It does
+not identify a card, bank or other payment instrument. A label alone cannot
+verify a payment. The original event details remain intact.
+
+Earlier business-v1 exports without event labels still replay against their
+original stages. To recover omitted labels, extract the detached source again
+and review the fresh events before adding historical terms or marking a Stars
+test. A review that omits or changes an available label fails comparison.
+Use a new export and candidate for this review. Keep previous files intact.
+
+The adapter cannot derive a verified refund amount or manual authorization
+from an arbitrary legacy note. Adjustment events and unsupported refund or
+dispute statuses remain unresolved for independent reconciliation. Keep the
+original evidence. Do not remove events or override unresolved liabilities
+to enable activation. Manual authorization and refund details in the normalized
+exchange require dated independent proof and separate source comparison.
+
+```sh
+sui-bot export-hotfix166 --source legacy.sqlite --sha256 "$SOURCE_DIGEST" \
+  --mapping reviewed-settings.json --mapping-sha256 "$MAPPING_DIGEST" \
+  --destination export.json
+```
+
+The source and mapping are in the private working directory. The destination
+must be a new JSON file in that directory. The command emits its digest.
+It preserves the source and rejects live WAL/SHM/journal files.
+
+1. Export the schema with `sui-bot export-schema`. Build the transform against
+   a verified read-only source snapshot. Compare the program digest documented
+   in panel-api-reassessment.md. Record the actual schema and immutable archive
+   digests independently. Retain the originals, including excluded records,
+   old reminders, external ownership evidence and unmapped fields. The package
+   carries their provenance, not the originals. The transform and final counts
+   must be reviewed against the source before cutover. Existing panel clients
+   are matched by desc and never need registration in a second registry.
+2. Run `sui-bot inspect-export --source export.json --sha256 "$DIGEST"` with
+   the independently calculated exchange-file digest. It builds and removes a
+   disposable candidate. No personal data appears in the count report. The
+   64 MiB limit is on normalized JSON. Preserve attachment IDs and album
+   membership, never inline media. The file, directory and database are private.
+3. Run `sui-bot stage --source export.json --sha256 "$DIGEST" --destination candidate.sqlite`.
+   Run from a private working directory containing the export. Only the fixed candidate.sqlite name in that directory is accepted. A short-lived database
+   receives all bot migrations, followed by one immediate business transaction.
+   The final link is exclusive and is created only after the closed database
+   passes integrity, foreign key, checkpoint and replay checks. On restart a
+   clean rebuild must match the logical dump of the existing stage. Never point
+   this command to a running database. A changed package needs a fresh target.
+4. Use the existing read-only native API on the isolated panel copy and
+   migration.audit.audit to compare owners, aliases, group fingerprints,
+   readiness and unmatched counts. Resolve all discrepancies against the
+   source. Do not repair marker text or enroll clients during import. Separately
+   verify aliases, names, current credentials, active HAPP/Clash responses,
+   support/media portability on the authorized bot, ownership of every external
+   item and all pending merchant liabilities. No live reads occurred here.
+5. The rehearsal is ineligible for intake until an explicit offline activation
+   has been recorded. Retain the checkpoint. Resolve every unmapped field,
+   unresolved payment and pending application against its source before
+   activation. No archived order can issue an invoice or native command.
+   Actual-copy reconciliation and owner cutover approval are still required.
+
+### What gets restored
+
+Preserve chronological customer dates, optional unknown first seen, availability,
+restriction decisions, switches, ordered plans and independent periods, bindings,
+canonical keys and old aliases. A reviewed observed group snapshot must accompany
+its timestamp. Published entries require a usable group and period. Preserve
+FAQ root labels, parent-first tree and stable routes, Information, rich copy,
+explicit blanks and tombstones, ticket and message IDs, notes, attachments,
+proxies, source definitions, audiences, assignment and check metadata.
+
+Historical merchant evidence stays in immutable historical_orders with the
+original IDs, dated amounts, event labels, any independently documented
+order method, proof digest and independent terms.
+Unknowns cannot create invoices or authorize a native operation. Historical
+test Stars are counted and excluded. An explicitly dated qualification imports
+only with a binding and proven positive service. Full refunds reverse the
+corresponding contribution. Old tests do not become trial grants. Independent
+legacy reminder outcomes suppress both queued and direct admission under the
+same native expiry and stage identity. Unmatched periods, legacy runs, old
+links and ambiguous evidence require separate source reconciliation. Historical
+orders use the same paged payment directory, profile totals and dated monitoring
+as new orders. They keep separate evidence and cannot create new payments or
+delivery commands. Historical Stars keep their currency and are excluded from
+RUB totals. Complete reminder records retain their private payloads, and the
+reminder administration includes a legacy-history view.
+
+### Explicit activation
+
+Save the native inspection output as `native-review.json`. Its
+`rehearsal_digest` identifies the logical candidate contents. After the
+source, monetary reconciliation and media identity have been checked, prepare
+a private approval JSON with these fields:
+
+```json
+{
+  "version": "activate-business-v1",
+  "export_digest": "<SHA-256 of export.json>",
+  "rehearsal_digest": "<logical candidate digest from inspection>",
+  "native_comparison_digest": "<SHA-256 of native-review.json>",
+  "media_checked": true
+}
+```
+
+Run `sui-bot approve-stage --source approval.json --sha256 "$APPROVAL_DIGEST"
+--destination candidate.sqlite` in the same private directory. The command
+checks the exact inspection and candidate, refuses unresolved financial work
+and requires media confirmation when attachments exist. With the writer
+lock held, it recomputes the full logical digest before adding the activation
+record. A change to a business row after inspection invalidates approval even
+when the checkpoint still matches. Keep the candidate closed, investigate any
+difference and repeat the independent comparison before issuing a new approval.
+The command leaves services and intake offline. Deployment and the single-owner
+handoff remain separate.
+
+### Freeze, rollback and restart
+
+At an authorized cutover, stop mutations and intake on the old bot, preserve
+the callback backlog, and take consistent independently restorable snapshots.
+Reconcile all transactions in flight and unresolved grants against the
+merchant before enabling a single intake owner. Verify post-import counts,
+historical balances, contact and attachment identity, active subscriptions,
+deduplication and admin access. Abort on any discrepancy. Before new work the
+old service may resume from its unchanged checkpoint. After any new financial
+or native operation, stop both paths, preserve the new journal and reconcile
+its delta with the owner before rollback. Never restore over new receipts or
+reissue an unknown request. No production switch or rollback was performed.
+
+### Read-only panel comparison
+
+Repeat stage against the approved digest first. In the closed rehearsal directory
+set the separate TOML database path to that directory's absolute candidate.sqlite,
+and configure only the isolated native panel for inspection. Use private files
+and the normal configuration root. The Telegram identity fields are required by
+the TOML schema, but neither Telegram nor the merchant is contacted.
+
+```sh
+sui-bot inspect-native --config "$REHEARSAL_CONFIG"
+```
+
+This opens the staged database read-only, checks the checkpoint and compares
+database fingerprints across the run. The native calls are GETs. Review counts
+for missing owners, wrong or changed groups, unready groups and unmatched
+clients. The link projection covers the current eligible audience only. It
+counts differences, unmarked rows preserved, existing markers and exact
+coincidences suppressed. It emits no client identifiers or raw links.
+A failed or unstable read is an error. Re-run in a quiet window on the isolated
+copy. Zero differences do not grant cutover approval.
+
+The unknown-owner count is informational when desc has a valid TGID and a
+recognized commercial marker. These clients can predate the local user
+directory or have been created manually. Their membership requires no local
+enrollment. The normal Telegram intake records their identity when they first
+interact. Activation still rejects changed, unready or mismatched groups.
+
+The optional instruction_pages field preserves ordered FAQ page identifiers.
+Missing pages, URL targets, duplicates and invalid nonempty editable slots fail
+the rehearsal. The report separates historical manual authorizations, verified
+payments, applications, confirmed refunds, free changes and outstanding
+applications. These counts can overlap. Do not add them together as revenue.
+Contradictory charges, unproved qualifications or evidence later than the
+export stop the import.

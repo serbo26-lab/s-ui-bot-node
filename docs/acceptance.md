@@ -25,42 +25,41 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F01 | Start, menu and keyboard refresh | Verified on the stand | SQL content, native keyboard delivery and restart evidence recorded |
 | F02 | Welcome editor | Verified on the stand | Variables, native entities, preview and retained SQL edits |
 | F03 | Main-menu visibility | Verified on the stand | Confirmation, existing data preservation and withdrawn-entry guards |
-| F04 | Customer FAQ | Verified on the stand | Tree browsing and contextual return |
+| F04 | Customer FAQ | Verified on the stand | Tree browsing and contextual return. New subscription selector and routes checked offline only |
 | F05 | FAQ administration | Verified on the stand | Pages, links, order, visibility, editing and confirmation |
-| F06 | Information section | Verified on the stand | Content, links, visibility and configured feedback |
+| F06 | Information section | Verified on the stand | Content, links, visibility and configured feedback. New fixed document slots tested locally only. |
 | F07 | Customer support | Verified on the stand | Creation, replies, history, attachments and albums |
 | F08 | Support administration | Verified on the stand | Directory/search, reply, notes, lifecycle, notices and shared profile entry |
-| F09 | Informational text editor | Connected | Shared SQL editor works; the full agreed editable-slot set is incomplete |
+| F09 | Informational text editor | Connected | Shared editor and grouped section inventory connected. See sql-text-editing.md. Real client review remains outstanding |
 | F10 | Tariff drafts and independent periods | Verified on the stand | Metadata, price, days, quota and reset parameters; no live sale claim |
-| F11 | Native group selection | Code implemented | Native replacement merged; installed group/IP-route conformance remains unresolved |
-| F12 | Tariff publication and withdrawal | Code implemented | Domain boundary exists; complete administrative entry remains required |
+| F11 | Native group selection | Connected | [Interrupted transfer recovery](catalog-group-binding.md#recover-an-interrupted-tariff-move), persistent progress and readback exercised on three synthetic clients on a native build. Check the real stand separately. |
+| F12 | Tariff publication and withdrawal | Connected | Group readiness at preview and confirmation, hidden renewals, all-state editing, ordering, checked removal, last-period protection and offer previews connected. Renewal window is configurable. Final acceptance remains outstanding |
 | F13 | Owned subscription cards | Verified on the stand | Native marker ownership, same-message arrows, restart, API failure/recovery and finite cyclic reset display exercised; existing native clients/schema preserved |
-| F14 | HAPP/Clash reveal and copy | Connected | PR #82 UI/copy/restart accepted on the dedicated bot; installed native HAPP endpoint returns 400 and requires panel-owner resolution; PR remains unmerged |
-| F15 | Subscription IP limit and active IP count | Not started | Native per-client projection and presentation required |
-| F16 | Purchase | Code implemented | Order/payment components exist; complete paid native application and UI required |
-| F17 | Renewal | Not started | End-to-end native renewal and recovery required |
-| F18 | Tariff change | Code implemented | Pricing component exists; qualified native application and UI required |
-| F19 | New trial lifecycle | Not started | Fresh issuance/eligibility and conversion; no legacy trial import |
-| F20 | Customer profile | Not started | Complete real commercial/referral view required |
-| F21 | Shared administrative profile | Connected | Identity/support/directory entry works; full commercial and restriction projections required |
-| F22 | Administrative user directory | Connected | All/search/pages/shared-profile return, username changes and restart exercised on the dedicated bot; Active explicitly unavailable until the new-trial source is integrated |
-| F23 | Administrative payment directory/actions | Code implemented | Financial reads/recovery components exist; complete administrative UI required |
-| F24 | Customer restrictions | Not started | Agreed bot restriction controls and semantics required |
-| F25 | Broadcasts | Not started | Agreed audiences, preview, delivery and result handling required |
+| F14 | HAPP/Clash reveal and copy | Connected | Current native test returned HAPP and Clash for active access and rejected disabled HAPP. The previous installation discrepancy is unresolved. |
+| F15 | Subscription IP limit and active IP count | Connected | Existing client IP status is rendered for the selected paid or new-trial card. The designated panel returned a known policy with its IP module disabled. Final acceptance must also exercise an enabled module with actual observed traffic |
+| F16 | Purchase | Connected | Configured payment runtime, current review, referral charge, grant conversion, native application and delivery are wired. Isolated S-UI accepted a fresh purchase after a pre-send refund. Live provider and client acceptance is outstanding. |
+| F17 | Renewal | Connected | Reviewed window, periods, checkout and recovery. Conditional API preservation supports zero counters. Regular cycle advancement has a checked renewal path. Current revision needs stand acceptance. |
+| F18 | Tariff change | Connected | Paid, equal-rate and full acquisition paths are wired. Native policy limitations and live acceptance remain |
+| F19 | New trial lifecycle | Connected | Issuance, conversion, completion and optional conditional retention cleanup are wired. Cleanup checks original native creation identity and checkout fences. The local native harness checks expiry cleanup. Confirm dedicated stand behavior separately. |
+| F20 | Customer profile | Connected | Private identity, service date, discounts, invitation history and order history. Verify actual links and grouped navigation. |
+| F21 | Shared administrative profile | Connected | Directory, support and payment records return to the same profile. Native paging, income, referrals and direct messaging connected. Check actual layout and delivery. |
+| F22 | Administrative user directory | Connected | All/search/pages/profile return and restart exercised on the dedicated bot; candidate integrates actual new-grant reads for Active, whose complete stand acceptance remains required |
+| F23 | Administrative payment directory/actions | Connected | Staff filters, search, shared history, safe unsent closure, reviewed manual service, transaction recovery and readback. Verified full refunds settle definite rejections. An automatic inverse requires acknowledged service and matching readback. |
+| F24 | Customer restrictions | Verified on the stand | Actual reason/cancel/confirm/unblock, exact directory return, administrator protection, ordinary message/callback restriction, restart, rejected old admin callback, owned-card read after unblock and original-role restoration exercised; native clients/schema preserved |
+| F25 | Broadcasts | Connected | Checked assembled candidate and preview-reuse correction passed CI/Sonar and actual four-audience/native-formatting/URL/restart/cancel acceptance; successful nonadministrator text/photo delivery still needs the second authorized test actor |
 | F26 | Direct customer message | Verified on the stand | Actual numeric/exact/ambiguous-name search, explicit choice/cancel, native bold preview/edit, restart/refresh, confirmed delivery and terminal Telegram rejection; repeated refresh creates no new send |
-| F27 | Referrals | Not started | Qualification, rewards, discounts, reversals and UI required |
-| F28 | Expiry reminders | Not started | Agreed schedule, editable content and durable deduplication required |
-| F29 | Telegram proxy catalog | Not started | Existing metadata/access policy and administrative/customer UI required; no installers |
-| F30 | External subscription sources | Not started | Source administration and tariff/trial assignment through panel capabilities required |
-| F31 | Administrative monitoring | Not started | Agreed business/technical observations and actual UI required |
-| F32 | Legacy import and cutover rehearsal | Not started | Source-preserving import, unchanged-panel proof, reconciliation, recovery and rollback required |
+| F27 | Referrals | Connected | Binding, distinct execution, discounts and three reviewed modes. Full adjustments reverse the affected contribution. Verify import and merchant evidence separately. |
+| F28 | Expiry reminders | Connected | Combined administration/paid-delivery block passed CI/Sonar and actual template/manual/automatic/history/restart/error acceptance; renewal and purchase actions wired and checked offline. Live commercial delivery, new-trial lifecycle acceptance and legacy-history cutover remain outstanding |
+| F29 | Telegram proxy catalog | Connected | Full CI/Sonar and combined actual metadata/paid-public/pagination/shared-switch/restart/native-error acceptance passed; genuine-new-trial rights and final deletion through Telegram remain unaccepted; no installers |
+| F30 | External subscription sources | Connected | Catalog, assignment, refresh and optional conditional native application/removal are wired. The paired local harness checks manual rows, revocation and stale revisions. Dedicated stand acceptance remains outstanding. |
+| F31 | Administrative monitoring | Connected | Assembled CI/Sonar and actual admin periods, refresh, return and restart passed. Entry, application and adjustment projections are connected. Verify them with ordinary users on the current stand |
+| F32 | Legacy import and cutover rehearsal | Code implemented | Read-only HOTFIX166 extraction, working historical projections, albums, reminder archive and explicit offline activation are implemented. Actual-copy reconciliation and cutover acceptance are deferred. |
 
-Current recorded distribution: 11 verified on the stand, 4 connected, 5 code
-implemented and 12 not started. These are counts of the defined functions, not
-an effort estimate or a production-readiness percentage. A green check does not
-advance a row without its corresponding scenario evidence.
+The table follows implementation across the candidate branches. Earlier stand
+results describe the recorded runs on those branches. Recheck the combined
+candidate before release. Local native evidence is in cloud-acceptance.md.
 
-## Delivery order
+## Original delivery order (historical)
 
 1. Finish the panel PR disposition and remove the rejected integration target.
 2. Prove unchanged-panel migration and marker recognition on an isolated copy.

@@ -42,6 +42,16 @@ async def append(
         saved = decode(previous)
         if saved.evidence != value:
             raise PaymentReferenceConflict()
+        if value.provider_status == "PARTIALLY_REFUNDED" and (
+            saved.observed_at,
+            saved.actor_id,
+        ) != (now, actor_id):
+            await connection.execute(
+                "INSERT INTO recovery_rechecks(recovery_id,observed_at,actor_id) VALUES(?,?,?) "
+                "ON CONFLICT DO NOTHING",
+                (previous["id"], to_timestamp(now), actor_id),
+            )
+            return RecoveryObservation(saved.id, order_id, value, actor_id, now)
         return saved
     cursor = await connection.execute(
         "INSERT INTO payment_recovery_observations(order_id,transaction_id,evidence_json,"

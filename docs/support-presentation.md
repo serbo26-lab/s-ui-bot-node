@@ -8,6 +8,15 @@ integration and its remaining acceptance limits.
 
 ## Directory and identity
 
+Customer entry shows one clear action to start a conversation or open the
+active one. A separate history action keeps access to older tickets, filters
+and search. New public history headers, list rows and notices use customer
+templates. Operator IDs and profile links are never injected into the
+customer's headers, including the ordinary-message fallback. The body of a
+message retains its original Telegram entities as authored. Successful
+submission confirms storage and does not claim delivery to another person.
+
+
 Directory state retains the selected status filter, literal search query and
 the complete status/activity/ID cursor. Ten ticket rows are rendered per page;
 there is no fifty-ticket cutoff. Button actions contain stable ticket IDs only
@@ -15,13 +24,13 @@ inside opaque persisted navigation state. Current customer usernames follow
 the same lookup semantics as the directory: an explicitly removed username
 does not fall back to an old snapshot.
 
-Rows contain the ticket number, status, current identity, compact subject,
+Operator rows contain the ticket number, status, current identity, compact subject,
 actor-specific unseen count and public activity time. Subject compaction affects
 only the list preview. Full stored text and the full history subject remain
 available; presentation never rewrites the ticket. Filter and refresh controls
 use the common Screen model and SQL labels.
 
-History headers use the common Telegram `user_reference` helper for clickable
+Operator history headers use the common Telegram `user_reference` helper for clickable
 numeric IDs. The shared content renderer now accepts formatted variables,
 retaining both SQL template entities and inserted link metadata at every
 occurrence. It does not interpret inserted text as another template.
@@ -64,4 +73,5 @@ Tests cover SQL edits, owner isolation, current/removed usernames, filter/query
 and cursor retention, chronological paging, whole-message size adaptation,
 notes, all five media types, repeated album captions, unsupported-entity fallback,
 long historical captions, inaccessible media, system events and timezone output.
-The builders are not yet a completed live support workflow.
+The dispatcher runs a synthetic journey in tests/test_support_journey.py.
+Independent Telegram accounts are still needed for live acceptance.

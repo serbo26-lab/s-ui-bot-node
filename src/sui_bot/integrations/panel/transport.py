@@ -53,7 +53,10 @@ class PanelTransport:
         params: dict[str, str | int],
         *,
         content: bytes | None = None,
+        form: dict[str, str] | None = None,
     ) -> PanelReply:
+        if content is not None and form is not None:
+            raise ValueError("A panel request has one body encoding")
         try:
             async with (
                 asyncio.timeout(self.timeout),
@@ -62,6 +65,7 @@ class PanelTransport:
                     path,
                     params=params,
                     content=content,
+                    data=form,
                     headers={"Content-Type": "application/json"} if content is not None else None,
                 ) as response,
             ):
@@ -69,5 +73,7 @@ class PanelTransport:
                 return PanelReply(response.status_code, body)
         except ResponseTooLarge as error:
             raise PanelError("response_too_large", status=error.status) from None
+        except httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout:
+            raise PanelError("connection_unavailable", retryable=True) from None
         except TimeoutError, httpx.TransportError:
             raise PanelError("transport_error", retryable=True) from None

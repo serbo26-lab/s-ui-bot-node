@@ -267,3 +267,21 @@ async def test_native_card_payload_is_not_retained_as_a_second_registry(native_s
     assert not hasattr(result, "config")
     assert not hasattr(result, "links")
     assert result.name == "example-client"
+
+
+@pytest.mark.parametrize("links", [None, [{"uri": 1}], "untrusted", [{"uri": "example"}]])
+async def test_sensitive_link_projection_is_opt_in_and_strict(native_settings, links):
+    def handle(request):
+        assert request.method == "GET"
+        return httpx.Response(200, json=envelope({"clients": [detail(links=links)]}))
+
+    async with NativePanelClient(native_settings, transport=httpx.MockTransport(handle)) as client:
+        assert not hasattr(await client.client(10), "links")
+        if links == [{"uri": "example"}]:
+            card = await client.linked_client(10)
+            assert card.links == links
+            assert "links=" not in repr(card)
+            assert "synthetic-vpn-key" not in card.model_dump_json()
+        else:
+            with pytest.raises(PanelError):
+                await client.linked_client(10)

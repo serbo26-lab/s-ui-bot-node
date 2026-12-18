@@ -15,18 +15,38 @@ from sui_bot.telegram.navigation import ActionHandler
 from sui_bot.telegram.screens import Screen, ScreenButton, ScreenPublisher
 
 HOME = "admin.home"
-ENTRIES = ("faq", "support", "users", "sales", "texts", "information", "menu", "direct_message")
+ENTRIES = (
+    "monitoring",
+    "payments",
+    "support",
+    "sales",
+    "broadcast",
+    "direct_message",
+    "interface",
+    "users",
+    "proxies",
+)
 
 
-async def home_screen(content: ContentRepository) -> Screen:
+INTERFACE = ("menu", "welcome", "instructions", "faq", "information", "reminders", "texts")
+
+
+async def home_screen(content: ContentRepository, *, interface: bool = False) -> Screen:
+    entries = INTERFACE if interface else ENTRIES
     rows = []
-    for name in ENTRIES:
+    for name in entries:
         rows.append((ScreenButton((await content.get("admin." + name)).text, name),))
+    if interface:
+        rows.append((ScreenButton((await content.get("button.back")).text, "back"),))
     rows.append((ScreenButton((await content.get("button.close")).text, "close"),))
     return Screen(
-        await content.get("menu.admin"),
+        await content.get("admin.interface" if interface else "menu.admin"),
         await content.get("admin.home.description"),
-        ViewState(route=HOME, actions={name: {} for name in ENTRIES}),
+        ViewState(
+            route=HOME,
+            params={"interface": True} if interface else {},
+            actions={name: {} for name in entries},
+        ),
         tuple(rows),
     )
 
@@ -40,7 +60,7 @@ class AdminHome:
         entries: dict[str, ActionHandler],
         locks: ActorLocks,
     ) -> None:
-        if set(entries) != set(ENTRIES):
+        if set(entries) != (set(ENTRIES) - {"interface"}) | set(INTERFACE):
             raise ValueError("All administrative entry points must have a handler")
         self.publisher, self.content, self.administrator = publisher, content, administrator
         self.entries = dict(entries)
@@ -66,6 +86,20 @@ class AdminHome:
                 data, action.view.actor_id, message_id, now=datetime.now(UTC), administrator=True
             )
             return None
+        interface = bool(action.view.state.params.get("interface"))
+        if action.name == ("back" if interface else "interface"):
+            await self.publisher.show(
+                action.view.actor_id,
+                await home_screen(self.content, interface=not interface),
+                now=datetime.now(UTC),
+                message_id=message_id,
+                parent_token=None if interface else action.view.token,
+                requires_admin=True,
+                administrator=True,
+            )
+            return None
+        if action.name not in (INTERFACE if interface else ENTRIES):
+            raise NavigationUnavailable()
         selected = self.entries.get(action.name)
         if selected is None:
             raise NavigationUnavailable()

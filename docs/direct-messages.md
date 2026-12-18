@@ -13,6 +13,12 @@ never pick the first match. A positive numeric TGID is accepted without a
 customer row or subscription. Telegram still decides whether that private chat
 is reachable. Lookup does not fabricate a customer identity.
 
+Public service accepts a reachable positive numeric ID outside the registry.
+The dedicated prototype allows delivery only to configured administrators or
+test participants. The runtime checks the recipient at confirmation and again
+before sending, including after a restart. Removing a participant retires
+unstarted requests and preserves ambiguous results.
+
 After selection, the numeric ID is fixed. A later username change does not
 redirect the message to a different person. The administrator sees the recipient
 before entering text and again in the formatted preview. Editing requires a

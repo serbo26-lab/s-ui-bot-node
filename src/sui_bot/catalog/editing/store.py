@@ -87,7 +87,7 @@ async def initial_value(
     if key is None or revision is None:
         raise EditUnavailable()
     positive(revision)
-    row = await draft_store.require_draft(connection, draft_store.KEY.validate_python(key))
+    row = await draft_store.require_offer(connection, draft_store.KEY.validate_python(key))
     if row["revision"] != revision:
         raise CatalogConflict()
     return (

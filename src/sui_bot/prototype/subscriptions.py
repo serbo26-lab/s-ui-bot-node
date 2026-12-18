@@ -12,6 +12,7 @@ from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.subscriptions.controller import SubscriptionController
 from sui_bot.telegram.subscriptions.views import SubscriptionViews
+from sui_bot.trials.reading import TrialReads
 
 
 def compose_subscriptions(
@@ -22,7 +23,17 @@ def compose_subscriptions(
     allowed: Callable[[int], bool],
     panel: NativePanelClient | None,
 ) -> SubscriptionController:
-    reads = CustomerSubscriptions(panel, CatalogMarkers(database)) if panel is not None else None
+    reads = (
+        CustomerSubscriptions(
+            panel,
+            CatalogMarkers(database),
+            TrialReads(database, panel, panel.settings.key),
+            ip_reader=panel,
+            urls=panel,
+        )
+        if panel is not None
+        else None
+    )
     return SubscriptionController(
         SubscriptionViews(SqlCopy(content), reads), publisher, locks, allowed
     )

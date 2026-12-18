@@ -20,6 +20,12 @@ application and is not permission to add a second period. The current native
 API does not provide a durable paid-operation result or a universal exactly-once
 guarantee; unknown outcomes require reconciliation rather than invented proof.
 
+Schema 63 separates the command receipt from the current card. A rejected
+write cannot claim a coincident operator edit. Unknown dispatch can be reconciled
+against the exact target without resending the command. An automatic inverse
+additionally requires a positive command receipt. The [access contract](existing-access.md)
+describes which changes still require review.
+
 The panel database and existing clients remain unchanged during import. There
 is no integration/binding/revision/financial registry in the panel. Current
 TGID and recognized commercial markers are read from existing structured desc;
@@ -49,13 +55,15 @@ use case and present its result. Business rules do not import aiogram.
 | `information` | Explicit public-section visibility, ordered links and configured feedback contacts |
 | `features` | Shared root-entry visibility and independent new-action policy |
 | `faq` | SQL article tree, stable routes and owner-bound editing drafts |
-| `integrations.panel` | Bounded native API adapter, validated projections and redacted errors; old proposed adapter awaiting replacement |
+| `integrations.panel` | Bounded native API adapter, validated projections, redacted errors and stable local references |
 | `integrations.platega` | Authenticated payment verification and provider events |
 | `users` | One Telegram identity registry, keyset directory and complete paid/new-trial access observations |
 | `profiles` | Read-only assembly of actual customer and support facts |
+| `restrictions` | Revisioned bot access decisions, reason history and a transactional guard for new customer commitments. Existing payment reconciliation and native rights are independent. |
 | `support` | Private tickets, immutable messages, lifecycle rules and delivery intent |
 | `catalog` | Offers, equal period choices, native group selections and commercial PLAN aliases |
 | `subscriptions` | Current marker-based access reads without panel enrollment or payment provenance |
+| `trials` | New issuance eligibility, bot-owned attempts/history, confirmed settings and correlated native trial reads; no legacy trial import or panel enforcement |
 | `orders` | Immutable order terms and entitlement operation ledger |
 | `payments` | Money events, reconciliation and refunds |
 | `referrals` | Qualification, rewards and reversals |
@@ -124,10 +132,13 @@ expiry and migration rules. Whole-update actor serialization starts before
 asynchronous filters, so an immediate answer cannot overtake its prompt.
 Telegram routing adoption is incremental; FAQ now uses the shared coordinator.
 
-Production tokens are never used by development. Test deployment has a fixed
-test bot ID and a fixed test host allowlist. Secrets are provided through files
-outside the checkout. HTTP uses certificate verification and bounded timeouts;
-URLs and provider payloads containing secrets are not logged.
+Keep production tokens outside development. Pin the dedicated bot ID and
+restrict network egress to the designated test services. Configuration
+controls ordinary prototype participants separately from administrators.
+Direct-message delivery checks the current recipient policy both at enqueue
+and before transmission. Credentials come from private files outside the
+checkout. HTTP uses certificate verification and bounded timeouts. Review
+[restart safeguards](service.md) before enabling workers with an existing database.
 
 ## Runtime assembly
 
@@ -136,15 +147,22 @@ integration clients and routers. Importing modules does not connect to a network
 seed data or start background jobs. Startup validates schema and configuration;
 shutdown stops intake, drains bounded work and closes clients.
 
-The optional [payment runtime](payment-runtime.md) owns bounded callback HTTP
-intake and sequential reconciliation. It is disabled without payment settings
-and starts after the dedicated prototype identity and webhook guards. HTTP
-acceptance commits events before responding; provider reads run outside SQL
-writers. It adds no infrastructure management or entitlement application.
+The [payment runtime](payment-runtime.md) owns callback HTTP intake and
+sequential reconciliation. The dedicated test path can omit it. The service
+requires both commercial integrations. Callbacks commit signals before
+acknowledgement. Independent provider reads run outside SQL write transactions.
 
-The prototype uses synthetic customers and orders with no panel mutation or
-payment collection. Production use cases are introduced as separate PRs after
-the corresponding panel capabilities are implemented and tested.
+A reviewed snapshot can enter the application queue through verified payment,
+a qualified manual authorization or a confirmed equal-rate change. A native
+claim is single-use. The purchase and existing-access workers reconcile by
+reading the exact target. Delivery has a separate receipt. A proven full
+refund can initiate only a proof-backed correction. See
+[paid lifecycle](paid-order-lifecycle.md) and [existing access](existing-access.md).
+
+Both entry points can issue real requests when connected. The wheel excludes
+the former card demonstrations and the rejected proposal. Protocol regression
+fixtures live under tests/support. The application preserves versioned snapshots
+and published migrations. No service loads a separate integration client.
 
 The administrative home owns entry-point delegation rather than borrowing a
 feature-specific router. FAQ and support use that one root screen. Read-only
@@ -209,3 +227,53 @@ references without callbacks. It commits a fenced claim before GET, uses the
 frozen expected order, and atomically records money, provider provenance and
 work progress. Human recovery authorization remains a separate boundary.
 See [provider-reconciliation.md](provider-reconciliation.md).
+
+
+Administrative [broadcasts](broadcasts.md) reuse the same native message plans,
+input coordinator, form receipts, customer registry and Telegram delivery leases.
+An immutable confirmed recipient list and per-part delivery receipts drive the
+result card. Current sender/recipient permissions guard API entry; audience
+observations never alter native access or create another panel identity registry.
+
+Administrative [monitoring](monitoring.md) reads the existing customer registry
+and immutable verified-money source. Calendar periods follow the display timezone;
+accepted entry events remain separate from application outcomes. Missing history
+or an unavailable source is never silently replaced by zero. A shared matched-route
+observer counts admitted entries; the existing trial result transaction records
+confirmation time. One SQL card reuses durable navigation. Additive bot migration
+48 introduces no panel operation, second user registry or financial engine.
+
+
+The [Telegram proxy catalog](telegram-proxies.md) stores URL metadata in bot SQL.
+It shares the existing menu visibility flag and common confirmed forms. Current
+paid/new-trial rights use native client reads and expiry, independently of enable
+or traffic counters. Failed rights observations expose only public entries.
+Browsing and editing cause no proxy-server or native-client mutation.
+
+External-source input parsing is isolated from transport, catalog persistence and
+native client application. Downloads validate and reuse DNS answers, verify TLS
+and bound both wire and decompressed data. Last-good publication uses a short
+source-revision transaction after the download; it never holds SQLite during a
+remote call. Pure ownership projection retains native/manual rows outside exact
+source markers. These components preserve the agreed source/proxy distinction and
+validate complete bounded inputs before publication. With the optional conditional
+API enabled, reconciliation rechecks native feed approval against the running
+configuration and uses a revision-guarded links patch. The original full-card
+edit remains unsuitable for this operation. See [the boundary](external-sources.md).
+
+## Native command evidence
+
+A single bot-side receipt records the response to each claimed commercial
+application, correction or maintenance edit. The service stores no native
+payload in the receipt. An acknowledgment, a lost response and rejection
+have distinct recovery paths. The current native card remains a separate
+observation. Refund handling joins both kinds of evidence before considering
+an inverse. See [existing access](existing-access.md#command-outcomes-and-verified-refunds).
+
+## Assembled service
+
+The [service lifecycle](service.md) uses one composition root with distinct
+dedicated-test and public admission. The historical package name prototype
+remains for compatibility. Both process entry points connect real application
+controllers and workers. Test-only card fixtures are packaged solely with
+isolated unit tests. Run no parallel intake during a transition.

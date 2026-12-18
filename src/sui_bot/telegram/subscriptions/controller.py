@@ -8,6 +8,7 @@ from aiogram.types import CallbackQuery, Message
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction
 from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.locks import ActorLocks
+from sui_bot.telegram.navigation import ActionHandler
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionParams
 from sui_bot.telegram.subscriptions.views import SubscriptionViews
@@ -22,6 +23,8 @@ class SubscriptionController:
         allowed: Callable[[int], bool],
     ) -> None:
         self.views, self.publisher, self.locks, self.allowed = views, publisher, locks, allowed
+        self.guides: ActionHandler | None = None
+        self.commerce: ActionHandler | None = None
 
     async def show(
         self, actor_id: int, params: SubscriptionParams, message_id: int | None = None
@@ -56,11 +59,25 @@ class SubscriptionController:
             or not self.allowed(view.actor_id)
         ):
             raise NavigationUnavailable()
+        if action.name.startswith("guide_") and self.guides:
+            return await self.guides(action, data, message_id)
+        if action.name in {"renew", "change", "buy"} and self.commerce is not None:
+            return await self.commerce(action, data, message_id)
         if action.name == "close":
             await self.publisher.close(
                 data, view.actor_id, message_id, now=datetime.now(UTC), administrator=False
             )
-        elif action.name in {"previous", "next", "refresh", "text_previous", "text_next"}:
+        elif action.name in {
+            "earlier",
+            "later",
+            "previous",
+            "next",
+            "refresh",
+            "text_previous",
+            "text_next",
+            "happ",
+            "clash",
+        }:
             params = SubscriptionParams.model_validate({**view.state.params, **action.params})
             await self.show(view.actor_id, params, message_id)
         else:

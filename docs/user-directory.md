@@ -20,11 +20,10 @@ does not independently end this administrative paid status. The new-trial
 reader must apply the actual new trial lifecycle's semantics rather than
 copying the paid rule or importing old trial eligibility/accesses.
 
-The new trial lifecycle is not implemented yet, so its runtime reader is not
-connected. Active deliberately presents unavailable observations instead of a
-guessed zero or partial paid-only list. All and exact search remain usable
-without the panel or trial service. F22 remains Connected until complete Active
-and actual dedicated-bot acceptance are established.
+Active reads current new trials and recognized paid clients. A missing
+required source makes Active unavailable. All and exact search remain usable
+without the panel or trial service. F22 still requires dedicated-bot acceptance
+with genuine new trials.
 
 ## Search and return context
 

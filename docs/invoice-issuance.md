@@ -75,10 +75,11 @@ format change must preserve a reader for previously stored versions rather than
 silently regenerate their bodies.
 
 The creator is a controlled port. Its [HTTP adapter](platega-create-transport.md)
-is now tested with native SQLite, without real provider requests or Telegram
-runtime integration. Migrations 26–29 remain undeployed; applied migrations 1–25
-are immutable. Full checkout, runtime recovery orchestration and live scoped-panel
-acceptance remain required.
+is connected to checkout and the provider recovery path. See
+[payment runtime](payment-runtime.md) and [candidate audit](final-audit.md)
+for configuration and the remaining real-merchant boundary.
+
+## Historical issuance checks
 
 The initial intent/evidence/order set passed 115 local cases. The expanded
 intent/evidence/order/checkout/WAL/cancellation/customer set passed all 179 cases,

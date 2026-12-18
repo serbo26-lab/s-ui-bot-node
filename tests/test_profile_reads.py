@@ -1,5 +1,7 @@
 """Profiles read the actual customer registry and support without creating identities."""
 
+from dataclasses import replace
+
 import aiosqlite
 import pytest
 
@@ -45,7 +47,11 @@ async def test_missing_customer_with_no_tickets_has_only_actual_support_zeroes(b
     assert profile.customer is None
     assert profile.tickets == 0
     assert profile.open_tickets == 0
-    assert "777" not in repr(profile)
+    assert profile.telegram_id == 777
+    # The timestamp itself can contain the ID digits in its microseconds.
+    assert "777" not in repr(replace(profile, observed_at=NOW))
+    collision = replace(profile, observed_at=NOW.replace(microsecond=747779))
+    assert repr(collision) == repr(replace(collision, telegram_id=778))
     assert (await CustomerRepository(app.database).directory()).total == 0
 
 

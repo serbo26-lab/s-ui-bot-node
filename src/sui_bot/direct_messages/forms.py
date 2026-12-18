@@ -40,7 +40,9 @@ class DirectMessages:
     async def get(self, form_id: str, actor_id: int, *, now: datetime) -> Form:
         return await self.sessions.get(form_id, actor_id, now=now)
 
-    async def begin(self, origin: View, update_id: int, *, now: datetime) -> Form:
+    async def begin(
+        self, origin: View, update_id: int, *, now: datetime, recipient: Recipient | None = None
+    ) -> Form:
         if not origin.requires_admin:
             raise NavigationUnavailable()
         form_id, expires = uuid4().hex, min(now + timedelta(hours=1), origin.expires_at)
@@ -52,6 +54,8 @@ class DirectMessages:
                 "VALUES(?,?,?,?)",
                 (form_id, origin.actor_id, origin.token, to_timestamp(expires)),
             )
+            if recipient:
+                await store.select_recipient(connection, form_id, recipient)
             form = await store.find(connection, form_id, origin.actor_id, to_timestamp(now))
             return Target(form_id, True, expires, form)
 

@@ -11,7 +11,7 @@ from sui_bot.support.media import decode_album
 from sui_bot.support.models import Actor, Payload
 from sui_bot.support.repository import SupportRepository
 from sui_bot.telegram.faq.views import FAQ_VIEW
-from tests.support.telegram_app import NOW, OWNER, Harness, create_harness
+from tests.support.telegram_app import NOW, OWNER, Harness, create_harness, next_message_date
 
 
 @pytest.fixture
@@ -41,18 +41,15 @@ async def begin(app):
 
 async def ticket(app):
     await begin(app)
-    await app.text("Synthetic topic")
     await app.text("First public question")
     return (await SupportRepository(app.database).directory(Actor(1))).tickets[0].ticket
 
 
-async def test_topic_and_message_create_one_ticket_only_after_submission(app):
+async def test_first_message_and_formatted_body_create_one_ticket_only_after_submission(app):
     await begin(app)
     assert await count(app, "support_tickets") == 0
     prompt = app.session.card_id
-    await app.text("Synthetic topic")
-    assert app.session.card_id == prompt
-    assert await count(app, "support_tickets") == 0
+    assert "Опишите проблему" in app.card_text()
     await app.text("Formatted question", entities=[{"type": "bold", "offset": 0, "length": 9}])
     assert await count(app, "support_tickets") == 1
     assert await count(app, "support_messages") == 1
@@ -94,27 +91,31 @@ async def test_an_old_prompt_cannot_cancel_its_replacement(app):
     selected = await current(app)
     await app.click("close", data=old, message_id=old_id)
     assert (await current(app)).id == selected.id
-    await app.text("New topic")
     await app.text("New body")
     assert await count(app, "support_tickets") == 1
 
 
-async def test_pending_topic_survives_dispatcher_reconstruction(app):
+async def test_pending_first_message_survives_dispatcher_reconstruction(app):
     await begin(app)
     restart = Harness(app.bot, app.database, app.settings, app.session)
     restart.updates = app.updates
-    await restart.text("Restart topic")
     await restart.text("Restart body")
     result = (await SupportRepository(app.database).directory(Actor(1))).tickets[0].ticket
-    assert result.subject == "Restart topic"
+    assert result.subject == "Restart body"
     assert await current(app) is None
 
 
 async def test_active_ticket_gate_returns_sql_guidance_without_starting_input(app):
     await ticket(app)
     await app.text("/support")
-    await app.click("create")
-    assert "уже есть" in app.session.calls[-1].text
+    assert "Ожидает ответа поддержки" in app.card_text()
+    assert app.button_data("ticket_0")
+    assert app.button_data("filter_all")
+    assert not any(
+        b.callback_data.endswith(":create")
+        for row in app.session.markup.inline_keyboard
+        for b in row
+    )
     assert await current(app) is None
     assert await count(app, "support_tickets") == 1
 
@@ -137,12 +138,12 @@ async def test_administrator_note_is_private_and_does_not_notify_or_move_the_dea
     assert (await support.get(Actor(1, True), receipt.ticket_id)).last_admin_reply_at is None
 
 
-async def photo(app, group, number):
+async def photo(app, group, number, *, captioned=True):
     app.session.counter += 1
     await app.feed(
         message=Message(
             message_id=app.session.counter,
-            date=NOW,
+            date=next_message_date(),
             chat=Chat(id=1, type="private"),
             from_user=OWNER,
             photo=[
@@ -153,7 +154,7 @@ async def photo(app, group, number):
                     height=100,
                 )
             ],
-            caption=f"Photo {number}",
+            caption=f"Photo {number}" if captioned else None,
             media_group_id=group,
         )
     )
@@ -161,7 +162,6 @@ async def photo(app, group, number):
 
 async def test_album_parts_append_to_one_message_after_form_input_has_finished(app):
     await begin(app)
-    await app.text("Album topic")
     await photo(app, "synthetic-group", 1)
     assert await current(app) is None
     await photo(app, "synthetic-group", 2)
@@ -171,9 +171,17 @@ async def test_album_parts_append_to_one_message_after_form_input_has_finished(a
     assert history[0].content_type == "album"
 
 
-async def test_invalid_topic_media_retains_the_prompt_and_original_input(app):
+async def test_photo_without_caption_creates_one_descriptive_ticket(app):
     await begin(app)
-    await photo(app, None, 1)
+    await photo(app, None, 1, captioned=False)
+    assert await current(app) is None
+    assert (await SupportRepository(app.database).get(Actor(1), 1)).subject == "Фото"
+    assert await count(app, "support_messages") == 1
+
+
+async def test_invalid_empty_input_retains_the_prompt_and_original_input(app):
+    await begin(app)
+    await app.text("   ")
     assert await current(app) is not None
     assert await count(app, "support_tickets") == 0
     assert "не подходит" in app.card_text()
@@ -189,7 +197,6 @@ async def test_navigation_to_faq_ends_support_input_without_saving_a_ticket(app)
 
 async def test_late_album_part_does_not_consume_a_newer_faq_input(app):
     await begin(app)
-    await app.text("Album topic")
     await photo(app, "synthetic-late", 1)
     await app.manage()
     await app.click("body")
@@ -212,7 +219,6 @@ async def test_late_album_part_does_not_consume_a_newer_faq_input(app):
 
 async def test_late_album_part_refreshes_only_the_same_active_history_page(app):
     await begin(app)
-    await app.text("Album topic")
     await photo(app, "synthetic-refresh", 1)
     await photo(app, "synthetic-refresh", 2)
     worker = app.dispatcher.startup.handlers[0].callback.__self__
@@ -232,7 +238,6 @@ async def test_late_album_part_refreshes_only_the_same_active_history_page(app):
 
 async def test_late_album_does_not_replace_a_newer_faq_screen(app):
     await begin(app)
-    await app.text("Album topic")
     await photo(app, "synthetic-newer", 1)
     await app.text("/faq")
     card = app.session.card_id
@@ -290,7 +295,6 @@ async def test_administrator_reply_sets_waiting_user_and_the_48_hour_deadline(ap
 
 async def test_accepted_original_message_is_never_deleted_as_a_prompt(app):
     await begin(app)
-    await app.text("Original topic")
     incoming = app.session.counter + 1
     await app.text("Keep original until its own verified cleanup")
     assert all(
@@ -322,7 +326,6 @@ async def test_accepted_original_message_is_never_deleted_as_a_prompt(app):
 
 async def test_display_failure_after_capture_does_not_roll_back_or_duplicate_the_saved_message(app):
     await begin(app)
-    await app.text("Saved recovery topic")
     worker = app.dispatcher.startup.handlers[0].callback.__self__
     sender = worker.before_tick.__self__
     original = sender._begin

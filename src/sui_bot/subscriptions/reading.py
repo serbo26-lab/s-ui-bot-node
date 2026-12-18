@@ -28,6 +28,24 @@ class PaidAccess[Projection: NativeClientSummary]:
     markers: PaidMarkers = field(repr=False)
 
 
+async def observe_clients(panel: NativeSubscriptions) -> tuple[NativeClientSummary, ...]:
+    values = tuple(NativeClientSummary.model_validate(value) for value in await panel.clients())
+    if len({value.id for value in values}) != len(values):
+        raise PanelError("client_identity_conflict")
+    return values
+
+
+def recognize_paid(
+    clients: tuple[NativeClientSummary, ...], plans: Mapping[str, str]
+) -> tuple[PaidAccess[NativeClientSummary], ...]:
+    """Use an already validated observation without another panel read."""
+    return tuple(
+        PaidAccess(client, markers)
+        for client in clients
+        if (markers := paid_markers(client.desc, plans)) is not None
+    )
+
+
 class PaidSubscriptions:
     def __init__(self, panel: NativeSubscriptions, plans: Mapping[str, str]) -> None:
         self.panel = panel
@@ -41,18 +59,7 @@ class PaidSubscriptions:
 
     async def list_all(self) -> tuple[PaidAccess[NativeClientSummary], ...]:
         """Share native validation and marker recognition with administrative observations."""
-        clients = await self.panel.clients()
-        result = []
-        seen: set[int] = set()
-        for raw in clients:
-            client = NativeClientSummary.model_validate(raw)
-            if client.id in seen:
-                raise PanelError("client_identity_conflict")
-            seen.add(client.id)
-            markers = paid_markers(client.desc, self.plans)
-            if markers is not None:
-                result.append(PaidAccess(client, markers))
-        return tuple(result)
+        return recognize_paid(await observe_clients(self.panel), self.plans)
 
     async def get(self, telegram_id: int, client_id: int) -> PaidAccess[NativeClient]:
         positive(telegram_id)

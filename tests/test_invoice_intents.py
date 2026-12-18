@@ -17,11 +17,11 @@ from sui_bot.payments.issuance.models import (
     Uncertainty,
 )
 from sui_bot.payments.issuance.repository import InvoiceIntents
-from sui_bot.payments.repository import PaymentEvidenceLedger
 from sui_bot.storage import migrations
 from sui_bot.users.models import TelegramIdentity
 from tests.invoice_fixtures import CHECKOUT, PARAMETERS, count, get, issue, result
 from tests.invoice_fixtures import issuance as issuance
+from tests.support.payment_ledger import PaymentEvidenceLedger
 from tests.test_catalog_drafts import NOW
 from tests.test_orders import order_setup, reserve, snapshot
 from tests.test_orders import orders as orders

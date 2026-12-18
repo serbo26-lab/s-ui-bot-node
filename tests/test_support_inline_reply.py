@@ -1,7 +1,10 @@
 """Reply controls preserve the exact history, input source and known UI ownership."""
 
+from datetime import UTC, datetime
+
 import pytest
-from aiogram.exceptions import TelegramRetryAfter
+from aiogram.exceptions import TelegramBadRequest, TelegramRetryAfter
+from aiogram.types import Chat, Message, PhotoSize
 
 from sui_bot.content.models import Entity, RichText
 from sui_bot.interaction.repository import InputCoordinator
@@ -12,7 +15,7 @@ from sui_bot.telegram.delivery.repository import DeliveryRepository
 from sui_bot.telegram.support.forms.controls import SCOPE
 from sui_bot.telegram.support.forms.views import FormViews
 from sui_bot.telegram.support.params import HistoryParams
-from tests.support.telegram_app import Harness
+from tests.support.telegram_app import OWNER, Harness, next_message_date
 from tests.test_support_browser import NOW, open_administrative
 from tests.test_support_browser import browser as browser
 from tests.test_support_display_modes import settle
@@ -292,3 +295,176 @@ async def test_controls_cannot_be_queued_after_administrator_access_is_revoked(b
     object.__setattr__(app.settings, "administrators", (900,))
     with pytest.raises(NavigationUnavailable):
         await controls.show(saved_form, screen)
+
+
+async def test_staff_reply_needs_delivered_controls_even_after_transport_interruption(
+    browser, monkeypatch
+):
+    app, support, receipt = browser
+    await open_administrative(app)
+    await app.click("ticket_0")
+    context, _job_id = await delayed_controls(app, monkeypatch)
+    await app.text("Draft while the send mode is unconfirmed")
+    history = await support.history(Actor(1, True), receipt.ticket_id)
+    assert len(history) == 2
+    assert (await input_context(app)).id == context.id
+    assert "не отправлено" in app.card_text()
+    fresh = Harness(app.bot, app.database, app.settings, app.session)
+    fresh.updates = app.updates
+    await sender(fresh).controls.tick()
+    await fresh.text("Approved public answer")
+    history = await support.history(Actor(1, True), receipt.ticket_id)
+    assert len(history) == 3
+    assert history[-1].body.text == "Approved public answer"
+
+
+async def quoted_message(app, card_id=None, *, date=None, group=None):
+    chat = Chat(id=1, type="private")
+    app.session.counter += 1
+    await app.feed(
+        message=Message(
+            message_id=app.session.counter,
+            date=date or next_message_date(),
+            chat=chat,
+            from_user=OWNER,
+            text="Private draft" if not group else None,
+            photo=[PhotoSize(file_id="example", file_unique_id="unique", width=80, height=80)]
+            if group
+            else None,
+            media_group_id=group,
+            reply_to_message=Message(message_id=card_id, date=NOW, chat=chat, text="Card")
+            if card_id
+            else None,
+        )
+    )
+
+
+@pytest.mark.parametrize("group", [None, "draft-album"])
+async def test_old_note_card_cannot_route_a_reply_or_album_to_a_second_customer(browser, group):
+    app, support, receipt = browser
+    other = await support.create(
+        Actor(101),
+        "Different question",
+        Payload(RichText("Question")),
+        source_key="other-2",
+        now=datetime.now(UTC),
+    )
+    await open_administrative(app)
+    await app.click("ticket_1")
+    note = app.session.card_id
+    await app.click("note")
+    await open_administrative(app)
+    await app.click("ticket_0")
+    reply = app.session.card_id
+    assert reply != note
+    await app.click("reply")
+    assert app.session.markups[note] is None
+    active = await input_context(app)
+    await quoted_message(app, note, group=group)
+    assert "не отправлено" in app.card_text()
+    if group:
+        await quoted_message(app, group=group)
+    assert (await input_context(app)).id == active.id
+    assert len(await support.history(Actor(100), receipt.ticket_id)) == 1
+    assert len(await support.history(Actor(101), other.ticket_id)) == 1
+    await quoted_message(app, reply)
+    assert len(await support.history(Actor(101), other.ticket_id)) == 2
+
+
+async def test_message_queued_before_keyboard_delivery_is_rejected_after_restart(
+    browser, monkeypatch
+):
+    app, support, receipt = browser
+    await open_administrative(app)
+    await app.click("ticket_0")
+    context, _ = await delayed_controls(app, monkeypatch)
+    draft_time = datetime.now(UTC).replace(microsecond=0)
+    restarted = Harness(app.bot, app.database, app.settings, app.session)
+    restarted.updates = app.updates
+    await sender(restarted).controls.tick()
+    await quoted_message(restarted, date=draft_time)
+    assert "не отправлено" in restarted.card_text()
+    assert len(await support.history(Actor(100), receipt.ticket_id)) == 1
+    assert (await input_context(restarted)).id == context.id
+
+
+async def test_rejected_note_album_cannot_become_a_public_reply_after_switch(browser):
+    app, support, receipt = browser
+    await open_administrative(app)
+    await app.click("ticket_0")
+    await app.click("note")
+    await photo(app, "rejected", 1)
+    await app.click("close")
+    await app.click("reply")
+    active = await input_context(app)
+    restarted = Harness(app.bot, app.database, app.settings, app.session)
+    restarted.updates = app.updates
+    await photo(restarted, "rejected", 2)
+    assert (await input_context(restarted)).id == active.id
+    assert len(await support.history(Actor(100), receipt.ticket_id)) == 1
+    await restarted.text("Public message")
+    assert len(await support.history(Actor(100), receipt.ticket_id)) == 2
+
+
+async def test_uncertain_note_retirement_cannot_arm_a_public_send(browser):
+    app, support, receipt = browser
+    await open_administrative(app)
+    await app.click("ticket_0")
+    note = app.session.card_id
+    await app.click("note")
+    await open_administrative(app)
+    await app.click("ticket_0")
+    assert app.session.card_id != note
+    transport = app.session.make_request
+
+    async def delayed(bot, method, timeout=None):
+        if method.__api_method__ == "editMessageReplyMarkup" and method.message_id == note:
+            raise TelegramRetryAfter(method, "Synthetic limit", retry_after=1)
+        return await transport(bot, method, timeout)
+
+    app.session.make_request = delayed
+    await app.click("reply")
+    assert "Ответ клиенту пока выключен" in app.session.calls[-1].text
+    await app.text("Private draft")
+    history = await support.history(Actor(100), receipt.ticket_id)
+    assert len(history) == 1
+    app.session.make_request = transport
+    await open_administrative(app)
+    await app.click("ticket_0")
+    await app.click("reply")
+    assert app.session.markups[note] is None
+    await app.text("Public answer")
+    history = await support.history(Actor(100), receipt.ticket_id)
+    assert len(history) == 2
+    assert history[-1].body.text == "Public answer"
+
+
+@pytest.mark.parametrize("editable", [True, False])
+async def test_saved_note_with_failed_refresh_keeps_public_input_safe(browser, editable):
+    app, support, receipt = browser
+    await open_administrative(app)
+    await app.click("ticket_0")
+    note = app.session.card_id
+    await app.click("note")
+    transport = app.session.make_request
+
+    async def blocked(bot, method, timeout=None):
+        if method.__api_method__.startswith("editMessage") and method.message_id == note:
+            raise TelegramBadRequest(method, "Bad Request: message can't be edited")
+        return await transport(bot, method, timeout)
+
+    app.session.make_request = blocked
+    await app.text("Internal discussion")
+    assert app.session.markups[note] is not None
+    assert len(await support.history(Actor(100), receipt.ticket_id)) == 1
+    assert len(await support.history(Actor(1, True), receipt.ticket_id)) == 3
+    if editable:
+        app.session.make_request = transport
+    await open_administrative(app)
+    await app.click("ticket_0")
+    await app.click("reply")
+    assert (app.session.markups[note] is None) == editable
+    await app.text("New text")
+    history = await support.history(Actor(100), receipt.ticket_id)
+    assert len(history) == (2 if editable else 1)
+    assert all(entry.body.text != "Internal discussion" for entry in history)

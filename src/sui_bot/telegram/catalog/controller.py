@@ -5,11 +5,19 @@ from datetime import UTC, datetime
 
 from sui_bot.catalog.editing.models import EditField, EditForm, EditUnavailable
 from sui_bot.catalog.models import CatalogConflict, CatalogUnavailable
+from sui_bot.catalog.ordering import CatalogOrdering, Direction
 from sui_bot.interaction.models import InputUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.telegram.admin.home import HOME, home_screen
 from sui_bot.telegram.admin.screens import AdminScreens
-from sui_bot.telegram.catalog.params import DIRECTORY, OFFER, SALES, DirectoryParams, OfferParams
+from sui_bot.telegram.catalog.params import (
+    DIRECTORY,
+    OFFER,
+    SALES,
+    DirectoryParams,
+    MoveParams,
+    OfferParams,
+)
 from sui_bot.telegram.catalog.views import CatalogViews
 from sui_bot.telegram.form_navigation import administrative_origin
 from sui_bot.telegram.screens import ScreenPublisher
@@ -24,11 +32,30 @@ class CatalogController(AdminScreens):
         begin_edit: Callable[[ResolvedAction], Awaitable[None]],
         open_periods: Callable[[ResolvedAction, int], Awaitable[None]],
         open_groups: Callable[[ResolvedAction, int], Awaitable[None]],
+        *,
+        open_trial: Callable[[ResolvedAction, int], Awaitable[None]] | None = None,
+        open_sources: Callable[[ResolvedAction, int], Awaitable[None]] | None = None,
+        open_referrals: Callable[[ResolvedAction, int], Awaitable[None]] | None = None,
+        open_visibility: Callable[[ResolvedAction, int], Awaitable[str | None]] | None = None,
+        open_removal: Callable[[ResolvedAction, int], Awaitable[str | None]] | None = None,
+        open_preview: Callable[[ResolvedAction, int], Awaitable[str | None]] | None = None,
     ) -> None:
         super().__init__(publisher, administrator)
         self.views, self.begin_edit = views, begin_edit
+        self.ordering = CatalogOrdering(views.queries.database)
         self.open_periods = open_periods
         self.open_groups = open_groups
+        self.open_trial = open_trial
+        self.open_sources = open_sources
+        self.open_referrals = open_referrals
+        self.open_window: Callable[[ResolvedAction, int], Awaitable[None]] | None = None
+        self.open_removal = open_removal
+        self.offer_actions = {
+            "publish": open_visibility,
+            "hide": open_visibility,
+            "remove": open_removal,
+            "preview": open_preview,
+        }
 
     async def from_admin(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
         self.require(action.view)
@@ -42,31 +69,32 @@ class CatalogController(AdminScreens):
 
     async def act(self, action: ResolvedAction, data: str, message_id: int) -> str | None:
         self.require(action.view)
+        offer_action = (
+            self.offer_actions.get(action.name) if action.view.state.route == OFFER else None
+        )
+        sales_action = {
+            "referrals": self.open_referrals,
+            "window": self.open_window,
+            "trial": self.open_trial,
+            "sources": self.open_sources,
+        }.get(action.name)
         try:
-            if action.name == "close":
-                await self.publisher.close(
-                    data,
-                    action.view.actor_id,
-                    message_id,
-                    now=datetime.now(UTC),
-                    administrator=True,
-                )
-            elif action.name == "back":
-                origin = await self.publisher.navigation.parent(
-                    data,
-                    action.view.actor_id,
-                    action.view.actor_id,
-                    message_id,
-                    now=datetime.now(UTC),
-                    administrator=True,
-                )
-                await self.restore(origin, message_id)
+            if action.name in {"back", "close"}:
+                await self._leave(action, data, message_id)
             elif action.name in {"new", "title", "description"}:
                 await self.begin_edit(action)
             elif action.name == "periods":
                 await self.open_periods(action, message_id)
-            elif action.name == "groups":
+            elif action.name in {"groups", "transfer"}:
                 await self.open_groups(action, message_id)
+            elif action.view.state.route == OFFER and action.name in Direction:
+                params = OfferParams.model_validate(action.view.state.params)
+                await self.move(action, params.key, params.revision)
+                await self.restore(action.view, message_id)
+            elif offer_action is not None:
+                return await offer_action(action, message_id)
+            elif action.view.state.route == SALES and sales_action is not None:
+                await sales_action(action, message_id)
             else:
                 await self._browse(action, message_id)
         except CatalogConflict:
@@ -74,6 +102,30 @@ class CatalogController(AdminScreens):
         except CatalogUnavailable, EditUnavailable, InputUnavailable:
             return await self.views.copy.text("catalog.unavailable")
         return None
+
+    async def _leave(self, action: ResolvedAction, data: str, message_id: int) -> None:
+        actor_id, now = action.view.actor_id, datetime.now(UTC)
+        if action.name == "close":
+            await self.publisher.close(data, actor_id, message_id, now=now, administrator=True)
+            return
+        origin = await self.publisher.navigation.parent(
+            data, actor_id, actor_id, message_id, now=now, administrator=True
+        )
+        await self.restore(origin, message_id)
+
+    async def move(
+        self, action: ResolvedAction, key: str, revision: int, *, period_key: str | None = None
+    ) -> None:
+        self.require(action.view)
+        await self.ordering.move(
+            action.view,
+            key,
+            revision,
+            Direction(action.name),
+            MoveParams.model_validate(action.params).neighbor,
+            now=datetime.now(UTC),
+            period_key=period_key,
+        )
 
     async def _browse(self, action: ResolvedAction, message_id: int) -> None:
         view, name = action.view, action.name

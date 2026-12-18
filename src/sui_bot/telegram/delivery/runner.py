@@ -10,6 +10,7 @@ from aiogram.exceptions import (
     ClientDecodeError,
     TelegramAPIError,
     TelegramBadRequest,
+    TelegramForbiddenError,
     TelegramNetworkError,
     TelegramRetryAfter,
     TelegramServerError,
@@ -47,15 +48,14 @@ class DeliveryRunner:
             allowed = await self.eligible(await self.repository.get(job_id))
         except BaseException:
             await asyncio.shield(
-                self.repository.finish(
-                    claim, "ready", "access_check_error", not_before=self.clock()
-                )
+                self.repository.release_before_send(claim, revoked=False, now=self.clock())
             )
             raise
         if not allowed:
-            await self.repository.finish(claim, "failed", "access_revoked", not_before=self.clock())
+            await self.repository.release_before_send(claim, revoked=True, now=self.clock())
             return await self.repository.get(job_id)
-        await self._attempt(claim)
+        if await self.repository.authorize_send(claim, now=self.clock()):
+            await self._attempt(claim)
         return await self.repository.get(job_id)
 
     async def _attempt(self, claim: Claim) -> None:
@@ -77,6 +77,10 @@ class DeliveryRunner:
             )
         except TelegramBadRequest as error:
             await self._rejected(claim, error.message)
+        except TelegramForbiddenError:
+            await self.repository.finish(
+                claim, "failed", "recipient_unreachable", not_before=self.clock()
+            )
         except TelegramNetworkError, TelegramServerError, ClientDecodeError, OSError:
             await self._uncertain(claim)
         except asyncio.CancelledError:

@@ -6,9 +6,9 @@ import pytest
 
 from sui_bot.catalog import draft_store
 from sui_bot.catalog.models import CatalogUnavailable, OfferMetadata
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.interaction.models import Change, InputUnavailable, Target
 from sui_bot.interaction.repository import InputCoordinator
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.test_catalog_drafts import NOW
 from tests.test_catalog_drafts import drafts as drafts
 

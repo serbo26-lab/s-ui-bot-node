@@ -43,3 +43,4 @@ class NativeClient(NativeClientSummary):
     next_reset: Int64 = Field(alias="nextReset")
     total_up: Counter = Field(alias="totalUp")
     total_down: Counter = Field(alias="totalDown")
+    guarded_write: bool = Field(default=False, exclude=True)

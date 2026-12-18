@@ -17,9 +17,11 @@ from sui_bot.telegram.content import send_text
 from sui_bot.telegram.incoming import support_message
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.screens import ScreenPublisher
+from sui_bot.telegram.support.forms.binding import confirmed_mode
 from sui_bot.telegram.support.forms.presenter import SenderPresenter
 from sui_bot.telegram.support.forms.prompts import Prompts
-from sui_bot.telegram.support.forms.views import ADMIN_FORM, FormParams, FormViews
+from sui_bot.telegram.support.forms.retirement import clear_before_replacement, retire_notes
+from sui_bot.telegram.support.forms.views import ADMIN_FORM, FormParams, FormViews, prompt_key
 from sui_bot.telegram.support.params import HistoryParams
 
 
@@ -60,6 +62,8 @@ class FormController:
                 update_id=action.source_update_id,
                 now=datetime.now(UTC),
             )
+            if form.requires_admin and kind == FormKind.REPLY:
+                await retire_notes(self.screens, form, datetime.now(UTC))
             await self.prompt(form)
         except TicketRule as error:
             return await self.rule(error.code, error.retry_at)
@@ -67,6 +71,8 @@ class FormController:
 
     async def rule(self, code: str, retry_at: datetime | None) -> str:
         key = {
+            "mode_unconfirmed": "mode_unconfirmed",
+            "private_controls": "private_controls",
             "active_ticket": "active",
             "creation_cooldown": "cooldown",
             "ticket_closed": "closed",
@@ -109,7 +115,7 @@ class FormController:
         )
         if action.name == "help":
             form = await self.inputs.get(params.form_id, actor, now=datetime.now(UTC))
-            return await self.views.copy.text("support.input." + form.kind.value)
+            return await self.views.copy.text("support.input." + prompt_key(form))
         if action.name != "close":
             raise NavigationUnavailable()
         with suppress(FormUnavailable, InputUnavailable):
@@ -117,6 +123,10 @@ class FormController:
                 params.form_id, actor, action.source_update_id, now=datetime.now(UTC)
             )
         if params.inline:
+            if actor.administrator:
+                await clear_before_replacement(
+                    self.screens, actor.user_id, params.form_id, message_id
+                )
             await self._restore(action, message_id)
             return None
         await self.screens.close(
@@ -161,6 +171,7 @@ class FormController:
                     message.message_id,
                     lambda: support_message(message).payload,
                     group_id=message.media_group_id,
+                    confirmed=confirmed_mode(message),
                     now=datetime.now(UTC),
                 )
                 if result.rejection is not None:

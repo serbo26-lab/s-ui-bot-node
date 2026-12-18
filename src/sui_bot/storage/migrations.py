@@ -3,23 +3,42 @@
 import hashlib
 from dataclasses import dataclass
 
+from sui_bot.broadcasts.schema import SCHEMA as BROADCAST_SCHEMA
 from sui_bot.catalog.binding.native_schema import SCHEMA as CATALOG_NATIVE_BINDING_SCHEMA
 from sui_bot.catalog.binding.schema import SCHEMA as CATALOG_BINDING_SCHEMA
+from sui_bot.catalog.binding.transfer_schema import SCHEMA as TRANSFER_SCHEMA
 from sui_bot.catalog.editing.schema import SCHEMA as CATALOG_EDIT_SCHEMA
 from sui_bot.catalog.markers.schema import SCHEMA as CATALOG_MARKER_SCHEMA
 from sui_bot.catalog.periods.schema import SCHEMA as CATALOG_PERIOD_SCHEMA
 from sui_bot.catalog.schema import SCHEMA as CATALOG_SCHEMA
+from sui_bot.content.defaults import SCHEMA as CONTENT_DEFAULTS
 from sui_bot.content.editing.schema import SCHEMA as CONTENT_EDIT_SCHEMA
 from sui_bot.direct_messages.schema import SCHEMA as DIRECT_MESSAGE_SCHEMA
+from sui_bot.external_sources.form_store import SCHEMA as SOURCE_FORMS
+from sui_bot.external_sources.schema import SCHEMA as SOURCE_CATALOG
 from sui_bot.faq.editing.schema import SCHEMA as FAQ_EDIT_SCHEMA
+from sui_bot.faq.instructions import SCHEMA as INSTRUCTIONS
 from sui_bot.faq.schema import SCHEMA as FAQ_SCHEMA
 from sui_bot.features.schema import SCHEMA as FEATURE_SCHEMA
 from sui_bot.information.editing.schema import SCHEMA as INFORMATION_EDIT_SCHEMA
 from sui_bot.information.schema import SCHEMA as INFORMATION_SCHEMA
 from sui_bot.interaction.schema import SCHEMA as INPUT_SCHEMA
+from sui_bot.migration.activation_schema import SCHEMA as ACTIVATION
+from sui_bot.migration.schema import SCHEMA as STAGE
+from sui_bot.monitoring.schema import SCHEMA as MONITORING_SCHEMA
+from sui_bot.orders.access.disposition import SCHEMA as ACCESS_DISPOSITIONS
+from sui_bot.orders.access.reversal_schema import SCHEMA as REVERSALS
+from sui_bot.orders.access.schema import SCHEMA as ACCESS_DECISION_SCHEMA
 from sui_bot.orders.admission_schema import SCHEMA as ORDER_ADMISSION_SCHEMA
+from sui_bot.orders.application.edit_schema import SCHEMA as EDIT_RECEIPTS
+from sui_bot.orders.application.refund_schema import SCHEMA as REFUND_COMPLETION
+from sui_bot.orders.application.schema import SCHEMA as ACCESS_APPLICATION_SCHEMA
+from sui_bot.orders.application.settlement_schema import SCHEMA as SERVICE_SCHEMA
+from sui_bot.orders.checkout.review_schema import SCHEMA as PURCHASE_REVIEW_SCHEMA
 from sui_bot.orders.closure.provider_schema import SCHEMA as PROVIDER_CLOSURE_SCHEMA
+from sui_bot.orders.closure.requested import SCHEMA as INVOICE_DISMISSALS
 from sui_bot.orders.closure.schema import SCHEMA as ORDER_CLOSURE_SCHEMA
+from sui_bot.orders.closure.staff import SCHEMA as STAFF_CLOSE
 from sui_bot.orders.schema import SCHEMA as ORDER_SCHEMA
 from sui_bot.payments.inbox.schema import SCHEMA as CALLBACK_INBOX_SCHEMA
 from sui_bot.payments.issuance.expiry_schema import SCHEMA as INVOICE_EXPIRY_SCHEMA
@@ -27,7 +46,15 @@ from sui_bot.payments.issuance.schema import SCHEMA as INVOICE_ISSUANCE_SCHEMA
 from sui_bot.payments.obligations.schema import SCHEMA as PAID_OBLIGATION_SCHEMA
 from sui_bot.payments.reconciliation.schema import SCHEMA as RECONCILIATION_SCHEMA
 from sui_bot.payments.recovery.schema import SCHEMA as PAYMENT_RECOVERY_SCHEMA
+from sui_bot.payments.refunds import RECHECKS
+from sui_bot.payments.refunds import SCHEMA as REFUND_SCHEMA
 from sui_bot.payments.schema import SCHEMA as PAYMENT_EVIDENCE_SCHEMA
+from sui_bot.referrals.schema import SCHEMA as REFERRAL_SCHEMA
+from sui_bot.reminders.delivery_schema import SCHEMA as REMINDER_DELIVERY_SCHEMA
+from sui_bot.reminders.form_store import SCHEMA as REMINDER_POLICY_FORM_SCHEMA
+from sui_bot.reminders.settings import SCHEMA as REMINDER_SETTINGS_SCHEMA
+from sui_bot.restrictions.form_store import SCHEMA as RESTRICTION_FORM_SCHEMA
+from sui_bot.restrictions.schema import SCHEMA as RESTRICTION_SCHEMA
 from sui_bot.storage.database import Database
 from sui_bot.storage.wal import enable_wal
 from sui_bot.support.album_schema import SCHEMA as SUPPORT_ALBUM_SCHEMA
@@ -42,6 +69,13 @@ from sui_bot.telegram.support.cleanup.schema import SCHEMA as SUPPORT_CLEANUP_SC
 from sui_bot.telegram.support.forms.schema import SCHEMA as SUPPORT_FORM_UI_SCHEMA
 from sui_bot.telegram.support.notices.schema import SCHEMA as SUPPORT_NOTICE_SCHEMA
 from sui_bot.telegram.support.publication.schema import SCHEMA as SUPPORT_PRESENTATION_SCHEMA
+from sui_bot.telegram_proxies.form_store import SCHEMA as PROXY_FORM_SCHEMA
+from sui_bot.telegram_proxies.schema import SCHEMA as PROXY_SCHEMA
+from sui_bot.trials.history_schema import SCHEMA as TRIAL_HISTORY_SCHEMA
+from sui_bot.trials.pruning_schema import SCHEMA as TRIAL_PRUNING
+from sui_bot.trials.schema import SCHEMA as TRIAL_SCHEMA
+from sui_bot.trials.settings_store import SCHEMA as TRIAL_SETTINGS_FORM_SCHEMA
+from sui_bot.users.availability import SCHEMA as CUSTOMER_AVAILABILITY_SCHEMA
 
 CONTENT_SCHEMA = """
 CREATE TABLE content (
@@ -156,6 +190,66 @@ MIGRATIONS = (
     Migration(35, CATALOG_NATIVE_BINDING_SCHEMA),
     Migration(36, CATALOG_MARKER_SCHEMA),
     Migration(37, DIRECT_MESSAGE_SCHEMA),
+    Migration(38, TRIAL_SCHEMA),
+    Migration(39, TRIAL_HISTORY_SCHEMA),
+    Migration(40, RESTRICTION_SCHEMA + RESTRICTION_FORM_SCHEMA),
+    Migration(41, TRIAL_SETTINGS_FORM_SCHEMA),
+    Migration(42, REMINDER_SETTINGS_SCHEMA),
+    Migration(43, REMINDER_POLICY_FORM_SCHEMA),
+    Migration(44, REMINDER_DELIVERY_SCHEMA),
+    Migration(45, CUSTOMER_AVAILABILITY_SCHEMA),
+    Migration(46, BROADCAST_SCHEMA),
+    Migration(47, PROXY_SCHEMA + PROXY_FORM_SCHEMA),
+    Migration(48, MONITORING_SCHEMA),
+    Migration(49, ACCESS_APPLICATION_SCHEMA),
+    Migration(50, PURCHASE_REVIEW_SCHEMA),
+    Migration(51, SOURCE_CATALOG + SOURCE_FORMS),
+    Migration(52, REFERRAL_SCHEMA),
+    Migration(53, SERVICE_SCHEMA),
+    Migration(54, ACCESS_DECISION_SCHEMA),
+    Migration(55, TRANSFER_SCHEMA),
+    Migration(56, REFUND_SCHEMA),
+    Migration(57, STAFF_CLOSE),
+    Migration(58, STAGE),
+    Migration(59, INSTRUCTIONS),
+    Migration(60, REVERSALS),
+    Migration(61, REFUND_COMPLETION),
+    Migration(62, ACCESS_DISPOSITIONS + INVOICE_DISMISSALS + TRIAL_PRUNING + ACTIVATION),
+    Migration(63, EDIT_RECEIPTS),
+    Migration(64, CONTENT_DEFAULTS),
+    Migration(
+        65,
+        (
+            """CREATE TABLE support_rejected_groups(
+            actor_id INTEGER NOT NULL,
+            group_id TEXT NOT NULL,
+            PRIMARY KEY(actor_id, group_id)
+        ) STRICT""",
+        ),
+    ),
+    Migration(
+        66,
+        (
+            """CREATE TABLE content_custom_sources(
+            key TEXT PRIMARY KEY REFERENCES content(key) ON DELETE CASCADE,
+            source_digest TEXT NOT NULL CHECK(length(source_digest)=64)
+        ) STRICT""",
+        ),
+    ),
+    Migration(
+        67,
+        (
+            "ALTER TABLE content_custom_sources RENAME TO single_custom_source",
+            """CREATE TABLE content_custom_sources(
+            key TEXT NOT NULL REFERENCES content(key) ON DELETE CASCADE,
+            source_digest TEXT NOT NULL CHECK(length(source_digest)=64),
+            PRIMARY KEY(key,source_digest)
+        ) STRICT""",
+            "INSERT INTO content_custom_sources SELECT key,source_digest FROM single_custom_source",
+            "DROP TABLE single_custom_source",
+        ),
+    ),
+    Migration(68, RECHECKS),
 )
 
 

@@ -15,7 +15,17 @@ class GroupServer:
         if "name" in fields:
             self.names[index] = fields["name"]
         if "nodes" in fields:
-            self.nodes = [{"id": identifier, "groups": [name]} for identifier in fields["nodes"]]
+            self.nodes = [
+                {
+                    "id": identifier,
+                    "groups": [name],
+                    "enable": True,
+                    "assignment_mode": "node",
+                    "agent_protocol": 2,
+                    "template_target_version": 1,
+                }
+                for identifier in fields["nodes"]
+            ]
         if "limit" in fields:
             self.policy["groups"] = [{"group": name, "limit": fields["limit"]}]
 
@@ -28,6 +38,8 @@ class GroupServer:
             return httpx.Response(503, json={"success": False, "msg": "Synthetic failure"})
         if path == "antiabuse/groups":
             value = self.names
+        elif path == "clients":
+            value = {"clients": []}
         elif path == "nodes":
             value = {"nodes": self.nodes}
         elif path == "antiabuse/settings":

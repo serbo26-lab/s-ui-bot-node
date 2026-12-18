@@ -1,6 +1,6 @@
 """Text navigation restores the actual administrative source with refreshed SQL revisions."""
 
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from datetime import UTC, datetime
 
 from sui_bot.content.editing.models import TextEditUnavailable, TextForm
@@ -11,6 +11,7 @@ from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, Vie
 from sui_bot.telegram.admin.home import HOME, home_screen
 from sui_bot.telegram.admin.screens import AdminScreens
 from sui_bot.telegram.form_navigation import administrative_origin
+from sui_bot.telegram.navigation import ActionHandler
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.texts.params import DIRECTORY, SLOT, SlotParams
 from sui_bot.telegram.texts.views import TextViews
@@ -25,10 +26,12 @@ class TextController(AdminScreens):
         begin_edit: Callable[[ResolvedAction], Awaitable[None]],
         *,
         restore_origin: Callable[[View, int], Awaitable[None]] | None = None,
+        entries: Mapping[str, ActionHandler] | None = None,
     ) -> None:
         super().__init__(publisher, administrator)
         self.views, self.begin_edit = views, begin_edit
         self.restore_origin = restore_origin
+        self.entries = dict(entries or {})
 
     async def open_slot(self, origin: View, key: str, message_id: int) -> None:
         self.require(origin)
@@ -48,6 +51,8 @@ class TextController(AdminScreens):
 
     async def act(self, action: ResolvedAction, data: str, message_id: int) -> str | None:
         self.require(action.view)
+        if action.view.state.route == DIRECTORY and action.name in self.entries:
+            return await self.entries[action.name](action, data, message_id)
         try:
             if action.name == "close":
                 await self.publisher.close(
@@ -80,6 +85,10 @@ class TextController(AdminScreens):
     async def _browse(self, action: ResolvedAction, message_id: int) -> None:
         view = action.view
         parent: str | None
+        if view.state.route == DIRECTORY and action.name.startswith("group_"):
+            frame = await self.views.directory(back=True, group=action.params["group"])
+            await self.show(view.actor_id, frame, parent=view.token, message_id=message_id)
+            return
         if view.state.route == DIRECTORY and action.name.startswith("slot_"):
             key = action.params.get("key")
             if not isinstance(key, str) or key not in TEMPLATES:
@@ -109,9 +118,11 @@ class TextController(AdminScreens):
         self.require(origin)
         back = origin.parent_token is not None
         if origin.state.route == HOME:
-            frame = await home_screen(self.views.copy.content)
+            frame = await home_screen(
+                self.views.copy.content, interface=bool(origin.state.params.get("interface"))
+            )
         elif origin.state.route == DIRECTORY:
-            frame = await self.views.directory(back=back)
+            frame = await self.views.directory(back=back, group=origin.state.params.get("group"))
         elif origin.state.route == SLOT:
             frame = await self.views.slot(SlotParams.model_validate(origin.state.params), back=back)
         elif self.restore_origin is not None:

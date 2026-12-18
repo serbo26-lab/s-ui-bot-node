@@ -43,7 +43,7 @@ def compose_information(
     repository = InformationRepository(database)
     copy = SqlCopy(ContentRepository(database))
     views = InformationViews(publisher.bot, repository, copy, contacts)
-    browser = InformationController(views, publisher, locks, settings.is_administrator)
+    browser = InformationController(views, publisher, locks, settings.allows_customer)
 
     async def open_links(origin: View, message_id: int) -> None:
         await links.open(origin, message_id)

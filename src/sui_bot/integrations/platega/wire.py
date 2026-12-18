@@ -72,4 +72,5 @@ def _transaction(data: Any) -> Transaction:
         payment_method=data.get("paymentMethod"),
         paid_amount=data.get("paidAmount"),
         pending_amount=data.get("pendingAmount"),
+        refunded_amount=data.get("refundedAmount"),
     )

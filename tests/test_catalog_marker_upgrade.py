@@ -5,8 +5,8 @@ import pytest
 
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.catalog.models import OfferMetadata
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.storage import migrations
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.test_native_group_upgrade import rows
 from tests.test_orders import NOW, order_setup, reserve
 

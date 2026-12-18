@@ -6,9 +6,9 @@ from aiogram.types import Chat, Message, PhotoSize, User
 from sui_bot.catalog.models import OfferMetadata, PeriodTerms
 from sui_bot.catalog.periods.interaction import FEATURE
 from sui_bot.catalog.periods.queries import PeriodQueries
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.telegram.catalog.params import OFFER, PERIOD, PERIOD_FORM, PERIODS
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.support.telegram_app import NOW, OWNER, Harness, create_harness
 from tests.test_catalog_browser import create, directory
 
@@ -62,7 +62,7 @@ async def test_full_finite_period_review_saves_once_and_returns_to_original_list
     assert "save" not in (await app.view()).state.actions
     await field(app, "reset_days", "7")
     await app.click("disable")
-    assert "каждые 7 дн." in app.card_text()
+    assert "интервал 7 дн." in app.card_text()
     assert "выключен" in app.card_text()
     assert (await CatalogDrafts(app.database).get(key)).periods == ()
     duplicate, source_message = app.button_data("save"), app.session.card_id

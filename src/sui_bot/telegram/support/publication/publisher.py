@@ -1,6 +1,7 @@
 """Assemble history delivery using shared navigation, actor locks and result receipts."""
 
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime
 
 from aiogram import Bot
@@ -15,6 +16,7 @@ from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.support.cleanup.worker import OriginalInputCleanup
 from sui_bot.telegram.support.forms.refresh import InlineHistoryRefresh
+from sui_bot.telegram.support.forms.source import FormSource
 from sui_bot.telegram.support.history import HistoryViews
 from sui_bot.telegram.support.params import HistoryParams
 from sui_bot.telegram.support.publication.access import PublicationAccess
@@ -82,6 +84,11 @@ class HistoryPublisher:
             raise NavigationUnavailable()
         async with self.locks.hold(actor.user_id):
             frame = await self.views.build(actor, params, back=parent_token is not None)
+            if isinstance(source, FormSource):
+                title = await self.views.copy.fill(
+                    "support.history.saved", ticket=str(params.ticket_id)
+                )
+                frame = replace(frame, controls=replace(frame.controls, title=title))
             view = await self.screens.prepare(
                 actor.user_id,
                 frame.controls,

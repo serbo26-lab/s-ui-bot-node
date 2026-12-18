@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from sui_bot.integrations.panel.command_requests import CommandRequest, ControlTerms
+from tests.support.rejected_panel.command_requests import CommandRequest, ControlTerms
 
 NATIVE_VECTORS = json.loads(
     (Path(__file__).parent / "fixtures/panel/commands-v1.json").read_text(encoding="utf-8")

@@ -48,6 +48,8 @@ class CatalogVisibility:
             if binding is None or binding.panel_key != self.panel_key:
                 raise GroupUnavailable()
             group = await verified_group(self.reader, self.panel_key, binding.group_name)
+            if not group.ready:
+                raise GroupUnavailable()
         proposal = VisibilityProposal(
             offer_key=key,
             base_revision=revision,
@@ -72,5 +74,8 @@ class CatalogVisibility:
             current = await verified_group(self.reader, self.panel_key, binding.group_name)
             if current != proposal.group:
                 raise GroupChanged()
+            # A retained proposal may predate the readiness check at preview.
+            if not current.ready:
+                raise GroupUnavailable()
         async with self.database.transaction() as connection:
             return await store.apply(connection, origin, proposal, self.clock())

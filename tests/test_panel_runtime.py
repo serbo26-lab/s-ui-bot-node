@@ -1,5 +1,6 @@
 """Optional scoped reads are configured without I/O and closed with the prototype."""
 
+from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -9,7 +10,8 @@ import pytest
 from pydantic import SecretStr, ValidationError
 
 from sui_bot.cli import initialize
-from sui_bot.config import load_settings
+from sui_bot.config import DEFAULT_TIMEZONE, load_settings
+from sui_bot.external_sources.trust import SourceTrust
 from sui_bot.information.contacts import PublicContacts
 from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.integrations.panel.native.settings import NativePanelSettings
@@ -93,9 +95,11 @@ async def test_panel_resource_lifetime_is_owned_by_runtime(tmp_path, monkeypatch
             token=lambda: SecretStr("fixture"),
         ),
         database=Path("unused.sqlite"),
+        timezone=DEFAULT_TIMEZONE,
         panel=panel_settings,
         payments=None,
         public_contacts=PublicContacts(),
+        source_trust=SourceTrust(),
     )
     bot, dispatcher = AsyncMock(), MagicMock()
     bot.me.return_value = SimpleNamespace(id=123456789)
@@ -113,9 +117,21 @@ async def test_panel_resource_lifetime_is_owned_by_runtime(tmp_path, monkeypatch
     compose = MagicMock(return_value=dispatcher)
     config_path = Path("fixture.toml")
     monkeypatch.setenv("SUI_BOT_TEST_BOT_ID", "123456789")
+
+    @contextmanager
+    def ownership(database, identity):
+        assert database == settings.database
+        assert identity == settings.telegram.expected_bot_id
+        assert not transport.closed
+        try:
+            yield
+        finally:
+            assert transport.closed
+
     with (
         patch("sui_bot.prototype.runtime.load_settings", return_value=settings),
         patch("sui_bot.prototype.runtime.initialize", AsyncMock()),
+        patch("sui_bot.prototype.runtime.ownership", ownership),
         patch("sui_bot.prototype.runtime.Bot", return_value=manager),
         patch("sui_bot.prototype.runtime.NativePanelClient", return_value=panel),
         patch("sui_bot.prototype.runtime.compose", compose),

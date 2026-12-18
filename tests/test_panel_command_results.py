@@ -5,7 +5,7 @@ from copy import deepcopy
 import pytest
 from pydantic import ValidationError
 
-from sui_bot.integrations.panel.command_results import CommandResult, EntitlementContext
+from tests.support.rejected_panel.command_results import CommandResult, EntitlementContext
 
 
 @pytest.fixture

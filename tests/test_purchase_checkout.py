@@ -13,9 +13,10 @@ from sui_bot.navigation.repository import NavigationRepository
 from sui_bot.orders.checkout.models import PurchaseProposal, PurchaseUnavailable, RetainedTrial
 from sui_bot.orders.checkout.service import PurchaseCheckout
 from sui_bot.orders.models import ActiveOrderConflict, Charge, OrderConflict, OrderDisabled
-from sui_bot.orders.repository import OrderLedger
+from sui_bot.orders.targets import TrialWindow
 from sui_bot.users.models import TelegramIdentity
 from sui_bot.users.repository import CustomerRepository
+from tests.support.order_ledger import OrderLedger
 from tests.test_catalog_drafts import NOW
 from tests.test_catalog_group_binding import Reader
 from tests.test_catalog_publication import catalog as catalog
@@ -26,11 +27,11 @@ class Admission:
     def __init__(self):
         self.trial, self.available, self.calls, self.conversions = None, True, 0, []
 
-    async def retained_trial(self, customer_ref, panel_key):
+    async def observe_trial(self, customer_ref, panel_key):
         self.calls += 1
         return self.trial
 
-    async def require_available(self, panel_key, *, convert_trial):
+    def require_available(self, panel_key, *, convert_trial):
         self.conversions.append(convert_trial)
         if not self.available:
             raise PurchaseUnavailable()
@@ -62,6 +63,7 @@ async def checkout(catalog):
         TelegramIdentity(telegram_id=100, username=None, first_name="Test"), NOW
     )
     panel, pricing, clock = Reader(), Pricing(), SimpleNamespace(now=NOW, allowed=True)
+    panel.group = panel.group.model_copy(update={"node_ids": (1,)})
     admission = Admission()
     service = PurchaseCheckout(
         catalog.database,
@@ -92,7 +94,11 @@ def trial(checkout, *, owner=None, fingerprint="a" * 64):
         panel_key="panel-one",
         client_id=10,
         client_name="new-trial-client",
-        client_fingerprint=fingerprint,
+        window=TrialWindow(
+            client_fingerprint=fingerprint,
+            expiry=int(checkout.clock.now.timestamp()) + 3600,
+            retention_days=10,
+        ),
     )
 
 
@@ -120,7 +126,7 @@ async def test_only_new_bot_trial_fact_can_select_an_existing_conversion_target(
     saved = await checkout.service.confirm(checkout.origin, reviewed)
     assert saved.snapshot.target.client_id == retained.client_id
     assert saved.snapshot.target.client_name == retained.client_name
-    assert saved.snapshot.target.client_fingerprint == retained.client_fingerprint
+    assert saved.snapshot.target.client_fingerprint == retained.window.client_fingerprint
     assert reviewed.trial == retained
     assert checkout.admission.conversions == [True, True]
 

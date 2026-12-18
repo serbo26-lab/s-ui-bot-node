@@ -94,7 +94,10 @@ async def test_hidden_reply_button_is_rejected_and_returns_current_keyboard(app,
     assert len(app.session.calls) > before
 
 
-@pytest.mark.parametrize("feature,command", [(Feature.FAQ, "/faq"), (Feature.SUPPORT, "/support")])
+@pytest.mark.parametrize(
+    "feature,command",
+    [(Feature.FAQ, "/faq"), (Feature.SUPPORT, "/support"), (Feature.CATALOG, "/catalog")],
+)
 async def test_hidden_root_commands_do_not_open_the_feature(app, feature, command):
     await configure(app, feature, False)
     await app.text(command)
@@ -103,6 +106,7 @@ async def test_hidden_root_commands_do_not_open_the_feature(app, feature, comman
 
 async def test_hidden_root_request_cannot_be_captured_as_new_information_text(app):
     await app.text("/admin")
+    await app.click("interface")
     await app.click("information")
     await app.click("body")
     await app.click("edit")
@@ -126,8 +130,8 @@ async def test_hidden_faq_root_preserves_existing_browse_context(app):
 async def test_existing_support_card_survives_hidden_support_root(app):
     await app.text("/support")
     await app.click("create")
-    await app.text("Existing topic")
     await app.text("Existing support message")
+    assert "Сохранено" in app.card_text()
     await app.text("/support")
     await app.click("ticket_0")
     before = await app.view()
@@ -138,21 +142,8 @@ async def test_existing_support_card_survives_hidden_support_root(app):
 
 
 async def test_obsolete_purchase_preview_is_blocked_without_claiming_an_invoice(app):
-    await app.text("🛍 Купить подписку")
-    displayed = next(
-        call for call in reversed(app.session.calls) if call.__api_method__ == "sendRichMessage"
-    )
-    buttons = [
-        button
-        for block in displayed.rich_message.blocks
-        for button in getattr(block, "buttons", [])
-    ]
-    callback = next(
-        button.callback_data for button in buttons if button.callback_data == "demo:invoice:month"
-    )
-    message_id = app.session.counter
     await configure(app, Feature.CATALOG, False)
-    await app.click("invoice:month", data=callback, message_id=message_id)
+    await app.click("invoice:month", data="demo:invoice:month", message_id=10)
     assert "сейчас выключен" in app.session.calls[-1].text
     assert app.session.calls[-1].show_alert
 
@@ -165,6 +156,7 @@ async def test_information_keeps_its_existing_withdrawn_card_semantics(app):
 
 async def test_whitespace_is_still_valid_intake_for_the_current_text_form(app):
     await app.text("/admin")
+    await app.click("interface")
     await app.click("information")
     await app.click("body")
     await app.click("edit")
@@ -198,3 +190,14 @@ async def test_bulk_copy_retains_order_entities_empty_values_and_tombstones(app)
         await content.get_many(("batch.native",))
     with pytest.raises(ValueError):
         await content.get_many(("batch.empty",) * 129)
+
+
+async def test_hiding_a_single_button_keeps_the_other_agreed_pairs_and_footer(app):
+    keyboard = MenuKeyboard(
+        ContentRepository(app.database), FeatureRepository(app.database), lambda actor: actor == 1
+    )
+    await configure(app, Feature.CATALOG, False)
+    await configure(app, Feature.INFORMATION, True)
+    result = await keyboard.build(1)
+    assert [len(row) for row in result.keyboard] == [1, 1, 2, 2, 1, 1]
+    assert result.keyboard[-1][0].text == "🛠 Администратор"

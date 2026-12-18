@@ -47,9 +47,10 @@ async def test_profile_returns_to_the_exact_history_and_directory_after_restart(
     assert profile.state.params["telegram_id"] == 100
     assert profile.parent_token == expected.token
     assert profile.message_id == expected.message_id
-    assert "TG ID: 100" in app.card_text()
+    assert "Telegram ID: 100" in app.card_text()
     assert "нет данных" in app.card_text()
-    assert "ещё не подключены" in app.card_text()
+    assert "Заказов: 0 · исполнено: 0" in app.card_text()
+    assert "Всего: 0 · зачтено: 0" in app.card_text()
     assert await CustomerRepository(app.database).get(100) is None
     restarted = Harness(app.bot, app.database, app.settings, app.session)
     restarted.updates = app.updates
@@ -156,7 +157,7 @@ async def test_profile_ticket_list_uses_an_owner_filter_not_an_ambiguous_numeric
     view = await app.view()
     assert view.state.route == ADMIN_DIRECTORY
     assert view.state.params["owner_id"] == target
-    assert "Пользователь: " + str(target) in app.card_text()
+    assert "Клиент " + str(target) in app.card_text()
     await app.click("filter_closed")
     assert (await app.view()).state.params["owner_id"] == target
     method = app.session.contents[app.session.card_id]

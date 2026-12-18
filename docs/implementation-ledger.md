@@ -1,5 +1,383 @@
 # Historical implementation ledger
 
+## Customer restrictions during checkout
+
+An administrator can restrict a customer while a confirmation is waiting for
+the panel. New purchase, renewal and plan change orders check the latest
+restriction inside the write transaction. The first invoice send and both
+trial reservation and first native dispatch have the same check. A denial
+returns the existing SQL notice. A promoted administrator's exemption applies
+only to that actor's authenticated update.
+
+The first committed dispatch claim separates a new request from an attempt
+that might already have reached the provider. A later restriction cannot
+erase that attempt, reverse a receipt or interrupt fulfilment. Reopening an
+issued invoice preserves its original result. Blocking a user does not edit
+native access.
+
+## HOTFIX166 payment attempt evidence
+
+The adapter now carries payment method labels on their original events.
+Focused extraction and stage tests preserve distinct attempts, reject stale
+reviews and replay earlier business-v1 records with no label. Rebuilding an
+older synthetic candidate reproduced its logical digest. Re-extraction with
+reviewed event labels kept the same business totals. The historical owner
+archive and effective settings still require independent reconciliation.
+
+## Current roles, startup and integration evidence
+
+The runtime guides now distinguish ordinary prototype participants from
+administrators and document automatic work after loading an older database.
+The two adapter profiles passed 19 local HTTPS cases each on bot `b9063f7` with
+panel `e58d1d75` and frontend `fd74cfd8`. The packaging steps from `dd15670`
+also passed in an isolated local clone. Synthetic billing and Telegram
+sessions leave real delivery and provider acceptance open.
+
+## CI wheel for the tested source tree
+
+The packaging job depends on Python quality. It checks the reviewed SHA
+and tested tree, installs the wheel into a locked runtime, compares the
+installed seed to the source file and validates both artifact checksums.
+A local workflow rehearsal passed with an isolated clone and no remote
+publication. The CI artifact belongs to its own hosted run.
+
+## Atomic verification of a staged candidate
+
+Activation verifies the full logical candidate again inside the transaction
+that records approval. The regression inserts an independent content change
+after read-only replay. The edit remains visible and the candidate stays
+offline even though the saved import summary and export digest still match.
+
+## Direct messages across a test-profile restart
+
+The current recipient policy now gates administrative sends before enqueue
+and again before each attempt. A restored job cannot reach a removed test
+recipient. Public service retains numeric recipients without customer records.
+All 43 targeted form and dispatcher tests passed with a synthetic transport.
+
+## Guarded and legacy native runtime profiles
+
+All 38 isolated HTTPS cases passed against a local build of panel `01a9813`
+with frontend `0682648` and bot application `a2bcd70`. Both explicit profiles
+exercise purchased cards alongside expired trials, native links, counters,
+external rows and trial cleanup restrictions. Telegram and payment events are
+synthetic. The installed wheel passed two initializations of each synthetic
+predecessor at schemas 48 and 50 through schema 63. Live Telegram, merchant
+and deployed panel checks remain separate.
+
+## Native command evidence in migration 63
+
+An immutable outcome now separates explicit rejection, acknowledgment and
+uncertain dispatch from card readback. Unknown or missing proof blocks
+automatic reversal. A full verified refund settles a rejected operation in
+either event order. Staff history separates the response from observed access.
+Targeted tests exercise simultaneous manual edits, held funds, rejected
+conversion, correction and maintenance, lost replies and repeated attempts.
+Existing migrations 1–62 stay byte-for-byte unchanged in their SQL.
+
+## Fresh payment evidence in reviewed exports
+
+The HOTFIX166 adapter reconstructs the live source snapshot before applying
+reviewed terms. Obsolete cancellations and contradictory proof now stop
+extraction. The 38 focused source and migration cases passed, including a late
+verification, a changed application and an unsupported refund. These synthetic
+fixtures cannot establish compatibility with a deployed historical archive.
+
+## Offline upgrade through schema 62
+
+The installed wheel from application revision `97311e8` passed dependency
+validation and initialized each populated synthetic predecessor twice. Schema
+48 from #96 retained an issued trial without inventing pruning authority.
+Schema 50 from #97 retained funded and applied orders in separate databases.
+Both paths passed the snapshot, integrity, foreign key and empty queue checks.
+No deployed database or legacy archive participated.
+
+## Expiry dispositions in order history
+
+The staff filters classify expired free changes as closed while retaining
+the original authorization. Funded changes remain visible for refund handling.
+Both expiry cases passed, including searches scoped by owner and order. The
+read projection preserves every stored financial fact and schema checksum.
+
+## Catalog readiness
+
+Both publication reads now require a compatible group with an enabled node.
+Stored reviews retain their full membership check. The customer card suppresses
+purchase controls when current readiness is unavailable. Focused publication,
+customer-card and renewal checks cover empty groups, changed membership,
+incompatible and disabled members and renewal of a hidden offer. Stand and
+visual acceptance remain separate.
+
+## Historical payment units
+
+HOTFIX166 overrides now share currency and provider validation with direct
+extraction. Duplicate reviews, changed discount splits and mismatched Stars
+counts block export. The 36 synthetic source and migration cases passed.
+Real source-copy comparison and approval remain pending.
+
+## Conditional source approval
+
+Native feed approval now covers stored and imported subscriptions during
+conditional application. The worker preserves manual rows and removes revoked
+marked subscriptions. Focused controller, projection, check, native adapter
+and reconciliation tests passed with synthetic inputs. Live acceptance of the
+optional API remains pending.
+
+## 2026-12-16: assembled reminder delivery candidate
+
+The shared template candidate now includes confirmed manual passes, scheduled
+observations, receipt-backed generation admission, histories/statistics and
+owner-bound subscription controls. Bot migration 44 appends only the implemented
+decision/run responsibilities; applied 1–43 and native clients/schema are unchanged.
+No panel registry, writer, API or enforcement behavior is introduced.
+
+The shared delivery runner returns unused attempts after failed/cancelled or
+revoked preflight and rechecks lease ownership before API entry. Notice generations
+can replace only proven-unsent work, carrying forward known rate-limit budgets
+and deadlines. Confirmed, uncertain and partial receipts are never reopened.
+Support and reminders share confirmed-message control binding. Current native
+facts and the dedicated actor policy guard both manual and automatic sending.
+
+Focused checks passed for preflight release/fencing, existing support controls,
+concurrent passes, native/source changes, unknown/partial results, rate limits,
+run leases, manual confirmation, owned callbacks, history, stats and preserving
+prior data. Full assembled-head Actions/Sonar and combined actual acceptance are
+still required. The stand remains the accepted schema-43 release; no deployment
+or whole-function completion is asserted. Commercial CTA and F32 import remain.
+
+## 2026-12-16: shared reminder text editor candidate
+
+All eleven type/stage notices are registered with the existing SQL editor and
+kept in a feature-owned chooser instead of duplicating global directory buttons.
+Input validation and result preview share the real notice renderer, declared
+variables and native entities. Contextual help, staged publication, expected
+revisions, saved receipts and exact return reuse existing components. Unavailable
+preview facts preserve valid input and original SQL copy. Existing empty/deleted
+data is retained; new notice input requires text, with disabling left to policy.
+
+Focused reminder/old-editor/trial/settings dispatcher cases passed in batches,
+including all eleven slots, confirmation after restart, replay, cancel, invalid
+input, preview error/recovery, actor rejection and unchanged seeding semantics.
+No panel operation or schema migration is added. Latest-head Actions/Sonar and
+actual dedicated-bot acceptance remain required; F28 remains Connected.
+
+## 2026-12-16: confirmed reminder schedule acceptance
+
+PR #90 `c30e1f0` passed the full existing Actions workflow, both required checks
+and strict Sonar with zero unresolved findings and an OK gate. The isolated
+42-to-43 upgrade preserved all 70 prior bot tables/data, checksums and SQL
+content; previous profile and native clients/full schema/service were unchanged.
+Applied migrations 1–43 are now immutable.
+
+Actual Telegram exercised day/hour input, invalid order, contextual cancellation,
+preview retained through a real restart and confirmation afterward, both type
+switches, an individual stage switch, repeated refresh and exact source return.
+The current native-read queue followed the paid switch. All policy values were
+restored; the finished rehearsal has no input, grants or reminder jobs. Computer
+control was released before restart and immediately after visual checks. This
+accepts schedule editing, not complete F28; fixed function counts do not advance.
+
+## 2026-12-16: confirmed reminder schedule candidate
+
+The existing administrative overview now opens type switches and four stable
+stage cards with confirmed interval/switch edits. The editor reuses shared input,
+form sessions and SQL copy; trial settings and reminders now share confirmed
+save/edit/cancel navigation. A policy update, immutable saved decision and input
+completion use one bot transaction with expected-revision and prior-policy checks.
+No native rights, grants, expiry, money or delivery history is changed.
+
+Bot migration 43 appends form state without modifying applied 1–42. Focused
+application checks cover confirmation, explicit units/order, cancellation,
+restart/replay, concurrent administrators, role/input rejection, transaction
+rollback, source return and preservation. Full latest-head Actions/Sonar and
+actual dedicated-bot acceptance remain required. Fixed function states do not
+advance; complete F28 still needs templates, sender, histories and statistics.
+
+## 2026-12-16: administrative reminder read acceptance
+
+PR #89 revision `f97a2bb` passed full Actions, both required checks and strict
+Sonar with zero findings and an OK gate. The isolated bot-schema-41-to-42 upgrade
+preserved all 69 prior tables/data, checksums and SQL content; previous profiles,
+native clients, full schema and panel service remained unchanged. No sender or
+new grant was involved. Applied migrations 1–42 are now immutable.
+
+Actual Telegram exercised overview/type queues, repeat refresh, retained queue
+refresh after restart, explicit native-read error without false zero, automatic
+exact-config restoration, recovery and same-message text/admin return. The private
+rehearsal finished with original roles/configuration and zero reminder jobs. This
+accepts the read-only component, not complete F28. Its policy editor, templates,
+sender, history/statistics and complete live lifecycle remain outstanding.
+
+## 2026-12-16: administrative current-reminder queues
+
+The checked recipient component at `6bc6654` passed full Actions, both required
+checks and strict Sonar with zero findings and an OK gate. An isolated checked-
+wheel process then exercised actual native GET observations, stable repeated
+queues and disabled-type exclusion with SQLite opened read-only. Native clients,
+full schema/service, previous profiles and running bot PID/code were preserved.
+No reminder sender or new grant was involved; this is read-component evidence.
+
+The follow-on candidate connects a reminder entry inside the existing text
+directory. Overview/type queues, eight-row pages, long names, native TGID links,
+refresh and exact return reuse shared navigation/publication. Failed/changed
+observations remain unavailable. Migration 42 appends one shared bot policy row;
+applied 1–41, earlier content and panel schema are preserved. Missing/invalid
+policy is not silently replaced. Focused UI/upgrade/shared-editor scenarios passed
+with only failed/direct cases rerun after fixture corrections. Latest-head full
+Actions/Sonar and real Telegram acceptance remain required. F28 is Connected;
+the editor, templates, sender, histories/statistics and full lifecycle remain open.
+
+## 2026-12-16: current reminder-recipient calculation
+
+An independent candidate begins F28 with a current read-only queue. Paid and
+genuine new-trial recipients share one validated native observation; old TEST
+records and unknown commercial markers are excluded. Disabled/unlimited paid
+rights retain the agreed trial suppression rule. Four stable editable stage
+identities and fixed expiry select only the nearest applicable stage. No missed
+stage catch-up or implicit interval reordering occurs. Existing shared delivery
+receipts suppress confirmed, uncertain or claimed work without another mutable
+sent flag. Source expiry is not persisted as an access registry.
+
+Native observation validation is shared with the existing paid/trial reads.
+The existing trial reader exposes its latest issued grants for both Active and
+reminder observations. Focused new and directly affected native/trial scenarios
+passed 122 cases. No migration, runtime delivery, panel write or production
+change occurred. Full latest-head CI/Sonar remain required. Settings/templates,
+Telegram screens and shared send admission are the next scenario; F28 is Code
+implemented, not Connected or Verified on the stand.
+
+## 2026-12-16: administrator trial settings acceptance completed
+
+Actual Telegram covered the remaining retention/cooldown zero-value edits,
+explicit confirmation and restoration of their original values. A real restart
+and actual refresh retained the restored policy; navigation returned through the
+same sales source to the administrator menu. The private settings rehearsal is
+finished. Original description and roles, the previous bot profile, native clients,
+full schema and panel service were preserved; no grant was issued.
+
+The preceding documentation heads `54df60e` and `4be7cfc` passed both required
+checks and strict Sonar with zero unresolved findings and an OK gate. No local
+full-suite rerun or deployment was needed. This completes the administrative
+settings component, not F19's lifecycle: positive native group/issuance conformance,
+protected cleanup, paid conversion and basis propagation remain outstanding.
+
+## 2026-12-16: customer restriction stand acceptance completed
+
+The checked runtime `5daca72` includes this restriction component. Actual
+ordinary-participant acceptance completed the earlier administrator/profile
+rehearsal: blocked message and callback, restriction surviving a real restart,
+denied old administrator callback after unblocking, native owned-card read and
+original administrator-role/menu restoration. Both fixture targets ended
+unblocked. Native clients/full schema/service and the previous bot profile
+were preserved. Temporary role changes were explicit fixtures; payment ingress
+is covered by composed forwarding tests, not a real financial transaction.
+F24 advances to Verified on the stand. The fixed candidate register is now
+12 Verified, 5 Connected, 5 Code implemented and 10 Not started. No production
+or panel change occurred; complete replacement remains unfinished.
+
+## 2026-12-16: confirmed administrator trial settings candidate
+
+Actual Telegram acceptance then covered invalid duration input, cancellation,
+confirmation after a real restart, both switch round trips, native bold SQL
+description save/restart/refresh, original-value restoration and exact source
+return. Native clients/full schema/service and the earlier bot profile stayed
+unchanged. An unavailable inherited preview/refresh created no access. This
+does not establish positive native group/issuance conformance or complete F19.
+
+Revision `5daca72` subsequently passed 2,774 full Linux CI cases at 95% coverage,
+both required checks and strict Sonar with zero unresolved findings/gate OK.
+Its isolated schema-40-to-41 deployment preserved 68 prior tables/data, checksums,
+existing SQL copy, previous profiles and native clients/full schema/service.
+No new native grant was issued. Deployment and the actual settings evidence above
+do not establish complete F19 acceptance.
+
+Sales now reaches the trial policy editor. Shared forms stage one confirmed
+change, reject stale concurrent decisions and retain an immutable save receipt
+across restart/replay. The global switch remains the existing menu policy;
+description editing uses the single SQL slot and native-entity editor. Existing
+native client/grant parameters are preserved. Bot migration 41 appends forms
+without changing applied migrations 1–40 or the panel schema.
+
+The administrator's inherited-condition preview is read-only and uses existing
+native group reads and shared presentation. Customer and administrator previews
+paginate long descriptions without issuing access while browsing. Focused
+form/UI/upgrade, role, repeat, source-return, native failure/recovery and
+duration/preservation checks passed. Full latest-head CI/Sonar and actual
+dedicated-bot acceptance remain required. No deployment, panel or production
+change occurred. F19 remains Connected; retention cleanup, paid conversion and
+immediate basis updates remain separate lifecycle work.
+
+## 2026-12-16: partial restriction stand acceptance and copy corrections
+
+PR #86 revision `35bd8f3` passed 2,744 Linux Actions cases at 95% coverage,
+both required checks and strict Sonar with zero unresolved findings/gate OK.
+Only the dedicated test bot was deployed, upgrading an isolated bot profile
+from schema 38 to 40 without changing its 65 earlier tables/data or previous
+profiles. Panel clients, full schema and running panel service were preserved.
+
+Actual Telegram covered cancellation, persisted confirmation after restart,
+block/unblock and exact directory return. The ordinary-participant phase was
+interrupted before acceptance; original roles and unrestricted access were
+restored. F24 remains Connected. Two contradictory development-copy defaults
+are corrected without startup overwrite. The isolated development profile's
+exact untouched values were explicitly configured through revisioned content
+updates; edited, empty, deleted and earlier-profile values were preserved.
+
+## Customer bot-restriction candidate
+
+The existing administrative profile now stages a reason, previews and confirms
+block/unblock, restoring the same source context. Its action shares the input
+coordinator and saved-form lifecycle. Bot migration 40 appends immutable events
+and administrative forms without changing applied migrations, panel schema or
+client values. Revision/command checks prevent stale overwrite or replay after
+a later unblock. Administrator protection is checked again at confirmation.
+
+The private-action guard preserves successful-payment ingress and leaves all
+provider callbacks, money/application workers, native access and outgoing
+audiences unchanged. Focused composed UI/domain/upgrade/ingress checks passed;
+latest-head full Actions/Sonar and actual dedicated-bot acceptance remain
+required. See [the boundary](customer-restrictions.md). F24 is Connected,
+not Verified on the stand. Production and panel were not changed.
+
+Dedicated test participants now have an explicit optional allowlist distinct
+from administrators. Its empty default preserves the previous intake boundary.
+Public routes share the allowed-actor predicate; administrative views, callbacks
+and menu visibility retain their true role predicate. Local checks exercise
+ordinary support and owned native reads, private-note filtering, forged admin
+callbacks and block/unblock across restart. The designated test-bot identity
+guard remains unchanged; actual role-safe Telegram acceptance is still required.
+
+## New trial completion and repeat candidate
+
+Bot migration 39 appends stable grant ordering and durable first completion
+observations without editing applied migration 38. A bounded worker observes
+only issued new grants; old trials and uncertain creates are not adopted.
+Expiry, observed absence and recognized paid conversion remain distinct facts.
+Unknown external deletion uses its observation time, never an assumed expiry.
+
+Current repeat/cooldown policy and absence of any native TGID gate a new grant.
+Reservation/final claim share the existing atomic attempt path; parallel repeat
+requests create one access. A withdrawn repeat policy stops an unstarted claim.
+Focused history, migration, shared UI and restart/concurrency checks passed.
+Full latest-head Actions/Sonar remain required. The actual stand still runs
+`beb6593`/schema 38. No panel or production changes or complete F19 acceptance
+are claimed. See [the boundary](new-trials.md#completion-and-repeat-eligibility).
+
+## New trial first-issuance candidate
+
+The candidate connects read-only preview, explicit first issuance, durable
+bot attempts, one native Save, read-only recovery, shared subscription cards
+and actual new-trial observations for the directory. It adds bot migration 38
+and no panel changes. The complete trial lifecycle and actual dedicated-bot
+acceptance are outstanding; see [the boundary](new-trials.md).
+
+Code `beb6593` passed 2,680 full Linux CI cases, 95% coverage, both required
+checks and Sonar zero unresolved findings/gate OK. A fresh dedicated-bot profile
+clone applied migration 38 while preserving prior data and the earlier profile.
+Actual Active/profile-return and unavailable-trial reads passed without a new
+grant or panel-client/schema changes. Positive issuance awaits installed group
+conformance; F19 and F22 remain Connected. Migration 38 is now immutable.
+
 ## Administrative user directory candidate
 
 The candidate uses one existing customer registry, native commercial marker
@@ -44,6 +422,27 @@ F13 now has actual native-marker/card/restart/failure and cyclic-reset display
 evidence. F14's actual UI/copy rehearsal passed, but the installed native HAPP
 endpoint returns 400; PR #82 remains open. Its panel must be updated by its owner,
 not by this bot work. See the current acceptance register for the fixed totals.
+
+## Native subscription card stand acceptance and link candidate
+
+PR #81 head `278829f` passed 2,540 Linux CI cases at 95% coverage, both required
+checks, an OK Sonar gate and zero unresolved findings; merge `035daeb`. The exact
+head was deployed only to the dedicated test bot, applying bot migrations 33–36
+while preserving previous migration checksums, tables and content edits.
+
+Actual native API and Telegram Desktop acceptance confirmed seven matching
+cards, including manual markers, and five excluded records. In-place arrows,
+expiry/enable/delayed states, finite/unlimited traffic, long Unicode text pages,
+refresh after restart, owner-change denial/restoration, API failure/recovery and
+close revocation passed. The native schema and client values were unchanged by
+reads; panel code/process were unchanged. Payments remained disabled. This does
+not claim an unchanged legacy database startup or complete migration.
+
+The following candidate connects panel-published HAPP/Clash URLs and independent
+native reveal/copy controls to the same reader and card. It also exposes native
+reset interval/date only for finite cyclic quotas. No panel endpoint, schema,
+client write or payment operation is added. Candidate stand acceptance remains
+pending; see [the URL boundary](subscription-links.md).
 
 ## Commercial marker recognition bootstrap
 
@@ -2033,7 +2432,7 @@ policy and directly affected period-display checks passed. No full local suite
 was run; latest-head Actions/Sonar will provide full regression. Native IP/URL,
 commercial actions, new trials and live acceptance remain separate work. The
 read-only slice does not claim complete subscription workflow acceptance.
-No deployment occurred. Verified overall progress remains 60%.
+No deployment occurred. The historical estimate is withdrawn; use the fixed function register.
 
 ## 2026-12-15: native integration disposition and acceptance accounting
 
@@ -2054,3 +2453,581 @@ both required checks and an OK Sonar gate with zero unresolved findings before
 merge `13cffa3`. It remains undeployed. The next acceptance is unchanged-panel
 migration and real marker-based access reads, not continuation of the rejected
 storage/command architecture. The function register records remaining work.
+
+
+## 2026-12-16: assembled reminders accepted; broadcasts connected
+
+The assembled reminder revision `de663c6` passed both required checks, full
+Actions and strict Sonar with zero unresolved findings. One combined dedicated
+Telegram/stand rehearsal accepted the administrative and paid-delivery boundary,
+including native formatting, restart, duplicate prevention, unavailable native
+reads and recovery. Original bot/profile/native facts were preserved. Applied
+bot migrations 1–44 are immutable; full F28 still requires its documented
+commercial, new-trial and legacy-cutover dependencies.
+
+The next agreed functional block connects administrative broadcasts. Four
+populations share current access observations and the existing customer registry.
+Pending bot migrations 45–46 add messaging availability facts and draft/recipient
+receipts only. Native text/photo previews, URL-button editing, expected revisions,
+audience revalidation, atomic confirmation, shared delivery recovery and factual
+results use existing services. No panel write, schema or API is introduced.
+Focused changed/direct cases passed; assembled-head full CI/Sonar and combined
+actual acceptance remain pending. A separate nonadministrator test account is
+required for real successful delivery because administrators are excluded.
+
+
+## 2026-12-16: broadcast follow-up accepted; Telegram proxy block connected
+
+Broadcast revision `9c130f3` passed full Actions and strict Sonar with zero
+unresolved issues. Its code-only test update preserved schema 46 and all original
+configuration/content/native state. Actual Telegram retained one content preview
+across audience changes/refresh, generated a new verified preview for changed
+URL buttons and restored the source menu after cancellation. Real successful
+nonadministrator text/photo delivery still requires the pending second test actor.
+
+The next assembled block connects the Telegram proxy catalog through shared
+input/forms, native URL buttons, SQL copy and current subscription observations.
+Its one global switch is the existing menu flag. Confirmed edits retain numeric
+IDs, order and exact URLs; stale reviews cannot overwrite another administrator.
+Public entries remain available when private-right observations fail. There is
+no server management or panel write. Additive bot migration 47 preserves applied
+1–46. Focused composed, shared-policy and direct-upgrade checks passed; full
+latest-head CI/Sonar and combined actual acceptance remain outstanding. F29 is
+Connected, not live-accepted. Legacy catalog import remains part of F32.
+
+## 2026-12-17: independent business-monitoring data component
+
+The agreed monitoring scope was checked against its functional and final visual
+definition. It is one business card with four periods, without technical
+subsystem dashboards. A separate branch from the checked proxy candidate adds
+calendar windows, explicit source coverage, idempotent entry observations and
+one-snapshot user/verified-money reads. It reuses the known-user registry and
+messaging predicate; no second registry, panel operation or financial writer was
+introduced. The observation schema remains unregistered.
+
+Twenty targeted cases passed: calendar/DST boundaries, user/admin/availability
+semantics, event replay/reopen, unknown/future coverage, source failure, actual
+verified receipts, fee/rounding separation, receipt date and inconsistent restored
+evidence. The initial monetary fixture lacked its imported dependency and complete
+rounding provenance; these fixture errors were corrected without weakening payment
+verification, and only the affected cases rerun. Source mypy and Ruff passed.
+
+No route hooks, new card, migration, stand activation, PR or full component-only
+CI was performed. Trial reservation time is not issuance time. Executed-order and
+refund metrics require their authoritative business sources; no zero or invented
+execution/refund record fills that gap. F31 remains incomplete and Not started in
+this candidate's application register.
+
+## 2026-12-17: business-monitoring candidate assembled
+
+The first administrative entry now opens one SQL-backed business card. Calendar
+period changes, refresh and return reuse the existing durable message navigation.
+Shared matched-handler observations count admitted start/menu, FAQ, support and
+trial entries after permission guards. Prototype commercial/profile callbacks
+remain untracked. Missing sources render unavailable, independently of exact
+zero counts in connected sources. Native entities and edited content survive
+seeding and navigation reconstruction.
+
+Additive bot migration 48 registers the observation schema and a nullable trial
+confirmation timestamp. The existing successful trial result stores its time in
+the same transaction; an unresolved attempt retains uncertainty and old issued
+grants retain unknown dates. The direct 47-to-48 case preserves earlier migration
+checksums and original grant values. No panel schema or behavior changes occur.
+
+Focused composed, authorization, failure, confirmation-date and upgrade checks
+passed, along with changed-source type/lint/format and repository-data checks.
+The assembled candidate still needs full latest-head Actions/Sonar and one
+combined actual Telegram/stand rehearsal. Commercial application/refund and
+unimplemented entry sources remain explicit dependencies. F31 advances to
+Connected, not Verified. The independent F30 implementation remains separate;
+its code is not silently included in this branch. Production is unchanged.
+
+## 2026-12-17: publication follow-on read component
+
+While the assembled monitoring head runs its full Actions checks, the next
+catalog block proceeds on a separate branch. The current directory/header are
+explicitly draft-only; attaching publication without another read path would
+make the saved offer disappear from administration. Bounded all-state reads now
+retain published and hidden offers, their state and stable pagination. Existing
+draft-only contracts and write restrictions are unchanged.
+
+Eight changed/direct cases passed, including actual visibility-service publish
+and hide transitions, mixed-state tied-position traversal, missing entries and
+page bounds. Changed-source Ruff/format/mypy passed. No helper-only full CI,
+runtime activation or new live rehearsal was performed. F12 remains Code
+implemented until its complete administrative scenario is connected; real
+native group conformance and accepted publishing remain outstanding.
+
+## 2026-12-17: reviewed native catalog visibility connected
+
+The independent catalog block connects publication and withdrawal reviews using
+the existing visibility service and durable navigation. Current group facts,
+offer revision and mapping are checked again at confirmation. An unavailable
+native read cannot publish; withdrawal remains a bot-only action and works
+without native availability. Cancel/close do not mutate sale state. SQL-backed
+state-aware cards keep published and hidden offers and their periods reachable.
+
+Eight composed cases cover confirm/cancel, stale replay, restart, changed group,
+concurrent metadata, another actor, native failure before/after review, last
+period withdrawal and closed controls. Twenty-nine directly affected previous UI
+cases also passed. Strict nested native facts use JSON decoding after persisted
+navigation reconstruction; validation was not weakened. Earlier read components
+passed eight catalog and six period cases. Changed-source static checks passed.
+
+F12 is Connected, not accepted on the stand. Non-draft mutation/usage guards and
+installed native group conformance remain outstanding. There is no panel write,
+new schema, helper-only full CI or live activation. The assembled candidate still
+requires full Actions/Sonar and one combined actual acceptance.
+
+## 2026-12-17: monitoring report accepted on Telegram Desktop
+
+PR #94 revision `7bbf0c7` passed 3,129 Actions tests at 94% coverage, both required
+checks and strict Sonar with zero unresolved issues. Its isolated bot migration 48
+preserved 79 predecessor tables, their previous profile and the native client
+records/schema. The real Telegram admin report accepted all four periods, refresh,
+saved period after a service restart and return to the original menu in the same
+message. The test service reported zero automatic restarts.
+
+F31 remains Connected. The live rehearsal covered administrator navigation and
+rendering. Ordinary-customer observations, genuine trial completion, unavailable
+sources and remaining business projections retain their outstanding status.
+
+## 2026-12-17: published and hidden tariffs can be edited
+
+The existing administrative forms now edit metadata and periods in every sale
+state. The saved group and enabled/total periods appear in the catalog. A failed
+attempt to disable the last available period rolls back the offer revision and
+keeps the staged form available. Adding an enabled period allows the former one
+to be disabled while preserving its key and terms. Group binding changes stay
+limited to drafts while the existing-client reassignment contract is open.
+
+The directly affected form, draft repository and binding set passed 89 cases.
+An additional 12 cases passed after the catalog projection changed, including
+the saved group, enabled-period count and contextual returns. Targeted type,
+format and lint checks passed. At that stage, ordering, unused-record removal and
+combined acceptance were still open.
+
+## 2026-12-17: catalog order and checked removal connected
+
+The offer and period cards move a record through its reviewed neighbor. A stale
+neighbor, offer revision or callback cannot move a different record. Tied legacy
+positions use stable key order and are normalized when moving through a tie.
+Thirteen changed and direct query cases passed.
+
+Physical removal checks retained orders and trials, historical alias references,
+current native access and the last enabled renewal period. Confirmation repeats
+the native observation. Local checks and deletion run together, including when
+an order is created during the native read. The panel retains its normal schema
+and operations. Nine distinct composed removal cases passed, including cancel,
+restart, replay and unavailable native usage. The native observation cannot fence
+a concurrent manual operation in the panel.
+
+Customer preview, renewal-window settings, installed group conformance and full
+stand acceptance remain open. The function register stays at Connected.
+
+## 2026-12-16: combined proxy boundary accepted; external input started
+
+Proxy revision `f417eba` passed both required checks, 3,098 Linux CI cases at 94%
+coverage and strict Sonar with zero unresolved issues. Its isolated bot 46-to-47
+activation preserved 76 previous tables/data, the old profile and native state.
+Combined actual Telegram/stand evidence covers confirmed metadata administration,
+paid/public projection, shared switch, both pagination paths, real restart,
+unavailable native reads and recovery, cancellation and contextual returns.
+Original settings were restored and synthetic fixtures removed. Genuine new-trial
+rights and final confirmed deletion through Telegram remain unaccepted; F29 stays
+Connected. Applied bot migrations 1–47 are immutable. Production is unchanged.
+
+The next agreed block begins external-source validation without network requests,
+storage migration or native mutation. UTF-8/BOM/Base64 and supported VPN/proxy
+keys retain exact source ownership boundaries, complete-input rejection, order,
+deduplication and existing feed URL policy. Current native list/detail reads were
+verified, but normal full-card save has a traffic/manual-link preservation gap.
+Its narrow-write API disposition is pending before synchronization. Eighty-three
+focused input cases and two added normalization/policy cases passed; changed
+source mypy/Ruff passed. No full component-only CI or live deployment was run.
+F30 remains Not started until the actual catalog/application is assembled.
+
+The independent source-catalog component adds typed delivery/origin/assignment
+values, stable IDs, tombstones, one transaction revision and atomic capacity
+checks. Its schema is deliberately unregistered until the block is assembled.
+Eleven real-SQLite/model cases and one additional UTF-8 capacity case passed;
+changed-source mypy/Ruff passed. No source was fetched, no native client changed,
+and the dedicated bot still runs checked proxy revision `f417eba` at schema 47.
+
+## 2026-12-17: external-source download, last-good check and ownership components
+
+The source downloader uses the existing locked aiohttp dependency with verified
+TLS, validated/pinned resolver answers, redirects disabled, environment proxies
+disabled and an eighteen-second deadline. Wire and decompressed gzip/DEFLATE
+sizes are bounded independently. Generic failures redact source material and
+cancellation remains cancellation. Twenty-five focused transport cases passed.
+
+Last-good check publication occurs outside network calls and under a source
+revision fence. Failure/capacity rejection retains prior content; edits, deletion
+and a newer check defeat a delayed response. Fifteen check/cache cases passed.
+Seventeen pure projection cases verify type-aware assignment deduplication,
+exact-marker ownership and preservation of manual/local/future link maps. Changed
+source mypy and Ruff passed. This is component evidence, not actual functional
+acceptance. The pending source schema is still unregistered; no UI, worker,
+native write, full component-only CI or deployment was introduced. F30 remains
+Not started until assembly. Native links-write guarantees remain pending.
+
+Targeted native source inspection also confirmed the existing read-only
+`subConvert` capability and its fetching limits. It allows native local/redirect
+fetching; bot checks must not be presented as a guarantee of later panel fetches
+or of loopback equivalence across separate hosts.
+
+The existing converter was subsequently verified through one read-only actual
+test-stand call using an ephemeral local synthetic feed. It returned one outbound
+and left the native service/binary unchanged; the feed was closed. The adapter now
+uses the native form operation and discards returned keys. Native-sub checks use
+that adapter instead of a bot-host loopback fetch. Fourteen native adapter cases
+and three directly affected native-check cases passed. No panel code changed.
+
+Shared source preparation accepts text/TXT/BOM/Base64 keys, expands a URL only
+in External Link delivery and preserves one URL after native-sub validation.
+Prepared creation/replacement commits content with its successful observation in
+one bot transaction. A replacement keeps its stable identity, switch and audience.
+Fourteen preparation cases and fourteen directly affected non-native check cases
+passed; source mypy/Ruff passed. These are internal assembly components, not
+another runtime deployment.
+
+The confirmed source editor now reuses the shared input coordinator and form
+receipts. Delivery/name/payload and assignment phases survive reconstruction;
+duplicate save, stale input, cancellation, ownership and permission checks retain
+the previous catalog. Sixteen focused form cases passed. SQL-backed list/detail,
+assignment pages and preview cards retain exact native keys outside the UI.
+Thirteen impact/card cases passed, including unavailable-read confirmation guards,
+native entity preservation and the shared proxy pagination contract. Three initial
+test-fixture mismatches were corrected and only those failed cases rerun.
+The source schema and UI are not registered or activated yet; controller wiring,
+bounded Telegram document transport, scheduled checks and native application are
+still incomplete. No whole-function completion or live acceptance is claimed.
+
+Source controllers and their composition factory now connect the internal form
+and browsing paths, including the sales return, rename/cancel/remove and native
+URL checks. Three composed tests passed with actual bot SQLite and synthetic
+Telegram/native HTTP transports. They do not exercise the root runtime or count
+as actual user acceptance. The shared navigation policy can acknowledge declared
+long checks before HTTP work; default behavior and authorization stay intact.
+Population-dependent previews also acknowledge early and publish a refreshable
+progress card before reading the panel. This path was exercised through native
+rich-message plans, not an assumed plain-text fallback.
+The changed navigation and new bounded TXT transport module passed 22 directly
+affected cases. Actual file bytes are limited even when metadata understates
+their size; deadlines and cancellation are covered.
+
+Six refresh cases passed: four-item sequential batches, only enabled expanded
+URLs, exact persisted fifteen-minute boundary, failure backoff with last-good
+retention, changed-revision skip and cancellation. The composition exposes this
+operation but does not schedule it yet. Source mypy/Ruff passed. No panel write,
+panel PR/deployment, migration 48, root activation or full component-only CI was
+performed. Native application still depends on the pending API guarantee decision.
+F30 advances to Code implemented under the existing register definition: relevant
+administrative/application code now exists, while root connection and complete
+functional acceptance remain outstanding. The fixed candidate counts are 12
+Verified, 8 Connected, 6 Code implemented and 6 Not started.
+
+## Integrated cloud candidate
+
+See [cloud acceptance](cloud-acceptance.md) for exact revisions, build,
+migration order and remaining live checks. Combined external input and due
+refresh with Sales. Reconciled native link actions with current paid and
+trial reads and the IP display. Tested upgrade 48 → 49 → latest separately
+from checkout type checking. No historical verification status is extended.
+
+## Customer and staff commerce
+
+The integrated candidate activates accepted private referral links, profile
+and payment history through current actor registration. The staff order
+directory can open the same profile used by support and the user directory.
+Both staff commands require administrator status at the bound confirmation.
+Sales exposes referral policy. The read-only history does not create money,
+and hiding profile entry does not invalidate already-authorized obligations.
+See purchase-checkout.md and paid-order-lifecycle.md for financial boundaries.
+
+## Existing paid card lifecycle
+
+See [existing access](existing-access.md) for admission, application, replay,
+native preservation limits and verification. The configured runtime uses
+the existing renewal/change switches. All zero-cost confirmations require
+an explicit decision. No business service uses direct panel storage.
+
+- Catalog operations, migration 55. Reviewed marker-scoped moves, inherited
+  trial edits and a read-only retention report. Five local native scenarios
+  passed, including three moved clients. Focused trial, catalog and navigation
+  checks passed (46). Keep real Telegram and concurrency acceptance open.
+
+- Added observed purchase/renewal/change activity and execution statistics,
+  cumulative refund reconciliation, referral reversals and private staff alerts.
+  Local provider transport is synthetic. The 47 to 48 migration test checks
+  historical rows before advancing to the current schema to use new readers.
+
+- Added staff payment filters and scoped profiles, shared one-shot search,
+  full event/history pages, recovery of a lost creation result, persistent
+  recheck requests and staff closure evidence (57). Preserved provider and
+  manual settlement separation. Python quality and Sonar checks passed on
+  the commerce and existing-access candidates.
+
+- Added a normalized business-v1 offline rehearsal, exclusive staging,
+  cross-record checks, immutable evidence, restart and runtime exclusion (58).
+  Six real local native scenarios and nineteen focused import tests passed.
+  HOTFIX166 extraction and working historical projections remain open.
+
+- Linked commercial reminder actions to the shared catalog and renewal
+  review. The reminder, subscription and lifecycle regression slice passed
+  locally (56 cases). Telegram delivery remains a separate acceptance step.
+
+- Grouped the interface controls with welcome and reminder shortcuts.
+  Added ordered subscription instructions, reviewed route bindings and
+  contextual returns (59). Local transport and SQL checks passed for 208
+  affected navigation tests and 100 FAQ/card tests including stale visibility.
+- Restricted the rehearsal command to the fixed candidate name inside the
+  operator's working directory. Rejected traversal, alternate names, hard
+  links and journal sidecars. Split the validation of payment evidence,
+  history and notice generations. The 47-case migration, reminder and local
+  panel slice passed. The operations base passed both required checks.
+
+- Added fifteen grouped section templates, mandatory placeholders, preview
+  examples and explicit confirmation in the shared SQL editor. All 69
+  affected editor, reminder, account and card tests passed locally.
+
+- Shared staff profile now includes native page observations, invitation
+  evidence and a pinned direct-message draft. Customer invitation history
+  paginates without a thirty-row cutoff. Corrected zero-page return state and
+  long Unicode reason layout. Rechecked 71 affected cases after correction.
+
+- Added explicit public service startup with a separate dedicated testing
+  policy, private files, checked native reads, same-host ownership and
+  packaged resources. Removed demo fallthrough from composed routers.
+  Corrected fixed keyboard pairs and commercial copy. The affected 166
+  tests passed, including seven local native cases, a two-start service
+  exercise with a fake Telegram session and zero remaining tasks. Verified
+  offline noneditable install, CLI and wheel with seed and 59 migrations.
+
+- Added evidence-limited service correction after independently verified
+  full returns (60). Rechecked 120 targeted cases including preserved
+  manual-client renewal and inverse on a local native server, unbound groups,
+  changed owners, partial evidence and restart following a committed edit.
+
+### F06 document slots
+
+Connected two independently editable document URLs and customer buttons without
+rewriting the optional custom list. The affected editor and browser slice passed
+125 cases. Previous live observations do not cover the new buttons.
+
+### F30 and F32 native inspection
+
+Added an opt-in reduced links projection and closed candidate comparison.
+294 local cases passed plus eight scenarios against the disposable panel.
+A real bulk edit retained the old manual link and discarded the supplied
+replacement. The supported runtime performs no native source writes.
+
+### Native change conformance
+
+The isolated build returned known IP policy with observation disabled.
+All 13 opt-in scenarios passed, including five change cases for equal, higher
+and lower rates, expired and perpetual access. Replayed confirmation and two
+worker passes preserved identity, manual links and subscription endpoints.
+Actual agent traffic and enabled IP observation remain separate checks.
+
+### F32 preflight consistency
+
+Validated the ordered FAQ instruction selection, editable nonempty templates,
+source evidence dates and qualification authority. Staged reporting separates
+applications from collected money. The migration and interface slice passed
+50 cases, including rejected inputs and exact restart replay.
+
+### Production package inventory
+
+Moved the example card implementations, callbacks, fake order, sample URL and
+demo copy from the service package into tests/support. The shared welcome and
+menu path remains under the historical prototype package. Old customer buttons
+are still handled by the real feature guards. 152 affected tests passed.
+
+### F30 resolver review
+
+Added separate exact approvals for the panel resolver and for bot-local
+downloads. Kept public HTTPS expansion on the bounded DNS/TLS transport.
+The assembled slice passed 290 cases, including all 14 native scenarios.
+The real converter read the approved disposable feed once, retained no
+expanded keys in the bot and left the native client inventory unchanged.
+An altered query failed before a resolver call. Updated new-install copy
+to distinguish a saved assignment from client link delivery.
+
+### Retire the rejected panel path
+
+Moved the rejected settings, projections, client and command codecs to test
+fixtures. All original contract cases remain in the suite. The application
+keeps only the stable local key type, native adapter, redacted errors and
+transport. Immutable snapshot readers and migration checksums are unchanged.
+537 affected cases passed. No panel files were modified.
+
+### Assembled review checkpoint
+
+Pinned the combined application tree at 3d5536807dcc. A clean local wheel
+import confirmed 1,128 copy records, 60 migrations and no demo or rejected
+panel client. Ruff, strict typing and the data guard passed. All 14 native
+cases passed. The volume cases cover concurrent writes, 10,000 synthetic
+cards, queued broadcasts, two reminder stages and worker reconstruction.
+See [candidate audit](final-audit.md) for proof boundaries, native methods
+and the ordered external acceptance run. Review the current head checks on
+GitHub before any approval. This record grants no release or merge authority.
+
+### Review follow-up
+
+Rechecked the full entry-event inventory. Valid published guide openings
+now count as connection events. Withdrawn shortcuts do not count. Simplified
+the shared financial details, migration and inspection handlers. The two
+targeted slices passed 222 and 71 cases respectively. Parallel standalone
+fixtures using one invented identity correctly conflicted under the intake
+guard. The harness now assigns separate synthetic identities per process and
+still tests the same-identity exclusion. All 14 native cases and 11 service
+cases passed together on 4fb277e610b5. The optional Linux observation is
+documented in cloud-acceptance.md. Corrected older module status text and
+retained earlier results in the history. Review the final PR head on GitHub.
+
+### Delivery and release verification
+
+A six-minute observation exposed a synthetic sequence error. The second
+startup used an older Telegram update number after the request loop. The
+receiver rejected the obsolete update. The corrected harness uses strictly
+increasing update numbers across both lifetimes. Its first successful run
+completed 84 and 83 requests, with clean task shutdown and SQLite checks.
+This is a local process observation with a real panel and simulated Telegram.
+
+Earlier Sonar annotations on the stacked work led to smaller handlers,
+explicit ASCII-only parsing, isolated failure assertions and simpler native
+maintenance checks. A full refund before delivery now suppresses an already
+prepared access message, including after reconstruction of the worker.
+Alerts revalidate the adjustment and its destination. Targeted review slices
+passed 701 and 373 tests. The checkpoint at e75f084f3fad passed strict typing,
+lint, formatting, the data guard, 14 opt-in native cases and 11 service tests.
+The installed wheel passed its dependency check, resource import and both
+stand/upgrade.py scenarios. See [the audit](final-audit.md) for boundaries.
+The latest GitHub head is the required CI and Sonar reference for review.
+
+### Review of the assembled maintenance and staff paths
+
+Separated inheritance enqueue, destination readiness and staff-only screen
+selection. Review revision 5f0353b01791. The 59-case affected run included
+all native and service tests, group transfers, staff actions, commercial
+flows and corrections. Both cross-version rehearsals passed with the
+rebuilt wheel. The previous six-minute run at e75f084f3fad handled 83
+and 84 requests with clean shutdown. Check the exact current PR head for
+full regression results and analysis.
+
+### Profile query and navigation review
+
+At 562c07a075a9, the ordinary profile uses counts and policy only. A
+paginated query for invitation identities runs only on the referral page.
+A dispatcher regression checks both transitions. Split FAQ writes from
+route selection and kept explicit screen authorization on return. During
+this review 88 cases passed across profiles, instructions, SQL text,
+subscriptions, startup and native contracts. After consolidating profile
+route selection, the 32-case profile, service and native run passed again.
+The rebuilt installed package passed dependency checks and both upgrade
+scenarios. See final-audit.md for the current code revision and wheel hash.
+
+### Cumulative review after #104
+
+At efee11b26e12 a fully refunded unissued receipt kept a customer blocked.
+Checkout also offered conversion past retention. Reproduced both in focused
+tests. Commit 4b92e558b938 adds bot migration 61, a durable pre-claim refund
+outcome and common admission, readback and history rules. An already claimed
+send stays subject to native reconciliation. The local 213-case slice covered
+automatic and manual paths, partial and disputed payments, callback replay,
+newer holds, restart and competing claim orderings. Populated v60 backfill
+was checked without changing any published migration.
+
+Commit 425f11a59c7c freezes the reviewed purchase path. A separate purchase
+may encounter a matching unchanged expired trial. No cleanup is required.
+The 83-case combined run passed, including 16 opt-in tests against a local
+native API, a late conversion payment, exact time boundaries, policy changes
+and card identity drift. Both installed-package upgrade rehearsals passed.
+These slices overlap. See final-audit.md for package and evidence boundaries.
+Use the cumulative PR versus main for final CI and analysis. Earlier PR
+results describe their individual comparisons only.
+
+The first analysis of #105 against main reported five findings at
+9cb95e944c6f. At 4ffd1b27c3f9, registration of information and commercial
+actions, remaining-time pricing and the access preview have separate
+functions. Removed a redundant CLI return and separated two independent
+source assertions. No analysis settings changed. The 193-case focused
+suite, installed wheel checks and both repeated v50 upgrades passed.
+The PR tracks the CI and Sonar results for the latest head.
+
+## PR 105 static-review corrections
+
+Commits b4a631f503f6 and 8ecd75e2a2d0 implement C01–C09 from the subsequent
+F01–F32 review. Bot migration 62 adds durable expiry outcomes, invoice
+dismissals, trial pruning fences, original-grant creation evidence, reminder
+archives and the explicit import activation record. Existing migrations retain
+their checksums. Historical payments, events and monetary projections are
+visible through the ordinary directory and shared profile.
+
+The HOTFIX166 adapter reads a detached source and a reviewed settings map.
+It preserves FAQ hierarchy, native Telegram entities and ordered albums.
+Financial overrides must retain source ownership, amount and transaction.
+Unresolved imported obligations block activation until source reconciliation.
+
+Panel PR #47 exposes only a conditional wrapper around the existing client
+save transaction. The bot's opt-in adapter uses it for current-state checks,
+source links and trial cleanup. It adds no panel database objects, subscription
+registry, reset policy or background worker. Neither repository has been merged
+or deployed as part of this follow-up.
+
+See pr105-corrections.md for the decision rules and validation boundary.
+Latest-head Actions and Sonar results belong to the PR. Actual Telegram,
+merchant, installed-panel and visual acceptance remain deferred.
+
+## Console privacy during startup and polling
+
+The prototype and maintenance commands now share the restricted service log
+formatter. The console boundary handles malformed options, configuration
+failures, nested API exceptions and cancellation without printing supplied
+values or tracebacks. The service retains its existing public failure message.
+Synthetic tests exercise all three entry points, including a failed background
+task. These checks cover local error handling and make no Telegram requests.
+
+## Native identity of issued trials
+
+Grant reads join the original panel creation timestamp recorded in migration
+62. An absent stamp or a replacement reusing the same ID, name and description
+cannot confer trial rights or authorize conversion, group inheritance, source
+reconciliation or completion. The upgrade retains historical issuance facts.
+First issuance requires consistent positive timestamps in both native reads.
+See [new trials](new-trials.md) for the read and recovery rules.
+
+## Native save and post-commit refresh
+
+An ordinary save may commit before its response data is assembled. Older
+failure envelopes and incomplete responses now retain an unknown outcome.
+A refresh-required success acknowledges the write and still needs exact
+readback. Tests cover both adapter configurations, missing commits, held
+orders, recovery without resending and conditional rejection handling.
+
+## Reminder recipients on startup
+
+The public and private dispatchers check registry membership and the latest
+messaging availability before admitting or sending an expiry reminder.
+A manual panel owner alone receives no automatic notice. Imported customers
+retain eligibility under the same evidence and role checks. This change
+leaves commercial ownership, direct numeric messages and explicitly selected
+broadcast audiences unchanged.
+
+## Payment register recovery
+
+The staff action and its callback require a verified payment receipt before
+recovery. Regressions cover a manually authorized purchase, a free change,
+a verified paid change and completion. Background processing still honors
+the original service authorizations. No schema or payment state changed.
+
+### Repeated cumulative refund observations
+
+A verified total can recur after an incomplete read. Migration 68 retains
+each change of assessment in an append-only relation to its matched read
+and existing booking. Equal observations have no second accounting or
+notification effect. The settlement tests alternate missing, regressive
+and repeated totals with and without a dispute and check the history filter,
+balance and exact application count.

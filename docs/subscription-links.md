@@ -1,0 +1,65 @@
+# Subscription links
+
+The native panel already exposes `GetFinalSubURI` in the `subURI` field returned
+by `GET apiv2/load`. Use that published value, its exact native client Name and
+the existing subscription route. Do not infer the domain from the API host or
+copy subscription host settings into a parallel bot configuration. No new panel
+method or schema change is needed.
+
+Only HAPP (`format=happ`) and Clash (`format=clash`) are offered. The panel
+continues rendering all protocols, credentials, subscription bodies and client
+compatibility. The bot does not fetch or parse the subscription body. The
+published base must be an absolute HTTP/HTTPS URI ending in a slash, without
+credentials, query or fragment. Encode the exact Name as one path segment; do
+not rename the client or guess a replacement for an unaddressable native route.
+
+## Authorization and consistency
+
+The owner-scoped reader lists current native clients, reads the published URL
+context only for an owned listed target, then re-reads the exact full client.
+The existing final TGID/PLAN and catalog checks apply after the URL read. This
+uses three bounded native GETs per displayed card; it does not persist or cache
+customer URLs. Unrelated native load fields, including configuration and TLS,
+are discarded after the bounded response is projected.
+
+A missing/invalid URL context leaves access facts readable, with an explicit
+unavailable-link notice. No fabricated root, old copy button or guessed URL is
+used. A missing client, changed owner, contradictory markers or failed current
+client read makes the card unavailable, preserving the existing refresh flow.
+These observations are not a cross-request atomic snapshot or native revision.
+
+## Telegram behavior
+
+Each format has independent Show/Hide and Copy controls. URLs are hidden in the
+message body initially. Native `CopyTextButton` copies without disclosing text
+in the message or sending a new message. Reveal injects the complete URL as a
+code entity using the existing SQL rich-text renderer. Repeated actions edit the
+same message. Moving to another subscription hides both formats; refresh and
+restart retain the selected native ID and reveal state and reauthorize it.
+
+Copy text is limited to 256 UTF-16 units. Longer URLs receive no unsupported
+copy control and are never truncated. SQL copy explains how to reveal and copy
+the complete text. The existing formatted text pagination preserves arbitrarily
+long card content. All visible labels and explanations are SQL resources;
+seeding adds only missing keys and does not overwrite prior edits.
+
+URL values are excluded from object representations, callback payloads and
+navigation SQL. Callback state stores only native ID, text-page position and two
+boolean reveal flags. Native copy necessarily embeds its value in the private
+message's Telegram button markup. Hidden display is not encryption: the bot
+cannot reauthorize a client-side copy click or revoke an already delivered URL.
+Current ownership is verified before every new display/update. Do not claim
+that changing TGID erases previously received credentials or messages.
+
+## Other card facts
+
+A finite cyclic quota displays the native reset interval and next-reset date.
+Unlimited quota or disabled automatic reset displays neither row. Missing or
+unrepresentable dates/intervals remain unknown; no reset schedule is invented.
+This changes presentation only, not panel traffic, counters or reset behavior.
+
+Candidate tests exercise native root validation, exact encoding, read races,
+independent controls, native copy boundaries, unavailable context, long links,
+foreign actors and restart. Actual Telegram and native endpoint acceptance is
+recorded separately after deployment. IP facts and commercial actions remain
+separate functions and are not enabled by these controls.

@@ -10,10 +10,10 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from sui_bot.integrations.panel.client import MAX_RESPONSE_BYTES, PanelClient
 from sui_bot.integrations.panel.errors import PanelError
-from sui_bot.integrations.panel.models import Subscription, Usage
-from sui_bot.integrations.panel.settings import PanelSettings
+from tests.support.rejected_panel.client import MAX_RESPONSE_BYTES, PanelClient
+from tests.support.rejected_panel.models import Subscription, Usage
+from tests.support.rejected_panel.settings import PanelSettings
 
 API_ROOT = "https://panel.example.test/v168/apiv2/bot/v1/"
 CUSTOMER = "customer-one"

@@ -12,12 +12,12 @@ from sui_bot.catalog.markers.importing import MarkerSource, import_markers
 from sui_bot.catalog.markers.models import MarkerConflict
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.catalog.models import CatalogConflict, OfferMetadata, SaleState
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import RichText
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
 from sui_bot.subscriptions.catalog import CustomerSubscriptions
 from tests.native_panel_fixtures import detail, summary
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.test_catalog_drafts import NOW, TERMS
 from tests.test_native_subscription_reads import Panel
 

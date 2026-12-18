@@ -51,8 +51,17 @@ expire within one hour and cannot outlive their navigation source.
 
 The original content stays published during input and preview. Invalid input
 retains the prompt; valid text stores all native entities and stages a preview.
-Explicit empty staging is supported. Input-again and cancellation reuse the
+Explicit empty staging is supported where the registered slot permits it.
+Reminder notices require nonempty input; existing empty SQL values are still
+preserved. Input-again and cancellation reuse the
 shared `FormSessions` ordering and saved-receipt rules.
+
+Feature-owned reminder templates use this same editor with their declared
+variables and preview renderer. Their chooser preserves the selected kind on
+return without adding duplicate global-directory entries. Input validation and
+result preview share the registered renderer, while unavailable preview facts
+leave the stored template intact. Contextual validation help follows the slot's
+copy namespace. See [reminder rendering](reminder-rendering.md).
 
 Save validates the staged value again and conditionally updates the original
 content revision. The new text, entities, saved receipt, input completion and
@@ -147,3 +156,19 @@ administration point, bringing overall verified progress to 62%. Mobile,
 independent-account and enlarged-text acceptance remain separate work. The
 group API, publication, commercial operations and the full remaining goal remain
 open; this acceptance does not make the complete new bot ready for production.
+
+## Assembled interface
+
+Admin → Interface and texts → Section texts groups 15 additional SQL slots.
+Purchase covers tariff selection, no available tariffs and choosing terms.
+Subscriptions covers the empty state and current card. Profile covers identity
+and referrals. Support covers topic and first message. Results covers paid,
+applied, closed, manual, free and fully refunded outcomes. Welcome, Information,
+trial description, proxy and reminder templates keep their own editors.
+
+These additional slots require a nonempty value. Keep each listed factual
+placeholder exactly once. Native formatting survives confirmation. Variables
+in previews use explicitly labelled example data. The live reader substitutes
+its own facts and performs its usual authorization checks. Editing changes
+neither amounts nor access. System errors, callback names and button commands
+remain outside this editing surface.

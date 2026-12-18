@@ -49,7 +49,7 @@ async def initial_values(
     connection: aiosqlite.Connection, key: str, revision: int, period_key: str | None
 ) -> PeriodValues:
     positive(revision)
-    row = await draft_store.require_draft(connection, key)
+    row = await draft_store.require_offer(connection, key)
     if row["revision"] != revision:
         raise CatalogConflict()
     if period_key is None:

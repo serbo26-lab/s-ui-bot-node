@@ -4,6 +4,7 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
 
 from sui_bot.catalog.models import CatalogConflict, CatalogUnavailable
+from sui_bot.catalog.ordering import Direction
 from sui_bot.catalog.periods.models import PeriodEditUnavailable, PeriodForm
 from sui_bot.interaction.models import InputUnavailable
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
@@ -65,6 +66,18 @@ class PeriodController:
                 await self.restore(origin, message_id)
             elif action.name in {"new", "edit"}:
                 await self.begin_edit(action)
+            elif action.view.state.route == PERIOD and action.name in Direction:
+                params = PeriodParams.model_validate(action.view.state.params)
+                await self.catalog.move(
+                    action, params.key, params.revision, period_key=params.period_key
+                )
+                await self.restore(action.view, message_id)
+            elif (
+                action.view.state.route == PERIOD
+                and action.name == "remove"
+                and self.catalog.open_removal
+            ):
+                return await self.catalog.open_removal(action, message_id)
             else:
                 await self._browse(action, message_id)
         except CatalogConflict:

@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 
 from sui_bot.catalog.binding.interaction import GroupBindings
 from sui_bot.catalog.binding.models import GroupChanged, GroupUnavailable
+from sui_bot.catalog.binding.transfers import Plan, Transfers
 from sui_bot.catalog.models import CatalogConflict, CatalogUnavailable
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.interaction.models import InputUnavailable
@@ -12,6 +13,7 @@ from sui_bot.telegram.catalog.controller import CatalogController
 from sui_bot.telegram.catalog.groups.params import (
     GROUP_FORM,
     GROUPS,
+    TRANSFER,
     GroupListParams,
     SelectionParams,
 )
@@ -32,6 +34,7 @@ class GroupController:
     ) -> None:
         self.views, self.bindings, self.catalog = views, bindings, catalog
         self.publisher, self.administrator = catalog.publisher, catalog.administrator
+        self.transfers: Transfers | None = None
         self.input = ReviewInput(
             TextFormRuntime(self.publisher, views.copy, bindings.inputs, locks, self.administrator),
             InputCopy(
@@ -42,10 +45,14 @@ class GroupController:
 
     async def from_offer(self, action: ResolvedAction, message_id: int) -> None:
         self.catalog.require(action.view)
-        if action.view.state.route != OFFER or action.name != "groups":
+        if action.view.state.route != OFFER or action.name not in {"groups", "transfer"}:
             raise NavigationUnavailable()
         params = GroupListParams.model_validate(
-            {**action.view.state.params, "offer_origin": action.view.token}
+            {
+                **action.view.state.params,
+                "transfer": action.name == "transfer",
+                "offer_origin": action.view.token,
+            }
         )
         await self.catalog.show(
             action.view.actor_id,
@@ -57,7 +64,22 @@ class GroupController:
     async def act(self, action: ResolvedAction, data: str, message_id: int) -> str | None:
         self.catalog.require(action.view)
         try:
-            if action.view.state.route == GROUPS:
+            if action.view.state.route == TRANSFER and action.name == "save":
+                if self.transfers is None or not action.view.parent_token:
+                    raise GroupUnavailable()
+                await self.transfers.approve(
+                    action.view, Plan.model_validate(action.view.state.params), datetime.now(UTC)
+                )
+                previous = await self.publisher.navigation.origin(
+                    action.view.parent_token,
+                    action.view.actor_id,
+                    action.view.actor_id,
+                    now=datetime.now(UTC),
+                    administrator=True,
+                )
+                await self.restore(previous, message_id)
+                return await self.views.copy.text("transfer.accepted")
+            if action.view.state.route in {GROUPS, TRANSFER}:
                 await self._directory_action(action, data, message_id)
             elif action.view.state.route == GROUP_FORM:
                 await self._form_action(action, data, message_id)
@@ -92,6 +114,19 @@ class GroupController:
         params = GroupListParams.model_validate(view.state.params)
         if action.name.startswith("group_"):
             selected = SelectionParams.model_validate(action.params)
+            if params.transfer:
+                if self.transfers is None:
+                    raise GroupUnavailable()
+                plan, _, _, _ = await self.transfers.inventory(
+                    params.key, params.revision, selected.group_name
+                )
+                await self.catalog.show(
+                    view.actor_id,
+                    await self.views.transfer(plan),
+                    parent=view.token,
+                    message_id=message_id,
+                )
+                return
             form = await self.bindings.begin(
                 view, params.key, params.revision, selected.group_name, update_id(action)
             )

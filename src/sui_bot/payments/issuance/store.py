@@ -22,6 +22,7 @@ from sui_bot.payments.issuance.models import (
     Uncertainty,
 )
 from sui_bot.payments.models import reference_payload
+from sui_bot.restrictions.admission import require_open
 from sui_bot.storage.timestamps import to_timestamp
 
 SELECT = (
@@ -55,6 +56,12 @@ async def unbound_active(
     connection: aiosqlite.Connection, order_id: str, customer_ref: str
 ) -> None:
     pending = await orders.active(connection, customer_ref)
+    if pending and pending.snapshot.schema_version == 2:
+        async with connection.execute(
+            "SELECT 1 FROM manual_fulfillments WHERE order_id=?", (order_id,)
+        ) as cursor:
+            if await cursor.fetchone():
+                raise InvoiceUnavailable()
     if pending is None or pending.id != order_id or pending.snapshot.charge.amount_minor <= 0:
         raise InvoiceUnavailable()
     if await payments.reference(connection, order_id, customer_ref) is not None:
@@ -117,6 +124,7 @@ async def claim(
     intent = await require(connection, order_id, customer_ref)
     if intent.phase != CreationPhase.PREPARED:
         return CreationClaim(intent, False)
+    await require_open(connection, intent.request.telegram_id)
     await unbound_active(connection, order_id, customer_ref)
     async with connection.execute(
         "SELECT kind FROM commercial_orders WHERE id=?", (order_id,)

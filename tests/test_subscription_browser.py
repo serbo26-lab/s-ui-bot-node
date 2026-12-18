@@ -8,7 +8,6 @@ from aiogram.types import User
 
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.catalog.models import OfferMetadata
-from sui_bot.catalog.repository import CatalogDrafts
 from sui_bot.content.models import Entity, RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.features.models import Feature
@@ -17,6 +16,7 @@ from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS
 from tests.native_panel_fixtures import detail, envelope, summary
 from tests.native_panel_fixtures import native_settings as native_settings
+from tests.support.catalog_ledger import CatalogDrafts
 from tests.support.telegram_app import NOW, Harness, create_harness
 
 
@@ -33,14 +33,30 @@ class AccessServer:
             for key in range(10, 17)
         }
         self.calls, self.failed = [], False
+        self.ip_response = None
+        self.on_base = None
 
     def __call__(self, request):
         self.calls.append(request)
         assert request.method == "GET"
         assert request.headers["Token"] == "synthetic-native-token"
-        assert request.url.path.endswith("/apiv2/clients")
+        if request.url.path.endswith("/apiv2/antiabuse/clients"):
+            identifier = int(request.url.params["ids"])
+            assert identifier in self.cards
+            if self.ip_response is None:
+                return httpx.Response(503)
+            return httpx.Response(200, json=envelope(self.ip_response(identifier)))
         if self.failed:
             return httpx.Response(503)
+        if request.url.path.endswith("/apiv2/load"):
+            if self.on_base is not None:
+                reply = self.on_base()
+                if isinstance(reply, httpx.Response):
+                    return reply
+            return httpx.Response(
+                200, json=envelope({"subURI": "https://sub.example.test/access/"})
+            )
+        assert request.url.path.endswith("/apiv2/clients")
         identifier = request.url.params.get("id")
         if identifier is not None:
             cards = [self.cards[int(identifier)]] if int(identifier) in self.cards else []
@@ -78,7 +94,7 @@ async def test_first_card_and_arrows_handle_seven_accesses_in_the_same_message(a
     assert "Статус: Активна" in bot.card_text()
     assert "Трафик: безлимит" in bot.card_text()
     assert "Лимит IP: нет данных" in bot.card_text()
-    assert set((await bot.view()).state.actions) == {"refresh", "next"}
+    assert set((await bot.view()).state.actions) == {"refresh", "next", "happ", "clash"}
     await bot.click("next")
     assert bot.session.card_id == first
     assert "2 из 7" in bot.card_text()
@@ -93,7 +109,63 @@ async def test_one_manual_subscription_has_no_arrows_and_no_payment_history_gate
     server.cards = {10: server.cards[10] | {"desc": "TGID=1 PLAN=sample MANUAL=1"}}
     await open_card(bot)
     assert "1 из 1" in bot.card_text()
-    assert set((await bot.view()).state.actions) == {"refresh"}
+    assert set((await bot.view()).state.actions) == {"refresh", "happ", "clash"}
+
+
+def ip_status(identifier, *, enabled=True, row=None):
+    status = {
+        "client_id": identifier,
+        "limit": 4,
+        "limit_source": "client",
+        "requested_revision": 2,
+        "available": True,
+        "active_count": 0,
+    }
+    return {"enabled": enabled, "clients": [status | (row or {})]}
+
+
+async def test_ip_limit_and_observed_zero_are_read_for_the_selected_subscription(app):
+    bot, server, _ = app
+    server.ip_response = lambda identifier: ip_status(
+        identifier, row={"limit": 4 if identifier == 10 else 0, "active_count": identifier - 10}
+    )
+    await open_card(bot)
+    assert "Лимит IP: 4" in bot.card_text()
+    assert "Активных IP: 0" in bot.card_text()
+    await bot.click("next")
+    assert "Лимит IP: без лимита" in bot.card_text()
+    assert "Активных IP: 1" in bot.card_text()
+    assert server.calls[-2].url.params["ids"] == "11"
+
+
+async def test_disabled_or_incomplete_ip_observations_do_not_imply_zero_active_ips(app):
+    bot, server, _ = app
+    server.ip_response = lambda identifier: ip_status(identifier, enabled=False)
+    await open_card(bot)
+    assert "Лимит IP: ограничение выключено" in bot.card_text()
+    assert "Активных IP: нет данных" in bot.card_text()
+    server.ip_response = lambda identifier: ip_status(identifier, row={"available": False})
+    await bot.click("refresh")
+    assert "Лимит IP: 4" in bot.card_text()
+    assert "Активных IP: нет данных" in bot.card_text()
+    server.ip_response = lambda identifier: ip_status(identifier, row={"client_id": identifier + 1})
+    await bot.click("refresh")
+    assert "Лимит IP: нет данных" in bot.card_text()
+    assert "Exact name 10" in bot.card_text()
+
+
+async def test_ip_observation_is_discarded_when_card_identity_changes_during_the_read(app):
+    bot, server, _ = app
+
+    def replace_before_detail(identifier):
+        server.cards[identifier]["createdAt"] += 1
+        return ip_status(identifier)
+
+    server.ip_response = replace_before_detail
+    await open_card(bot)
+    assert "Exact name 10" in bot.card_text()
+    assert "Лимит IP: нет данных" in bot.card_text()
+    assert "Активных IP: нет данных" in bot.card_text()
 
 
 async def test_alias_is_read_from_sql_and_hidden_tariff_does_not_hide_existing_access(app):
@@ -242,3 +314,57 @@ async def test_sql_menu_label_opens_real_subscription_data(app):
     await content.update("menu.subscriptions", RichText("Owned access"), 1)
     await bot.text("Owned access")
     assert "Exact name 10" in bot.card_text()
+
+
+async def test_contextual_help_returns_to_the_same_card_and_respects_withdrawal(app):
+    from sui_bot.faq import instructions
+    from sui_bot.faq.models import EntryDraft
+
+    bot, _, _ = app
+    article = await bot.faq.create(
+        0,
+        EntryDraft("Guide", RichText("Instructions")),
+        expected_revision=await bot.faq.current_revision(),
+        now=NOW,
+    )
+    await instructions.replace(bot.database, (article.id,), await bot.faq.current_revision())
+    await open_card(bot)
+    await bot.click("next")
+    await bot.click("happ")
+    before = await bot.view()
+    await bot.click("guide_0")
+    assert "Instructions" in bot.card_text()
+    await bot.click("back")
+    assert before.state.params == (await bot.view()).state.params
+    assert before.message_id == bot.session.card_id
+    await instructions.replace(bot.database, (), await bot.faq.current_revision())
+    await bot.click("guide_0")
+    assert (await bot.view()).state.route == SUBSCRIPTIONS
+    await bot.click("refresh")
+    assert "guide_0" not in (await bot.view()).state.actions
+    async with (
+        bot.database.connect() as conn,
+        conn.execute("SELECT telegram_id FROM monitoring_events WHERE kind='connection'") as cur,
+    ):
+        assert [row[0] for row in await cur.fetchall()] == [1]
+
+
+async def test_staff_profile_pages_native_cards_without_revealing_links(app):
+    bot, server, _ = app
+    await bot.text("/admin")
+    await bot.click("users")
+    await bot.click("user_0")
+    assert "Платные 7" in bot.card_text()
+    assert bot.card_text().count("Exact name") == 3
+    assert "Exact name 16" in bot.card_text()
+    assert "https://" not in bot.card_text()
+    await bot.click("next")
+    assert "Exact name 13" in bot.card_text()
+    await bot.click("next")
+    assert "Exact name 10" in bot.card_text()
+    assert "next" not in (await bot.view()).state.actions
+    server.failed = True
+    await bot.click("refresh")
+    assert "Подписки не проверены" in bot.card_text()
+    assert "Платные 0" not in bot.card_text()
+    assert "Exact name" not in bot.card_text()

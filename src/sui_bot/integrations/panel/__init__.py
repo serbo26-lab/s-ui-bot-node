@@ -1,1 +1,1 @@
-"""Proposed, versioned S-UI Node integration; never use legacy full saves."""
+"""Native panel interface, local references and shared bounded HTTPS transport."""

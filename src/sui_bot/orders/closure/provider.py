@@ -11,6 +11,7 @@ from sui_bot.payments import store as payments
 from sui_bot.payments.models import PaymentReference, PaymentReferenceConflict, matches_reference
 from sui_bot.payments.reconciliation import queue
 from sui_bot.payments.reconciliation.models import Claim, Code, ReadAttempt
+from sui_bot.payments.refunds import blocks_service
 from sui_bot.storage.timestamps import to_timestamp
 
 
@@ -37,7 +38,9 @@ async def close_canceled(
     previous = await read(connection, order)
     if previous is not None:
         return previous
-    if await payments.receipt(connection, reference) is not None:
+    if await payments.receipt(connection, reference) is not None or await blocks_service(
+        connection, order.id
+    ):
         return None
     await connection.execute(
         "INSERT INTO commercial_order_closures"

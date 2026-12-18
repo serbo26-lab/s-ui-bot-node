@@ -40,6 +40,12 @@ class SearchController:
         self.browser, self.inputs = browser, inputs
         self.copy = browser.directories.copy
 
+    @staticmethod
+    def _prompt(administrator: bool, owner_id: int | None) -> str:
+        if not administrator:
+            return "support.search.prompt.owner"
+        return "support.search.prompt.profile" if owner_id is not None else "support.search.prompt"
+
     async def begin(self, action: ResolvedAction, _data: str, _message_id: int) -> str | None:
         actor = self.browser.actor(action.view)
         if action.source_update_id is None:
@@ -55,11 +61,7 @@ class SearchController:
         params = DirectoryParams.model_validate(action.view.state.params)
         screen = Screen(
             await self.copy.content.get("support.search.title"),
-            await self.copy.content.get(
-                "support.search.prompt.owner"
-                if params.owner_id is not None
-                else "support.search.prompt"
-            ),
+            await self.copy.content.get(self._prompt(actor.administrator, params.owner_id)),
             ViewState(
                 route=ADMIN_SEARCH if actor.administrator else SEARCH,
                 params=SearchParams(input_id=context.id).model_dump(mode="json"),
@@ -141,7 +143,11 @@ class SearchController:
                     await send_text(
                         self.browser.publisher.bot,
                         user.id,
-                        await self.copy.content.get("support.search.invalid"),
+                        await self.copy.content.get(
+                            "support.search.invalid"
+                            if actor.administrator
+                            else "support.search.invalid.owner"
+                        ),
                     )
                     return
                 previous = DirectoryParams.model_validate(origin.state.params)

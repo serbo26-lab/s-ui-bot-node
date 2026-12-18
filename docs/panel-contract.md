@@ -41,9 +41,33 @@ Unknown or unavailable data is not zero.
 
 The adapter must bound transport and response size, preserve exact numeric and
 time semantics, reject invalid envelopes, redact secrets and revalidate the
-actual target. Current native API has no general paid-operation lookup,
+actual target. The original native API has no general paid-operation lookup,
 per-client monotonic revision or atomic conditional client write. Do not expose
 the old proposed capabilities as if the installed panel implemented them.
+
+For a selected subscription, the bot requests the existing client IP status
+with one client ID. A row is usable only if the panel returned that exact
+client and identified a resolved policy. The current native client card is then
+read again to establish ownership and ensure that the identity and group seen
+in the initial list still match. A known zero limit means unlimited while IP
+control is enabled. A disabled module is shown as disabled. A zero active count
+is shown only when the panel actually reports a complete count. An unavailable
+or mismatched IP observation leaves those fields unknown while the subscription
+card remains readable.
+
+Telegram proxy metadata is bot-owned. Its visibility check uses the existing
+native client-list observation and recognized commercial/new-trial ownership.
+There is no identified native Telegram-proxy metadata operation to wrap, and this
+function introduces no panel API, proxy installer or infrastructure control.
+
+External-source input does not imply permission to issue a full native edit for
+only links. Submitted zero counters can invoke normal reset behavior, and
+concurrent manual edits cannot be fenced by a bot-only lock. Only the
+[conditional API](external-sources.md#existing-native-api-and-preservation-limit)
+can enable source application. The bot uses `GET clientForSave` and
+`POST saveClientIfCurrent` with action `links`. HTTP 412 discards the stale
+proposal. Both subscription validation and delivery require exact private
+approval for resolution by the panel.
 
 ## Membership and current ownership
 
@@ -81,12 +105,35 @@ panel edits or unmatched restores. Readback proves current state, not the cause
 or unique historical application of a paid order. Keep such money/work visible
 for reconciliation rather than silently granting another period.
 
+A rejected precondition (HTTP 412), a failed preflight or failure to obtain
+a connection leaves the edit unapplied. A lost response after dispatch leaves
+its effect unknown. The bot stores that distinction across restarts. Matching
+state can restore a current service observation, while automatic correction
+requires an acknowledged application. A full verified refund can settle a
+definitively rejected command in either arrival order.
+
+The ordinary `POST save` route can commit a client change before assembling
+its response. Older panels may even return HTTP 200 with `success=false`
+when a subsequent refresh fails. Treat this as unknown, regardless of
+diagnostic text. A success with `msg=saved_refresh_required` and
+`obj={"reloadRequired":true}` acknowledges the commit. Neither response
+replaces fresh, exact readback. The conditional route has no post-commit
+refresh and retains its separate rejection contract. Incomplete envelopes
+on either write route leave the result unknown.
+
 No universal exactly-once, ABA detection, independent authorization scope,
 disable-reason or complete physical-delivery guarantee is inferred from the
 native client fields. The [guarantee table](panel-api-reassessment.md#guarantees-under-an-unchanged-panel)
 states the exact limits. They are not exceptions authorizing new panel state.
 
 ## API extension rule
+
+External Subscription validation already exists as `POST subConvert` with the
+normal `link` form field. The bot uses that native parser and retains only a
+bounded outbound count, not returned credentials. A read-only test-stand probe
+confirmed panel-side loopback fetching. It neither edits a client nor fills the
+separate links-write preservation gap. No extra panel method is needed for this
+conversion. See [the source boundary](external-sources.md).
 
 For each missing exposure, identify the existing native functionality and the
 specific service call first. A minimal method may expose that capability while

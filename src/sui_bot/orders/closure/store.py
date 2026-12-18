@@ -15,6 +15,12 @@ from sui_bot.storage.timestamps import from_timestamp, to_timestamp
 async def abandon(
     connection: aiosqlite.Connection, order: Order, actor_id: int, now: datetime
 ) -> OrderClosure:
+    if order and order.snapshot.schema_version == 2:
+        async with connection.execute(
+            "SELECT 1 FROM manual_fulfillments WHERE order_id=?", (order.id,)
+        ) as cursor:
+            if await cursor.fetchone():
+                raise OrderClosureUnsafe()
     previous = await read(connection, order)
     if previous is not None:
         if previous.reason != "not_requested":

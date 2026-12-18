@@ -84,6 +84,7 @@ async def test_router_accepts_input_after_restart_but_commands_and_menus_cancel_
     assert await admin.edits.active(1, now=NOW) is None
     assert (await admin.view()).state.route == "faq.browse"
     await admin.text("🛠 Администратор")
+    await admin.click("interface")
     await admin.click("faq")
     await admin.click("body")
     await admin.text("📱 Мои подписки")
@@ -171,6 +172,7 @@ async def test_old_draft_callbacks_do_not_cancel_a_new_draft_and_invalid_input_i
     original = await admin.view()
     old = callback_data(original.token, "close")
     await admin.text("/admin")
+    await admin.click("interface")
     await admin.click("faq")
     await admin.click("add_page")
     current = await admin.edits.active(1, now=NOW)

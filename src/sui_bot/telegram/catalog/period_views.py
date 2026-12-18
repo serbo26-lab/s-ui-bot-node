@@ -16,7 +16,7 @@ class PeriodViews:
         self.queries, self.catalog, self.copy = queries, catalog, catalog.copy
 
     async def directory(self, params: PeriodListParams, *, back: bool) -> Screen:
-        page = await self.queries.page(
+        page = await self.queries.offer_page(
             params.key, after=params.after.value() if params.after else None
         )
         actions: dict[str, dict[str, JsonValue]] = {
@@ -24,7 +24,7 @@ class PeriodViews:
             "refresh": {},
         }
         rows: list[tuple[ScreenButton, ...]] = [
-            (await self.catalog.button("catalog.period.new", "new"),)
+            (await self.catalog.button("catalog.period.new", "new"),),
         ]
         for index, item in enumerate(page.items):
             action = "period_" + str(index)
@@ -50,7 +50,8 @@ class PeriodViews:
         return Screen(
             await self.copy.content.get("catalog.period.directory_title"),
             await self.copy.fill(
-                "catalog.period.directory_body",
+                "catalog.overview.periods",
+                status=await self.copy.text("catalog.state." + page.state),
                 title=page.title,
                 count=str(page.total),
                 page=str(params.page),
@@ -60,24 +61,30 @@ class PeriodViews:
         )
 
     async def details(self, params: PeriodParams, *, back: bool) -> Screen:
-        details = await self.queries.details(params.key, params.period_key)
+        details = await self.queries.offer_details(params.key, params.period_key)
         values = PeriodValues.from_period(details.period)
+        actions: dict[str, dict[str, JsonValue]] = {"edit": {}, "remove": {}, "refresh": {}}
         rows: list[tuple[ScreenButton, ...]] = [
             (await self.catalog.button("catalog.period.edit", "edit"),),
         ]
+        await self.catalog.order_buttons(details.neighbors, actions, rows)
+        rows.append((await self.catalog.button("catalog.remove.button", "remove"),))
         rows.append((await self.catalog.button("catalog.refresh", "refresh"),))
         await self.catalog.tail(rows, back=back)
         return Screen(
             await self.copy.content.get("catalog.period.title"),
             await self.copy.fill(
-                "catalog.period.body", title=details.title, **await period_fields(self.copy, values)
+                "catalog.overview.period",
+                title=details.title,
+                status=await self.copy.text("catalog.state." + details.state),
+                **await period_fields(self.copy, values),
             ),
             ViewState(
                 route=PERIOD,
                 params=PeriodParams(
                     key=params.key, period_key=params.period_key, revision=details.offer_revision
                 ).model_dump(),
-                actions={"edit": {}, "refresh": {}},
+                actions=actions,
             ),
             tuple(rows),
         )

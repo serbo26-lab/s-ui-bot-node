@@ -97,9 +97,11 @@ class TextFormInput[F](ReviewInput):
         show: Callable[[F], Awaitable[None]],
         keys: InputCopy,
         errors: tuple[type[Exception], ...],
+        *,
+        invalid_key: Callable[[InputContext], Awaitable[str]] | None = None,
     ) -> None:
         super().__init__(runtime, keys, errors)
-        self.accept, self.show = accept, show
+        self.accept, self.show, self.invalid_key = accept, show, invalid_key
 
     async def _capture(self, message: Message, context: InputContext, update: Update) -> None:
         now = datetime.now(UTC)
@@ -112,6 +114,7 @@ class TextFormInput[F](ReviewInput):
             value = None
         accepted = await self.accept(context, value, update.update_id, now)
         if accepted.invalid or accepted.form is None:
-            await self._notice(context.actor_id, self.keys.invalid)
+            key = await self.invalid_key(context) if self.invalid_key else self.keys.invalid
+            await self._notice(context.actor_id, key)
         else:
             await self.show(accepted.form)

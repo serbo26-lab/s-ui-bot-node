@@ -10,8 +10,9 @@ from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.telegram.delivery import store
 from sui_bot.telegram.delivery.models import Claim, Job, KnownResult, Phase
-from sui_bot.telegram.delivery.requests import freeze
+from sui_bot.telegram.delivery.requests import FIXED_TARGET, freeze
 from sui_bot.telegram.delivery.scheduling import RUNNABLE, WORK_JOIN
+from sui_bot.users.availability import record
 
 
 class DeliveryRepository:
@@ -66,6 +67,13 @@ class DeliveryRepository:
             await store.finish(
                 connection, claim, phase, code, message_id=message_id, not_before=not_before
             )
+            if claim.request_name not in FIXED_TARGET and (
+                (phase == "done" and code == "confirmed")
+                or (phase == "failed" and code == "recipient_unreachable")
+            ):
+                await record(
+                    connection, claim.recipient_id, reachable=phase == "done", at=not_before
+                )
 
     async def known(self, job_id: str) -> tuple[KnownResult, ...]:
         async with self.database.connect() as connection:
@@ -76,6 +84,33 @@ class DeliveryRepository:
                 (job_id,),
             ) as cursor:
                 return tuple(KnownResult(*row) for row in await cursor.fetchall())
+
+    async def release_before_send(self, claim: Claim, *, revoked: bool, now: datetime) -> None:
+        async with self.database.transaction() as connection:
+            await store.release_before_send(
+                connection,
+                claim,
+                "access_revoked" if revoked else "access_check_error",
+                revoked=revoked,
+                now=now,
+            )
+
+    async def authorize_send(self, claim: Claim, *, now: datetime) -> bool:
+        async with self.database.transaction() as connection:
+            async with connection.execute(
+                "SELECT lease_until FROM telegram_delivery_steps "
+                "WHERE job_id=? AND ordinal=? AND phase='inflight' AND lease=? AND attempts=?",
+                (claim.job_id, claim.ordinal, claim.lease, claim.attempt),
+            ) as cursor:
+                row = await cursor.fetchone()
+            if row is None:
+                return False
+            if row[0] > to_timestamp(now):
+                return True
+            await store.release_before_send(
+                connection, claim, "access_check_error", revoked=False, now=now
+            )
+            return False
 
     async def due(self, scope: str, *, now: datetime, limit: int = 32) -> tuple[str, ...]:
         if type(limit) is not int or not 1 <= limit <= 128:

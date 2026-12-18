@@ -1,5 +1,8 @@
 # Platega verification boundary
 
+See [settlement checks and interrupted renewals](settlement-and-renewal.md)
+for conflicting totals, dispute holds, late payments and cycle recovery.
+
 ## Contract and authority
 
 This adapter reads one transaction through authenticated `GET /transaction/{id}`.

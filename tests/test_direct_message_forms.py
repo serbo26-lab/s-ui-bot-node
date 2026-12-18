@@ -38,7 +38,11 @@ async def app(tmp_path):
     bot = AsyncMock(spec=Bot)
     bot.return_value = Message(message_id=500, date=NOW, chat=Chat(id=42, type="private"))
     delivery = DirectDeliveries(
-        bot, database, lambda actor: actor == 100 and role["enabled"], clock=lambda: clock.now
+        bot,
+        database,
+        lambda actor: actor == 100 and role["enabled"],
+        recipient_allowed=lambda user_id: user_id in (42, 43),
+        clock=lambda: clock.now,
     )
     forms = DirectMessages(inputs, Recipients(users), delivery.queue)
     return SimpleNamespace(
@@ -239,7 +243,11 @@ async def test_unknown_telegram_outcome_is_not_retried_after_reconstruction(app)
     job = await confirm(app, form)
     assert (await app.delivery.advance(job)).phase == "ambiguous"
     restored = DirectDeliveries(
-        app.bot, app.database, lambda actor: True, clock=lambda: app.clock.now
+        app.bot,
+        app.database,
+        lambda actor: True,
+        recipient_allowed=lambda user_id: user_id == 42,
+        clock=lambda: app.clock.now,
     )
     assert (await restored.advance(job)).phase == "ambiguous"
     assert app.bot.await_count == 1

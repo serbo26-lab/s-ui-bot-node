@@ -1,5 +1,7 @@
 """Registered SQL text cards retain native entities and honest template availability."""
 
+from collections.abc import Mapping
+
 from aiogram import Bot
 from pydantic import JsonValue
 
@@ -8,30 +10,55 @@ from sui_bot.content.models import RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.content.splitting import split
 from sui_bot.content.templates import TEMPLATES
-from sui_bot.navigation.models import ViewState
+from sui_bot.navigation.models import NavigationUnavailable, ViewState
 from sui_bot.telegram import controls
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.screens import Screen, ScreenButton
-from sui_bot.telegram.templates import bot_template
+from sui_bot.telegram.templates import PreviewUnavailable, TemplatePreview, bot_template
 from sui_bot.telegram.texts.params import DIRECTORY, SLOT, SlotParams
 
 
 class TextViews:
-    def __init__(self, bot: Bot, content: ContentRepository, copy: SqlCopy) -> None:
+    def __init__(
+        self,
+        bot: Bot,
+        content: ContentRepository,
+        copy: SqlCopy,
+        *,
+        entries: Mapping[str, str] | None = None,
+        previews: Mapping[str, TemplatePreview] | None = None,
+    ) -> None:
         self.bot, self.content, self.copy = bot, content, copy
+        self.entries = dict(entries or {})
+        self.previews = dict(previews or {})
 
-    async def directory(self, *, back: bool) -> Screen:
+    async def directory(self, *, back: bool, group: JsonValue = None) -> Screen:
         actions: dict[str, dict[str, JsonValue]] = {}
         rows: list[tuple[ScreenButton, ...]] = []
+        groups = tuple(dict.fromkeys(t.group for t in TEMPLATES.values() if t.group))
+        if group is not None and group not in groups:
+            raise NavigationUnavailable()
         for index, key in enumerate(TEMPLATES):
+            if TEMPLATES[key].group != group or (
+                not group and not TEMPLATES[key].directory_visible
+            ):
+                continue
             action = "slot_" + str(index)
             actions[action] = {"key": key}
             rows.append((await controls.button(self.copy, "texts.slot." + key, action),))
+        if not group:
+            for tag in groups:
+                action = "group_" + tag
+                actions[action] = {"group": tag}
+                rows.append((await controls.button(self.copy, "texts.group." + tag, action),))
+            for action, key in self.entries.items():
+                actions[action] = {}
+                rows.append((await controls.button(self.copy, key, action),))
         await controls.tail(self.copy, rows, back=back)
         return Screen(
             await self.copy.content.get("texts.title"),
             await self.copy.content.get("texts.directory"),
-            ViewState(route=DIRECTORY, actions=actions),
+            ViewState(route=DIRECTORY, params={"group": group} if group else {}, actions=actions),
             tuple(rows),
         )
 
@@ -39,17 +66,35 @@ class TextViews:
         self, value: RichText, page: int, raw: bool, *, slot: str = "welcome"
     ) -> tuple[RichText, int, int, bool, RichText]:
         notice = await self.copy.content.get("texts.mode.template" if raw else "texts.mode.result")
+        if not raw and template(slot).group and template(slot).variables:
+            notice = await self.copy.content.get("texts.section.mode")
         if not raw:
             try:
-                value = await bot_template(self.bot, value)
+                value = await self.render(value, slot)
             except ValueError:
                 raw = True
-                notice = await self.copy.content.get("texts.invalid_existing")
+                notice = await self.copy.content.get(self.slot_key("texts.invalid_existing", slot))
+            except PreviewUnavailable:
+                raw = True
+                notice = await self.copy.content.get("texts.preview_unavailable")
         parts = split(value, 2600) or (
             await self.copy.content.get(self.slot_key("texts.empty", slot)),
         )
         selected = min(page, len(parts) - 1)
         return parts[selected], selected, len(parts), raw, notice
+
+    async def render(self, value: RichText, slot: str) -> RichText:
+        spec = template(slot)
+        if spec.copy_namespace == "document":
+            return spec.validate(value)
+        if spec.group:
+            spec.validate(value)
+            facts = {
+                k: await self.copy.content.get("texts.section.sample." + k) for k in spec.variables
+            }
+            return await bot_template(self.bot, value, values=facts)
+        preview = self.previews.get(slot)
+        return await preview(value) if preview is not None else await bot_template(self.bot, value)
 
     async def body(
         self, key: str, value: RichText, page: int, raw: bool, *, slot: str = "welcome"

@@ -249,3 +249,33 @@ async def test_disabled_new_sales_does_not_suppress_existing_money(issuance):
     )
     context = system(issuance)
     assert (await context.service.run()).receipt is not None
+
+
+async def test_cumulative_adjustments_require_correlated_exact_evidence(issuance):
+    await issue(issuance)
+    context = system(issuance)
+    original = await context.service.run()
+    for status, amount in [
+        ("DISPUTED", "90"),
+        ("PARTIALLY_REFUNDED", "10"),
+        ("PARTIALLY_REFUNDED", "10"),
+        ("PARTIALLY_REFUNDED", "5"),
+        ("CHARGEBACKED", "80"),
+        ("CHARGEBACKED", "90"),
+        ("CHARGEBACKED", "90"),
+        ("PENDING", None),
+    ]:
+        context.times[0] += timedelta(days=1)
+        context.reader.value = observation(issuance, status=status, refunded_amount=amount)
+        result = await context.service.run()
+        assert result.receipt == original.receipt
+    async with (
+        context.work.database.connect() as conn,
+        conn.execute("SELECT state,cumulative,delta FROM payment_adjustments ORDER BY id") as cur,
+    ):
+        assert [tuple(r) for r in await cur.fetchall()] == [
+            ("disputed", 0, 0),
+            ("partial", 1000, 1000),
+            ("review", 1000, 0),
+            ("full", 9000, 8000),
+        ]

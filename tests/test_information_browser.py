@@ -41,6 +41,7 @@ def urls(app):
 
 async def open_settings(app):
     await app.text("/admin")
+    await app.click("interface")
     await app.click("information")
 
 
@@ -188,6 +189,7 @@ async def test_shared_text_editor_retains_native_text_and_returns_to_real_source
 
 async def test_new_slots_are_also_reachable_from_shared_text_directory(app):
     await app.text("/admin")
+    await app.click("interface")
     await app.click("texts")
     await app.click("slot_1")
     assert (await app.view()).state.params["key"] == "information.body"
@@ -271,4 +273,28 @@ async def test_one_explicit_contact_does_not_invent_the_other(app, contact):
     await configured.text("/information")
     await configured.click("feedback")
     assert ("Telegram:" in configured.card_text()) == (contact.telegram_username is not None)
-    assert ("Email:" in configured.card_text()) == (contact.email is not None)
+    assert ("Электронная почта:" in configured.card_text()) == (contact.email is not None)
+
+
+async def test_fixed_document_slots_validate_replace_and_clear_independently(app):
+    await open_settings(app)
+    await app.click("menu")
+    await app.click("confirm")
+    for key in ("privacy", "agreement"):
+        await app.click(key)
+        await app.click("edit")
+        await app.text("https://user:pass@example.test/rejected")
+        assert "save" not in (await app.view()).state.actions
+        await app.text("https://example.test/" + key)
+        assert not (await ContentRepository(app.database).get("information." + key + ".url")).text
+        await app.click("save")
+        await app.click("back")
+    await app.text("/information")
+    assert urls(app) == ["https://example.test/privacy", "https://example.test/agreement"]
+    await open_settings(app)
+    await app.click("privacy")
+    await app.click("edit")
+    await app.click("empty")
+    await app.click("save")
+    await app.text("/information")
+    assert urls(app) == ["https://example.test/agreement"]

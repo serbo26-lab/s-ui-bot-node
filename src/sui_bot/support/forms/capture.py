@@ -1,6 +1,7 @@
 """Finish one explicit reply with its input receipt and presentation intent."""
 
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime
 
 import aiosqlite
@@ -11,6 +12,7 @@ from sui_bot.support import album_intake, posting, sources
 from sui_bot.support.album_models import AlbumSource, ExistingTicket, NewTicket
 from sui_bot.support.forms.models import Capture, Form, FormKind, FormPhase, FormUnavailable
 from sui_bot.support.forms.store import cancel, find
+from sui_bot.support.forms.subjects import subject
 from sui_bot.support.media import stored_media
 from sui_bot.support.models import Actor, Payload, Receipt, TicketRule
 from sui_bot.support.receipts import telegram_source
@@ -55,6 +57,10 @@ async def accept(
         return await topic(connection, form, actor, message_id, payload, group_id, now)
     if form.kind == FormKind.NOTE and (group_id is not None or payload.content_type != "text"):
         raise ValueError("Internal notes require text")
+    if form.kind == FormKind.CREATE and form.subject is None:
+        title = await subject(connection, payload, album=group_id is not None)
+        form = replace(form, subject=title)
+        await connection.execute("UPDATE support_forms SET subject=? WHERE id=?", (title, form.id))
     receipt = await submit(connection, form, actor, message_id, payload, group_id, now)
     await sources.remember(connection, form.id, actor.user_id, message_id)
     await connection.execute(

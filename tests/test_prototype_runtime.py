@@ -9,6 +9,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from pydantic import SecretStr
 
+from sui_bot.config import DEFAULT_TIMEZONE
+from sui_bot.external_sources.trust import SourceTrust
 from sui_bot.information.contacts import PublicContacts
 from sui_bot.prototype.runtime import run_prototype
 
@@ -26,9 +28,11 @@ async def test_runtime_checks_identity_before_polling(case: str) -> None:
             is_administrator=lambda identifier: identifier == 42,
         ),
         database=Path("unused.sqlite"),
+        timezone=DEFAULT_TIMEZONE,
         panel=None,
         payments=None,
         public_contacts=PublicContacts(),
+        source_trust=SourceTrust(),
     )
     bot = AsyncMock()
     bot.me.return_value = SimpleNamespace(id=TEST_BOT_ID if case != "wrong_identity" else 123)
@@ -54,6 +58,9 @@ async def test_runtime_checks_identity_before_polling(case: str) -> None:
         if case == "ok":
             await run_prototype(Path("fixture.toml"))
             dispatcher.start_polling.assert_awaited_once()
+            options = dispatcher.start_polling.call_args.kwargs
+            assert options["handle_as_tasks"] is True
+            assert options["tasks_concurrency_limit"] == 16
         else:
             with pytest.raises((ValueError, RuntimeError)):
                 await run_prototype(Path("fixture.toml"))

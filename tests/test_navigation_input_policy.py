@@ -113,3 +113,37 @@ async def test_input_action_registration_is_a_snapshot_not_an_external_mutable_s
     actions.add("page")
     await click(application, "page")
     application.before.assert_awaited_once()
+
+
+@pytest.mark.parametrize("failure", [False, True])
+async def test_declared_long_action_is_acknowledged_once_before_handler(application, failure):
+    async def handle(*args):
+        application.bot.assert_awaited_once()
+        answer = application.bot.await_args.args[0]
+        assert isinstance(answer, AnswerCallbackQuery)
+        assert not answer.show_alert
+        if failure:
+            raise InputUnavailable()
+        return None
+
+    application.handler.side_effect = handle
+    application.controller.register(
+        "example.form", application.handler, acknowledge_early={"begin"}
+    )
+    await click(application, "begin")
+    application.bot.assert_awaited_once()
+    if failure:
+        application.bot.send_message.assert_awaited_once()
+        assert application.bot.send_message.await_args.args[:2] == (42, "Unavailable")
+    else:
+        application.bot.send_message.assert_not_awaited()
+
+
+async def test_early_ack_policy_never_dispatches_a_forbidden_administrative_action(application):
+    application.controller.register(
+        "example.form", application.handler, acknowledge_early={"begin"}, requires_admin=True
+    )
+    await click(application, "begin")
+    application.handler.assert_not_awaited()
+    application.bot.assert_awaited_once()
+    assert application.bot.await_args.args[0].show_alert is True

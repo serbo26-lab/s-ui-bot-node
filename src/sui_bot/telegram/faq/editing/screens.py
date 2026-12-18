@@ -75,7 +75,7 @@ class AdminFaqScreens:
 
     async def restore(self, origin: View, message_id: int) -> None:
         if origin.state.route == HOME:
-            screen = await self.views.home()
+            screen = await self.views.home(interface=bool(origin.state.params.get("interface")))
         elif origin.state.route == MANAGE:
             params = ManageParams.model_validate(origin.state.params)
             screen = await self.views.build(params, back=origin.parent_token is not None)

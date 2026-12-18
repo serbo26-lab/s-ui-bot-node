@@ -23,6 +23,7 @@ from sui_bot.telegram.support.params import (
 )
 from sui_bot.telegram.support.publication.publisher import HistoryPublisher
 
+ShowMenu = Callable[[int, int | None], Awaitable[None]]
 ExternalRestore = Callable[[View, int], Awaitable[None]]
 DIRECTORIES = frozenset({DIRECTORY, ADMIN_DIRECTORY})
 HISTORIES = frozenset({HISTORY, ADMIN_HISTORY})
@@ -40,6 +41,7 @@ class SupportController:
         restore_external: ExternalRestore,
         forms: FormController,
         *,
+        show_menu: ShowMenu,
         open_profile: ActionHandler | None = None,
     ) -> None:
         self.directories, self.histories, self.publisher = directories, histories, publisher
@@ -47,6 +49,7 @@ class SupportController:
         self.restore_external = restore_external
         self.forms = forms
         self.open_profile = open_profile
+        self.show_menu = show_menu
 
     def actor(self, view: View) -> Actor:
         if not self.allowed(view.actor_id):
@@ -61,7 +64,7 @@ class SupportController:
         if actor is None or not self.allowed(actor.id):
             return
         async with self.locks.hold(actor.id):
-            await self.directory(Actor(actor.id), DirectoryParams())
+            await self.directory(Actor(actor.id), DirectoryParams(home=True))
 
     async def open_callback(self, query: CallbackQuery) -> None:
         actor = private_actor(query)
@@ -69,7 +72,7 @@ class SupportController:
             async with self.locks.hold(actor.id):
                 await self.directory(
                     Actor(actor.id),
-                    DirectoryParams(),
+                    DirectoryParams(home=True),
                     message_id=query.message.message_id,
                 )
         await query.answer()
@@ -114,6 +117,8 @@ class SupportController:
                 return await self.forms.begin(action, data, message_id)
             if action.name == "close":
                 await self._close(action, data, message_id)
+                if action.view.state.route == DIRECTORY and action.view.state.params.get("home"):
+                    await self.show_menu(action.view.actor_id, action.source_update_id)
             elif action.name == "back":
                 origin = await self.publisher.navigation.parent(
                     data,

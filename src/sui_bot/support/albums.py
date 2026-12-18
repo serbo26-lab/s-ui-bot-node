@@ -17,7 +17,14 @@ class SupportAlbums:
     async def bound(self, actor: Actor, source: AlbumSource) -> bool:
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
-            return await album_intake.bound(connection, actor, source) is not None
+            source.authorize(actor)
+            blocked = await connection.execute_fetchall(
+                "SELECT 1 FROM support_rejected_groups WHERE actor_id=? AND group_id=?",
+                (actor.user_id, source.group_id),
+            )
+            # Route the remainder away from any new form. append() cannot bind
+            # to a rejected group because it has no saved ticket message.
+            return bool(blocked) or await album_intake.bound(connection, actor, source) is not None
 
     async def begin(
         self,

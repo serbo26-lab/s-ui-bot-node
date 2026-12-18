@@ -12,9 +12,10 @@ shared registry lookup resolves the customer; the order must belong to that
 customer. A username or caller-nominated customer reference cannot establish
 ownership. Unknown actors and another owner's orders are equally unavailable.
 
-There is no Telegram handler, confirmation flow, timer or automatic caller yet.
-The future interface must use shared navigation/input, SQL copy and explicit
-confirmation. This component does not expose customer cancellation in Telegram.
+The integrated staff action uses the selected order, a separate confirmation
+and fresh administrator authorization. Migration 57 records the acting staff
+member. It does not expose customer cancellation or enable timed abandonment.
+The owner-only primitive above is distinct from this audited staff path.
 
 ## One transaction
 
@@ -54,14 +55,14 @@ writer is not weakened to adopt an unrelated transaction for an unclaimed order.
 Migration 33 appends storage; applied definitions 1–32 are unchanged. Direct
 schema-32 upgrade preserves orders, holds, references, receipts and reconciliation
 signals. Interrupted migration rolls back DDL and its version before retry.
-Schema 33 is not deployed; the accepted service remains schema 32, payments off.
+For the complete schema and initialization order see [service](service.md).
 
 Legacy import must not label a possibly sent invoice `prepared`. Proof relies
 on the durable single-send creation contract. Provider-terminal closure, late
 money, paid obligations, recovery admission and successful-application hold
-release remain separate lifecycle work.
+release are covered in [the lifecycle guide](paid-order-lifecycle.md).
 
-## Verification
+## Historical closure checks
 
 The composed native SQL set passed 150 cases across closure, financial reads,
 checkout, orders, predecessor upgrade, customer migration and WAL recovery.
