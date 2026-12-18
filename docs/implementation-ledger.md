@@ -1,5 +1,20 @@
 # Historical implementation ledger
 
+## Customer restrictions during checkout
+
+An administrator can restrict a customer while a confirmation is waiting for
+the panel. New purchase, renewal and plan change orders check the latest
+restriction inside the write transaction. The first invoice send and both
+trial reservation and first native dispatch have the same check. A denial
+returns the existing SQL notice. A promoted administrator's exemption applies
+only to that actor's authenticated update.
+
+The first committed dispatch claim separates a new request from an attempt
+that might already have reached the provider. A later restriction cannot
+erase that attempt, reverse a receipt or interrupt fulfilment. Reopening an
+issued invoice preserves its original result. Blocking a user does not edit
+native access.
+
 ## HOTFIX166 payment attempt evidence
 
 The adapter now carries payment method labels on their original events.

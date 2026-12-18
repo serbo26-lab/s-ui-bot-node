@@ -21,6 +21,7 @@ from sui_bot.orders.models import (
     PurchasedSnapshot,
     RequestKey,
 )
+from sui_bot.restrictions.admission import require_open
 from sui_bot.storage.timestamps import to_timestamp
 
 CUSTOMER = TypeAdapter(Reference)
@@ -32,12 +33,14 @@ ACTION = {
 }
 
 
-async def require_customer(connection: aiosqlite.Connection, customer_ref: str) -> None:
+async def require_customer(connection: aiosqlite.Connection, customer_ref: str) -> int:
     async with connection.execute(
-        "SELECT 1 FROM customers WHERE customer_ref=?", (customer_ref,)
+        "SELECT telegram_id FROM customers WHERE customer_ref=?", (customer_ref,)
     ) as cursor:
-        if await cursor.fetchone() is None:
-            raise OrderUnavailable()
+        row = await cursor.fetchone()
+    if row is None:
+        raise OrderUnavailable()
+    return int(row[0])
 
 
 async def active(connection: aiosqlite.Connection, customer_ref: str) -> Order | None:
@@ -94,10 +97,11 @@ async def reserve(
     request = REQUEST.validate_python(request_key)
     encoded, fingerprint = encode(snapshot)
     purchased = parse_snapshot(encoded)
-    await require_customer(connection, customer)
+    telegram_id = await require_customer(connection, customer)
     existing = await replay(connection, customer, request, purchased)
     if existing is not None:
         return existing
+    await require_open(connection, telegram_id)
     if not (await features.snapshot(connection)).enabled(ACTION[purchased.kind]):
         raise OrderDisabled()
     pending = await active(connection, customer)

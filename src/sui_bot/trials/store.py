@@ -11,6 +11,7 @@ from sui_bot.features.models import Feature
 from sui_bot.identifiers import SQLITE_INTEGER_MAX
 from sui_bot.integrations.panel.native.creation import NewClient
 from sui_bot.integrations.panel.native.models import NativeClientSummary
+from sui_bot.restrictions.admission import require_open
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.trials import basis
 from sui_bot.trials.history_store import ending
@@ -134,6 +135,7 @@ async def reserve(
 ) -> Grant:
     # Caller holds BEGIN IMMEDIATE. Completion, current repeat policy and the
     # new reservation are checked atomically; native absence is checked outside.
+    await require_open(connection, telegram_id)
     if not await history_allows(
         connection, telegram_id, panel_key, await settings(connection), created_at
     ):
@@ -178,6 +180,7 @@ async def awaiting_endings(
 
 
 async def claim(connection: aiosqlite.Connection, grant: Grant) -> bool:
+    await require_open(connection, grant.telegram_id)
     cursor = await connection.execute(
         "UPDATE trial_grants SET phase='started' WHERE id=? AND phase='reserved' "
         "AND source_json=? AND target_json=?",
