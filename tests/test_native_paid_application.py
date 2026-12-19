@@ -233,6 +233,11 @@ async def test_concurrent_application_and_lost_response_still_create_one_card(ch
 
 
 async def test_crash_after_claim_never_repeats_native_create_and_can_recover_exact_card(checkout):
+    from sui_bot.referrals.service import Referrals, summary
+    from tests.test_commercial_runtime import register
+
+    await register(checkout, 200)
+    assert await Referrals(checkout.database).accept(100, "ref_200", checkout.clock.now)
     order = await order_for(checkout)
     await fund(checkout, order)
     panel, application = service_for(checkout)
@@ -261,8 +266,12 @@ async def test_crash_after_claim_never_repeats_native_create_and_can_recover_exa
     assert (
         await restarted.run(order.id, order.customer_ref)
     ).phase == ApplicationPhase.NEEDS_REVIEW
+    async with checkout.database.connect() as conn:
+        assert (await summary(conn, 200)).qualified == 0
     restarted_panel.cards = [detail(id=20, **needs_review.target.wire())]
     assert (await restarted.run(order.id, order.customer_ref)).phase == ApplicationPhase.APPLIED
+    async with checkout.database.connect() as conn:
+        assert (await summary(conn, 200)).qualified == 1
     assert restarted_panel.writes == []
 
 

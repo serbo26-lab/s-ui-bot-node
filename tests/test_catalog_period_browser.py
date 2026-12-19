@@ -93,6 +93,10 @@ async def test_full_finite_period_review_saves_once_and_returns_to_original_list
 async def test_invalid_numeric_input_review_return_and_explicit_unlimited(app):
     key = await period_form(app)
     await app.click("price")
+    for text in ("0,01", "0,99"):
+        await app.text(text)
+        assert (await current_input(app)).awaiting
+        assert "1 рубль" in app.card_text()
     await app.text("1,005")
     assert (await current_input(app)).awaiting
     assert "значение не подходит" in app.card_text()

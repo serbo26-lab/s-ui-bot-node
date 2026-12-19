@@ -91,6 +91,21 @@ def runtime(checkout):
     return panel, application, trials
 
 
+async def test_separate_paid_purchase_leaves_disabled_sibling_untouched(checkout):
+    from tests.native_panel_fixtures import detail
+
+    panel, application, _ = runtime(checkout)
+    disabled = detail(enable=False, desc="TGID=100 PLAN=example", group="Exact group")
+    panel.cards = [disabled.copy()]
+    order = await order_for(checkout)
+    await fund(checkout, order)
+    for _ in range(2):
+        await application.run(order.id, order.customer_ref)
+    assert panel.cards[0] == disabled
+    assert len(panel.cards) == 2 and panel.cards[1]["enable"]
+    assert panel.cards[1]["id"] != disabled["id"]
+
+
 async def test_real_admission_observes_absence_and_single_creation(checkout):
     panel, application, trials = runtime(checkout)
     good = panel.group
