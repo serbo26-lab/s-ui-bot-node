@@ -1,7 +1,26 @@
 # Provider closure and late payment obligations
 
+[English](paid-order-lifecycle.md) | [Русский](paid-order-lifecycle.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Financial facts](#topic-1)
+1. [Independently verified unpaid closure](#topic-2)
+1. [Admission and concurrency](#topic-3)
+1. [Storage and deployment](#topic-4)
+1. [Historical verification of obligations](#topic-5)
+1. [Service authorization in the integrated candidate](#topic-6)
+<!-- /contents -->
+
 See [settlement checks and interrupted renewals](settlement-and-renewal.md)
 for conflicting totals, dispute holds, late payments and cycle recovery.
+
+<a id="topic-1"></a>
 
 ## Financial facts
 
@@ -20,6 +39,8 @@ The integrated purchase and existing-access workers consume eligible
 obligations and persist separate application evidence. A review entry remains
 unresolved until the technical outcome is proved. No generic clear, delete
 or mark-applied operation is provided. Live sales remain outside acceptance.
+
+<a id="topic-2"></a>
 
 ## Independently verified unpaid closure
 
@@ -56,6 +77,8 @@ closure retains the first immutable evidence instead of rewriting history.
 Manual recovery keeps its actual administrator checks and observation. Confirmed
 money enrolls through the same receipt trigger. A manual negative observation
 does not bypass the independent worker's generation and fencing requirements.
+
+<a id="topic-3"></a>
 
 ## Admission and concurrency
 
@@ -134,6 +157,8 @@ review and excluded from unattended retries. A reviewed operation can be checked
 again through native reads. Customer invoice creation, renewal and tariff changes
 remain separate parts of the commercial implementation.
 
+<a id="topic-4"></a>
+
 ## Storage and deployment
 
 Migration 34 appends paid-obligation storage and rebuilds closure storage while
@@ -159,6 +184,8 @@ payment configuration absent. Neither migration 33 nor 34 was deployed then. Pro
 and the panel installation are untouched. The bounded HTTP/worker lifecycle is
 described in [payment-runtime.md](payment-runtime.md).
 
+<a id="topic-5"></a>
+
 ## Historical verification of obligations
 
 The composed native SQL set passed 270 cases across the new lifecycle, proof and
@@ -176,6 +203,8 @@ two preserved paid invoices, native admission bypass attempts, immutable proof,
 failed obligation enrollment, rollback after hold-release failure, historical
 proof corruption and interrupted migration after dropping the old closure table.
 Final-head CI/Sonar and complete commercial/application acceptance remain required.
+
+<a id="topic-6"></a>
 
 ## Service authorization in the integrated candidate
 
@@ -226,8 +255,7 @@ Refreshed cards read local evidence. Manual authorizations never generate cash.
 ### Staff operations
 
 Use the payment register for a 15-row newest-first page or open it from a
-customer profile. Search by numeric Telegram ID or prefix the full 32-digit
-hexadecimal order ID with # or №. The filters are independent. Fulfillment,
+customer profile. Search by numeric Telegram ID or use # or № followed by the full 32-digit hexadecimal order ID, its first eight digits or a positive decimal order number (up to 19 digits). Check all prefix matches. Archive matching is exact. The filters are independent. Fulfillment,
 money and adjustments can overlap. Use the event history to distinguish
 invoice creation from service delivery, manual authorization and verified cash.
 
