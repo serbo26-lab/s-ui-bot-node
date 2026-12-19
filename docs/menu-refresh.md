@@ -1,10 +1,28 @@
 # Reply-keyboard delivery
 
+[English](menu-refresh.md) | [Русский](menu-refresh.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Stored intent and delivery result](#topic-1)
+1. [Concurrency and uncertainty](#topic-2)
+1. [Delivery state](#topic-3)
+1. [Runtime adapter](#topic-4)
+1. [Dedicated test-bot acceptance](#topic-5)
+<!-- /contents -->
+
 Telegram does not provide an operation to replace another user's reply keyboard
 silently. A new keyboard must accompany a message. The application therefore
 compares rendered keyboards and sends a short SQL prompt only when a refresh is
 needed. `/start` and `/menu` remain explicit commands with their own content rules.
 No immediate refresh is promised for an offline client.
+
+<a id="topic-1"></a>
 
 ## Stored intent and delivery result
 
@@ -26,6 +44,8 @@ Superseded commands cannot replace a newer intent. The stored source-update
 boundary also advances for interactions that need no new send, so replaying a
 no-op event cannot later become a fresh notification. Periodic scans have no
 source-update identity and use the current intent's state for deduplication.
+
+<a id="topic-2"></a>
 
 ## Concurrency and uncertainty
 
@@ -53,12 +73,16 @@ preserved and the requested keyboard on the final chunk only. Payloads, recipien
 identities and source references remain in protected runtime SQL and are excluded
 from representations, logs, documentation and repository fixtures.
 
+<a id="topic-3"></a>
+
 ## Delivery state
 
 Receipt PR #54 final head `8b4a4a8` passed 1,402 Linux CI cases at 94% coverage,
 both required checks and an OK Sonar quality gate with zero unresolved issues.
 It merged at `05ece3e`. Migration 25 was subsequently deployed with the accepted
 runtime adapter. Applied migrations 1–25 remain immutable.
+
+<a id="topic-4"></a>
 
 ## Runtime adapter
 
@@ -96,6 +120,8 @@ content-delivery cases. After adding the busy-request explanation, all 163
 expanded receipt, welcome, information/link, FAQ-input and support-closure cases
 passed. Runtime head `558a242` passed all 1,420 Linux CI tests at 94% coverage,
 both required checks and an OK Sonar quality gate with zero unresolved issues.
+
+<a id="topic-5"></a>
 
 ## Dedicated test-bot acceptance
 

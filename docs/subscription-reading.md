@@ -1,8 +1,13 @@
 # Catalog-backed paid subscription cards
 
+[English](subscription-reading.md) | [Русский](subscription-reading.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 This component reads existing paid access. It changes no panel client, creates
-no invoice and grants no access. Complete subscription workflow acceptance still
-requires URLs, native IP statistics, new trials and qualified commercial actions.
+no invoice and grants no access. URL delivery, native IP statistics, new trials and commercial actions have separate [acceptance boundaries](acceptance.md).
 
 ## Commercial recognition
 

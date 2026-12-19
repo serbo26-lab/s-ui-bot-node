@@ -1,5 +1,11 @@
 # Subscription links
 
+[English](subscription-links.md) | [Русский](subscription-links.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 The native panel already exposes `GetFinalSubURI` in the `subURI` field returned
 by `GET apiv2/load`. Use that published value, its exact native client Name and
 the existing subscription route. Do not infer the domain from the API host or
@@ -17,9 +23,7 @@ not rename the client or guess a replacement for an unaddressable native route.
 
 The owner-scoped reader lists current native clients, reads the published URL
 context only for an owned listed target, then re-reads the exact full client.
-The existing final TGID/PLAN and catalog checks apply after the URL read. This
-uses three bounded native GETs per displayed card; it does not persist or cache
-customer URLs. Unrelated native load fields, including configuration and TLS,
+The existing final TGID/PLAN and catalog checks apply after the URL read. The basic paid path uses three bounded native GETs for list, URL and detail. IP observation and trial checks can add requests. The bot does not persist or cache customer URLs. Unrelated native load fields, including configuration and TLS,
 are discarded after the bounded response is projected.
 
 A missing/invalid URL context leaves access facts readable, with an explicit
@@ -41,7 +45,7 @@ Copy text is limited to 256 UTF-16 units. Longer URLs receive no unsupported
 copy control and are never truncated. SQL copy explains how to reveal and copy
 the complete text. The existing formatted text pagination preserves arbitrarily
 long card content. All visible labels and explanations are SQL resources;
-seeding adds only missing keys and does not overwrite prior edits.
+initial seeding fills missing keys. [Stock upgrades](stock-upgrade.md) preserve customized text.
 
 URL values are excluded from object representations, callback payloads and
 navigation SQL. Callback state stores only native ID, text-page position and two

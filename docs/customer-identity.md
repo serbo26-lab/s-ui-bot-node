@@ -1,8 +1,22 @@
 # Customer identity and directory
 
+[English](customer-identity.md) | [Русский](customer-identity.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Migration and verification](#topic-1)
+1. [Runtime observation](#topic-2)
+1. [Live collection rehearsal](#topic-3)
+<!-- /contents -->
+
 The bot has one customer registry. A positive signed-64-bit Telegram user ID
 identifies an account. Each row also has an immutable random `customer_ref`
-for panel ownership bindings. Usernames, names and language are attributes,
+for internal references. Native panel ownership is checked through TGID and recognized commercial markers. Usernames, names and language are attributes,
 never ownership keys. The registry does not mirror all technical panel clients.
 
 `CustomerRepository.observe(identity, at)` receives a current Telegram User
@@ -41,6 +55,8 @@ registry from support entry points. Viewing a historical ticket owner never
 creates an identity or panel binding. The administrative directory uses
 this registry for known users and separate native observations for access.
 
+<a id="topic-1"></a>
+
 ## Migration and verification
 
 Migration 1 and its checksum are unchanged. Migration 2 adds the registry and
@@ -54,6 +70,8 @@ registration, tied activity pagination, invalid input and a concurrent v1
 upgrade preserving formatted, empty and deleted content. The Telegram
 runtime collects identities as described below. Historical imports have a
 separate [review and activation process](migration.md).
+
+<a id="topic-2"></a>
 
 ## Runtime observation
 
@@ -84,6 +102,8 @@ input handlers. It also rejects a forged mismatch between `/start`'s actor
 and private chat when invoked outside router filters. The current registry
 survives application composition/restart without replacing the customer
 reference or first observation. Unknown historical first dates remain unknown.
+
+<a id="topic-3"></a>
 
 ## Live collection rehearsal
 
