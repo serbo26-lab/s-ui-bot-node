@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from sui_bot.external_sources.models import Definition, SourceUnavailable
+from sui_bot.integrations.panel.native.models import NativeClientSummary
 from sui_bot.subscriptions.catalog import CatalogChanged, PlanReader
 from sui_bot.subscriptions.reading import NativeSubscriptions, observe_clients, recognize_paid
 from sui_bot.trials.reading import TrialReads, owned
@@ -14,6 +15,32 @@ class Candidate:
     client_id: int
     offer_key: str | None = None
     trial: bool = False
+
+
+def version(client: NativeClientSummary) -> tuple[object, ...]:
+    return client.id, client.created_at, client.name, client.desc, client.enable, client.expiry
+
+
+class InspectionInventory:
+    """Compare every observed list and card in one read-only inspection."""
+
+    def __init__(self) -> None:
+        self._rows: dict[int, tuple[object, ...]] | None = None
+
+    @staticmethod
+    def _identity(card: NativeClientSummary) -> tuple[object, ...]:
+        return (*version(card), card.group, card.volume)
+
+    def check_list(self, clients: tuple[NativeClientSummary, ...]) -> None:
+        rows = {card.id: self._identity(card) for card in clients}
+        if self._rows is None:
+            self._rows = rows
+        elif rows != self._rows:
+            raise SourceUnavailable()
+
+    def check_card(self, client_id: int, card: NativeClientSummary) -> None:
+        if self._rows is None or self._rows.get(client_id) != self._identity(card):
+            raise SourceUnavailable()
 
 
 def selected(value: Definition | None, candidate: Candidate) -> bool:
@@ -42,13 +69,21 @@ class AudienceReads:
     ) -> None:
         self.panel, self.plans, self.trials = panel, plans, trials
 
-    async def read(self, *, now: datetime, include_inactive: bool = False) -> tuple[Candidate, ...]:
+    async def read(
+        self,
+        *,
+        now: datetime,
+        include_inactive: bool = False,
+        inventory: InspectionInventory | None = None,
+    ) -> tuple[Candidate, ...]:
         if now.tzinfo is None or now.utcoffset() is None:
             raise ValueError("An access observation needs an aware timestamp")
         if self.panel is None or self.trials is None:
             raise SourceUnavailable()
         plans, grants = await self.plans.read(), await self.trials.current_grants()
         clients = await observe_clients(self.panel)
+        if inventory is not None:
+            inventory.check_list(clients)
         active = {
             client.id: client
             for client in clients

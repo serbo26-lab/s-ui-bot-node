@@ -75,3 +75,18 @@ notes, all five media types, repeated album captions, unsupported-entity fallbac
 long historical captions, inaccessible media, system events and timezone output.
 The dispatcher runs a synthetic journey in tests/test_support_journey.py.
 Independent Telegram accounts are still needed for live acceptance.
+
+## Answers on other pages
+
+A historical page offers the latest messages only if newer entries are actually
+visible in the current role. This includes the anchored page retained after a
+reply. The customer sees an invitation to read those messages instead of a
+current answer status beside an older question. An unavailable latest attachment
+is reported and excluded from display receipts. When the parent is the
+directory, only one return button is offered. A distinct history parent remains
+available alongside a direct jump to the directory. Dismissing a view does not
+close the ticket. Closing and reopening still require confirmation.
+
+Exercise one public reply, a private note, a page cursor, both presentation
+modes and a fresh dispatcher. Verify that only the public reply changes the
+customer's latest-message action. Check the directory filter after returning.

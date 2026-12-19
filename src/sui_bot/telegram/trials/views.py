@@ -5,11 +5,11 @@ from pydantic import Field, JsonValue
 from sui_bot.content.models import RichText
 from sui_bot.content.splitting import split
 from sui_bot.navigation.models import ViewState
-from sui_bot.quantities import traffic_gib
 from sui_bot.telegram import controls
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.form_params import Params
 from sui_bot.telegram.screens import Screen, ScreenButton
+from sui_bot.telegram.traffic import with_sizes
 from sui_bot.trials.basis import Basis
 from sui_bot.trials.issuance import TrialIssuance
 from sui_bot.trials.models import Grant, Phase, TrialSettings
@@ -40,7 +40,7 @@ class TrialViews:
         traffic = (
             await self.copy.content.get("trial.unlimited")
             if quota is None
-            else await self.copy.fill("trial.quota", value=traffic_gib(quota))
+            else await with_sizes(self.copy, "trial.quota", {"value": quota})
         )
         return await self.copy.fill(
             "trial.preview",

@@ -78,3 +78,28 @@ content revisions and outstanding orders. Reconcile intervening operator,
 payment and delivery events before restarting any workers. Never remove migration
 rows to force the old code to accept a newer database. Keep one polling owner.
 See [support input](support-input.md) and [operating procedure](service.md).
+
+## Unit labels and history controls
+
+The historical digest list also covers the exact distributed resource from
+`ebc957c2`. Before switching, preserve the current file, database and wheel.
+Rehearse synchronization twice. Compare all custom rows, serialized entities,
+tombstones, empty slots, custom source records and open edits. The second pass
+must have no new additions or updates. A database upgraded with the new stock
+texts must be restored with its matching wheel when rolling back.
+
+The stock subscription, quota and trial templates accept complete size labels
+in binary units. Their four unit patterns are stored in SQL under
+`traffic.unit.*`. Custom template text retains the original numeric GiB
+variables, including the precision used by the period editor. Keep explicit
+unit suffixes when customizing these numeric fields. The renderer reads and
+fills the same SQL revision. Formatting-only changes retain adaptive labels.
+For finite access, durations show days with hours, hours with minutes, or
+minutes. Seconds appear during the last minute. Expiry evaluation and
+commercial calculations always use the original timestamps and byte counters.
+
+The subscription example includes a new SQL notice under
+`texts.section.mode.traffic`. Synchronization recognizes the resource from
+`614ad215`. Existing editable text, explicitly empty or deleted values and
+customized examples are preserved. Review the [rendered example](sql-text-editing.md)
+before saving. Verify the unit suffix for each customized numeric label.

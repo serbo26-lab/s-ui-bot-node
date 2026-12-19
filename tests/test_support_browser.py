@@ -106,7 +106,9 @@ async def test_history_back_survives_dispatcher_reconstruction(browser):
     await app.click("ticket_0")
     restart = Harness(app.bot, app.database, app.settings, app.session)
     restart.updates = app.updates
-    await restart.click("back")
+    keyboard = [b.callback_data for row in app.session.markup.inline_keyboard for b in row]
+    assert not any(value and value.endswith(":back") for value in keyboard)
+    await restart.click("directory")
     assert (await restart.view()).state.params == expected
     assert restart.session.card_id == app.session.card_id
 

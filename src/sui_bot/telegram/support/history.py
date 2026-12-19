@@ -118,32 +118,9 @@ class HistoryViews:
             sizes.pop(0)
         entries = tuple(prepared)
         current = snapshot.ticket
-        summary = await self._summary(actor, snapshot)
+        summary = await self._summary(actor, snapshot, entries)
         actions, rows = await self._ticket_controls(current.status, actor.administrator)
-        actions["refresh"] = {}
-        if selected and (snapshot.has_older or len(selected) < len(snapshot.messages)):
-            actions["older"] = {"before": selected[0].id}
-            rows.append((ScreenButton(await self.copy.text("support.history.older"), "older"),))
-        paging = [ScreenButton(await self.copy.text("support.refresh"), "refresh")]
-        if params.before is not None:
-            actions["latest"] = {}
-            paging.append(ScreenButton(await self.copy.text("support.history.latest"), "latest"))
-        rows.append(tuple(paging))
-        alternative = "ordinary" if params.presentation == "native" else "native"
-        actions[alternative] = {"presentation": alternative}
-        rows.append(
-            (ScreenButton(await self.copy.text("support.history." + alternative), alternative),)
-        )
-        if params.directory_token is not None:
-            actions["directory"] = {}
-            rows.append(
-                (ScreenButton(await self.copy.text("support.history.directory"), "directory"),)
-            )
-        footer = []
-        if back:
-            footer.append(ScreenButton(await self.copy.text("button.back"), "back"))
-        footer.append(ScreenButton(await self.copy.text("support.history.hide"), "close"))
-        rows.append(tuple(footer))
+        await self._reading_controls(params, snapshot, entries, actions, rows, back=back)
         controls = Screen(
             await self.copy.fill("support.history.title", ticket=str(current.id)),
             summary,
@@ -167,7 +144,51 @@ class HistoryViews:
             subject_hash(current.subject),
         )
 
-    async def _summary(self, actor: Actor, snapshot: TicketHistory) -> RichText:
+    async def _reading_controls(
+        self,
+        params: HistoryParams,
+        snapshot: TicketHistory,
+        entries: tuple[Entry, ...],
+        actions: dict[str, dict[str, Any]],
+        rows: list[tuple[ScreenButton, ...]],
+        *,
+        back: bool,
+    ) -> None:
+        if entries and (snapshot.has_older or len(entries) < len(snapshot.messages)):
+            actions["older"] = {"before": entries[0].source.id}
+            rows.append((ScreenButton(await self.copy.text("support.history.older"), "older"),))
+        if snapshot.has_newer:
+            actions["latest"] = {}
+            rows.insert(
+                0, (ScreenButton(await self.copy.text("support.history.latest"), "latest"),)
+            )
+        alternative = "ordinary" if params.presentation == "native" else "native"
+        actions[alternative] = {"presentation": alternative}
+        actions["refresh"] = {}
+        rows.append(
+            (
+                ScreenButton(await self.copy.text("support.refresh"), "refresh"),
+                ScreenButton(await self.copy.text("support.history." + alternative), alternative),
+            )
+        )
+        footer = []
+        if params.directory_token is not None:
+            actions["directory"] = {}
+            footer.append(
+                ScreenButton(await self.copy.text("support.history.directory"), "directory")
+            )
+        if back:
+            label = "support.history.previous" if footer else "button.back"
+            footer.append(ScreenButton(await self.copy.text(label), "back"))
+        hide = ScreenButton(await self.copy.text("support.history.hide"), "close")
+        if len(footer) == 2:
+            rows.append(tuple(footer))
+            footer = []
+        rows.append((*footer, hide))
+
+    async def _summary(
+        self, actor: Actor, snapshot: TicketHistory, entries: tuple[Entry, ...]
+    ) -> RichText:
         current = snapshot.ticket
         subject = current.subject or await self.copy.text("support.subject.missing")
         if actor.administrator:
@@ -183,10 +204,15 @@ class HistoryViews:
                 updated=await self.copy.stamp(current.updated_at),
             )
         else:
+            status = "support.customer." + current.status
+            if snapshot.has_newer:
+                status = "support.history.newer"
+            elif current.status == "answered" and entries and not entries[-1].accessible:
+                status = "support.history.media_unavailable"
             summary = await self.copy.fill(
                 "support.customer.summary",
                 subject=subject,
-                status=await self.copy.text("support.customer." + current.status),
+                status=await self.copy.text(status),
             )
         return summary
 
@@ -204,7 +230,11 @@ class HistoryViews:
             )
         if administrator:
             actions["note"] = {}
-            rows.append((ScreenButton(await self.copy.text("support.input.note_button"), "note"),))
+            note = ScreenButton(await self.copy.text("support.input.note_button"), "note")
+            if rows:
+                rows[0] = (*rows[0], note)
+            else:
+                rows.append((note,))
         lifecycle = "reopen_ticket" if status == "closed" else "close_ticket"
         actions[lifecycle] = {}
         rows.append(

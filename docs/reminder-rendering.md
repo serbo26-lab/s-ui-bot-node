@@ -8,8 +8,9 @@ it does not enqueue work, send messages or edit access.
 
 Preview and future delivery use one native rich-text renderer. Full names and
 entity offsets are preserved; expiry uses the existing SQL date/time formatting.
-Remaining duration is derived from the supplied observation, including seconds,
-rather than a fixed stage label. SQL owns sample text, units and separators. Bot
+Remaining duration uses the supplied observation. Days include whole hours,
+shorter periods show whole hours and minutes, and seconds appear in the final
+minute. SQL owns sample text, units and separators. Bot
 name comes from the verified Telegram identity and cannot be overridden by other
 values. Invalid variants, unknown variables, unrenderable expiry and formatting
 boundaries inside variables are rejected.

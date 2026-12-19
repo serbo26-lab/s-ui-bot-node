@@ -3031,3 +3031,54 @@ and existing booking. Equal observations have no second accounting or
 notification effect. The settlement tests alternate missing, regressive
 and repeated totals with and without a dispute and check the history filter,
 balance and exact application count.
+
+## Acceptance follow-up for support and subscription displays
+
+A bounded history could show the latest ticket status without the latest
+answer. The repository now checks the actor-visible upper boundary within
+the page snapshot. The presentation distinguishes later messages, inaccessible
+media, directory returns and ticket closure. The unit renderer preserves
+numeric contracts in custom templates. Duration formatting has no effect on
+billing, reminder schedules or entitlement decisions.
+
+Regression cases cover private notes on a bounded page, missing media, directory
+return after reconstruction, mixed scales, custom fixed units, resets and
+time boundaries. These are dispatcher and storage checks. Mobile and desktop
+acceptance remains separate.
+
+## Native source preview after concurrent edits
+
+Keeping the same offer and client count could hide a reassignment, disabling,
+expiry or a manual link edit during inspection. Counter traffic could also
+cause a false failure. A shared card comparison and a second detail observation
+now reject relevant drift. Regression tests exercise ownership, native identity,
+group, expiry, enable state, manual rows and counter changes. The native
+migration rehearsal in both API modes checks the read-only contract.
+
+### Final inventory during isolated inspection
+
+A candidate identified by client and tariff could survive a change visible
+only on the last list read. The outer aggregate check could miss the same
+change. The read-only projection and both outer audits now check one inventory
+throughout the inspection. Regression cases change ownership, status, quota
+and other identifying data after the second detail, then verify the final
+list and outer check with real SQLite state. Reordering clients and changing
+usage counters alone preserve the result. No new fields enter the report.
+
+### Contracted quotas and measured usage
+
+The short usage formatter could make distinct commercial limits look equal.
+The shared unit renderer now identifies the contracted field in each template.
+Integer rounding preserves the byte-level limit in catalogue, checkout, trial
+and subscription views. The input parser, SQL records and charge calculation
+are unchanged. Tests cover period creation and editing, close limits through
+the purchase dispatcher, original prices, mixed scales and custom suffixes.
+
+### Traffic labels in subscription previews
+
+Static examples hid the difference between automatic unit labels and the
+numeric fields used by customized templates. The administrator now sees
+the same formatting path for a sample lifetime counter and the independently
+rendered traffic line before saving. A SQL notice explains the numeric unit.
+The registry is unchanged. The dispatcher test checks the original SQL text
+before confirmation and the exact submitted text afterwards.

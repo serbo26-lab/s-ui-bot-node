@@ -20,8 +20,15 @@ async def remaining(copy: SqlCopy, expiry: int, now: datetime) -> str:
     if difference <= 0:
         return await copy.text("reminders.remaining.expired")
     seconds = (difference + 999999) // 1_000_000
+    smallest = 1
+    if seconds >= 86400:
+        smallest = 3600
+    elif seconds >= 60:
+        smallest = 60
     parts = []
     for unit, divisor in (("days", 86400), ("hours", 3600), ("minutes", 60), ("seconds", 1)):
+        if divisor < smallest:
+            break
         count, seconds = divmod(seconds, divisor)
         if count:
             parts.append((await copy.fill("reminders.remaining." + unit, count=str(count))).text)

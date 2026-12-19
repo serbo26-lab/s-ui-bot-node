@@ -88,3 +88,10 @@ approved native feed it reported the excluded source ID. Approving the feed
 changed only the predicted active card. Neither inspection changed the staged
 database or panel. Actual legacy data, Telegram delivery and live billing
 were outside this run.
+
+## Display follow-up
+
+Support history and adaptive quantities are **Connected**. Test an older
+page, a subsequent answer, a private note, hidden UI, closure, mixed traffic
+units and the last minute of access. The dispatcher fixtures alone do not
+establish Telegram client acceptance or change an earlier stand verdict.
