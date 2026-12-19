@@ -251,3 +251,14 @@ payments, applications, confirmed refunds, free changes and outstanding
 applications. These counts can overlap. Do not add them together as revenue.
 Contradictory charges, unproved qualifications or evidence later than the
 export stop the import.
+
+### Stability of native link inspection
+
+Use a quiescent, isolated native copy. Inspection reads the ordered links of
+each eligible card twice. A changed identity, owner or other description,
+group, enable state, expiry or ordered link set invalidates the rehearsal.
+Traffic counters and online timestamps do not affect link eligibility. The
+second read costs one additional native request per eligible card. The
+existing overall timeout still applies. If inspection fails, verify that
+the isolated copies are stable before rerunning. The output contains aggregate
+counts and unapproved source identifiers. It never authorizes cutover.

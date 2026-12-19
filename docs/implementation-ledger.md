@@ -3045,3 +3045,12 @@ Regression cases cover private notes on a bounded page, missing media, directory
 return after reconstruction, mixed scales, custom fixed units, resets and
 time boundaries. These are dispatcher and storage checks. Mobile and desktop
 acceptance remains separate.
+
+## Native source preview after concurrent edits
+
+Keeping the same offer and client count could hide a reassignment, disabling,
+expiry or a manual link edit during inspection. Counter traffic could also
+cause a false failure. A shared card comparison and a second detail observation
+now reject relevant drift. Regression tests exercise ownership, native identity,
+group, expiry, enable state, manual rows and counter changes. The native
+migration rehearsal in both API modes checks the read-only contract.

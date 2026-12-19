@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 from sui_bot.catalog.markers.models import Plan
 from sui_bot.catalog.markers.repository import CatalogMarkers
-from sui_bot.external_sources.impact import Candidate
+from sui_bot.external_sources.impact import Candidate, version
 from sui_bot.external_sources.models import Catalog
 from sui_bot.external_sources.projection import effective_links, merge
 from sui_bot.external_sources.repository import SourceCatalog
@@ -21,10 +21,6 @@ from sui_bot.trials.reading import TrialReads, owned
 
 LOGGER = logging.getLogger(__name__)
 BATCH_SIZE = 8
-
-
-def version(client: NativeClientSummary) -> tuple[object, ...]:
-    return client.id, client.created_at, client.name, client.desc, client.enable, client.expiry
 
 
 class ApplySources(PeriodicWorker):

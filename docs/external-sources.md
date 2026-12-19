@@ -173,3 +173,11 @@ stored and imported subscription URLs. After a restart with approval withdrawn,
 reconciliation removes only the corresponding marked rows on eligible cards.
 Manual rows survive even when they share the same URI. Removing approval
 does not delete catalog entries or disable independent External Link delivery.
+
+### Migration preview consistency
+
+The isolated preview checks the same eligibility fields as runtime reconciliation
+and verifies the group and ordered native links again. It compares temporary
+digests in memory, including unknown manual attributes. No links, digests or
+identities are added to the report. This detects drift between observations.
+It cannot lock the panel against later edits. Keep the rehearsal isolated.

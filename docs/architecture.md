@@ -286,3 +286,9 @@ Private notes cannot change the customer page boundary. Ticket state, display
 receipts and delivery jobs stay independent of this presentation choice.
 See [support presentation](support-presentation.md) and
 [copy upgrades](stock-upgrade.md).
+
+### Stable source preview
+
+The isolated native inspection verifies identities and ordered links at two
+observations. Its transient fingerprints remain in process. Read-only inspection
+has no capability to activate a candidate. See the [migration guide](migration.md).

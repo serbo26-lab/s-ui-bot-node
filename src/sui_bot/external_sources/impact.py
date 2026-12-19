@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from sui_bot.external_sources.models import Definition, SourceUnavailable
+from sui_bot.integrations.panel.native.models import NativeClientSummary
 from sui_bot.subscriptions.catalog import CatalogChanged, PlanReader
 from sui_bot.subscriptions.reading import NativeSubscriptions, observe_clients, recognize_paid
 from sui_bot.trials.reading import TrialReads, owned
@@ -14,6 +15,10 @@ class Candidate:
     client_id: int
     offer_key: str | None = None
     trial: bool = False
+
+
+def version(client: NativeClientSummary) -> tuple[object, ...]:
+    return client.id, client.created_at, client.name, client.desc, client.enable, client.expiry
 
 
 def selected(value: Definition | None, candidate: Candidate) -> bool:
