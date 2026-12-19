@@ -1,5 +1,11 @@
 # Administrative user directory
 
+[English](user-directory.md) | [Русский](user-directory.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 The directory reuses the bot's customer registry and shared administrative
 profile. It adds no user registry, panel method, schema migration or panel
 write. Native client ownership remains the existing commercial desc convention;

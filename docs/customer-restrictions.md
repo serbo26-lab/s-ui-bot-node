@@ -1,8 +1,25 @@
 # Customer bot restrictions
 
+[English](customer-restrictions.md) | [Русский](customer-restrictions.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Administrative flow](#topic-1)
+1. [Durable bot state](#topic-2)
+1. [Incoming actions and money](#topic-3)
+1. [Validation boundary](#topic-4)
+<!-- /contents -->
+
 Status: verified on the dedicated stand at the bot-access boundary.
 This is the existing administrative profile's bot-access action, not VPN
 enforcement, a broadcast audience or a separate restriction administration menu.
+
+<a id="topic-1"></a>
 
 ## Administrative flow
 
@@ -19,6 +36,8 @@ text-form runtime. Reasons are bounded to 2,048 UTF-16 units so native Telegram
 confirmations and complete profile cards fit their actual message limit. Reason
 text is data; it is not interpreted as HTML or Markdown. All visible copy lives
 in SQL, seeded without replacing existing values.
+
+<a id="topic-2"></a>
 
 ## Durable bot state
 
@@ -39,6 +58,8 @@ customer who becomes an administrator is effectively unrestricted while the
 earlier event remains in history. Unknown targets cannot be registered merely
 by a block command. Database failure does not fabricate unrestricted access.
 
+<a id="topic-3"></a>
+
 ## Incoming actions and money
 
 The guard handles private Telegram messages and callbacks before customer
@@ -49,7 +70,9 @@ acknowledged without running their action. There is no change to native
 Telegram `successful_payment` bypasses this guard. Provider HTTP callbacks,
 polling, verified-money processing, application/recovery and outgoing delivery
 workers do not pass through it. A block never deletes an order or confirmed
-money, and is not an extra broadcast or direct-message recipient filter.
+money, and does not filter direct-message recipients. The integrated broadcast and reminder workers independently check the recipient's restriction before delivery. A blocked customer cannot start a new purchase, renewal or change through an already open review.
+
+<a id="topic-4"></a>
 
 ## Validation boundary
 

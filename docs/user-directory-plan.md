@@ -1,5 +1,22 @@
 # Administrative user directory: next scenario
 
+[English](user-directory-plan.md) | [Русский](user-directory-plan.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Dedicated-bot acceptance](#topic-1)
+1. [Existing components](#topic-2)
+1. [Connected scenario](#topic-3)
+1. [Verification boundary](#topic-4)
+<!-- /contents -->
+
+> Historical plan for `93668c9`. Pending steps describe that revision. See the [current directory](user-directory.md), [trial source](new-trials.md) and [function register](acceptance.md).
+
 F22 routing is connected. All/search/profile acceptance has been exercised on
 the dedicated stand; complete Active acceptance remains pending.
 It follows the agreed functional requirements, section 7.6. It is independent
@@ -28,6 +45,8 @@ reads. The All/search/profile route is connected, and 35 composed/navigation/
 shared-profile cases passed. Complete Active and live acceptance remain
 outstanding; F22 must not be reported as a completed function from this evidence.
 
+<a id="topic-1"></a>
+
 ## Dedicated-bot acceptance
 
 Code revision `93668c9` passed 2,623 Linux CI cases at 95% coverage, both
@@ -54,6 +73,8 @@ Only lookup-only fixtures were added to the isolated bot database; none received
 messages. The new-trial source, complete Active mode and the remaining profile
 projections are not covered by this acceptance. F22 remains Connected.
 
+<a id="topic-2"></a>
+
 ## Existing components
 
 - `CustomerRepository.directory` already supplies exact TGID/username lookup,
@@ -67,6 +88,8 @@ projections are not covered by this acceptance. F22 remains Connected.
   through the native API; do not introduce panel storage or a new method.
 - `ProfileController` is already shared with support. Extend its source-restore
   delegation for directory navigation, not a second profile implementation.
+
+<a id="topic-3"></a>
 
 ## Connected scenario
 
@@ -87,6 +110,8 @@ The new trial lifecycle is not implemented yet. Do not import old trial
 eligibility/accesses to fill this gap or claim complete Active acceptance before
 the agreed new-trial source is integrated. Missing source observations are
 explicitly unavailable, never a successful empty list or a guessed zero.
+
+<a id="topic-4"></a>
 
 ## Verification boundary
 
