@@ -2,8 +2,11 @@
 
 import re
 from collections.abc import Mapping, Sequence
+from datetime import datetime
 
+from sui_bot.external_sources.impact import Candidate
 from sui_bot.external_sources.models import Catalog, LinkKind, SourceUnavailable
+from sui_bot.external_sources.trust import SourceTrust
 
 MARKER = re.compile(r"bot_external_source:[1-9]\d*", re.ASCII)
 
@@ -38,6 +41,23 @@ def assigned_links(
                     },
                 )
     return tuple(result.values())
+
+
+def effective_links(
+    catalog: Catalog,
+    target: Candidate,
+    trust: SourceTrust,
+    *,
+    enabled: bool,
+    expiry: int,
+    now: datetime,
+) -> tuple[dict[str, str], ...]:
+    if not enabled or (expiry > 0 and expiry <= now.timestamp()):
+        return ()
+    assigned = assigned_links(catalog, offer_key=target.offer_key, trial=target.trial)
+    return tuple(
+        row for row in assigned if row["type"] != LinkKind.SUB or trust.allows_native(row["uri"])
+    )
 
 
 def merge(

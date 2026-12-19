@@ -172,6 +172,12 @@ reminder administration includes a legacy-history view.
 
 ### Explicit activation
 
+Inspect links.unapproved_source_ids before activation. These enabled native
+feeds are absent from the exact native_feeds allowlist. Check each ID privately.
+The comparison models conditional reconciliation, including removal of marked
+rows on disabled and expired cards. Manual rows are preserved. Re-run inspection
+after changing source approvals. Keep the same policy for the service.
+
 Save the native inspection output as `native-review.json`. Its
 `rehearsal_digest` identifies the logical candidate contents. After the
 source, monetary reconciliation and media identity have been checked, prepare

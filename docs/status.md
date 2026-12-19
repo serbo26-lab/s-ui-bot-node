@@ -10,7 +10,7 @@ Conditional writes require a compatible build of the panel API introduced
 in panel PR #47 and explicit configuration.
 Earlier acceptance statements below apply to their recorded revisions.
 
-The assembled review branch is `fix/bot-review`, based on #104 at
+PR #105 merged at ebc957c2 with the same tree as 00724b6e. The assembled review branch was `fix/bot-review`, based on #104 at
 `efee11b26e12` and compared directly with `main`. Use the exact
 reviewed head, including its recorded ancestors. Do not select unrelated
 branch tips. The [function register](acceptance.md) tracks F01–F32. Earlier
@@ -42,9 +42,7 @@ expiry dispositions and native command evidence. The later revisions
 checks, atomic activation review and a checked wheel for the tested source tree.
 Use the tip's CI and analysis results as a separate review gate. Check ancestry
 and rerun checks after any retarget, rebase or change to a reviewed head.
-Review #82 as part of #98. Its work and f1a530e are already ancestors. Confirm
-the owner’s merge decision separately. No production switch, panel patch or
-deployment is part of this stack.
+PR #82 and f1a530e are ancestors of the integrated stack. Release acceptance remains separate from the merge.
 
 ## Startup and data
 
