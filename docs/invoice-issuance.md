@@ -1,5 +1,23 @@
 # Durable Platega invoice issuance
 
+[English](invoice-issuance.md) | [Русский](invoice-issuance.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Ownership and frozen request](#topic-1)
+1. [Send boundary](#topic-2)
+1. [Failure and recovery](#topic-3)
+1. [Persistence and delivery](#topic-4)
+1. [Historical issuance checks](#topic-5)
+<!-- /contents -->
+
+<a id="topic-1"></a>
+
 ## Ownership and frozen request
 
 The issuance service operates on an already qualified commercial order. It is an
@@ -18,6 +36,8 @@ One order has one creation intent. The existing customer-wide order hold remains
 in place across purchase, renewal and tariff change. An already registered payment
 reference prevents preparation or claiming of another invoice for that order.
 Zero-charge orders require a separate non-provider application basis.
+
+<a id="topic-2"></a>
 
 ## Send boundary
 
@@ -45,6 +65,8 @@ diagnostic serialization is never used for persistence. Exact replay preserves
 the original result and time. A different transaction, URL or result conflicts.
 Composite foreign keys prevent using another order's provider transaction.
 
+<a id="topic-3"></a>
+
 ## Failure and recovery
 
 Cancellation propagates. The committed `requested` phase still prevents a second
@@ -65,6 +87,8 @@ A create response saying `CONFIRMED` still records no money receipt and applies
 no access. Independent payment verification and entitlement/application recovery
 remain separate facts. New-sale disablement does not erase existing obligations.
 
+<a id="topic-4"></a>
+
 ## Persistence and delivery
 
 Migration 28 appends the intent table, immutable-request and transition guards,
@@ -78,6 +102,8 @@ The creator is a controlled port. Its [HTTP adapter](platega-create-transport.md
 is connected to checkout and the provider recovery path. See
 [payment runtime](payment-runtime.md) and [candidate audit](final-audit.md)
 for configuration and the remaining real-merchant boundary.
+
+<a id="topic-5"></a>
 
 ## Historical issuance checks
 

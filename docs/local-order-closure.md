@@ -1,5 +1,22 @@
 # Closing an order before invoice creation
 
+[English](local-order-closure.md) | [Русский](local-order-closure.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Scope](#topic-1)
+1. [One transaction](#topic-2)
+1. [Reading and migration](#topic-3)
+1. [Historical closure checks](#topic-4)
+<!-- /contents -->
+
+<a id="topic-1"></a>
+
 ## Scope
 
 `LocalOrderClosure.abandon` closes a positive-charge order only when the bot can
@@ -14,8 +31,10 @@ ownership. Unknown actors and another owner's orders are equally unavailable.
 
 The integrated staff action uses the selected order, a separate confirmation
 and fresh administrator authorization. Migration 57 records the acting staff
-member. It does not expose customer cancellation or enable timed abandonment.
+member. It enables no timed abandonment. The separate customer path uses `close_invoice`. An unsent invoice may close under the same proof checks. With a provider reference, dismissal only hides the link and retains the hold for [reconciliation](paid-order-lifecycle.md).
 The owner-only primitive above is distinct from this audited staff path.
+
+<a id="topic-2"></a>
 
 ## One transaction
 
@@ -44,6 +63,8 @@ are immutable; their insert guard checks owner, positive charge, creation time,
 hold, reference absence and unclaimed creation. Migration closes nothing and
 releases no holds automatically.
 
+<a id="topic-3"></a>
+
 ## Reading and migration
 
 The shared owner-scoped financial read adds `closure` separately from money,
@@ -61,6 +82,8 @@ Legacy import must not label a possibly sent invoice `prepared`. Proof relies
 on the durable single-send creation contract. Provider-terminal closure, late
 money, paid obligations, recovery admission and successful-application hold
 release are covered in [the lifecycle guide](paid-order-lifecycle.md).
+
+<a id="topic-4"></a>
 
 ## Historical closure checks
 

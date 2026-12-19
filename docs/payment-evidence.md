@@ -1,5 +1,11 @@
 # Durable payment evidence
 
+[English](payment-evidence.md) | [Русский](payment-evidence.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 ## Invariants
 
 The immutable order describes purchased terms. A provider reference identifies
@@ -14,9 +20,7 @@ identity is globally unique; one order cannot acquire a replacement identity.
 Exact replay returns the original registration, including its creation time.
 Changing transaction or merchant conflicts rather than overwriting either.
 
-Registration does not make an external request. Durable create intent, an
-unknown create result and recovery must be implemented before a caller can use
-this boundary in a live checkout. An unknown create result cannot be made safe
+Registration does not make an external request. The [issuer](invoice-issuance.md) and [recovery path](payment-recovery.md) handle durable creation intent and an unknown result before registration in checkout. An unknown create result cannot be made safe
 by calling `register` with a guessed ID or sending another create request.
 Existing legacy payment payloads require a separately controlled migration.
 

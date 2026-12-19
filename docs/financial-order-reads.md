@@ -1,5 +1,19 @@
 # Financial order reads
 
+[English](financial-order-reads.md) | [Русский](financial-order-reads.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Financial knowledge](#topic-1)
+1. [Invariants and limits](#topic-2)
+1. [Historical repository checks](#topic-3)
+<!-- /contents -->
+
 `FinancialOrders` is an internal owner-scoped repository for a single commercial
 order or the owner's active hold. Authorization adapters must resolve the real
 customer before calling it; a supplied customer reference is not authorization.
@@ -27,6 +41,8 @@ verified receipt and current hold. It reuses the established integrity-checking
 decoders. Another connection can commit during the read without producing a
 mixture of old creation facts and newly committed money.
 
+<a id="topic-1"></a>
+
 ## Financial knowledge
 
 The read model describes knowledge rather than an application state machine:
@@ -51,6 +67,8 @@ ordering. Ordinary verification can record money without a recovery observation.
 The original checkout URL is available only through the original creation result;
 no recovered URL is invented. None of these fields grants a payment action.
 
+<a id="topic-2"></a>
+
 ## Invariants and limits
 
 The original creation request must match the reference's transaction, merchant,
@@ -66,6 +84,8 @@ notification require explicit durable business transitions.
 
 The owner and staff payment screens, reconciliation and admission use this
 model. Roles and customer scoping are checked outside a bare record lookup.
+
+<a id="topic-3"></a>
 
 ## Historical repository checks
 
