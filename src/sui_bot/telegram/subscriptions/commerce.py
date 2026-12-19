@@ -84,7 +84,7 @@ class AccessController:
     ) -> list[tuple[Choice, str]]:
         result = []
         for target in targets:
-            selected: list[str | None] = [p.key for p in target.periods if p.enabled]
+            selected: list[str | None] = [p.key for p in target.periods if p.available]
             if kind == OrderKind.CHANGE and card.expiry > now:
                 selected = [None]
             for period in selected:

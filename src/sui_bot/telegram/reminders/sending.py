@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 
 from aiogram.types import InlineKeyboardMarkup
 
+from sui_bot.catalog.models import MIN_PRICE_MINOR
 from sui_bot.content.models import RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.features import store as features
@@ -128,7 +129,8 @@ class ReminderDeliveries:
             if flags.enabled(Feature.CATALOG):
                 async with conn.execute(
                     "SELECT 1 FROM catalog_offers o JOIN catalog_periods p ON o.key=p.offer_key "
-                    "WHERE o.state='published' AND p.enabled=1 LIMIT 1"
+                    "WHERE o.state='published' AND p.enabled=1 AND p.price_minor>=? LIMIT 1",
+                    (MIN_PRICE_MINOR,),
                 ) as cur:
                     if await cur.fetchone():
                         return "buy"

@@ -18,6 +18,19 @@ from sui_bot.content.models import RichText
 from sui_bot.identifiers import SQLITE_INTEGER_MAX as SQLITE_INTEGER_MAX
 from sui_bot.identifiers import Positive as Positive
 
+MIN_PRICE_MINOR = 100
+
+
+class PriceBelowMinimum(ValueError):
+    def __init__(self) -> None:
+        super().__init__("A paid period must cost at least one ruble")
+
+
+def require_price(price: int) -> None:
+    if price < MIN_PRICE_MINOR:
+        raise PriceBelowMinimum()
+
+
 CatalogKey = Annotated[str, StringConstraints(strict=True, pattern=r"^[a-z][a-z0-9_]{0,47}$")]
 
 
@@ -77,6 +90,10 @@ class Period:
     enabled: bool
     position: int
     revision: int
+
+    @property
+    def available(self) -> bool:
+        return self.enabled and self.terms.price_minor >= MIN_PRICE_MINOR
 
 
 class SaleState(StrEnum):

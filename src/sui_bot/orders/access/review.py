@@ -114,7 +114,7 @@ async def bound(conn: aiosqlite.Connection, offer: str, panel_key: str) -> str:
 
 def selected_period(target: Offer, choice: Choice) -> Period:
     for period in target.periods:
-        if period.enabled and period.key == choice.period:
+        if period.available and period.key == choice.period:
             return period
     raise ApplicationUnavailable()
 

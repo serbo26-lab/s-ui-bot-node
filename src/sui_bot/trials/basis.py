@@ -1,4 +1,4 @@
-"""R01 selects the cheapest positive public period before individual discounts."""
+"""R01 selects the cheapest saleable public period before individual discounts."""
 
 from dataclasses import dataclass
 
@@ -7,7 +7,7 @@ import aiosqlite
 from sui_bot.catalog import entries
 from sui_bot.catalog.binding import store as bindings
 from sui_bot.catalog.binding.models import GroupBinding
-from sui_bot.catalog.models import Offer, Period, SaleState
+from sui_bot.catalog.models import MIN_PRICE_MINOR, Offer, Period, SaleState
 from sui_bot.trials.models import TrialUnavailable
 
 
@@ -22,8 +22,9 @@ async def select(connection: aiosqlite.Connection, panel_key: str) -> Basis:
     async with connection.execute(
         "SELECT p.offer_key,p.key FROM catalog_periods p "
         "JOIN catalog_offers o ON o.key=p.offer_key "
-        "WHERE o.state='published' AND p.enabled=1 AND p.price_minor>0 "
-        "AND p.currency='RUB' ORDER BY p.price_minor,o.position,o.key,p.position,p.key LIMIT 1"
+        "WHERE o.state='published' AND p.enabled=1 AND p.price_minor>=? "
+        "AND p.currency='RUB' ORDER BY p.price_minor,o.position,o.key,p.position,p.key LIMIT 1",
+        (MIN_PRICE_MINOR,),
     ) as cursor:
         row = await cursor.fetchone()
     if row is None:

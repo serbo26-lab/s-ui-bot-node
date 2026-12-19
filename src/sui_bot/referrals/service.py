@@ -7,6 +7,7 @@ from enum import StrEnum
 
 import aiosqlite
 
+from sui_bot.catalog.models import MIN_PRICE_MINOR
 from sui_bot.identifiers import SQLITE_INTEGER_MAX
 from sui_bot.orders.checkout.models import PurchaseUnavailable
 from sui_bot.orders.models import Charge
@@ -45,10 +46,10 @@ class Summary:
         return self.policy.effective(self.qualified)
 
     def charge(self, base: int) -> Charge:
-        if base < 100:
+        if base < MIN_PRICE_MINOR:
             raise PurchaseUnavailable()
         whole = (base * self.discount + 999_999) // 1_000_000
-        return Charge(base_minor=base, discount_minor=min(whole * 100, base - 100))
+        return Charge(base_minor=base, discount_minor=min(whole * 100, base - MIN_PRICE_MINOR))
 
 
 async def policy(connection: aiosqlite.Connection) -> Policy:
