@@ -5,17 +5,20 @@ from collections.abc import Mapping
 from aiogram import Bot
 from pydantic import JsonValue
 
+from sui_bot.content.defaults import stock
 from sui_bot.content.editing.store import template
 from sui_bot.content.models import RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.content.splitting import split
 from sui_bot.content.templates import TEMPLATES
 from sui_bot.navigation.models import NavigationUnavailable, ViewState
+from sui_bot.quantities import GIB
 from sui_bot.telegram import controls
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.telegram.templates import PreviewUnavailable, TemplatePreview, bot_template
 from sui_bot.telegram.texts.params import DIRECTORY, SLOT, SlotParams
+from sui_bot.telegram.traffic import finite_traffic, size_field
 
 
 class TextViews:
@@ -67,7 +70,8 @@ class TextViews:
     ) -> tuple[RichText, int, int, bool, RichText]:
         notice = await self.copy.content.get("texts.mode.template" if raw else "texts.mode.result")
         if not raw and template(slot).group and template(slot).variables:
-            notice = await self.copy.content.get("texts.section.mode")
+            mode = "texts.section.mode.traffic" if slot == "access.body" else "texts.section.mode"
+            notice = await self.copy.content.get(mode)
         if not raw:
             try:
                 value = await self.render(value, slot)
@@ -92,9 +96,20 @@ class TextViews:
             facts = {
                 k: await self.copy.content.get("texts.section.sample." + k) for k in spec.variables
             }
+            if slot == "access.body":
+                await self.subscription_sample(value, facts)
             return await bot_template(self.bot, value, values=facts)
         preview = self.previews.get(slot)
         return await preview(value) if preview is not None else await bot_template(self.bot, value)
+
+    async def subscription_sample(self, draft: RichText, facts: dict[str, RichText]) -> None:
+        # Keep custom SQL examples. Render stock examples with the same unit
+        # decisions as a live card, using only invented byte counts.
+        used = 5 * (1 << 20)
+        if facts["lifetime"] == stock()["texts.section.sample.lifetime"]:
+            facts["lifetime"] = await size_field(self.copy, "access.body", draft, "lifetime", used)
+        if facts["traffic"] == stock()["texts.section.sample.traffic"]:
+            facts["traffic"] = await finite_traffic(self.copy, used, GIB)
 
     async def body(
         self, key: str, value: RichText, page: int, raw: bool, *, slot: str = "welcome"

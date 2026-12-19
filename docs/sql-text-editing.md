@@ -172,3 +172,20 @@ in previews use explicitly labelled example data. The live reader substitutes
 its own facts and performs its usual authorization checks. Editing changes
 neither amounts nor access. System errors, callback names and button commands
 remain outside this editing surface.
+
+## Subscription values in a draft
+
+Open **Interface → Texts → Subscriptions → Subscription card** and inspect
+the rendered example before saving. The registered slot is `access.body`.
+Its `{lifetime}` field uses an automatic unit for the stock text, including
+formatting-only edits. Changing the words switches it to the original numeric
+GiB field. Include the intended unit once in a custom template. The preview
+uses a fictional 5 MiB counter, which displays as 0,0049 in a numeric field.
+
+The nested `{traffic}` line is rendered separately. Its SQL template
+`access.traffic.finite` supplies `{used}` and `{limit}`. This inner template
+is outside the Telegram slot registry. Changing the outer wording does not
+change the unit policy of the inner line. For a custom inner template, include
+the GiB suffixes yourself. The sample uses a 1 GiB limit and honors stored
+custom examples. Template mode still shows the original placeholders.
+Preview does not publish edits or inspect any customer.

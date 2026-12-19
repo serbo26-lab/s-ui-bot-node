@@ -97,3 +97,9 @@ fills the same SQL revision. Formatting-only changes retain adaptive labels.
 For finite access, durations show days with hours, hours with minutes, or
 minutes. Seconds appear during the last minute. Expiry evaluation and
 commercial calculations always use the original timestamps and byte counters.
+
+The subscription example includes a new SQL notice under
+`texts.section.mode.traffic`. Synchronization recognizes the resource from
+`614ad215`. Existing editable text, explicitly empty or deleted values and
+customized examples are preserved. Review the [rendered example](sql-text-editing.md)
+before saving. Verify the unit suffix for each customized numeric label.

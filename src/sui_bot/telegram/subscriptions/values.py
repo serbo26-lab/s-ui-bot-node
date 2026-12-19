@@ -7,7 +7,7 @@ from sui_bot.integrations.panel.native.client_ip import ClientIP
 from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.reminders.rendering import remaining
-from sui_bot.telegram.traffic import with_sizes
+from sui_bot.telegram.traffic import finite_traffic
 
 UNKNOWN = "access.unknown"
 
@@ -55,15 +55,7 @@ async def traffic(copy: SqlCopy, client: NativeClient) -> RichText:
     if client.volume == 0:
         return await copy.content.get("access.traffic.unlimited")
     used = client.up + client.down
-    filled = min(10, used * 10 // client.volume)
-    graph = (await copy.text("access.traffic.filled")) * filled
-    graph += (await copy.text("access.traffic.empty")) * (10 - filled)
-    return await with_sizes(
-        copy,
-        "access.traffic.finite",
-        {"used": used, "limit": client.volume},
-        graph=graph,
-    )
+    return await finite_traffic(copy, used, client.volume)
 
 
 def lifetime_bytes(client: NativeClient) -> int:

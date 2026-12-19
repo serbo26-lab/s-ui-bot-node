@@ -3073,3 +3073,12 @@ Integer rounding preserves the byte-level limit in catalogue, checkout, trial
 and subscription views. The input parser, SQL records and charge calculation
 are unchanged. Tests cover period creation and editing, close limits through
 the purchase dispatcher, original prices, mixed scales and custom suffixes.
+
+### Traffic labels in subscription previews
+
+Static examples hid the difference between automatic unit labels and the
+numeric fields used by customized templates. The administrator now sees
+the same formatting path for a sample lifetime counter and the independently
+rendered traffic line before saving. A SQL notice explains the numeric unit.
+The registry is unchanged. The dispatcher test checks the original SQL text
+before confirmation and the exact submitted text afterwards.

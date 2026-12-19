@@ -1133,6 +1133,7 @@
   "guide.edit": {"text": "Изменить выбор"},
   "guide.earlier": {"text": "← Инструкции"},
   "guide.later": {"text": "Инструкции →"},
+  "texts.section.mode.traffic": {"text": "Пример с условными данными. Если изменить слова в карточке, общий расход будет показан в ГБ без единицы измерения. Укажите ГБ рядом с числом. Отдельная строка трафика зависит от своего шаблона."},
   "texts.section.mode": {"text": "Пример с условными данными"},
   "texts.input.title.section": {"text": "Текст для пользователя"},
   "texts.slot.body.section": {"text": "{mode}\n\n{value}\n\nСтраница {page}/{pages}"},

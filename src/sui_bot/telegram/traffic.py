@@ -23,17 +23,33 @@ async def size(copy: SqlCopy, amount: int, *, quota: bool = False) -> RichText:
     return await copy.fill("traffic.unit.bytes", value=str(amount))
 
 
+async def size_field(
+    copy: SqlCopy, key: str, template: RichText, name: str, amount: int
+) -> RichText:
+    quota = LIMITS.get(key) == name
+    if template.text == stock()[key].text:
+        return await size(copy, amount, quota=quota)
+    # A custom or old template may already contain a unit or expect a number.
+    return RichText(quota_ratio(amount, GIB) if quota else traffic_gib(amount))
+
+
 async def with_sizes(
     copy: SqlCopy, key: str, counters: dict[str, int], **fields: str | RichText
 ) -> RichText:
     template = await copy.content.get(key)
-    # A custom or old template may already contain a unit or expect a number.
     # Inspect and render the very same SQL revision, including its entities.
-    adaptive = template.text == stock()[key].text
     for name, amount in counters.items():
-        quota = LIMITS.get(key) == name
-        if adaptive:
-            fields[name] = await size(copy, amount, quota=quota)
-        else:
-            fields[name] = quota_ratio(amount, GIB) if quota else traffic_gib(amount)
+        fields[name] = await size_field(copy, key, template, name, amount)
     return render(template, fields)
+
+
+async def finite_traffic(copy: SqlCopy, used: int, limit: int) -> RichText:
+    filled = min(10, used * 10 // limit)
+    graph = (await copy.text("access.traffic.filled")) * filled
+    graph += (await copy.text("access.traffic.empty")) * (10 - filled)
+    return await with_sizes(
+        copy,
+        "access.traffic.finite",
+        {"used": used, "limit": limit},
+        graph=graph,
+    )
