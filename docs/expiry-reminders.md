@@ -1,5 +1,28 @@
 # Expiry reminders
 
+[English](expiry-reminders.md) | [Русский](expiry-reminders.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Accepted assembled boundary](#topic-1)
+1. [Current implementation boundary](#topic-2)
+1. [Checked read component](#topic-3)
+1. [Administrative queue candidate](#topic-4)
+1. [Confirmed policy editor candidate](#topic-5)
+1. [Schedule and eligibility](#topic-6)
+1. [Delivery identity](#topic-7)
+1. [Assembled delivery candidate](#topic-8)
+1. [Commercial actions](#topic-9)
+1. [Remaining acceptance](#topic-10)
+<!-- /contents -->
+
+<a id="topic-1"></a>
+
 ## Accepted assembled boundary
 
 Revision `de663c6` passed the full existing Actions workflow, both required checks
@@ -30,6 +53,8 @@ Renewal and purchase actions have since been connected and checked offline.
 Live delivery with those actions, late clicks, the new-trial lifecycle and
 legacy reminder-history cutover still need acceptance.
 
+<a id="topic-2"></a>
+
 ## Current implementation boundary
 
 The assembled candidate connects the administrative queues, confirmed schedule
@@ -53,6 +78,8 @@ The panel observation is not cached, and native expiry is not copied into an
 authoritative access ledger. Bot migration 42 appends one shared policy row;
 applied definitions 1–41 and the panel schema are unchanged.
 
+<a id="topic-3"></a>
+
 ## Checked read component
 
 Revision `6bc6654` passed the full existing Actions workflow, both required
@@ -64,6 +91,8 @@ disabled-type exclusion. SQLite was opened read-only; no sender was constructed.
 Native clients/full schema/service, previous profiles and the running bot's PID
 and code were preserved. No new trial was issued or adopted. This is native-read
 component evidence, not actual Telegram or complete F28 acceptance.
+
+<a id="topic-4"></a>
 
 ## Administrative queue candidate
 
@@ -99,6 +128,8 @@ and configuration, zero new grants/reminder jobs, and native/previous-profile
 preservation. This accepts the read-only administrative boundary. Eight-row and
 long-name branches have composed coverage; their full live acceptance and the
 complete reminder lifecycle remain outstanding. F28 stays Connected.
+
+<a id="topic-5"></a>
 
 ## Confirmed policy editor candidate
 
@@ -142,6 +173,8 @@ finished rehearsal has no pending input, grant or reminder job and preserves the
 previous profile and native data. This accepts the schedule editor component,
 not the complete F28 lifecycle.
 
+<a id="topic-6"></a>
+
 ## Schedule and eligibility
 
 One policy defines paid/trial switches and four stable pre-expiry identities.
@@ -162,6 +195,8 @@ The queue is computed now, not a calendar of future jobs. Rows retain full names
 and sort by expiry, full name, client ID and owner. Pagination belongs to the
 shared presentation layer and is not implemented by truncating source names.
 
+<a id="topic-7"></a>
+
 ## Delivery identity
 
 The queue reads the existing Telegram delivery store under `expiry_reminder`.
@@ -175,6 +210,8 @@ are excluded from a fresh-send queue. A wholly unattempted ready job remains
 visible. Bounded SQL batches use parameterized JSON references and the existing
 scope/reference index. Reading the queue never claims, retries, resets or deletes
 an existing delivery. A reference alone does not assert delivery or reading.
+
+<a id="topic-8"></a>
 
 ## Assembled delivery candidate
 
@@ -230,6 +267,8 @@ All eleven notice slots use the SQL editor and the
 [shared reminder renderer](reminder-rendering.md). Templates control text and
 formatting. The application chooses which actions to offer. Refresh is read-only.
 
+<a id="topic-9"></a>
+
 ## Commercial actions
 
 When checkout and the panel are configured, the delivery worker evaluates
@@ -246,6 +285,8 @@ On a commercial click, the controller checks the recipient and client ID
 against the stored notice generation. It rechecks eligibility, current native
 ownership, policy, stage, template revision and the available action. A stale
 action cannot proceed. Neither button submits a payment.
+
+<a id="topic-10"></a>
 
 ## Remaining acceptance
 

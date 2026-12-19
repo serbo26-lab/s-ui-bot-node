@@ -1,5 +1,23 @@
 # Expiry-reminder delivery block
 
+[English](reminder-block-plan.md) | [Русский](reminder-block-plan.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Scope and delivery](#topic-1)
+1. [Required implementation](#topic-2)
+1. [Constraints and acceptance](#topic-3)
+<!-- /contents -->
+
+> Historical plan before migration 44. See [the assembled implementation](expiry-reminders.md) for subsequent delivery and acceptance.
+
+<a id="topic-1"></a>
+
 ## Scope and delivery
 
 Complete the agreed F28 behavior as one functional block: shared policy, current
@@ -13,6 +31,8 @@ The read-only queues and policy editor already have recorded live acceptance.
 The template/editor candidate has focused coverage and an existing CI run; do
 not redeploy it separately merely to repeat those accepted boundaries. No new
 panel endpoint is needed for the observed native reads used by this block.
+
+<a id="topic-2"></a>
 
 ## Required implementation
 
@@ -52,6 +72,8 @@ panel endpoint is needed for the observed native reads used by this block.
    allowed-test-actor policy on every background recipient. The current test
    runtime is restricted to administrators and explicitly configured test users;
    native owner metadata alone does not authorize contacting other accounts.
+
+<a id="topic-3"></a>
 
 ## Constraints and acceptance
 
