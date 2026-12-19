@@ -71,3 +71,20 @@ candidate before release. Local native evidence is in cloud-acceptance.md.
 Production remains unchanged. Test deployment uses the dedicated bot and stand.
 Panel code changes stay PR-only. Full completion additionally requires the
 agreed Desktop/mobile/display variants, privacy and operational acceptance.
+
+
+## Conditional link inspection follow-up
+
+The running test service used schema 68 with conditional writes enabled and
+empty feed approvals. The catalog and new trial history were empty. A separate
+Linux process used the same panel executable with disposable databases. Both
+API profiles passed the native suite, including checkout with synthetic
+payment evidence, renewal, tariff change, retention cleanup, link conflicts
+and restart. A second published offer in the starting group kept its client
+unchanged when three clients of the first offer moved.
+
+The migration comparison counted active, paused and expired cards. With no
+approved native feed it reported the excluded source ID. Approving the feed
+changed only the predicted active card. Neither inspection changed the staged
+database or panel. Actual legacy data, Telegram delivery and live billing
+were outside this run.

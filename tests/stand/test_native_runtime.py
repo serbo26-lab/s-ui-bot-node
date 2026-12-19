@@ -390,6 +390,8 @@ async def test_real_native_group_move(tmp_path, local_panel):
     db = Database(tmp_path / "local.sqlite")
     await migrate(db)
     await offer(db, "example")
+    # Client four has PLAN=unknown, now a second published offer in the same group.
+    await offer(db, "unknown", position=1)
     async with db.transaction() as conn:
         await conn.execute("UPDATE catalog_native_group_bindings SET group_name='Example'")
     async with NativePanelClient(
@@ -493,13 +495,24 @@ async def test_migration_and_native_identity_unchanged(tmp_path, local_panel, mo
         snapshot = destination.read_bytes()
         result = await inspection.inspect_candidate(tmp_path / "unused")
         assert result["links"] == {
-            "eligible": 1,
-            "differences": 1,
-            "preserved_rows": 1,
+            "eligible": 3,
+            "differences": 0,
+            "preserved_rows": 3,
             "marked_rows": 0,
             "coincident_rows": 0,
+            "unapproved_source_ids": (8,),
+        }
+        from sui_bot.external_sources.trust import SourceTrust
+
+        feed = data["sources"][0]["value"]["source_url"]
+        config = config.model_copy(update={"source_trust": SourceTrust(native_feeds=(feed,))})
+        approved = await inspection.inspect_candidate(tmp_path / "unused")
+        assert approved["links"] == {
+            **result["links"],
+            "differences": 1,
             "unapproved_source_ids": (),
         }
+        assert feed not in repr(approved)
         assert not result["cutover_allowed"]
         assert LINK not in repr(result)
         assert destination.read_bytes() == snapshot
