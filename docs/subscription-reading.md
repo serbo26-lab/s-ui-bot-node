@@ -48,7 +48,9 @@ date is unknown rather than a guessed date.
 Finite traffic shows current Up+Down and quota with a bounded text bar. Unlimited
 traffic shows neither a numerical limit nor a usage bar. Lifetime traffic is
 TotalUp+TotalDown+Up+Down: native reset moves current counters to totals, so the
-sum remains unchanged. Shared exact integer unit formatting avoids float rounding.
+sum remains unchanged. Usage uses compact labels. The finite limit follows
+the byte-preserving [period display](catalog-periods.md). Custom numeric
+templates keep GiB fields and provide their own unit suffixes.
 This is the native counter projection, not an independent collection system.
 
 The assembled candidate connects [native URLs and reveal/copy](subscription-links.md),

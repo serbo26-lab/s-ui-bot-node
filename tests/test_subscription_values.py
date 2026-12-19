@@ -2,16 +2,19 @@
 
 import json
 from datetime import UTC, datetime
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pytest
 
+from sui_bot.catalog.periods.values import PeriodField, PeriodValues
 from sui_bot.content.models import RichText
 from sui_bot.content.repository import ContentRepository
 from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.quantities import GIB
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
+from sui_bot.telegram.catalog.period_values import period_fields, quota_label
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.subscriptions.values import (
     expiry_fields,
@@ -20,6 +23,7 @@ from sui_bot.telegram.subscriptions.values import (
     status_key,
     traffic,
 )
+from sui_bot.telegram.traffic import with_sizes
 from tests.native_panel_fixtures import detail
 
 NOW = datetime(2026, 12, 15, tzinfo=UTC)
@@ -167,3 +171,37 @@ async def test_units_do_not_duplicate_a_custom_fixed_suffix(copy):
 async def test_access_countdown_omits_small_remainders(copy, seconds, label):
     card = NativeClient.model_validate(detail(expiry=SECONDS + seconds))
     assert (await expiry_fields(copy, card, NOW))[1] == label
+
+
+@pytest.mark.parametrize("value", ["1", "1,001", "1,004", "5,555", "1,000000001", "2,999999999"])
+async def test_agreed_quota_keeps_all_input_digits_but_usage_is_compact(copy, value):
+    form = PeriodValues(price_minor=10025).capture(PeriodField.QUOTA, value)
+    amount = form.quota_bytes
+    fields = await period_fields(copy, form)
+    assert fields["quota"] == f"{value} ГБ"
+    assert fields["price"] == "100,25"
+    client = NativeClient.model_validate(detail(up=GIB + 100, down=0, volume=amount))
+    assert f"1 ГБ из {value} ГБ" in (await traffic(copy, client)).text
+    await copy.content.update("access.traffic.finite", RichText("Custom {used} / {limit} GiB"), 1)
+    assert (await traffic(copy, client)).text == f"Custom 1 / {value} GiB"
+
+
+@pytest.mark.parametrize(
+    "amount", [1, 1023, 1024, 1025, 2**20 - 1, 2**20, 2**20 + 1, GIB - 1, GIB + 7, 2**63 - 1]
+)
+async def test_quota_labels_resolve_to_the_same_byte_across_unit_boundaries(copy, amount):
+    number, unit = (await quota_label(copy, amount)).split()
+    scale = {"Б": 1, "КБ": 1024, "МБ": 2**20, "ГБ": GIB}[unit]
+    exact = Decimal(number.replace(",", ".")) * scale
+    assert exact.to_integral_value(rounding=ROUND_HALF_UP) == amount
+    assert await quota_label(copy, 0) == "Безлимит"
+    assert await quota_label(copy, None) == "Не задано"
+
+
+async def test_custom_commercial_label_preserves_numeric_gib_and_one_suffix(copy):
+    value = PeriodValues().capture(PeriodField.QUOTA, "1,004").quota_bytes
+    await copy.content.update("catalog.period.finite", RichText("{value} GiB"), 1)
+    assert await quota_label(copy, value) == "1,004 GiB"
+    assert (await with_sizes(copy, "trial.quota", {"value": value})).text == "1,004 ГБ"
+    await copy.content.update("trial.quota", RichText("{value} GiB"), 1)
+    assert (await with_sizes(copy, "trial.quota", {"value": value})).text == "1,004 GiB"

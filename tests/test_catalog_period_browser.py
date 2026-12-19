@@ -6,6 +6,7 @@ from aiogram.types import Chat, Message, PhotoSize, User
 from sui_bot.catalog.models import OfferMetadata, PeriodTerms
 from sui_bot.catalog.periods.interaction import FEATURE
 from sui_bot.catalog.periods.queries import PeriodQueries
+from sui_bot.catalog.periods.values import PeriodField, PeriodValues
 from sui_bot.interaction.repository import InputCoordinator
 from sui_bot.telegram.catalog.params import OFFER, PERIOD, PERIOD_FORM, PERIODS
 from tests.support.catalog_ledger import CatalogDrafts
@@ -279,3 +280,20 @@ async def test_non_text_input_keeps_the_numeric_prompt_and_the_next_answer_can_b
     assert not (await current_input(app)).awaiting
     assert "45 дн." in app.card_text()
     assert (await CatalogDrafts(app.database).get(key)).periods == ()
+
+
+async def test_two_close_quotas_stay_distinct_during_create_and_edit(app):
+    key = await period_form(app)
+    await configure(app, quota="1,001")
+    for value in ("1,001", "1,004"):
+        if value == "1,004":
+            await app.click("edit")
+            await field(app, "quota", value)
+        assert f"{value} ГБ" in app.card_text(focused=True)
+        await app.click("save")
+        assert f"{value} ГБ" in app.card_text(focused=True)
+        saved = await CatalogDrafts(app.database).get(key)
+        assert len(saved.periods) == 1
+        terms = saved.periods[0].terms
+        assert terms.quota_bytes == PeriodValues().capture(PeriodField.QUOTA, value).quota_bytes
+        assert terms.price_minor == 10025

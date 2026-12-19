@@ -3064,3 +3064,12 @@ throughout the inspection. Regression cases change ownership, status, quota
 and other identifying data after the second detail, then verify the final
 list and outer check with real SQLite state. Reordering clients and changing
 usage counters alone preserve the result. No new fields enter the report.
+
+### Contracted quotas and measured usage
+
+The short usage formatter could make distinct commercial limits look equal.
+The shared unit renderer now identifies the contracted field in each template.
+Integer rounding preserves the byte-level limit in catalogue, checkout, trial
+and subscription views. The input parser, SQL records and charge calculation
+are unchanged. Tests cover period creation and editing, close limits through
+the purchase dispatcher, original prices, mixed scales and custom suffixes.

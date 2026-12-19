@@ -5,6 +5,8 @@ from uuid import UUID
 import pytest
 from aiogram.types import User
 
+from sui_bot.catalog.entries import CatalogEntries
+from sui_bot.catalog.periods.values import PeriodField, PeriodValues
 from sui_bot.integrations.platega.creation import CreatedInvoice
 from sui_bot.integrations.platega.errors import PlategaError
 from sui_bot.orders.checkout.payment import PurchasePayments
@@ -40,8 +42,12 @@ class Creator:
 
 
 @pytest.fixture
-async def customer_checkout(setup):
+async def customer_checkout(setup, request):
     app, server, panel = setup
+    if number := getattr(request, "param", None):
+        amount = PeriodValues().capture(PeriodField.QUOTA, number).quota_bytes
+        async with app.database.transaction() as con:
+            await con.execute("UPDATE catalog_periods SET quota_bytes=?", (amount,))
     await app.click("publish")
     await app.click("save")
     server.change(0, nodes=(1,))
@@ -67,6 +73,8 @@ async def customer_checkout(setup):
     await app.text("/catalog")
     await app.click("offer_0")
     assert (await app.view()).state.route == SALE_CARD
+    if number:
+        assert f"{number} ГБ" in app.card_text(focused=True)
     await app.click("purchase_0")
     assert (await app.view()).state.route == REVIEW
     return app, services, creation, wakes, panel, server
@@ -199,3 +207,14 @@ async def test_unready_sale_card_suppresses_purchase_and_recovers_on_refresh(cus
     await app.click("refresh")
     assert "purchase_0" in (await app.view()).state.actions
     assert creation.calls == []
+
+
+@pytest.mark.parametrize("customer_checkout", ["1,004"], indirect=True)
+async def test_fractional_limit_survives_catalog_review_and_invoice(customer_checkout):
+    app, _, creation, _, _, _ = customer_checkout
+    before = await CatalogEntries(app.database).get("example")
+    assert "1,004 ГБ" in app.card_text(focused=True)
+    assert "К оплате: 90 ₽" in app.card_text(focused=True)
+    await app.click("confirm")
+    assert creation.calls[0][0].amount_minor == 9000
+    assert (await CatalogEntries(app.database).get("example")).periods == before.periods

@@ -99,9 +99,14 @@ navigation state contains identifiers, revisions and cursors rather than copy.
 Review shows unspecified fields explicitly and exposes Save only when the
 complete staged terms validate. Reset controls appear only for finite quota;
 enabling reset requires an interval. Quota input offers an explicit Unlimited
-choice. Each prompt/review retains the tariff's full literal title. Display
-money uses exact integer arithmetic; finite quota display rounds to nine GiB
-decimal places without changing stored bytes.
+choice. Each prompt/review retains the tariff's full literal title. Money and quota labels use integer arithmetic. The stock preview, catalogue,
+checkout, trial and access card choose a binary unit and retain enough decimal
+places for the displayed limit to round back to the original byte count.
+For example, 1,001 and 1,004 GiB stay distinct. Standard whole values omit
+trailing zeros. The nine-place input limit is unchanged. An arbitrary native
+quota may need ten places in GiB. Usage counters keep compact labels. Custom
+limit fields receive a number in GiB with no extra suffix. No display step
+changes stored bytes, prices, orders or applied allowances.
 
 The initial query set passed 10 cases. The expanded query/presentation set
 passed 16 cases; strict typing passes across 222 source files. These are local
