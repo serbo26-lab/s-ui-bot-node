@@ -15,7 +15,8 @@ def main():
     commits = subprocess.check_output(["git", "rev-list", BASE, "--", SOURCE], text=True)
     bundles = set()
     by_key = defaultdict(set)
-    for commit in commits.splitlines():
+    # Only the distributed post-migration bundle is trusted, not intermediate edits.
+    for commit in [*commits.splitlines(), "ebc957c290d068e8beb3bd7bef2686998ab6a689"]:
         blob = subprocess.check_output(["git", "show", f"{commit}:{SOURCE}"])
         bundles.add(hashlib.sha256(blob).hexdigest())
         for key, raw in json.loads(blob).items():

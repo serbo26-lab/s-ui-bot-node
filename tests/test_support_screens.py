@@ -362,3 +362,39 @@ async def test_owner_never_gets_staff_ids_or_profile_links_under_legacy_copy(vie
         assert "tg://user" not in serialized
     staff = await screen(views, receipt, actor=operator)
     assert "987654321" in staff.entries[-1].heading.text
+
+
+async def test_old_page_identifies_a_later_reply_without_exposing_a_note(views):
+    receipt = await create(views)
+    before = receipt.message_id + 1
+    await views.support.reply(
+        ADMIN, receipt.ticket_id, BODY, source_key="private", note=True, now=NOW
+    )
+    visible = await screen(views, receipt, before=before)
+    assert "latest" not in visible.controls.state.actions
+    assert "новые сообщения" not in visible.controls.body.text
+    await views.support.reply(ADMIN, receipt.ticket_id, BODY, source_key="public", now=NOW)
+    old = await screen(views, receipt, before=before)
+    assert "Поддержка ответила" not in old.controls.body.text
+    assert "новые сообщения" in old.controls.body.text
+    assert "latest" in old.controls.state.actions
+    assert [entry.source.sender_role for entry in old.entries] == ["user"]
+    current = await screen(views, receipt)
+    assert "Поддержка ответила" in current.controls.body.text
+    assert [entry.source.sender_role for entry in current.entries] == ["user", "admin"]
+    assert len(current.controls.buttons) <= 4
+
+
+async def test_unavailable_latest_reply_does_not_claim_a_visible_answer(views):
+    receipt = await create(views)
+    await views.support.reply(
+        ADMIN,
+        receipt.ticket_id,
+        Payload(BODY.body, "album", "invalid-album-json"),
+        source_key="missing",
+        now=NOW,
+    )
+    current = await screen(views, receipt)
+    assert "Поддержка ответила" not in current.controls.body.text
+    assert "Вложение не открылось" in current.controls.body.text
+    assert len(current.displayed) == 1

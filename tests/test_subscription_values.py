@@ -15,7 +15,7 @@ from sui_bot.storage.migrations import migrate
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.subscriptions.values import (
     expiry_fields,
-    lifetime,
+    lifetime_bytes,
     reset_policy,
     status_key,
     traffic,
@@ -90,13 +90,13 @@ def test_native_reset_moves_current_counters_once_without_changing_lifetime():
     after = before.model_copy(
         update={"up": 0, "down": 0, "total_up": 4 * GIB, "total_down": 6 * GIB}
     )
-    assert lifetime(before) == "10"
-    assert lifetime(after) == "10"
+    assert lifetime_bytes(before) == 10 * GIB
+    assert lifetime_bytes(after) == 10 * GIB
 
 
 async def test_finite_traffic_graph_is_bounded_even_when_native_usage_exceeds_quota(copy):
     client = NativeClient.model_validate(detail(volume=2 * GIB, up=3 * GIB, down=2 * GIB))
-    assert (await traffic(copy, client)).text == "Трафик: 5 / 2 ГБ\n" + "▰" * 10
+    assert (await traffic(copy, client)).text == "Трафик: 5 ГБ из 2 ГБ\n" + "▰" * 10
     unlimited = client.model_copy(update={"volume": 0})
     assert (await traffic(copy, unlimited)).text == "Трафик: безлимит"
 
@@ -129,18 +129,41 @@ async def test_unknown_reset_date_is_not_guessed(copy, next_reset):
 @pytest.mark.parametrize(
     "value,display",
     [
-        (1, "0," + "0" * 8 + "1"),
-        (1024, "0," + "0" * 6 + "95"),
-        (2**20, "0,00098"),
-        (GIB // 200, "0,005"),
+        (1, "1 Б"),
+        (1024, "1 КБ"),
+        (2**20, "1 МБ"),
+        (GIB // 200, "5,12 МБ"),
     ],
 )
 async def test_small_usage_and_quota_keep_nonzero_values_after_reset(copy, value, display):
     client = NativeClient.model_validate(
         detail(volume=value, up=value, down=0, totalUp=0, totalDown=0)
     )
-    assert (await traffic(copy, client)).text == f"Трафик: {display} / {display} ГБ\n" + "▰" * 10
-    assert lifetime(client) == display
+    assert (await traffic(copy, client)).text == f"Трафик: {display} из {display}\n" + "▰" * 10
+    assert lifetime_bytes(client) == value
     reset = client.model_copy(update={"up": 0, "total_up": value})
-    assert lifetime(reset) == display
-    assert (await traffic(copy, reset)).text == f"Трафик: 0 / {display} ГБ\n" + "▱" * 10
+    assert lifetime_bytes(reset) == value
+    assert (await traffic(copy, reset)).text == f"Трафик: 0 Б из {display}\n" + "▱" * 10
+
+
+@pytest.mark.parametrize(
+    "value,label", [(1, "1 Б"), (1024, "1 КБ"), (2**20, "1 МБ"), (2**30, "1 ГБ")]
+)
+async def test_automatic_units_preserve_the_scale_of_each_counter(copy, value, label):
+    client = NativeClient.model_validate(detail(up=value, down=0, volume=2 * GIB))
+    assert f"{label} из 2 ГБ" in (await traffic(copy, client)).text
+
+
+async def test_units_do_not_duplicate_a_custom_fixed_suffix(copy):
+    await copy.content.update("access.traffic.finite", RichText("Custom {used} / {limit} GiB"), 1)
+    client = NativeClient.model_validate(detail(up=GIB // 2, down=0, volume=2 * GIB))
+    assert (await traffic(copy, client)).text == "Custom 0,5 / 2 GiB"
+
+
+@pytest.mark.parametrize(
+    "seconds,label",
+    [(90061, "1 дн. 1 ч."), (86459, "1 дн."), (3670, "1 ч. 1 мин."), (119, "1 мин.")],
+)
+async def test_access_countdown_omits_small_remainders(copy, seconds, label):
+    card = NativeClient.model_validate(detail(expiry=SECONDS + seconds))
+    assert (await expiry_fields(copy, card, NOW))[1] == label

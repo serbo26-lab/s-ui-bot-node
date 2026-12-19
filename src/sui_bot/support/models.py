@@ -121,3 +121,4 @@ class TicketHistory:
     messages: tuple[TicketMessage, ...] = field(repr=False)
     has_older: bool
     current_username: str | None = field(repr=False)
+    has_newer: bool = False

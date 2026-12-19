@@ -277,3 +277,12 @@ dedicated-test and public admission. The historical package name prototype
 remains for compatibility. Both process entry points connect real application
 controllers and workers. Test-only card fixtures are packaged solely with
 isolated unit tests. Run no parallel intake during a transition.
+
+### Reading the support timeline
+
+A history cursor limits the messages on a particular page. The same read
+transaction determines whether later messages are visible to the actor.
+Private notes cannot change the customer page boundary. Ticket state, display
+receipts and delivery jobs stay independent of this presentation choice.
+See [support presentation](support-presentation.md) and
+[copy upgrades](stock-upgrade.md).

@@ -1,8 +1,9 @@
 """SQL-backed period labels use integer display arithmetic and explicit unknown values."""
 
-from sui_bot.catalog.periods.values import GIB, PeriodValues
+from sui_bot.catalog.periods.values import PeriodValues
 from sui_bot.quantities import decimal_ratio as decimal_ratio
 from sui_bot.telegram.copy import SqlCopy
+from sui_bot.telegram.traffic import with_sizes
 
 
 async def quota_label(copy: SqlCopy, amount: int | None) -> str:
@@ -10,7 +11,7 @@ async def quota_label(copy: SqlCopy, amount: int | None) -> str:
         return await copy.text("catalog.period.unset")
     if amount == 0:
         return await copy.text("catalog.period.unlimited")
-    return (await copy.fill("catalog.period.finite", value=decimal_ratio(amount, GIB, 9))).text
+    return (await with_sizes(copy, "catalog.period.finite", {"value": amount})).text
 
 
 async def period_fields(copy: SqlCopy, values: PeriodValues) -> dict[str, str]:

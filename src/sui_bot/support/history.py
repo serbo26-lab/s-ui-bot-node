@@ -25,6 +25,14 @@ async def page(
     ) as cursor:
         identity = await cursor.fetchone()
     where = "ticket_id=?" + ("" if actor.administrator else " AND is_note=0")
+    newer = False
+    if before is not None:
+        # Keep the visibility predicate and the read transaction of this exact page.
+        async with connection.execute(
+            "SELECT 1 FROM support_messages WHERE " + where + " AND id>=? LIMIT 1",
+            (ticket_id, before),
+        ) as cursor:
+            newer = await cursor.fetchone() is not None
     args = (ticket_id,) if before is None else (ticket_id, before)
     if before is not None:
         where += " AND id<?"
@@ -38,4 +46,5 @@ async def page(
         tuple(message_from_row(row) for row in reversed(rows[:limit])),
         len(rows) > limit,
         identity[0] if identity is not None else current.username,
+        has_newer=newer,
     )

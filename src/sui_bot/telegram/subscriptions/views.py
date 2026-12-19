@@ -18,6 +18,7 @@ from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.telegram.subscriptions import links, values
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionParams
+from sui_bot.telegram.traffic import with_sizes
 
 NO_ACCESS = "access.none"
 
@@ -84,8 +85,10 @@ class SubscriptionViews:
         client = card.access.client
         expiry, remaining = await values.expiry_fields(self.copy, client, card.observed_at)
         ip_limit, active_ips = await values.ip_fields(self.copy, card.client_ip)
-        return await self.copy.fill(
+        return await with_sizes(
+            self.copy,
             "access.body",
+            {"lifetime": values.lifetime_bytes(client)},
             name=client.name,
             offer=await self.copy.text("access.trial_label") if card.is_trial else card.offer_title,
             status=await self.copy.text(
@@ -98,7 +101,6 @@ class SubscriptionViews:
                 traffic=await values.traffic(self.copy, client),
                 reset=await values.reset_policy(self.copy, client),
             ),
-            lifetime=values.lifetime(client),
             ip_limit=ip_limit,
             active_ips=active_ips,
             pending=await self.copy.fill(
