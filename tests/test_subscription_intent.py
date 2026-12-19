@@ -27,18 +27,20 @@ async def test_retained_usage_cannot_consume_the_whole_new_quota(issuance, kind)
             await service.prepare(view, plan.choice, NOW)
         with pytest.raises(ApplicationUnavailable):
             await service.confirm(view, key, NOW)
+        card = EditableTrial.model_validate(original)
         with pytest.raises(PanelError):
-            edit.wire(EditableTrial.model_validate(original))
+            edit.wire(card)
     original.update(up=989)
     order = await service.confirm(view, key, NOW)
     await fund(issuance, order)
     original.update(up=990)
+    worker = AccessWorker(issuance.database, issuance.panel, "primary", lambda: NOW)
     with pytest.raises(ApplicationUnavailable):
-        await AccessWorker(issuance.database, issuance.panel, "primary", lambda: NOW).apply(
-            order.id
-        )
+        await worker.apply(order.id)
     value = await FinancialOrders(issuance.database).get(order.id, order.customer_ref)
-    assert value.receipt and value.held and not value.application
+    assert value.receipt
+    assert value.held
+    assert not value.application
     assert not issuance.panel.writes
 
 
@@ -82,5 +84,7 @@ async def test_disable_between_confirmation_and_claim_holds_money(issuance):
     issuance.panel.cards[0].update(enable=False)
     await AccessWorker(issuance.database, issuance.panel, "primary", lambda: NOW).scan()
     value = await FinancialOrders(issuance.database).get(order.id, order.customer_ref)
-    assert value.receipt and value.held and not value.application
+    assert value.receipt
+    assert value.held
+    assert not value.application
     assert not issuance.panel.writes

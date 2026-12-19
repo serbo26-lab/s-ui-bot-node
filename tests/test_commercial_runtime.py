@@ -102,7 +102,8 @@ async def test_separate_paid_purchase_leaves_disabled_sibling_untouched(checkout
     for _ in range(2):
         await application.run(order.id, order.customer_ref)
     assert panel.cards[0] == disabled
-    assert len(panel.cards) == 2 and panel.cards[1]["enable"]
+    assert len(panel.cards) == 2
+    assert panel.cards[1]["enable"]
     assert panel.cards[1]["id"] != disabled["id"]
 
 
