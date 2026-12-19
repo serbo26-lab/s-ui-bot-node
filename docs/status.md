@@ -74,6 +74,8 @@ correction evidence (60), refund settlement (61), lifecycle and migration
 safeguards (62) and native command outcomes (63). A staged database requires
 explicit, digest-bound activation before it can serve traffic.
 
+<a id="open-gates"></a>
+
 <a id="topic-3"></a>
 
 ## Gates recorded for the reviewed candidate

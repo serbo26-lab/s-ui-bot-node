@@ -6,6 +6,14 @@
 [Overview](../README.md) · [All guides](index.md)
 <!-- /navigation -->
 
+<!-- contents -->
+**Contents**
+
+1. [Authorization and consistency](#topic-1)
+1. [Telegram behavior](#topic-2)
+1. [Other card facts](#topic-3)
+<!-- /contents -->
+
 The native panel already exposes `GetFinalSubURI` in the `subURI` field returned
 by `GET apiv2/load`. Use that published value, its exact native client Name and
 the existing subscription route. Do not infer the domain from the API host or
@@ -19,6 +27,8 @@ published base must be an absolute HTTP/HTTPS URI ending in a slash, without
 credentials, query or fragment. Encode the exact Name as one path segment; do
 not rename the client or guess a replacement for an unaddressable native route.
 
+<a id="topic-1"></a>
+
 ## Authorization and consistency
 
 The owner-scoped reader lists current native clients, reads the published URL
@@ -31,6 +41,8 @@ unavailable-link notice. No fabricated root, old copy button or guessed URL is
 used. A missing client, changed owner, contradictory markers or failed current
 client read makes the card unavailable, preserving the existing refresh flow.
 These observations are not a cross-request atomic snapshot or native revision.
+
+<a id="topic-2"></a>
 
 ## Telegram behavior
 
@@ -54,6 +66,8 @@ message's Telegram button markup. Hidden display is not encryption: the bot
 cannot reauthorize a client-side copy click or revoke an already delivered URL.
 Current ownership is verified before every new display/update. Do not claim
 that changing TGID erases previously received credentials or messages.
+
+<a id="topic-3"></a>
 
 ## Other card facts
 

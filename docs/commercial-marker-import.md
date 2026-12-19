@@ -6,6 +6,14 @@
 [Overview](../README.md) · [All guides](index.md)
 <!-- /navigation -->
 
+<!-- contents -->
+**Contents**
+
+1. [Source](#topic-1)
+1. [Apply and repeat](#topic-2)
+1. [Acceptance boundary](#topic-3)
+<!-- /contents -->
+
 Existing customer access is read from the native panel API. Its owner is the
 current TGID in `desc`. PLAN is an exact alias in the bot's commercial catalog.
 No panel registry, customer enrollment, payment history or creation provenance
@@ -15,6 +23,8 @@ The read-only subscription browser needs the previous catalog's stable keys,
 titles and historical PLAN spellings before its first read. Import these once
 into the **bot database**, separately from a later complete business-data
 migration. Do not copy client IDs or create bindings.
+
+<a id="topic-1"></a>
 
 ## Source
 
@@ -48,6 +58,8 @@ the subscription reader. Unknown source fields, invalid labels, repeated keys,
 ambiguous aliases and sources larger than 1 MiB are rejected. No client
 description, credential, token or payment belongs in this file.
 
+<a id="topic-2"></a>
+
 ## Apply and repeat
 
 Initialize the new bot database using its normal maintenance command, then run:
@@ -75,6 +87,8 @@ completion or process restart makes no additional changes. An interrupted
 transaction rolls back. Retry the same source. Archive that source privately
 with the migration evidence. A changed catalog requires an explicit reviewed
 source, not an overwrite switch or per-client registration.
+
+<a id="topic-3"></a>
 
 ## Acceptance boundary
 

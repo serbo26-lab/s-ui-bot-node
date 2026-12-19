@@ -17,7 +17,7 @@
 1. [After restart](#topic-6)
 <!-- /contents -->
 
-Use this guide with a configured administrator account for F23 and [sales](offers.md). Customers should use the [order guide](customer.md). Never ask for a card number, bank code, merchant secret, checkout URL or subscription link in a ticket. Keep the order number, amount, time and private merchant evidence separate from public logs.
+Use the administrator account configured for [sales](offers.md) to review payments. Customers should use the [order guide](customer.md). Never ask for a card number, bank code, merchant secret, checkout URL or subscription link in a ticket. Keep the order number, amount, time and private merchant evidence separate from public logs.
 
 <a id="topic-1"></a>
 

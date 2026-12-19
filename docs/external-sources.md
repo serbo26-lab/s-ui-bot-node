@@ -149,7 +149,7 @@ failed-source observation. A changed source revision is skipped before fetching.
 The runtime includes the Sales entry, migration 51 and a bounded refresh job.
 A source check updates the bot cache only. The administrator must not infer
 delivery to a subscription from a successful check. Use the staged inspection
-described in migration.md to measure differences on an isolated panel.
+described in the [migration guide](migration.md) to measure differences on an isolated panel.
 Real Telegram navigation and scheduled feeds require separate acceptance.
 
 <a id="topic-3"></a>

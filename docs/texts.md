@@ -18,7 +18,7 @@
 1. [Upgrade without losing edits](#topic-7)
 <!-- /contents -->
 
-A configured administrator opens `/admin` → **Интерфейс и тексты** in a private chat. Stock controls are in Russian. This guide covers F02–F06, F09 and the text part of F28. Use [the customer view](customer.md) for a final check. The illustration is an offline screen catalog example.
+A configured administrator opens `/admin` → **Интерфейс и тексты** in a private chat. Stock controls are in Russian. Use [the customer view](customer.md) for a final check. The illustration is an offline screen catalog example.
 
 ![Offline text directory](images/bot-texts.png)
 

@@ -14,6 +14,8 @@
 1. [Validation record](#topic-3)
 <!-- /contents -->
 
+<a id="current-operational-limits"></a>
+
 <a id="topic-1"></a>
 
 ## Operational limits at PR #105

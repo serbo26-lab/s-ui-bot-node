@@ -52,4 +52,4 @@ uv run pytest --cov --cov-report=xml
 
 ## Авторство и лицензия
 
-Разработано участниками [serbo26-lab/s-ui-bot-node](https://github.com/serbo26-lab/s-ui-bot-node). Распространяется на условиях [GNU GPL только версии 3](LICENSE).
+Разработано участниками [serbo26-lab/s-ui-bot-node](https://github.com/serbo26-lab/s-ui-bot-node/blob/main/README.ru.md). Распространяется на условиях [GNU GPL только версии 3](LICENSE).

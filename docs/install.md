@@ -9,12 +9,12 @@
 <!-- contents -->
 **Contents**
 
-1. [1. Choose what to run](#topic-1)
-1. [2. Prepare accounts and files](#topic-2)
-1. [3. Build and install the wheel](#topic-3)
-1. [4. Start offline](#topic-4)
-1. [5. Prepare a single poller](#topic-5)
-1. [6. Verify before opening sales](#topic-6)
+- [1. Choose what to run](#topic-1)
+- [2. Prepare accounts and files](#topic-2)
+- [3. Build and install the wheel](#topic-3)
+- [4. Start offline](#topic-4)
+- [5. Prepare a single poller](#topic-5)
+- [6. Verify before opening sales](#topic-6)
 <!-- /contents -->
 
 Use one polling process, one private SQLite database and a dedicated Telegram identity. This guide targets bot 0.1.0, schema 68, Python 3.14 and the [matching panel and web interface](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/install.md). Follow it on an empty Debian 13 amd64 machine with systemd. The wheel and offline migration can be checked without an external account. Starting either poller has real effects.
@@ -56,7 +56,7 @@ python3 -m venv /opt/sui-tools
 useradd --system --user-group --home-dir /var/lib/sui-bot --no-create-home --shell /usr/sbin/nologin sui-bot
 install -d -o sui-bot -g sui-bot -m 0700 /opt/sui-bot /etc/s-ui-node-bot /var/lib/sui-bot
 cd /opt/sui-bot
-runuser -u sui-bot -- /bin/bash
+runuser -u sui-bot -- env HOME=/var/lib/sui-bot /bin/bash --noprofile --norc
 ```
 
 <a id="topic-3"></a>
@@ -173,7 +173,7 @@ sqlite3 -readonly /var/lib/sui-bot/state.sqlite \
 
 ## 5. Prepare a single poller
 
-In the same shell store one value per file. Use **only on first installation**. The following Bash procedure refuses to overwrite a file. Supply values from the private vault without quotes. Enter the Telegram token, panel token, merchant UUID and merchant secret respectively. Omit the last three files for the minimal prototype. Keep files owned by `sui-bot`, mode 0600, in a 0700 directory. No symlinks. Do not print secret values while troubleshooting.
+In the same shell store one value per file. Use **only on first installation**. The following Bash procedure refuses to overwrite a file. Supply values from the private vault without quotes. Enter the Telegram token, panel token, merchant UUID and merchant secret respectively. For the minimal test profile change the loop to `for file in test-telegram; do` and supply only the test token. Keep it separate from service credentials. Keep files owned by `sui-bot`, mode 0600, in a 0700 directory. No symlinks. Do not print secret values while troubleshooting.
 
 ```bash
 set +x

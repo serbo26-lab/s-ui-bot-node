@@ -18,7 +18,7 @@
 1. [Trials, conversion and repeat eligibility](#topic-7)
 <!-- /contents -->
 
-Use this guide for F10–F12 and F16–F19. A configured administrator opens `/admin` → **Подписки и продажи**. A customer needs an available menu entry and current rights at confirmation. Both examples pictured below use the offline Russian screen catalog with fictitious terms. The pictures illustrate navigation only. See [acceptance](acceptance.md) for what has actually been exercised.
+A configured administrator opens `/admin` → **Подписки и продажи**. A customer needs an available menu entry and current rights at confirmation. Both examples pictured below use the offline Russian screen catalog with fictitious terms. The pictures illustrate navigation only. See [acceptance](acceptance.md) for what has actually been exercised.
 
 <a id="topic-1"></a>
 
