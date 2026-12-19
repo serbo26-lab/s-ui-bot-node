@@ -1,7 +1,5 @@
 # Running the subscription catalog
 
-**Before opening sales on the corrected build**, review existing prices. New or edited paid periods, enablement and publication require at least 1.00 RUB. Correct or disable legacy 0.01–0.99 RUB entries explicitly. They remain stored, unavailable for new purchases, renewals and change pricing. Check the last valid renewal period first. Existing orders and grants keep their terms. For [trials](new-trials.md), a cheaper invalid public term pauses inheritance for existing grants while new grants use eligible prices.
-
 [English](offers.md) | [Русский](offers.ru.md)
 
 <!-- navigation -->
@@ -19,6 +17,8 @@
 1. [Change a tariff](#topic-6)
 1. [Trials, conversion and repeat eligibility](#topic-7)
 <!-- /contents -->
+
+**Before opening sales on the corrected build**, review existing prices. New or edited paid periods, enablement and publication require at least 1.00 RUB. Correct or disable legacy 0.01–0.99 RUB entries explicitly. They remain stored, unavailable for new purchases, renewals and change pricing. Check the last valid renewal period first. Existing orders and grants keep their terms. For [trials](new-trials.md), a cheaper invalid public term pauses inheritance for existing grants while new grants use eligible prices.
 
 A configured administrator opens `/admin` → **Подписки и продажи**. A customer needs an available menu entry and current rights at confirmation. Both examples pictured below use the offline Russian screen catalog with fictitious terms. The pictures illustrate navigation only. See [acceptance](acceptance.md) for what has actually been exercised.
 
