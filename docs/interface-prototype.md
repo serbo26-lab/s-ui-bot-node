@@ -1,5 +1,19 @@
 # Dedicated test runtime and historical prototype evidence
 
+[English](interface-prototype.md) | [Русский](interface-prototype.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Acceptance](#topic-1)
+1. [Recorded verification, 2026-12-12](#topic-2)
+1. [Shared input rehearsal](#topic-3)
+<!-- /contents -->
+
 Use [the service guide](service.md) for current startup. Both entry points can
 perform real writes. The old demonstration and visual observations below are
 historical. Only the test suite retains the sample card implementation.
@@ -36,6 +50,8 @@ Copying a URL uses the native copy button when it fits Telegram's 256 UTF-16
 unit limit. The complete URL is always available as code text. A long link must
 remain available even when native copy cannot represent it.
 
+<a id="topic-1"></a>
+
 ## Acceptance
 
 - Confirm `/start` and `/menu`, menu ordering and admin visibility.
@@ -49,6 +65,8 @@ remain available even when native copy cannot represent it.
 
 Visual acceptance is recorded separately from API acceptance. A successfully
 sent message is not proof of correct rendering on all Telegram clients.
+
+<a id="topic-2"></a>
 
 ## Recorded verification, 2026-12-12
 
@@ -93,6 +111,8 @@ customer, payment or technical access operation is implemented by this PR.
 Before testing, the dedicated bot still had topics enabled from earlier lab
 work. Its `has_topics_enabled` setting was explicitly disabled for this
 single-chat prototype. No production bot setting was inspected or changed.
+
+<a id="topic-3"></a>
 
 ## Shared input rehearsal
 

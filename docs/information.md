@@ -1,10 +1,30 @@
 # Public information
 
+[English](information.md) | [Русский](information.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Storage and concurrency](#topic-1)
+1. [Delivery state](#topic-2)
+1. [Confirmed link forms](#topic-3)
+1. [Link-management adapter](#topic-4)
+1. [Live acceptance](#topic-5)
+1. [Explicit public contacts](#topic-6)
+1. [Fixed document slots](#topic-7)
+<!-- /contents -->
+
 The information section is independent of subscriptions, FAQ, payments and panel
 infrastructure. Its settings and links live in the bot database. Migration 22
 creates an initially hidden section and enables its nested feedback option.
 It does not seed legal URLs, contacts or document text. Migrations 1–21 retain
 their existing checksums.
+
+<a id="topic-1"></a>
 
 ## Storage and concurrency
 
@@ -15,8 +35,7 @@ content or applying migrations does not reset either choice.
 
 All changes share a collection revision and execute under `BEGIN IMMEDIATE`.
 Stale revisions, missing references, movement beyond an edge and collection
-overflow leave the prior state unchanged. Transaction-local operations allow a
-future confirmed form to commit its input completion and saved receipt with the
+overflow leave the prior state unchanged. Transaction-local operations allow a confirmed form to commit its input completion and saved receipt with the
 change. A repository call alone is not a Telegram confirmation or replay receipt.
 
 Up to 32 ordered links have stable opaque IDs. Labels are single-line and limited
@@ -26,6 +45,8 @@ invalid ports are rejected. Destinations are never fetched; private addresses in
 administrator-created links are not an SSRF capability. This validation does not
 assert that a document exists, is legally sufficient or meets provider policy.
 Representations omit labels and destinations.
+
+<a id="topic-2"></a>
 
 ## Delivery state
 
@@ -56,11 +77,12 @@ settings returns to that exact source, and the same slots remain accessible in
 the common text directory. Existing welcome-specific SQL keys are preserved;
 generic input guidance uses new keys and does not overwrite customized content.
 
-Menu visibility updates on the next `/menu` or `/start`. Automatic deduplicated
-menu refresh remains a separate application task. The link-management adapter
+Menu visibility updates on the next `/menu` or `/start`. [Automatic keyboard refresh](menu-refresh.md) is handled separately. The link-management adapter
 adds administrative creation, field editing, visibility, ordering and removal
 through the confirmed forms below. Runtime `b092c2a` passed CI/Sonar and dedicated
-Desktop acceptance; automatic menu refresh remains a separate application task.
+Desktop acceptance.
+
+<a id="topic-3"></a>
 
 ## Confirmed link forms
 
@@ -85,6 +107,8 @@ astral-character URL cannot pass a character count yet overflow its complete
 Telegram preview. A synthetic regression reproduced that gap before correction.
 The separate Telegram list/detail adapter uses these forms rather than
 creating another editor or altering FAQ storage.
+
+<a id="topic-4"></a>
 
 ## Link-management adapter
 
@@ -113,6 +137,8 @@ independent checkout and its imported source; they do not mutate a checkout whil
 its full regression run is reading files. The expanded combined link/information/FAQ set
 passed 45 cases after adding complete native-size URLs, revoked administrator
 access and old saved-receipt replay while a newer FAQ prompt remains active.
+
+<a id="topic-5"></a>
 
 ## Live acceptance
 
@@ -158,6 +184,8 @@ bounds and concurrent/error paths have composed SQLite/Telegram tests; they are
 not claimed as separate live provider or multi-client acceptance. Production and
 the production token were not used.
 
+<a id="topic-6"></a>
+
 ## Explicit public contacts
 
 Optional configuration is separate from the Telegram administrator identities:
@@ -174,6 +202,8 @@ syntax, not ownership or deliverability. Settings changes take effect after the
 normal controlled bot restart. Contact values are not included in representations
 or validation-error input. With no contacts configured, feedback displays the
 SQL-backed empty state and directs access questions to the existing support entry.
+
+<a id="topic-7"></a>
 
 ## Fixed document slots
 
