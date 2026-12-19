@@ -1,5 +1,11 @@
 # SQL content delivery
 
+[English](content-delivery.md) | [Русский](content-delivery.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 `telegram.content` is the shared boundary for welcome text, help and editable
 documents. It accepts platform-neutral text/entity values from SQL; it does
 not store another copy of text or reconstruct formatting from Markdown.
@@ -26,10 +32,7 @@ remains available. Empty article publication and menu visibility belong to the
 content use case. Content editors must validate their context's length,
 placeholder and button-caption requirements before committing a revision.
 
-The prototype now exercises this shared delivery path for welcome, FAQ,
-support, simple notices and subscription URLs. Commercial offer cards remain
-synthetic prototype views; production offer descriptions must use the same
-formatted-content boundary when the catalog feature is implemented.
+At the prototype revision below this path served the welcome, FAQ, support, simple notices and subscription URLs. Offer cards were synthetic and the planned catalog required formatted descriptions. The integrated [catalog](catalog.md) now stores each description with its entities.
 
 ## Live acceptance
 
