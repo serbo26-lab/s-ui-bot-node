@@ -207,11 +207,16 @@ async def test_manual_requires_role_and_later_verified_money_does_not_repeat(
     assert saved.receipt is None
     assert saved.obligation is None
     async with db.connect() as conn:
-        assert (await summary(conn, 200)).qualified == 1
+        assert (await summary(conn, 200)).qualified == 0
     if not closed:
         await fund(checkout, order)
         await PaidPurchaseWorker(application).apply_pending()
         assert (await FinancialOrders(db).get(order.id, order.customer_ref)).receipt
+        await fund(checkout, order)
+        async with db.connect() as conn:
+            assert (await summary(conn, 200)).qualified == 1
+            async with conn.execute("SELECT COUNT(*) FROM referral_contributions") as rows:
+                assert (await rows.fetchone())[0] == 1
     assert len(panel.writes) == 1
     app = await create_harness(tmp_path)
     content = ContentRepository(db)
