@@ -178,7 +178,9 @@ class AccessController:
                     source=plan.source_title,
                     target=value.metadata.title,
                 ),
-                fee=await self.copy.content.get("access.fee") if charge.amount_minor else "",
+                fee=await self.copy.content.get(
+                    "access.fee" if charge.amount_minor else "access.free_status"
+                ),
                 source=plan.source_title,
                 target=value.metadata.title,
                 name=value.target.client_name or "",

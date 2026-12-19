@@ -39,6 +39,8 @@ def configure(panel):
         original = panel.cards[0]
         wire = edit.wire(EditableTrial.model_validate(original))
         panel.writes.append(edit)
+        # Request-only fields are consumed by the native save, never persisted.
+        assert wire.pop("preserveTraffic") is True
         panel.cards[0] = original | wire
         raise PanelCommandOutcomeUnknown()
 

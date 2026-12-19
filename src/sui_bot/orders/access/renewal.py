@@ -22,11 +22,13 @@ def advanced(review: Review, card: NativeClient, now: int) -> bool:
     original = card.model_copy(update={"next_reset": prior})
     cycle = review.cycle
     if cycle:
-        # The panel sets nextReset to job time + resetDays, reopens a disabled
+        # The panel sets nextReset to job time + resetDays, reopens a quota-paused
         # client and carries both byte counters into their lifetime totals.
+        # A manual pause can span the boundary. New usage while off, or a
+        # transition from on to off, requires reconciliation before any grant.
         reset_at = card.next_reset - card.reset_days * DAY
         if (
-            not card.enable
+            (not card.enable and (cycle.enabled or card.up or card.down))
             or not prior < reset_at <= now
             or card.total_up < cycle.minimum_up
             or card.total_down < cycle.minimum_down
