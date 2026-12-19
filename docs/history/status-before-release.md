@@ -1,6 +1,25 @@
 # Superseded status before runtime assembly
 
-Updated: 2026-12-17. The project remains in development and is not ready to
+[English](status-before-release.md) | [Русский](status-before-release.ru.md)
+
+<!-- navigation -->
+[Overview](../../README.md) · [All guides](../index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Current stage](#topic-1)
+1. [Verified runtime](#topic-2)
+1. [Completed implementation boundaries](#topic-3)
+1. [Recent delivery evidence](#topic-4)
+1. [Panel dependency](#topic-5)
+1. [Remaining work](#topic-6)
+<!-- /contents -->
+
+> Historical snapshot from 2026-12-17. Use the [integrated status](../status.md) for later changes.
+
+At that point, the project remained in development and was not ready to
 replace the legacy production service. The weighted progress percentage is
 withdrawn; it did not describe completed customer functions.
 
@@ -9,6 +28,8 @@ The current counts across candidates are 12 functions verified on the stand,
 10 connected, 5 with implementation and 5 not started. Each row states its actual
 boundary. Code
 and green checks alone do not count as complete user acceptance.
+
+<a id="topic-1"></a>
 
 ## Current stage
 
@@ -110,6 +131,8 @@ The [final PR disposition](../panel-pr-disposition.md) records the verified clos
 unmerged state of the rejected proposals. No replacement panel API is currently
 justified for their identified operations. Native scenario acceptance continues.
 
+<a id="topic-2"></a>
+
 ## Verified runtime
 
 The last checked dedicated test runtime is PR #94 code revision `7bbf0c7`,
@@ -155,6 +178,8 @@ not initialize databases, connect to Telegram, start jobs or change the panel.
 Only the separate test bot is authorized for development. Credentials and live
 acceptance records remain outside Git.
 
+<a id="topic-3"></a>
+
 ## Completed implementation boundaries
 
 | Area | Implemented and checked | Still required |
@@ -178,6 +203,8 @@ The owner-scoped financial read component combines these facts in one SQL
 snapshot. Its 122 composed local cases passed, with 100% statement/branch coverage
 of the new component. It adds no migration, HTTP call, mutation or runtime entry.
 PR #66 passed its final full CI/Sonar checks and merged without a deployment.
+
+<a id="topic-4"></a>
 
 ## Recent delivery evidence
 
@@ -218,8 +245,7 @@ subjects are not payment transactions. All 225 expanded local callback/failure/
 upgrade/recovery/read/startup cases passed at 98% component coverage; decoder and
 codec reached 100%. Its storage is now applied on the dedicated test host.
 The inbox component itself starts no endpoint or worker and applies no access.
-Exact-head CI/Sonar are required for every PR; complete commercial acceptance remains pending;
-complete commercial acceptance remains outstanding.
+Exact-head CI/Sonar are required for every PR; complete commercial acceptance remains pending.
 
 The final 95 callback/failure/upgrade cases passed after explicit merchant-scoped
 event and queue reads; the cross-merchant rejection was first reproduced and
@@ -273,6 +299,8 @@ schema 32, payments disabled. PR #73 passed its own final-head 2,241 Linux CI
 cases at 95% coverage and Sonar with zero unresolved findings and an OK gate
 before merge. Full commercial acceptance remains required. See
 [paid-order-lifecycle.md](../paid-order-lifecycle.md).
+
+<a id="topic-5"></a>
 
 ## Panel dependency
 
@@ -331,6 +359,8 @@ architecture is rejected for this migration. Historical passing checks prove
 component behavior, not architectural compliance. No panel deployment occurred. See the
 [per-PR inventory and correction](../panel-api-reassessment.md). Do not implement
 missing guarantees by quietly adding panel state or changing its native jobs.
+
+<a id="topic-6"></a>
 
 ## Remaining work
 
