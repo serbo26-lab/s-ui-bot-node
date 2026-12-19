@@ -1,5 +1,21 @@
 # Administrative FAQ management
 
+[English](faq-management.md) | [Русский](faq-management.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Visibility and order](#topic-1)
+1. [Delete and clear](#topic-2)
+1. [Verification](#topic-3)
+1. [Live rehearsal](#topic-4)
+1. [Interface and texts](#topic-5)
+<!-- /contents -->
+
 Each section or URL button opens its own settings from the existing manager.
 The settings screen shows effective public visibility and the number of nested
 sections/buttons. It distinguishes a directly hidden entry from an enabled
@@ -11,6 +27,8 @@ private owner/role-bound origins, Back and Close. The text editor retains its
 draft-specific cancellation before using that same return renderer. The
 shared navigation dispatcher performs the current-role check and actor
 serialization before entering either workflow.
+
+<a id="topic-1"></a>
 
 ## Visibility and order
 
@@ -32,6 +50,8 @@ also handles equal sort values retained by an import. Failed boundary and
 stale requests leave the tree revision unchanged. Duplicate old callbacks
 cannot move an entry twice or reverse a later visibility decision.
 
+<a id="topic-2"></a>
+
 ## Delete and clear
 
 Delete first displays a separate preview naming the section and its nested
@@ -51,6 +71,8 @@ only if that page no longer exists. Clearing returns to the root manager.
 Back from a confirmation returns to current settings without mutating content.
 Close removes only its display context and does not execute the preview.
 
+<a id="topic-3"></a>
+
 ## Verification
 
 The assembled aiogram application tests use shared local Telegram transport
@@ -60,6 +82,8 @@ restart, exact parent-page return, final-page clamping, branch route cleanup,
 root clearing, role revocation and concurrent/stale mutations. Domain tests
 also verify imported order ties, boundaries, explicit booleans and one winning
 revision when two metadata operations compete.
+
+<a id="topic-4"></a>
 
 ## Live rehearsal
 
@@ -92,11 +116,9 @@ exercised preview/cancel/navigation; the actual domain mutation and real API
 return rendering were exercised directly through the shared application
 handler. The assembled-router tests cover confirmed callback routing.
 
-Final documentation still requires its own CI/Sonar result before merge.
-Production remains outside the test targets. Route-assignment screens will be
-wired with actual feature routes rather than inventing bindings or selecting
-articles from their titles. Mobile and alternate-display acceptance remain
-separate work.
+The rehearsal left final documentation CI/Sonar review, real route assignment screens, mobile and alternate-display acceptance as separate work. Production remains outside the test targets. The later route selection below uses explicit bindings.
+
+<a id="topic-5"></a>
 
 ## Interface and texts
 

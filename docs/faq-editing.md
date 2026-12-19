@@ -1,11 +1,29 @@
 # Durable FAQ edits
 
+[English](faq-editing.md) | [Русский](faq-editing.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Lifecycle](#topic-1)
+1. [Publication and recovery](#topic-2)
+1. [Verification](#topic-3)
+1. [Administrative interface](#topic-4)
+1. [Live rehearsal](#topic-5)
+<!-- /contents -->
+
 Migration 5 adds owner-bound editing drafts. Drafts are separate from displayed
 navigation: a navigation token identifies a screen, while a draft identifies
 one edit, its target and the version of the published FAQ it was based on.
 This layer has no Telegram dependency and grants no administrative access.
 Handlers must verify the current configured administrator before every action
 and before capturing a message.
+
+<a id="topic-1"></a>
 
 ## Lifecycle
 
@@ -29,6 +47,8 @@ actor lock, cancel input when opening another menu or command, and retain the
 actual origin view. These are application responsibilities, not implied by a
 database session. The editor must show its draft as a preview before Save.
 
+<a id="topic-2"></a>
+
 ## Publication and recovery
 
 Save checks ownership, the exact displayed draft revision and preview phase.
@@ -51,6 +71,8 @@ the change and request a refreshed edit instead of silently overwriting it.
 The editor cannot convert a page into a URL button as a side effect of URL
 input. The existing FAQ tree constraints still apply to every write.
 
+<a id="topic-3"></a>
+
 ## Verification
 
 Real SQLite tests cover restart, formatting, owner isolation, input watermarks,
@@ -59,6 +81,8 @@ preservation, stale tree versions and five concurrent confirmations creating
 one URL entry. A failing SQLite trigger on the saved-receipt write demonstrates
 rollback of the earlier content insert and tree revision, followed by a clean
 retry. A schema-4 database retains its existing FAQ through migration 5.
+
+<a id="topic-4"></a>
 
 ## Administrative interface
 
@@ -89,8 +113,9 @@ validation failures and conflicts produce resource messages, never raw errors.
 
 Visibility, reordering and branch deletion/clear confirmation are now available
 through the manager's section settings; see [FAQ management](faq-management.md).
-Route-assignment screens remain follow-up work when the real feature routes
-are wired. Production FAQ has not been imported or changed.
+Route-assignment screens followed later. The recorded test did not import or change production FAQ.
+
+<a id="topic-5"></a>
 
 ## Live rehearsal
 

@@ -1,5 +1,20 @@
 # SQL FAQ tree
 
+[English](faq.md) | [Русский](faq.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Reads and visibility](#topic-1)
+1. [Writes and conflict handling](#topic-2)
+1. [Feature routes](#topic-3)
+1. [Verification scope](#topic-4)
+<!-- /contents -->
+
 The FAQ uses the shared `content` table for titles and original body/entity
 pairs. Tree metadata is separate: stable numeric ID, parent, optional external
 URL, visibility, ordering and timestamps. Root ID 0 represents the main FAQ
@@ -13,6 +28,8 @@ production import must explicitly preserve existing IDs, parent relationships,
 body entities, visibility, sort order, timestamps and route assignments. The
 synthetic schema-3 upgrade test proves only local schema/data preservation;
 production FAQ migration has not been performed.
+
+<a id="topic-1"></a>
 
 ## Reads and visibility
 
@@ -28,6 +45,8 @@ a parent or a route target. URLs are validated without contacting the external
 host. HTTP, HTTPS and Telegram destinations are retained exactly; the bot does
 not silently truncate a URL or rewrite HTTP to HTTPS. Button labels are
 validated before persistence rather than silently shortened.
+
+<a id="topic-2"></a>
 
 ## Writes and conflict handling
 
@@ -55,6 +74,8 @@ removes all non-root entries, unbinds routes and empties the root content.
 Registered route definitions remain; the next startup never reassigns them.
 Deleted numeric IDs are never reused by ordinary insertion.
 
+<a id="topic-3"></a>
+
 ## Feature routes
 
 Features explicitly register only their agreed route keys. Registration adds
@@ -69,6 +90,8 @@ callback editor. Feature-specific selections, such as subscription shortcut
 buttons, must reference these persistent IDs/bindings and distinguish an
 intentional empty selection from missing legacy settings.
 
+<a id="topic-4"></a>
+
 ## Verification scope
 
 Tests cover formatted content round trips, direct and route-based ancestor
@@ -81,4 +104,4 @@ formatted content and bound navigation through migration 4.
 The user browser is now wired into the dedicated test runtime; its live
 acceptance is recorded in [FAQ browser](faq-browser.md). Administrative edit
 drafts and atomic publication are described in [FAQ editing](faq-editing.md).
-The administrator screens and production FAQ import remain pending.
+[Administrator controls](faq-management.md) followed the original tree implementation. An actual production FAQ import is not established by these checks.
