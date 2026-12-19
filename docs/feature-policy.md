@@ -1,5 +1,22 @@
 # Menu and action policy
 
+[English](feature-policy.md) | [Русский](feature-policy.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Scope of a disabled control](#topic-1)
+1. [Revision and persistence](#topic-2)
+1. [Delivery state](#topic-3)
+1. [Administrative adapter](#topic-4)
+1. [Keyboard and entry checks](#topic-5)
+1. [Test-bot acceptance](#topic-6)
+<!-- /contents -->
+
 The feature policy defines eight ordered user-menu entries and two independent
 new-action controls: renewal and tariff change. Administrator access is defined
 only by the configured numeric identities and has no visibility switch. A policy
@@ -7,9 +24,10 @@ value grants no user role, subscription ownership or payment authorization.
 
 Migration 24 stores nine initially enabled controls. Information uses its existing
 `information_settings.enabled` value and preserves the independently configured
-feedback option. It never has a second row in the new flags table. Trial and proxy
-features will use this same policy when their application flows are connected;
-they must not introduce their own duplicate switches.
+feedback option. It never has a second row in the new flags table. Trial and proxy features use this same policy.
+They have no duplicate switches.
+
+<a id="topic-1"></a>
 
 ## Scope of a disabled control
 
@@ -27,11 +45,13 @@ changes cancels existing invoices, removes access, suppresses confirmed-payment
 processing or deletes history. Application code must enforce the policy at each
 actual entry/order boundary without using it to reject existing obligations.
 
+<a id="topic-2"></a>
+
 ## Revision and persistence
 
 Reads use a single SQLite snapshot. The expected revision includes both the local
 policy revision and the existing information collection revision. Changes through
-either administrative information controls or the future unified menu card
+either administrative information controls or the unified menu card
 invalidate a stale policy preview. Feedback is read from its current source when
 changing information visibility and is never reverted by an old menu proposal.
 This conservative revision also invalidates a preview after information-link edits.
@@ -43,6 +63,8 @@ its receipt atomically with the flag change. Restart and migration preserve ever
 explicit choice. No policy read or write calls Telegram, the panel or a payment
 provider.
 
+<a id="topic-3"></a>
+
 ## Delivery state
 
 Domain PR #52 final head `925f292` passed 1,332 Linux CI tests at 94% coverage,
@@ -51,11 +73,10 @@ It merged at `1624acb`. Migration 24 has since been deployed with the accepted
 administrative adapter. Applied migrations 1–24 remain immutable.
 
 The following adapter supplies a unified administrative card, persistent keyboard
-rendering and checks for known root entries. Event/periodic keyboard refresh and
-deduplicated delivery remain required separate work. Existing information behavior
-continues to use its original switch. No completed actual new-order, proxy or
-trial scenario is claimed; commercial and technical application flows still need
-their corresponding panel capabilities and order-boundary policy checks.
+rendering and checks for known root entries. Event and periodic keyboard refresh and deduplicated delivery followed separately. Existing information behavior
+continues to use its original switch. These checks alone did not verify new orders, proxies or trials. Commercial and technical flows also require panel capabilities and order-boundary policy checks.
+
+<a id="topic-4"></a>
 
 ## Administrative adapter
 
@@ -78,6 +99,8 @@ changing information visibility through the menu preserves the actual feedback
 choice. Administrator controls stay available to configured identities even when
 every user entry is hidden.
 
+<a id="topic-5"></a>
+
 ## Keyboard and entry checks
 
 `MenuKeyboard` renders the canonical order from one policy snapshot. The enabled
@@ -85,15 +108,14 @@ trial occupies its own first row; all remaining entries use two columns. An
 administrator button comes only from the configured role predicate. An ordinary
 user with no visible entries receives `ReplyKeyboardRemove` and an SQL empty-state
 prompt instead of an invalid empty keyboard or an invented administrative entry.
-Trial eligibility still requires its future customer/panel flow in addition to
-this visibility switch; the renderer alone proves no trial entitlement.
+Trial eligibility also requires [customer and panel checks](new-trials.md). The renderer alone proves no trial entitlement.
 
 The message middleware recognizes current SQL root labels and supported direct
 root commands. Shared input-exit handling precedes it, so a hidden stale menu
 label cannot become a ticket answer or an administrative text edit. The known
 prototype purchase CTA is also checked after purchase visibility changes. This
 is a synthetic interface check, not verification of a commercial order engine.
-Future order creation must check its action flag in the order's own transaction.
+Order creation must check its action flag in the order transaction.
 
 Bound feature navigation is not classified as a new root request. Existing FAQ
 browsing and ticket cards retain their feature authorization and state checks.
@@ -119,6 +141,8 @@ The main composition root delegates to its named keyboard, administrative and
 guard components instead of growing another route-registration branch. After
 that extraction, all 37 focused menu-administration and root-runtime cases passed;
 Ruff and strict mypy passed across 287 source files.
+
+<a id="topic-6"></a>
 
 ## Test-bot acceptance
 
