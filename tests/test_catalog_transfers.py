@@ -111,6 +111,29 @@ async def test_no_preserving_route_prevents_move(issuance):
     assert not await phases(issuance.database)
 
 
+async def test_invalid_legacy_price_cannot_silently_move_an_existing_trial(issuance):
+    from sui_bot.trials import basis
+    from tests.trial_fixtures import offer
+
+    db, panel = issuance.database, issuance.panel
+    issuance.clock.now = datetime.now(UTC)
+    await issuance.service.issue(100)
+    panel.cards[0].update(up=10, enable=False, remark="retained")
+    original = panel.cards[0].copy()
+    await offer(db, "another", price=12000)
+    configure(panel)
+    async with db.transaction() as conn:
+        await conn.execute("UPDATE catalog_periods SET price_minor=99 WHERE offer_key='example'")
+        await conn.execute(
+            "UPDATE catalog_native_group_bindings SET group_name='Destination' "
+            "WHERE offer_key='another'"
+        )
+        assert (await basis.select(conn, "primary")).offer.key == "another"
+    await Maintenance(db, panel, "primary").scan()
+    assert panel.cards == [original]
+    assert not await phases(db)
+
+
 async def test_current_trial_inherits_only_changed_basis(issuance):
     db, panel = issuance.database, issuance.panel
     issuance.clock.now = datetime.now(UTC)
