@@ -1,5 +1,19 @@
 # Final disposition of the rejected panel integration
 
+[English](panel-pr-disposition.md) | [Русский](panel-pr-disposition.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Decisions](#topic-1)
+1. [Existing API, not replacement endpoints](#topic-2)
+1. [What remains](#topic-3)
+<!-- /contents -->
+
 Recorded on 2026-12-15 against panel main `1104c59` and bot main `13cffa3`.
 All six PR states below were checked through the hosting API after closure.
 None was merged or deployed by this work. Branches remain historical evidence;
@@ -9,6 +23,8 @@ The [source reassessment](panel-api-reassessment.md) records each proposal's
 schema/behavior changes and the native operation inventory. The current review
 confirmed the same panel main and unchanged reviewed heads, rather than auditing
 the complete old stack again. This architecture/disposition step ran no tests.
+
+<a id="topic-1"></a>
 
 ## Decisions
 
@@ -25,6 +41,8 @@ Each PR contains an English closure explanation and links to the reassessment,
 current contract and relevant accepted bot read replacements. Native reads are
 not presented as a completed replacement for paid writes or full migration.
 
+<a id="topic-2"></a>
+
 ## Existing API, not replacement endpoints
 
 Panel main already registers native `GET clients`, exact client detail, nodes,
@@ -40,7 +58,11 @@ its normal service logic. Do not revive the rejected registries or obtain strong
 distributed guarantees through new panel behavior. Panel PRs remain unmerged and
 undeployed by this agent.
 
+<a id="topic-3"></a>
+
 ## What remains
+
+> Historical requirements on 2026-12-15. Consult [current installation](install.md) and [the panel contract](panel-contract.md) before diagnosing a different build.
 
 The dedicated installed panel currently returns redirects for the configured
 native group/IP paths, although those paths exist in current panel main. Client

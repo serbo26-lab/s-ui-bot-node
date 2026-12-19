@@ -1,9 +1,23 @@
 # Panel integration boundary
 
-Status: native integration, 2026-12-15. The native API inventory and read adapter
-are implemented in bot main. Installed conformance, actual-copy migration and
-complete native application remain required; source/CI evidence does not replace
-those scenario checks.
+[English](panel-contract.md) | [Русский](panel-contract.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Native database and responsibility](#topic-1)
+1. [Existing authenticated API](#topic-2)
+1. [Membership and current ownership](#topic-3)
+1. [Writes and recovery](#topic-4)
+1. [API extension rule](#topic-5)
+1. [Acceptance](#topic-6)
+<!-- /contents -->
+
+The native contract was selected on 2026-12-15. Panel `f6581d7d` includes [conditional writes](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/conditional-client-api.md). Bot `416a7def` still requires explicit `panel.conditional_client_writes` to use them. Verify installed capabilities, actual-copy migration and the complete application path separately. Source and CI evidence cannot replace these scenarios.
 
 The earlier storage-backed proposal is rejected as the integration baseline.
 See the [PR-by-PR reassessment](panel-api-reassessment.md) and its explicit
@@ -11,6 +25,8 @@ guarantee limits. The [old contract](history/panel-contract-rejected-proposal.md
 is retained as historical design evidence only. Panel PRs #41–#45 and dependent
 bot PR #76 are closed without merge or deployment. Their
 [final disposition](panel-pr-disposition.md) identifies the native replacements.
+
+<a id="topic-1"></a>
 
 ## Native database and responsibility
 
@@ -24,6 +40,8 @@ attempts, scheduling, referrals, support and notification state. The panel owns
 its native clients, credentials, rendering, assignments, enforcement and
 technical reconciliation. Do not introduce a second ownership, revision,
 integration, order or restriction registry in the panel.
+
+<a id="topic-2"></a>
 
 ## Existing authenticated API
 
@@ -69,6 +87,8 @@ can enable source application. The bot uses `GET clientForSave` and
 proposal. Both subscription validation and delivery require exact private
 approval for resolution by the panel.
 
+<a id="topic-3"></a>
+
 ## Membership and current ownership
 
 Current ownership comes from the existing unambiguous numeric `TGID` marker in
@@ -76,7 +96,7 @@ Current ownership comes from the existing unambiguous numeric `TGID` marker in
 agreed `PLAN`, `PERIOD`, `PERIOD_DAYS` and `TEST` conventions; not every older
 record is required to contain every optional/newer marker.
 
-The user's clarified rule deliberately accepts manually created clients whose
+The matching rule deliberately accepts manually created clients whose
 TGID and commercial markers match the bot's catalog. Such access is managed on
 the same terms as bought access; there is no creation-origin classification or
 payment-history gate. A TGID without recognized commercial markers, an empty
@@ -85,8 +105,10 @@ metadata again before disclosure or action. Normal paid-access participation
 does not manufacture a receipt or a referral-qualifying payment.
 
 Old trial accesses and old trial issuance history are not imported into the new
-trial system. They do not consume its eligibility. Do not delete the old panel
+trial system. They do not populate the new issuance history. Any client that still carries the TGID, including an old trial, blocks first issuance until the [eligibility checks](new-trials.md) succeed. Do not delete the old panel
 records during migration. The new trial flow owns only its new issuance facts.
+
+<a id="topic-4"></a>
 
 ## Writes and recovery
 
@@ -94,8 +116,7 @@ Use normal native operations for approved client field changes. Commercial
 period/price selection and financial evidence remain in the bot. A full client
 save is not a partial update: preserve unrelated identity, links, assignments,
 traffic and reset fields, and use only the correct native reset semantics.
-Existing `editbulk` intentionally restores stored Config/Links, while zero
-current counters participate in a native reset. Follow the actual operation,
+Existing `editbulk` intentionally restores stored Config/Links. A full edit with two zero counters and no `preserveTraffic: true` can request a native reset. Follow the actual operation,
 not an assumed generic JSON patch.
 
 The bot can serialize its own writes and durably retain request, before/target
@@ -126,6 +147,8 @@ disable-reason or complete physical-delivery guarantee is inferred from the
 native client fields. The [guarantee table](panel-api-reassessment.md#guarantees-under-an-unchanged-panel)
 states the exact limits. They are not exceptions authorizing new panel state.
 
+<a id="topic-5"></a>
+
 ## API extension rule
 
 External Subscription validation already exists as `POST subConvert` with the
@@ -141,6 +164,8 @@ preserving normal behavior. Do not add a new paid command engine, registry,
 worker, reset policy or enforcement feature under the label of an API wrapper.
 Changes to the panel remain PR-only and require panel-owner handling; this work
 does not merge or deploy them.
+
+<a id="topic-6"></a>
 
 ## Acceptance
 
