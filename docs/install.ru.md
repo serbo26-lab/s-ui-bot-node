@@ -1,0 +1,264 @@
+# Установка Telegram-бота в Linux
+
+[English](install.md) | [Русский](install.ru.md)
+
+<!-- navigation -->
+[Начало](../README.ru.md) · [Документация](index.ru.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Содержание**
+
+1. [1. Выбор режима](#topic-1)
+1. [2. Подготовка учётных записей и файлов](#topic-2)
+1. [3. Сборка и установка wheel](#topic-3)
+1. [4. Автономное начало работы](#topic-4)
+1. [5. Подготовка единственного процесса опроса](#topic-5)
+1. [6. Проверка перед открытием продаж](#topic-6)
+<!-- /contents -->
+
+Используйте один процесс опроса, одну закрытую БД SQLite и отдельную учётную запись бота в Telegram. Инструкция рассчитана на бот 0.1.0, схему 68, Python 3.14 и [согласованные панель и интерфейс](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/install.ru.md). Начните с чистого сервера Debian 13 amd64 с systemd. Проверить wheel и автономную миграцию можно без внешней учётной записи. Оба режима опроса выполняют реальные действия.
+
+<a id="topic-1"></a>
+
+## 1. Выбор режима
+
+| Задача | Команда | Что потребуется и что произойдёт |
+|---|---|---|
+| Автономная подготовка | `sui-bot initialize` | Корректный TOML, доступная для записи БД, файл текстов. Применяет миграции, проверяет активацию, синхронизирует тексты и инициализирует мониторинг. Не опрашивает Telegram, панель и провайдера |
+| Отчёт об обновлении текстов | `sui-bot sync-content` | Те же изменения с отчётом JSON. Сначала сделайте резервную копию |
+| Ограниченный приём в Telegram | `python -m sui_bot.prototype` | Отдельный тестовый токен, ожидаемый ID, совпадающий `SUI_BOT_TEST_BOT_ID`. Допускаются администраторы и участники из необязательного списка `test_users`. Панель и провайдера можно не подключать |
+| Служба | `sui-bot serve` | Действующий бот Telegram, администраторы, доступы к панели и Platega. Тестовая переменная и участники исключены. Обычные пользователи могут обращаться в личном чате |
+
+> **Тестовый процесс работает с реальными системами.** Он отправляет сообщения в Telegram. Даже без интеграций возможна загрузка сохранённых публичных источников по HTTPS. Одной панели достаточно для выдачи по ранее оплаченным заказам, сверки прав и изменения клиентов. Условная запись позволяет очищать пробные доступы и удалять неподтверждённые управляемые ссылки. При настройке провайдера возможна обработка финансовых событий. Изолируйте исходящие соединения и используйте одноразовые данные. Не запускайте второй процесс с действующим токеном. Локальные блокировки действуют в пределах одного сетевого пространства имён Linux.
+
+<a id="topic-2"></a>
+
+## 2. Подготовка учётных записей и файлов
+
+1. Найдите в Telegram официальный **@BotFather**, проверьте его подлинность, выполните `/newbot` и задайте отображаемое и уникальное имена по подсказкам. Сразу сохраните токен в закрытом менеджере паролей. Цифры до двоеточия — ожидаемый ID бота. При запуске он сверяется с `getMe`. При утечке отзовите токен в BotFather и замените закрытый файл при остановленном приёме.
+2. Получите **числовой ID** каждого администратора из доверенного обновления Telegram от этого человека. Для нового бота без вебхука и опроса попросите только будущего администратора отправить согласованное личное сообщение. В своём закрытом клиенте Bot API вызовите [getUpdates](https://core.telegram.org/bots/api#getupdates), прочитайте `message.from.id` нужного обновления, независимо сверьте личность и защитите ответ. Токен не должен попасть в историю браузера, журналы запросов и аргументы команд. Повторите для тестовых участников. Имена пользователей меняются. Для работы в поддержке нужны права администратора. Участник теста таких прав не получает.
+3. Для совместной работы создайте отдельный [токен панели](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/install.ru.md) и проверьте API с этой машины. Перед запуском службы получите UUID продавца и секрет разрешённой учётной записи Platega. Бот опрашивает Telegram по исходящему HTTPS. У него не должно быть вебхука Telegram. Публичный вход через отдельный HTTPS-прокси нужен только для необязательных уведомлений Platega.
+4. От root в `/` проверьте, что учётная запись и каталоги ниже свободны. Для существующей установки перейдите к [обновлению и восстановлению](operations.ru.md). В примере uv устанавливается в отдельное окружение системного Python, а Python 3.14 устанавливает uv. До установки проверьте доверенный источник пакета и версию. Предусмотрите место для обоих окружений, двух версий кода, SQLite, WAL, пробного восстановления и резервных копий.
+
+```bash
+cd /
+set -euo pipefail
+apt-get update
+apt-get install ca-certificates git python3-venv sqlite3 unzip
+if id sui-bot >/dev/null 2>&1; then exit 1; fi
+for dir in /opt/sui-tools /opt/sui-bot /etc/s-ui-node-bot /var/lib/sui-bot; do
+  test ! -e "$dir"
+done
+umask 022
+python3 -m venv /opt/sui-tools
+/opt/sui-tools/bin/pip install uv==0.13.9
+useradd --system --user-group --home-dir /var/lib/sui-bot --no-create-home --shell /usr/sbin/nologin sui-bot
+install -d -o sui-bot -g sui-bot -m 0700 /opt/sui-bot /etc/s-ui-node-bot /var/lib/sui-bot
+cd /opt/sui-bot
+runuser -u sui-bot -- /bin/bash
+```
+
+<a id="topic-3"></a>
+
+## 3. Сборка и установка wheel
+
+Продолжайте в открытом сеансе служебного пользователя в `/opt/sui-bot`. При необходимости используйте аутентифицированное получение исходников. Храните данные доступа к репозиторию вне установки. Используйте чистое дерево и зафиксированные версии зависимостей. Не переносите виртуальное окружение между машинами.
+
+```bash
+set -euo pipefail
+umask 077
+export PATH="/opt/sui-tools/bin:$PATH"
+cd /opt/sui-bot
+uv python install 3.14
+git clone --no-checkout https://github.com/serbo26-lab/s-ui-bot-node.git app
+cd app
+git switch --detach 416a7defee2e321ae2b223983d2d020060e0eb6f
+test -z "$(git status --porcelain)"
+echo 'a904409a7086a93ea4277378cd2597ca5a5167b8c4234321ac6e3e6b11e21e50  uv.lock' | sha256sum --strict -c -
+uv sync --frozen --no-dev --no-install-project --python 3.14
+uv build --wheel --out-dir dist
+sha256sum dist/*.whl
+```
+
+Можно пропустить последние две команды и скачать артефакт wheel из успешной [сборки CI](https://github.com/serbo26-lab/s-ui-bot-node/actions) для этого SHA. Выберите имя `s-ui-node-bot-` с полным SHA на конце. Сверьте сумму ZIP в Actions, распакуйте в новый каталог `dist`, выполните `(cd dist && sha256sum --strict -c SHA256SUMS)` и `cmp uv.lock dist/uv.lock`. Сумма проверенного wheel — `3189d9aa2e2f76465134d364e456421467943712ad98819996e49273979b1eff`. Если срок хранения истёк, используйте сборку выше. Сохраните сведения об исходниках и сумму своей сборки. При необъяснимом расхождении остановитесь.
+
+```bash
+uv pip install --no-deps dist/*.whl
+uv pip check
+.venv/bin/python -V
+.venv/bin/sui-bot --help
+.venv/bin/python - <<'PY'
+from importlib.resources import files
+from pathlib import Path
+assert files("sui_bot").joinpath("resources/ru.json").read_bytes() == Path("resources/prototype.ru.json").read_bytes()
+PY
+```
+
+<a id="topic-4"></a>
+
+## 4. Автономное начало работы
+
+В сеансе `sui-bot` в `/opt/sui-bot/app` ожидаются Python 3.14, доступная справка и отсутствие расхождений в зависимостях и ресурсах. В закрытом редакторе при `umask 077` создайте `/etc/s-ui-node-bot/service.toml`. Полная конфигурация ниже использует вымышленные значения. Для автономной работы файлы токенов могут отсутствовать. Создайте их до запуска опроса. Замените оба ID, URL, контакты и пути своими. Ненужные необязательные таблицы исключите. Переменную `SUI_BOT_CONFIG_DIRECTORY` задавайте до импорта пакета только при смене доверенного каталога конфигурации.
+
+```toml
+database = "/var/lib/sui-bot/state.sqlite"
+content_file = "/opt/sui-bot/app/resources/prototype.ru.json"
+timezone = "Europe/Moscow"
+
+[telegram]
+expected_bot_id = 123456789
+administrators = [987654321]
+token_file = "/etc/s-ui-node-bot/telegram"
+
+[panel]
+key = "primary"
+api_url = "https://panel.example.test:2095/app/apiv2"
+token_file = "/etc/s-ui-node-bot/panel"
+timeout_seconds = 15
+conditional_client_writes = false
+
+[payments.provider]
+api_url = "https://api.platega.io/"
+merchant_id_file = "/etc/s-ui-node-bot/merchant"
+secret_file = "/etc/s-ui-node-bot/provider"
+timeout_seconds = 15
+
+[payments.worker]
+interval_seconds = 5
+batch_size = 8
+wake_limit = 256
+
+[payments.http]
+bind_host = "127.0.0.1"
+port = 18766
+path = "/payments/platega"
+request_timeout_seconds = 20
+max_inflight = 16
+busy_timeout_ms = 3000
+
+[source_trust]
+native_feeds = []
+local_downloads = []
+
+[public_contacts]
+email = "help@example.test"
+```
+
+| Параметр | Проверка и действие |
+|---|---|
+| Верхний уровень | Абсолютные пути к БД и файлу текстов. Часовой пояс IANA для дат, отчётов и напоминаний. Неизвестные параметры отклоняются |
+| `telegram` | Положительные целые ID, хотя бы один администратор. Токен должен соответствовать ожидаемому ID. Для теста создайте отдельный TOML |
+| `panel` | Постоянный локальный ключ, корневой URL HTTPS с путём панели и окончанием `/apiv2`, без параметров запроса и данных доступа. Тайм-аут больше 0 и не более 60 секунд. Используйте обычную запись до [проверки условной](panel-contract.ru.md) |
+| `payments.provider` | Корневой URL HTTPS без параметров запроса. В отдельных файлах UUID продавца и секрет из 1–1024 печатных символов ASCII без пробелов. Тайм-аут больше 0 и не более 60 секунд |
+| `payments.worker` | Повторная сверка каждые 1–60 секунд, пакет 2–32, предел пробуждения 1–4096. Без таблицы действуют стандартные значения |
+| `payments.http` | Необязательно. Для службы нужен локальный адрес обратной петли, порт 1–65535 и абсолютный путь как в примере. Тайм-аут больше 0 и не более 25 секунд, 1–64 одновременных запроса, ожидание БД 1–5000 мс строго меньше тайм-аута. См. [Platega](payments.ru.md) |
+| `source_trust` | Два независимых списка URL до 64 записей каждый. `local_downloads` разрешает перечисленные загрузки по HTTP, `native_feeds` — передачу источника панели. Изучите [внешние источники](external-sources.ru.md) до включения условной записи |
+| `public_contacts` | Необязательные публичные адрес почты и/или `telegram_username` без `@`. Для имени нужны 5–32 латинские буквы, цифры или подчёркивания, первый символ — буква. Не подставляйте контакты сотрудников по их ID |
+
+Начинайте с **пустого** пути БД. Для обновления сначала пройдите [миграцию стандартных текстов](stock-upgrade.ru.md). Обе команды бота ниже могут писать в SQLite. Ожидаются схема 68, `ok`, отсутствие ошибок внешних ключей, ненулевое число текстов и отсутствие неожиданных обновлений на втором проходе. При ошибке сохраните файлы, проверьте владельца, время, типы TOML и файл текстов. При расхождении суммы миграции или записи активации остановитесь.
+
+```bash
+cd /opt/sui-bot/app
+umask 077
+cfg=/etc/s-ui-node-bot/service.toml
+chmod 0600 "$cfg"
+.venv/bin/sui-bot initialize --config "$cfg"
+.venv/bin/sui-bot sync-content --config "$cfg"
+sqlite3 -readonly /var/lib/sui-bot/state.sqlite \
+  'SELECT max(version) FROM schema_migrations; PRAGMA integrity_check; PRAGMA foreign_key_check; SELECT count(*) FROM content;'
+```
+
+<a id="topic-5"></a>
+
+## 5. Подготовка единственного процесса опроса
+
+В том же сеансе сохраните каждое значение в отдельном файле. Используйте команды **только при первой установке**. Bash откажется перезаписать файл. Введите значения из закрытого хранилища без кавычек по порядку — токен Telegram, токен панели, UUID продавца и секрет продавца. Для минимального тестового режима оставьте в цикле только первый файл. Владелец файлов — `sui-bot`, режим 0600, каталог 0700. Символические ссылки запрещены. При диагностике не выводите секреты.
+
+```bash
+set +x
+umask 077
+(
+  set -eC
+  for file in telegram panel merchant provider; do
+    read -r -s -p "$file: " value
+    printf '\n'
+    test -n "$value"
+    printf '%s\n' "$value" > "/etc/s-ui-node-bot/$file"
+    unset value
+  done
+)
+```
+
+### Ограниченный тест
+
+Сохраните этот **отдельный** минимальный пример как `/etc/s-ui-node-bot/test.toml` в режиме 0600. Замените три вымышленных ID. Используйте отдельную БД и запишите в `test-telegram` токен специально созданного тестового бота. До запуска проверьте разрешённые исходящие соединения, отсутствие вебхука и второго владельца. Для совместной проверки добавьте таблицу `panel` с отдельным токеном лабораторной панели. Подключайте провайдера только для разрешённого изолированного сервиса.
+
+```toml
+database = "/var/lib/sui-bot/test.sqlite"
+content_file = "/opt/sui-bot/app/resources/prototype.ru.json"
+timezone = "Europe/Moscow"
+
+[telegram]
+expected_bot_id = 123456789
+administrators = [987654321]
+test_users = [42]
+token_file = "/etc/s-ui-node-bot/test-telegram"
+```
+
+Следующую команду запускайте в активном терминале только при готовности к реальной работе с Telegram. Подставьте числовой ID тестового бота. Проверьте `/start` и `/admin` в личном чате, остановите процесс сочетанием Ctrl+C и дождитесь завершения. Выйдите из сеанса служебного пользователя командой `exit`.
+
+```bash
+cd /opt/sui-bot/app
+SUI_BOT_TEST_BOT_ID=123456789 .venv/bin/python -m sui_bot.prototype \
+  --config /etc/s-ui-node-bot/test.toml
+```
+
+### Штатная служба после разрешения запуска
+
+От root сохраните следующий текст в `/etc/systemd/system/sui-bot.service` с владельцем root и режимом 0644. Установленный через uv Python должен оставаться доступен служебному пользователю. В этой схеме его домашний каталог — `/var/lib/sui-bot`. Храните окружение по пути сборки. Если для сверки используется только опрос, таблицу приёма уведомлений можно исключить.
+
+```ini
+[Unit]
+Description=S-UI Nodes Telegram bot
+Wants=network-online.target
+After=network-online.target
+StartLimitBurst=3
+StartLimitIntervalSec=300
+
+[Service]
+Type=simple
+User=sui-bot
+WorkingDirectory=/opt/sui-bot/app
+ExecStart=/opt/sui-bot/app/.venv/bin/sui-bot serve --config /etc/s-ui-node-bot/service.toml
+Restart=on-failure
+RestartSec=20
+TimeoutStopSec=90
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/sui-bot
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Выполняйте из `/` от root только после проверки ожидающих заказов и доставок. Служба может применить миграции до отказа Telegram при проверке учётной записи. Сохраняйте имеющиеся данные перед **любым** запуском. При ошибке прекратите попытки перезапуска командой `systemctl stop sui-bot`. Проверьте владельца файлов, пути, тестовую переменную, вебхук и отсутствие второго процесса. Не удаляйте ожидающие обновления ради запуска.
+
+```bash
+cd /
+systemd-analyze verify /etc/systemd/system/sui-bot.service
+systemctl daemon-reload
+systemctl start sui-bot
+systemctl is-active sui-bot
+systemctl show sui-bot -p MainPID -p NRestarts
+journalctl -u sui-bot -n 50 --no-pager
+```
+
+<a id="topic-6"></a>
+
+## 6. Проверка перед открытием продаж
+
+Проверьте разрешённый личный чат, вход администратора и отказ в администрировании обычному участнику, затем обновите сведения о [первом тарифе и группе панели](offers.ru.md). Сверьте подписку клиента с вручную указанными метками и повторите чтение после перезапуска. Активная служба сама по себе не подтверждает доступ к платёжной системе. Отдельно проверьте [платежи](payments.ru.md) и [поддержку](support.ru.md). После приёмки выполните `systemctl enable sui-bot`. Для штатного перезапуска используйте `systemctl restart sui-bot`. Повторите проверки и сопоставьте незавершённые доставки. Откат, перенос данных и вывод из эксплуатации описаны в [руководстве по эксплуатации](operations.ru.md). При признаках второго владельца или неизвестном результате внешней операции остановитесь.
