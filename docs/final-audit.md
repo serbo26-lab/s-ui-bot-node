@@ -1,9 +1,27 @@
 # Candidate review and acceptance plan
 
+[English](final-audit.md) | [Русский](final-audit.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Decision and evidence boundary](#topic-1)
+1. [Verification method](#topic-2)
+1. [Panel contract inventory](#topic-3)
+1. [Routes, effects and representative checks](#topic-4)
+1. [Unresolved implementation and policy boundaries](#topic-5)
+1. [Ordered acceptance for the local operator](#topic-6)
+<!-- /contents -->
+
 The follow-up implementation for migrations 62 and 63 is tracked in
-[PR 105 corrections](pr105-corrections.md). The optional conditional native
-API has its own panel PR. The observations and limitations below describe
+[PR 105 corrections](pr105-corrections.md). The optional conditional API was reviewed separately in panel PR #47. Consult the [integrated API contract](panel-contract.md) and [migration guide](migration.md) before applying historical conclusions. The observations and limitations below describe
 the preceding reviewed revision and remain historical acceptance evidence.
+
+<a id="topic-1"></a>
 
 ## Decision and evidence boundary
 
@@ -24,6 +42,8 @@ branches and connected payment intake, current ownership, service effects,
 customer delivery and staff workflows. The shared composition now supports a
 dedicated test path and an explicit release entry point. Rejected panel codecs
 and example cards are regression fixtures only.
+
+<a id="topic-2"></a>
 
 ## Verification method
 
@@ -56,6 +76,8 @@ and example cards are regression fixtures only.
   for twelve scoped scenarios. Nineteen rows are connected and one has code
   only. This run adds no live Telegram acceptance to any row.
 
+<a id="topic-3"></a>
+
 ## Panel contract inventory
 
 All API paths are relative to the configured native HTTPS apiv2 base. The
@@ -76,7 +98,7 @@ a source of authorization, reimplements rendering or administers agents.
 | GET antiabuse/clients?ids=ID | ipControlClients. Effective limit and known active count for the selected client. | Real observation with module disabled. Enabled traffic still requires the dedicated agent. |
 | POST save, clients, new | ApiService.Save and ClientService.Save. Submit reviewed commercial or trial terms, technical Name and markers. S-UI owns generated configuration. | Real create, single claimed native attempt and readback. A lost response cannot authorize another write. |
 | POST save, clients, editbulk | ClientService.Save, findInboundsChanges and preserveServerOwnedFields. Single-client conversion, renewal, change, reassignment, inherited terms and evidence-backed inverse. | Real conversion, renewal, changes, transfer and reversal. Existing config and links retained. No universal stale-write guard. |
-| POST subConvert | ApiService.SubConvert calls util.GetExternalSub. Validate one approved URL, then discard expanded results. | Real disposable feed fetched once. A changed query was denied. Feed trust and resolver limitations are in external-sources.md. |
+| POST subConvert | ApiService.SubConvert calls util.GetExternalSub. Validate one approved URL, then discard expanded results. | Real disposable feed fetched once. A changed query was denied. Feed trust and resolver limitations are in the [source guide](external-sources.md). |
 | Published subscription base plus exact encoded Name and format=happ or format=clash | Native subscription handlers under sub. The bot projects links and checks the owner before reveal or copy. The harness alone downloads rendered data. | Enabled HAPP and Clash returned 200. Disabled HAPP returned 400. Historical installation behavior still needs comparison. |
 | Full edit, delete, bulk delete or dedicated reset | No application entry. Reviewed service/client.go Save and preserveServerOwnedFields. | No full edit, automatic deletion or standalone reset. A disposable bulk probe showed that posting changed links has no effect. |
 
@@ -84,6 +106,8 @@ No additional API was necessary to expose an existing service. The unresolved
 guarantees below require technical behavior the present services do not offer.
 There is no patched-panel result to compare. Closed panel #41–#45 and bot #76
 remain outside the stack. See [disposition](panel-pr-disposition.md).
+
+<a id="topic-4"></a>
 
 ## Routes, effects and representative checks
 
@@ -108,6 +132,8 @@ additional evidence for repeated actions, cancellation and authorization.
 | F30–F31 | Sales source administration, checks, refresh and monitoring. Explicit source failure and current period projections. | external_source_controllers, external_source_projection, monitoring_money, monitoring_ui |
 | F32 | Export schema, inspect, stage, restore and read-only comparison. Imported archives cannot activate workers. | migration_rehearsal, stand/test_native_runtime.py |
 | Service | Separate private and release admission. Owned polling, schema guards, private files and cleanup. | service, prototype_runtime, payment_prototype_lifecycle, stand/test_native_runtime.py |
+
+<a id="topic-5"></a>
 
 ## Unresolved implementation and policy boundaries
 
@@ -137,6 +163,8 @@ additional evidence for repeated actions, cancellation and authorization.
    in-flight transactions, media portability and authorized cutover are open.
    The staged file is intentionally barred from activation. A synthetic
    migration cannot establish equivalence to the old deployment.
+
+<a id="topic-6"></a>
 
 ## Ordered acceptance for the local operator
 
