@@ -83,7 +83,11 @@ class HistoryPublisher:
         ):
             raise NavigationUnavailable()
         async with self.locks.hold(actor.user_id):
-            frame = await self.views.build(actor, params, back=parent_token is not None)
+            frame = await self.views.build(
+                actor,
+                params,
+                back=parent_token is not None and parent_token != params.directory_token,
+            )
             if isinstance(source, FormSource):
                 title = await self.views.copy.fill(
                     "support.history.saved", ticket=str(params.ticket_id)
@@ -212,7 +216,11 @@ class HistoryPublisher:
         ).view
         actor = Actor(selected.actor_id, selected.requires_admin)
         params = HistoryParams.model_validate(origin.state.params)
-        frame = await self.views.build(actor, params, back=origin.parent_token is not None)
+        frame = await self.views.build(
+            actor,
+            params,
+            back=origin.parent_token is not None and origin.parent_token != params.directory_token,
+        )
         if frame.native() is None:
             await skip(
                 self.repository.database, selected.token, selected.revision, now=self.clock()

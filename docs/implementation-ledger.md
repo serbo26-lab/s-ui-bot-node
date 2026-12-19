@@ -3031,3 +3031,17 @@ and existing booking. Equal observations have no second accounting or
 notification effect. The settlement tests alternate missing, regressive
 and repeated totals with and without a dispute and check the history filter,
 balance and exact application count.
+
+## Acceptance follow-up for support and subscription displays
+
+A bounded history could show the latest ticket status without the latest
+answer. The repository now checks the actor-visible upper boundary within
+the page snapshot. The presentation distinguishes later messages, inaccessible
+media, directory returns and ticket closure. The unit renderer preserves
+numeric contracts in custom templates. Duration formatting has no effect on
+billing, reminder schedules or entitlement decisions.
+
+Regression cases cover private notes on a bounded page, missing media, directory
+return after reconstruction, mixed scales, custom fixed units, resets and
+time boundaries. These are dispatcher and storage checks. Mobile and desktop
+acceptance remains separate.

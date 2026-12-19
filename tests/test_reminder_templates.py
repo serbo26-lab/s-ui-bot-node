@@ -64,11 +64,11 @@ def test_invalid_variants_cannot_silently_select_another_template(kind, stage, i
         (0, "Срок закончился"),
         (1, "1 сек."),
         (60, "1 мин."),
-        (61, "1 мин. 1 сек."),
+        (61, "1 мин."),
         (3600, "1 ч."),
         (43200, "12 ч."),
         (86400, "1 дн."),
-        (90061, "1 дн. 1 ч. 1 мин. 1 сек."),
+        (90061, "1 дн. 1 ч."),
     ],
 )
 async def test_remaining_is_current_duration_not_a_fixed_stage_countdown(renderer, delta, expected):
@@ -109,10 +109,10 @@ async def test_actual_item_preserves_full_name_entities_and_observed_remaining(r
     variable = "{subscription_name}"
     text = RichText(variable + " · {remaining}", (Entity("bold", 0, utf16_length(variable)),))
     rendered = await service.render(text, row, now=NOW)
-    assert rendered.text == name + " · 1 мин. 1 сек."
+    assert rendered.text == name + " · 1 мин."
     assert rendered.entities == (Entity("bold", 0, utf16_length(name)),)
-    later = await service.render(text, row, now=NOW + timedelta(seconds=1))
-    assert later.text == name + " · 1 мин."
+    later = await service.render(text, row, now=NOW + timedelta(seconds=2))
+    assert later.text == name + " · 59 сек."
 
 
 async def test_verified_bot_name_cannot_be_overridden_by_additional_values(renderer):

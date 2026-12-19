@@ -5,9 +5,9 @@ from datetime import UTC, datetime
 from sui_bot.content.models import RichText
 from sui_bot.integrations.panel.native.client_ip import ClientIP
 from sui_bot.integrations.panel.native.models import NativeClient
-from sui_bot.quantities import traffic_gib
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.reminders.rendering import remaining
+from sui_bot.telegram.traffic import with_sizes
 
 UNKNOWN = "access.unknown"
 
@@ -58,18 +58,18 @@ async def traffic(copy: SqlCopy, client: NativeClient) -> RichText:
     filled = min(10, used * 10 // client.volume)
     graph = (await copy.text("access.traffic.filled")) * filled
     graph += (await copy.text("access.traffic.empty")) * (10 - filled)
-    return await copy.fill(
+    return await with_sizes(
+        copy,
         "access.traffic.finite",
-        used=traffic_gib(used),
-        limit=traffic_gib(client.volume),
+        {"used": used, "limit": client.volume},
         graph=graph,
     )
 
 
-def lifetime(client: NativeClient) -> str:
+def lifetime_bytes(client: NativeClient) -> int:
     # Native TotalUp/Down accumulate completed periods; current Up/Down must
     # be added once. A reset moves current counters to totals, preserving this sum.
-    return traffic_gib(client.total_up + client.total_down + client.up + client.down)
+    return client.total_up + client.total_down + client.up + client.down
 
 
 async def reset_policy(copy: SqlCopy, client: NativeClient) -> RichText:
