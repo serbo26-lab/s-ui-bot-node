@@ -7,8 +7,8 @@ from datetime import UTC, datetime
 from sui_bot.catalog.markers.models import Plan
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.external_sources.impact import Candidate
-from sui_bot.external_sources.models import Catalog, LinkKind
-from sui_bot.external_sources.projection import assigned_links, merge
+from sui_bot.external_sources.models import Catalog
+from sui_bot.external_sources.projection import effective_links, merge
 from sui_bot.external_sources.repository import SourceCatalog
 from sui_bot.external_sources.trust import SourceTrust
 from sui_bot.integrations.panel.errors import PanelError
@@ -87,15 +87,14 @@ class ApplySources(PeriodicWorker):
         fresh = guarded.client
         if version(fresh) != version(card):
             return True
-        proposed: tuple[dict[str, str], ...] = ()
-        if fresh.enable and (fresh.expiry <= 0 or fresh.expiry > self.clock().timestamp()):
-            assigned = assigned_links(catalog, offer_key=selected.offer_key, trial=selected.trial)
-            # Stored and imported subscriptions can outlive a deployment's approval.
-            proposed = tuple(
-                row
-                for row in assigned
-                if row["type"] != LinkKind.SUB or self.trust.allows_native(row["uri"])
-            )
+        proposed = effective_links(
+            catalog,
+            selected,
+            self.trust,
+            enabled=fresh.enable,
+            expiry=fresh.expiry,
+            now=self.clock(),
+        )
         rows = merge(fresh.links, proposed)
         if tuple(fresh.links) == rows:
             return True

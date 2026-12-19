@@ -42,7 +42,7 @@ class AudienceReads:
     ) -> None:
         self.panel, self.plans, self.trials = panel, plans, trials
 
-    async def read(self, *, now: datetime) -> tuple[Candidate, ...]:
+    async def read(self, *, now: datetime, include_inactive: bool = False) -> tuple[Candidate, ...]:
         if now.tzinfo is None or now.utcoffset() is None:
             raise ValueError("An access observation needs an aware timestamp")
         if self.panel is None or self.trials is None:
@@ -52,7 +52,8 @@ class AudienceReads:
         active = {
             client.id: client
             for client in clients
-            if client.enable and (client.expiry <= 0 or client.expiry > int(now.timestamp()))
+            if include_inactive
+            or (client.enable and (client.expiry <= 0 or client.expiry > int(now.timestamp())))
         }
         paid = recognize_paid(
             tuple(active.values()), {plan.marker: plan.offer_key for plan in plans}

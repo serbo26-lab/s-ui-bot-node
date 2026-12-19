@@ -498,6 +498,7 @@ async def test_migration_and_native_identity_unchanged(tmp_path, local_panel, mo
             "preserved_rows": 1,
             "marked_rows": 0,
             "coincident_rows": 0,
+            "unapproved_source_ids": (),
         }
         assert not result["cutover_allowed"]
         assert LINK not in repr(result)

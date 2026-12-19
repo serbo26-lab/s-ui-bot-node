@@ -50,7 +50,9 @@ async def inspect_candidate(config: Path) -> dict[str, object]:
     before = await checkpoint(db)
     async with asyncio.timeout(300), NativePanelClient(settings.panel) as panel:
         inventory = await audit(db, panel, settings.panel.key)
-        sources = await preview(db, panel, settings.panel.key, datetime.now(UTC))
+        sources = await preview(
+            db, panel, settings.panel.key, datetime.now(UTC), settings.source_trust
+        )
         if inventory != await audit(db, panel, settings.panel.key) or before != await checkpoint(
             db
         ):

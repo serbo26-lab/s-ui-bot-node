@@ -4,6 +4,7 @@ from copy import deepcopy
 
 import pytest
 
+from sui_bot.external_sources.impact import Candidate
 from sui_bot.external_sources.models import (
     Assignment,
     Catalog,
@@ -11,7 +12,8 @@ from sui_bot.external_sources.models import (
     Source,
     SourceUnavailable,
 )
-from sui_bot.external_sources.projection import assigned_links, merge, owned
+from sui_bot.external_sources.projection import assigned_links, effective_links, merge, owned
+from sui_bot.external_sources.trust import SourceTrust
 from tests.test_external_source_catalog import NOW, input_value
 from tests.test_external_source_checks import URL, url_input
 from tests.test_external_source_input import PROXY, VLESS
@@ -113,3 +115,26 @@ def test_manual_duplicate_never_becomes_owned_and_type_is_part_of_identity():
 def test_invalid_desired_or_non_string_native_data_is_not_silently_dropped(row):
     with pytest.raises(SourceUnavailable):
         merge((), (row,))
+
+
+@pytest.mark.parametrize(
+    ("enabled", "offset", "trusted", "expected"),
+    [
+        (True, 1, True, 1),
+        (True, 1, False, 0),
+        (False, 1, True, 0),
+        (True, 0, True, 0),
+        (True, -1, True, 0),
+    ],
+)
+def test_effective_native_feed_matches_cleanup(enabled, offset, trusted, expected):
+    catalog = Catalog(2, (row(1, native_sub=True),))
+    candidate = Candidate(5, "sample")
+    trust = SourceTrust(native_feeds=(URL,) if trusted else ())
+    rows = effective_links(
+        catalog, candidate, trust, enabled=enabled, expiry=int(NOW.timestamp()) + offset, now=NOW
+    )
+    assert len(rows) == expected
+    manual = {"type": "sub", "uri": URL}
+    existing = assigned_links(catalog, offer_key="sample")
+    assert merge((manual, *existing), rows) == (manual,)
