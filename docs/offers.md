@@ -18,7 +18,7 @@
 1. [Trials, conversion and repeat eligibility](#topic-7)
 <!-- /contents -->
 
-**Before opening sales on the corrected build**, review existing prices. New or edited paid periods, enablement and publication require at least 1.00 RUB. Correct or disable legacy 0.01–0.99 RUB entries explicitly. They remain stored, unavailable for new purchases, renewals and change pricing. Check the last valid renewal period first. Existing orders and grants keep their terms. For [trials](new-trials.md), a cheaper invalid public term pauses inheritance for existing grants while new grants use eligible prices.
+**Before opening sales on the corrected build**, review existing prices. New or edited paid periods, enablement and publication require at least 1.00 RUB. Legacy 0.01–0.99 RUB entries stay stored and are excluded from new purchases, renewals and change pricing. If the owner has not approved a new price, leave the entry untouched. Saving any period edit, even switching it off, requires a valid price. Check for another valid renewal period before disabling one. Existing orders and grants keep their terms. For [trials](new-trials.md), a cheaper invalid public term pauses inheritance for existing grants while new grants use eligible prices.
 
 A configured administrator opens `/admin` → **Подписки и продажи**. A customer needs an available menu entry and current rights at confirmation. Both examples pictured below use the offline Russian screen catalog with fictitious terms. The pictures illustrate navigation only. See [acceptance](acceptance.md) for what has actually been exercised.
 
