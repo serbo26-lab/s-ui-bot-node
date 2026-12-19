@@ -1,5 +1,11 @@
 # Offline Telegram screen catalogue
 
+[English](screen-catalogue.md) | [Русский](screen-catalogue.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 Download the `s-ui-bot-screens-<commit>` artifact from the CI run for the
 reviewed commit. Extract it locally, verify `SHA256SUMS` and open `index.html`
 in an ordinary browser. No server, Telegram account or operational settings

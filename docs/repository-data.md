@@ -1,5 +1,11 @@
 # Repository data policy and history cleanup
 
+[English](repository-data.md) | [Русский](repository-data.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 Documentation, tests, fixtures, examples and PR descriptions use invented data.
 Reserved example networks and domains represent endpoints; stable synthetic
 identities represent actors. Runtime credentials, deployment addresses,
