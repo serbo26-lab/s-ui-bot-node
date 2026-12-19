@@ -17,6 +17,8 @@
 1. [Хранилище черновиков](#topic-6)
 <!-- /contents -->
 
+<a id="native-publication-follow-on-candidate"></a>
+
 <a id="topic-1"></a>
 
 ## Версия с публикацией через штатный API панели

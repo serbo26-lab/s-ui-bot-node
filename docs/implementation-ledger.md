@@ -1,5 +1,141 @@
 # Historical implementation ledger
 
+[English](implementation-ledger.md) | [Русский](implementation-ledger.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+<details>
+<summary>Contents</summary>
+
+1. [Customer restrictions during checkout](#topic-1)
+1. [HOTFIX166 payment attempt evidence](#topic-2)
+1. [Current roles, startup and integration evidence](#topic-3)
+1. [CI wheel for the tested source tree](#topic-4)
+1. [Atomic verification of a staged candidate](#topic-5)
+1. [Direct messages across a test-profile restart](#topic-6)
+1. [Guarded and legacy native runtime profiles](#topic-7)
+1. [Native command evidence in migration 63](#topic-8)
+1. [Fresh payment evidence in reviewed exports](#topic-9)
+1. [Offline upgrade through schema 62](#topic-10)
+1. [Expiry dispositions in order history](#topic-11)
+1. [Catalog readiness](#topic-12)
+1. [Historical payment units](#topic-13)
+1. [Conditional source approval](#topic-14)
+1. [2026-12-16: assembled reminder delivery candidate](#topic-15)
+1. [2026-12-16: shared reminder text editor candidate](#topic-16)
+1. [2026-12-16: confirmed reminder schedule acceptance](#topic-17)
+1. [2026-12-16: confirmed reminder schedule candidate](#topic-18)
+1. [2026-12-16: administrative reminder read acceptance](#topic-19)
+1. [2026-12-16: administrative current-reminder queues](#topic-20)
+1. [2026-12-16: current reminder-recipient calculation](#topic-21)
+1. [2026-12-16: administrator trial settings acceptance completed](#topic-22)
+1. [2026-12-16: customer restriction stand acceptance completed](#topic-23)
+1. [2026-12-16: confirmed administrator trial settings candidate](#topic-24)
+1. [2026-12-16: partial restriction stand acceptance and copy corrections](#topic-25)
+1. [Customer bot-restriction candidate](#topic-26)
+1. [New trial completion and repeat candidate](#topic-27)
+1. [New trial first-issuance candidate](#topic-28)
+1. [Administrative user directory candidate](#topic-29)
+1. [Direct administrative message candidate](#topic-30)
+1. [Native subscription card stand acceptance and link candidate](#topic-31)
+1. [Commercial marker recognition bootstrap](#topic-32)
+1. [Current checkpoint](#topic-33)
+1. [Live prototype checkpoint](#topic-34)
+1. [Panel read adapter checkpoint](#topic-35)
+1. [Customer registry checkpoint](#topic-36)
+1. [Formatted-content delivery checkpoint](#topic-37)
+1. [Next application work](#topic-38)
+1. [Concurrent initialization correction](#topic-39)
+1. [Durable navigation checkpoint](#topic-40)
+1. [FAQ tree checkpoint](#topic-41)
+1. [FAQ browser checkpoint](#topic-42)
+1. [FAQ editing transaction checkpoint](#topic-43)
+1. [First administrative FAQ scenario](#topic-44)
+1. [FAQ visibility, ordering and deletion](#topic-45)
+1. [Telegram customer observation](#topic-46)
+1. [Panel contract handoff](#topic-47)
+1. [Support lifecycle checkpoint](#topic-48)
+1. [Shared input coordination](#topic-49)
+1. [Repository data correction](#topic-50)
+1. [Support directory checkpoint](#topic-51)
+1. [Support media input checkpoint](#topic-52)
+1. [Native media rendering checkpoint](#topic-53)
+1. [Incremental support albums checkpoint](#topic-54)
+1. [Support input forms checkpoint](#topic-55)
+1. [Shared navigation input policy](#topic-56)
+1. [Durable Telegram delivery checkpoint](#topic-57)
+1. [Support presentation builders](#topic-58)
+1. [Support publication integration in progress](#topic-59)
+1. [Support message workflow in progress](#topic-60)
+1. [Support search and lifecycle in progress](#topic-61)
+1. [Support recovery scheduling in progress](#topic-62)
+1. [Support display choice in progress](#topic-63)
+1. [Inline support reply in progress](#topic-64)
+1. [Runtime support closure in progress](#topic-65)
+1. [Counterpart notification delivery in progress](#topic-66)
+1. [Support notification acceptance](#topic-67)
+1. [Original input cleanup in progress](#topic-68)
+1. [Original input cleanup acceptance](#topic-69)
+1. [Shared profile preparation](#topic-70)
+1. [Shared screen replacement acceptance](#topic-71)
+1. [Shared administrative profile implementation](#topic-72)
+1. [Local profile and support return acceptance](#topic-73)
+1. [Administrative catalog metadata implementation](#topic-74)
+1. [Administrative catalog metadata acceptance](#topic-75)
+1. [Independent period editing implementation](#topic-76)
+1. [Independent period acceptance](#topic-77)
+1. [Panel group projection coordination](#topic-78)
+1. [Confirmed draft group binding implementation](#topic-79)
+1. [Welcome acceptance](#topic-80)
+1. [2026-12-14: durable callback intake candidate](#topic-81)
+1. [2026-12-14: independent provider reconciliation](#topic-82)
+1. [2026-12-14: explicit payment runtime candidate](#topic-83)
+1. [2026-12-14: payment runtime delivery and native acceptance](#topic-84)
+1. [2026-12-14: local unsent-order closure candidate](#topic-85)
+1. [2026-12-14: verified closure and late-money candidate](#topic-86)
+1. [2026-12-14: lifecycle delivery and explicit panel ownership candidate](#topic-87)
+1. [2026-12-15: native command boundary and bot protocol adapter](#topic-88)
+1. [2026-12-15: unchanged-panel architecture reassessment](#topic-89)
+1. [2026-12-15: clarified membership and native read replacement](#topic-90)
+1. [2026-12-15: accepted native read boundary and group observations](#topic-91)
+1. [2026-12-15: compatible native purchased targets](#topic-92)
+1. [2026-12-15: native catalog selection and runtime candidate](#topic-93)
+1. [2026-12-15: accepted native catalog replacement](#topic-94)
+1. [2026-12-15: catalog-backed paid subscription read component](#topic-95)
+1. [2026-12-15: native integration disposition and acceptance accounting](#topic-96)
+1. [2026-12-16: assembled reminders accepted; broadcasts connected](#topic-97)
+1. [2026-12-16: broadcast follow-up accepted; Telegram proxy block connected](#topic-98)
+1. [2026-12-17: independent business-monitoring data component](#topic-99)
+1. [2026-12-17: business-monitoring candidate assembled](#topic-100)
+1. [2026-12-17: publication follow-on read component](#topic-101)
+1. [2026-12-17: reviewed native catalog visibility connected](#topic-102)
+1. [2026-12-17: monitoring report accepted on Telegram Desktop](#topic-103)
+1. [2026-12-17: published and hidden tariffs can be edited](#topic-104)
+1. [2026-12-17: catalog order and checked removal connected](#topic-105)
+1. [2026-12-16: combined proxy boundary accepted; external input started](#topic-106)
+1. [2026-12-17: external-source download, last-good check and ownership components](#topic-107)
+1. [Integrated cloud candidate](#topic-108)
+1. [Customer and staff commerce](#topic-109)
+1. [Existing paid card lifecycle](#topic-110)
+1. [PR 105 static-review corrections](#topic-111)
+1. [Console privacy during startup and polling](#topic-112)
+1. [Native identity of issued trials](#topic-113)
+1. [Native save and post-commit refresh](#topic-114)
+1. [Reminder recipients on startup](#topic-115)
+1. [Payment register recovery](#topic-116)
+1. [Acceptance follow-up for support and subscription displays](#topic-117)
+1. [Native source preview after concurrent edits](#topic-118)
+
+</details>
+<!-- /contents -->
+
+> This record preserves revision-specific observations, including superseded designs, deployment limits and retired estimates. Entries are not ordered by release. For the integrated revision, use [status](status.md), [panel contract](panel-contract.md), [acceptance](acceptance.md) and the [operating guide](operations.md).
+
+<a id="topic-1"></a>
+
 ## Customer restrictions during checkout
 
 An administrator can restrict a customer while a confirmation is waiting for
@@ -15,6 +151,8 @@ erase that attempt, reverse a receipt or interrupt fulfilment. Reopening an
 issued invoice preserves its original result. Blocking a user does not edit
 native access.
 
+<a id="topic-2"></a>
+
 ## HOTFIX166 payment attempt evidence
 
 The adapter now carries payment method labels on their original events.
@@ -23,6 +161,8 @@ reviews and replay earlier business-v1 records with no label. Rebuilding an
 older synthetic candidate reproduced its logical digest. Re-extraction with
 reviewed event labels kept the same business totals. The historical owner
 archive and effective settings still require independent reconciliation.
+
+<a id="topic-3"></a>
 
 ## Current roles, startup and integration evidence
 
@@ -33,6 +173,8 @@ panel `e58d1d75` and frontend `fd74cfd8`. The packaging steps from `dd15670`
 also passed in an isolated local clone. Synthetic billing and Telegram
 sessions leave real delivery and provider acceptance open.
 
+<a id="topic-4"></a>
+
 ## CI wheel for the tested source tree
 
 The packaging job depends on Python quality. It checks the reviewed SHA
@@ -41,6 +183,8 @@ installed seed to the source file and validates both artifact checksums.
 A local workflow rehearsal passed with an isolated clone and no remote
 publication. The CI artifact belongs to its own hosted run.
 
+<a id="topic-5"></a>
+
 ## Atomic verification of a staged candidate
 
 Activation verifies the full logical candidate again inside the transaction
@@ -48,12 +192,16 @@ that records approval. The regression inserts an independent content change
 after read-only replay. The edit remains visible and the candidate stays
 offline even though the saved import summary and export digest still match.
 
+<a id="topic-6"></a>
+
 ## Direct messages across a test-profile restart
 
 The current recipient policy now gates administrative sends before enqueue
 and again before each attempt. A restored job cannot reach a removed test
 recipient. Public service retains numeric recipients without customer records.
 All 43 targeted form and dispatcher tests passed with a synthetic transport.
+
+<a id="topic-7"></a>
 
 ## Guarded and legacy native runtime profiles
 
@@ -65,6 +213,8 @@ synthetic. The installed wheel passed two initializations of each synthetic
 predecessor at schemas 48 and 50 through schema 63. Live Telegram, merchant
 and deployed panel checks remain separate.
 
+<a id="topic-8"></a>
+
 ## Native command evidence in migration 63
 
 An immutable outcome now separates explicit rejection, acknowledgment and
@@ -75,6 +225,8 @@ Targeted tests exercise simultaneous manual edits, held funds, rejected
 conversion, correction and maintenance, lost replies and repeated attempts.
 Existing migrations 1–62 stay byte-for-byte unchanged in their SQL.
 
+<a id="topic-9"></a>
+
 ## Fresh payment evidence in reviewed exports
 
 The HOTFIX166 adapter reconstructs the live source snapshot before applying
@@ -82,6 +234,8 @@ reviewed terms. Obsolete cancellations and contradictory proof now stop
 extraction. The 38 focused source and migration cases passed, including a late
 verification, a changed application and an unsupported refund. These synthetic
 fixtures cannot establish compatibility with a deployed historical archive.
+
+<a id="topic-10"></a>
 
 ## Offline upgrade through schema 62
 
@@ -92,12 +246,16 @@ Schema 50 from #97 retained funded and applied orders in separate databases.
 Both paths passed the snapshot, integrity, foreign key and empty queue checks.
 No deployed database or legacy archive participated.
 
+<a id="topic-11"></a>
+
 ## Expiry dispositions in order history
 
 The staff filters classify expired free changes as closed while retaining
 the original authorization. Funded changes remain visible for refund handling.
 Both expiry cases passed, including searches scoped by owner and order. The
 read projection preserves every stored financial fact and schema checksum.
+
+<a id="topic-12"></a>
 
 ## Catalog readiness
 
@@ -108,12 +266,16 @@ customer-card and renewal checks cover empty groups, changed membership,
 incompatible and disabled members and renewal of a hidden offer. Stand and
 visual acceptance remain separate.
 
+<a id="topic-13"></a>
+
 ## Historical payment units
 
 HOTFIX166 overrides now share currency and provider validation with direct
 extraction. Duplicate reviews, changed discount splits and mismatched Stars
 counts block export. The 36 synthetic source and migration cases passed.
 Real source-copy comparison and approval remain pending.
+
+<a id="topic-14"></a>
 
 ## Conditional source approval
 
@@ -122,6 +284,8 @@ conditional application. The worker preserves manual rows and removes revoked
 marked subscriptions. Focused controller, projection, check, native adapter
 and reconciliation tests passed with synthetic inputs. Live acceptance of the
 optional API remains pending.
+
+<a id="topic-15"></a>
 
 ## 2026-12-16: assembled reminder delivery candidate
 
@@ -145,6 +309,8 @@ prior data. Full assembled-head Actions/Sonar and combined actual acceptance are
 still required. The stand remains the accepted schema-43 release; no deployment
 or whole-function completion is asserted. Commercial CTA and F32 import remain.
 
+<a id="topic-16"></a>
+
 ## 2026-12-16: shared reminder text editor candidate
 
 All eleven type/stage notices are registered with the existing SQL editor and
@@ -160,6 +326,8 @@ including all eleven slots, confirmation after restart, replay, cancel, invalid
 input, preview error/recovery, actor rejection and unchanged seeding semantics.
 No panel operation or schema migration is added. Latest-head Actions/Sonar and
 actual dedicated-bot acceptance remain required; F28 remains Connected.
+
+<a id="topic-17"></a>
 
 ## 2026-12-16: confirmed reminder schedule acceptance
 
@@ -177,6 +345,8 @@ restored; the finished rehearsal has no input, grants or reminder jobs. Computer
 control was released before restart and immediately after visual checks. This
 accepts schedule editing, not complete F28; fixed function counts do not advance.
 
+<a id="topic-18"></a>
+
 ## 2026-12-16: confirmed reminder schedule candidate
 
 The existing administrative overview now opens type switches and four stable
@@ -193,6 +363,8 @@ rollback, source return and preservation. Full latest-head Actions/Sonar and
 actual dedicated-bot acceptance remain required. Fixed function states do not
 advance; complete F28 still needs templates, sender, histories and statistics.
 
+<a id="topic-19"></a>
+
 ## 2026-12-16: administrative reminder read acceptance
 
 PR #89 revision `f97a2bb` passed full Actions, both required checks and strict
@@ -207,6 +379,8 @@ exact-config restoration, recovery and same-message text/admin return. The priva
 rehearsal finished with original roles/configuration and zero reminder jobs. This
 accepts the read-only component, not complete F28. Its policy editor, templates,
 sender, history/statistics and complete live lifecycle remain outstanding.
+
+<a id="topic-20"></a>
 
 ## 2026-12-16: administrative current-reminder queues
 
@@ -227,6 +401,8 @@ with only failed/direct cases rerun after fixture corrections. Latest-head full
 Actions/Sonar and real Telegram acceptance remain required. F28 is Connected;
 the editor, templates, sender, histories/statistics and full lifecycle remain open.
 
+<a id="topic-21"></a>
+
 ## 2026-12-16: current reminder-recipient calculation
 
 An independent candidate begins F28 with a current read-only queue. Paid and
@@ -246,6 +422,8 @@ change occurred. Full latest-head CI/Sonar remain required. Settings/templates,
 Telegram screens and shared send admission are the next scenario; F28 is Code
 implemented, not Connected or Verified on the stand.
 
+<a id="topic-22"></a>
+
 ## 2026-12-16: administrator trial settings acceptance completed
 
 Actual Telegram covered the remaining retention/cooldown zero-value edits,
@@ -261,6 +439,8 @@ full-suite rerun or deployment was needed. This completes the administrative
 settings component, not F19's lifecycle: positive native group/issuance conformance,
 protected cleanup, paid conversion and basis propagation remain outstanding.
 
+<a id="topic-23"></a>
+
 ## 2026-12-16: customer restriction stand acceptance completed
 
 The checked runtime `5daca72` includes this restriction component. Actual
@@ -274,6 +454,8 @@ is covered by composed forwarding tests, not a real financial transaction.
 F24 advances to Verified on the stand. The fixed candidate register is now
 12 Verified, 5 Connected, 5 Code implemented and 10 Not started. No production
 or panel change occurred; complete replacement remains unfinished.
+
+<a id="topic-24"></a>
 
 ## 2026-12-16: confirmed administrator trial settings candidate
 
@@ -307,6 +489,8 @@ dedicated-bot acceptance remain required. No deployment, panel or production
 change occurred. F19 remains Connected; retention cleanup, paid conversion and
 immediate basis updates remain separate lifecycle work.
 
+<a id="topic-25"></a>
+
 ## 2026-12-16: partial restriction stand acceptance and copy corrections
 
 PR #86 revision `35bd8f3` passed 2,744 Linux Actions cases at 95% coverage,
@@ -322,6 +506,8 @@ restored. F24 remains Connected. Two contradictory development-copy defaults
 are corrected without startup overwrite. The isolated development profile's
 exact untouched values were explicitly configured through revisioned content
 updates; edited, empty, deleted and earlier-profile values were preserved.
+
+<a id="topic-26"></a>
 
 ## Customer bot-restriction candidate
 
@@ -347,6 +533,8 @@ ordinary support and owned native reads, private-note filtering, forged admin
 callbacks and block/unblock across restart. The designated test-bot identity
 guard remains unchanged; actual role-safe Telegram acceptance is still required.
 
+<a id="topic-27"></a>
+
 ## New trial completion and repeat candidate
 
 Bot migration 39 appends stable grant ordering and durable first completion
@@ -363,6 +551,8 @@ Full latest-head Actions/Sonar remain required. The actual stand still runs
 `beb6593`/schema 38. No panel or production changes or complete F19 acceptance
 are claimed. See [the boundary](new-trials.md#completion-and-repeat-eligibility).
 
+<a id="topic-28"></a>
+
 ## New trial first-issuance candidate
 
 The candidate connects read-only preview, explicit first issuance, durable
@@ -377,6 +567,8 @@ clone applied migration 38 while preserving prior data and the earlier profile.
 Actual Active/profile-return and unavailable-trial reads passed without a new
 grant or panel-client/schema changes. Positive issuance awaits installed group
 conformance; F19 and F22 remain Connected. Migration 38 is now immutable.
+
+<a id="topic-29"></a>
 
 ## Administrative user directory candidate
 
@@ -393,6 +585,8 @@ username changes, precise profile return and restart; native client values and
 schema remained unchanged. See [the boundary](user-directory-plan.md#dedicated-bot-acceptance).
 F22 remains Connected: its new-trial source and complete Active acceptance are
 still required. The function count does not advance from this partial evidence.
+
+<a id="topic-30"></a>
 
 ## Direct administrative message candidate
 
@@ -423,6 +617,8 @@ evidence. F14's actual UI/copy rehearsal passed, but the installed native HAPP
 endpoint returns 400; PR #82 remains open. Its panel must be updated by its owner,
 not by this bot work. See the current acceptance register for the fixed totals.
 
+<a id="topic-31"></a>
+
 ## Native subscription card stand acceptance and link candidate
 
 PR #81 head `278829f` passed 2,540 Linux CI cases at 95% coverage, both required
@@ -443,6 +639,8 @@ native reveal/copy controls to the same reader and card. It also exposes native
 reset interval/date only for finite cyclic quotas. No panel endpoint, schema,
 client write or payment operation is added. Candidate stand acceptance remains
 pending; see [the URL boundary](subscription-links.md).
+
+<a id="topic-32"></a>
 
 ## Commercial marker recognition bootstrap
 
@@ -500,6 +698,8 @@ Its token was not printed or copied into the repository. The private test panel 
 
 The test bot may have been used for earlier experiments. Check webhook and
 polling ownership before deploying; never discard pending updates implicitly.
+
+<a id="topic-33"></a>
 
 ## Current checkpoint
 
@@ -803,6 +1003,8 @@ zero unresolved findings. Next: wire verified components into complete
 customer/catalog and content scenarios. Native edited-content rendering is
 merged; mobile/display acceptance remains explicit follow-up work.
 
+<a id="topic-34"></a>
+
 ## Live prototype checkpoint
 
 The exact PR #2 revision `410a5a7` passed CI and Sonar and was deployed to the
@@ -820,6 +1022,8 @@ The real widget rejection changed the presentation decision: native Rich
 Messages are now the primary cards and unsupported widget code was removed.
 Full evidence and remaining client checks are in interface-prototype.md.
 
+<a id="topic-35"></a>
+
 ## Panel read adapter checkpoint
 
 The panel reference is still `5aceb16` after fetching main. The new read adapter
@@ -833,6 +1037,8 @@ PR #3 merged at `57b73f5`. Final head `7e5b06e` passed CI and Sonar with zero
 unresolved findings. All 69 tests passed with 100% statement/branch coverage.
 The adapter remains fixture-verified, without a corresponding live panel API.
 
+<a id="topic-36"></a>
+
 ## Customer registry checkpoint
 
 Migration 2 and the customer registry are on `feat/customer-identity`. They
@@ -845,6 +1051,8 @@ credit is assigned for this component alone. No production data was accessed.
 
 PR #4 merged at `ddd857f`. Head `8f5e22a` passed CI and Sonar with zero open
 findings. All 93 tests passed; statement/branch coverage was 99.44%.
+
+<a id="topic-37"></a>
 
 ## Formatted-content delivery checkpoint
 
@@ -867,6 +1075,8 @@ later revision still requires its own CI/Sonar result before merging.
 PR #5 merged at `33f8164` after final head `69ff8f0` passed CI and Sonar with
 zero open issues. Runtime remains the tested `e139bf2`; later changes were docs.
 
+<a id="topic-38"></a>
+
 ## Next application work
 
 Complete FAQ management and actual feature-route wiring, then introduce the
@@ -876,6 +1086,8 @@ its required implementation needs a separate panel PR before live entitlement
 tests. Keep synthetic commerce separate until those use cases and the panel
 operation API are accepted. Do not start a second polling process with the
 same test token. Production remains frozen.
+
+<a id="topic-39"></a>
 
 ## Concurrent initialization correction
 
@@ -889,6 +1101,8 @@ Real-lock tests cover release, deadline, read-only failure and cancellation,
 plus ten concurrent initializers. PR #6 merged at `07a4b05` after final head
 `86ff1d7` passed Linux CI and Sonar with zero open issues. The content branch
 incorporates that correction; no test was removed or skipped.
+
+<a id="topic-40"></a>
 
 ## Durable navigation checkpoint
 
@@ -907,6 +1121,8 @@ the current-message binding now rejects it without losing Back context.
 PR #7 merged at `9c537c6` after final head `9f028e2` passed CI and Sonar
 with zero open issues. Runtime adoption remains application work.
 
+<a id="topic-41"></a>
+
 ## FAQ tree checkpoint
 
 `feat/faq-tree` implements the SQL FAQ tree, shared text/entity serialization,
@@ -922,6 +1138,8 @@ Percentage remains 53% until a complete application flow is verified.
 
 PR #8 merged at `8a86208` after final head `4c4594a` passed CI and Sonar with
 zero open issues. Its tree/domain operations remain separate from polling UI.
+
+<a id="topic-42"></a>
 
 ## FAQ browser checkpoint
 
@@ -949,6 +1167,8 @@ PR #9 merged at `c998eec` after final head `63a108a` passed Linux CI and
 Sonar with zero unresolved issues. The deployed runtime remains `b8056cd`;
 subsequent changes in that PR were documentation only.
 
+<a id="topic-43"></a>
+
 ## FAQ editing transaction checkpoint
 
 `feat/faq-edit-drafts` adds migration 5 and durable editing input/preview state.
@@ -969,6 +1189,8 @@ content and revision changes to roll back together. Final checks remain required
 PR #10 merged at `4add162` after final head `406d3af` passed both required
 checks with zero unresolved Sonar findings. Its component remains covered by
 the real SQLite receipt-failure and concurrent-publication regressions.
+
+<a id="topic-44"></a>
 
 ## First administrative FAQ scenario
 
@@ -1005,6 +1227,8 @@ PR #11 merged at `4eaab47` after final head `30eb42c` passed both required
 checks with zero unresolved Sonar findings. Runtime remains the accepted
 `d9aa922`; subsequent changes in that PR were documentation only.
 
+<a id="topic-45"></a>
+
 ## FAQ visibility, ordering and deletion
 
 `feat/faq-management` adds section settings, explicit visibility, adjacent
@@ -1033,6 +1257,8 @@ The final documentation revision still requires its own checks before merge.
 PR #12 merged at `01c9738` after final head `fab8828` passed both required
 checks, an OK Sonar quality gate and zero unresolved findings. Runtime remains
 the tested `7d0dcb1`; later changes in that PR were documentation only.
+
+<a id="topic-46"></a>
 
 ## Telegram customer observation
 
@@ -1065,6 +1291,8 @@ PR #13 merged at `4a3369b` after final head `58aaeb1` passed CI, Sonar and an
 OK quality gate with zero unresolved issues. Runtime remains the live-tested
 `056ca87`; later changes in that PR were documentation only.
 
+<a id="topic-47"></a>
+
 ## Panel contract handoff
 
 Panel PR #41 is open at
@@ -1076,6 +1304,8 @@ zero new issues; the former binary-distribution installation finding was fixed
 without an exclusion. The proposal does not implement routes or change the
 deployed panel, and is intentionally not merged. Actual API implementation and
 the additional complete-screen projections remain a live integration dependency.
+
+<a id="topic-48"></a>
 
 ## Support lifecycle checkpoint
 
@@ -1096,6 +1326,8 @@ PR #14 merged at `7188e6d` after final head `9a83804` passed both required
 checks, an OK Sonar quality gate and zero unresolved issues. The application
 runtime remains `056ca87`; support domain operations are not yet wired to
 polling or a delivery worker.
+
+<a id="topic-49"></a>
 
 ## Shared input coordination
 
@@ -1132,6 +1364,8 @@ PR #16 merged at `ab7926e` after exact head `e4c8640` passed both required
 checks, an OK quality gate and zero unresolved issues. The deployed test runtime
 remains the live-verified `d77e00c`; subsequent changes were documentation.
 
+<a id="topic-50"></a>
+
 ## Repository data correction
 
 Operational addresses, Telegram identities and workstation paths were
@@ -1160,6 +1394,8 @@ PR #18 merged at `b927466` after exact head `97882b8` passed CI, Sonar,
 an OK quality gate and zero unresolved issues. Current main is sanitized;
 historical cleanup remains separate. Live operational records stay private.
 
+<a id="topic-51"></a>
+
 ## Support directory checkpoint
 
 Branch `feat/support-directory` adds owner-scoped ticket paging/search and
@@ -1182,6 +1418,8 @@ its private identity guard matches configuration and a real Desktop `/admin`
 received the normal response. No deployment identities were added to Git.
 Historical cleanup remains prepared locally and awaits a publication decision.
 
+<a id="topic-52"></a>
+
 ## Support media input checkpoint
 
 Branch `feat/support-history-media` introduces shared native message extraction,
@@ -1195,6 +1433,8 @@ component and complete support workflows remain pending. Progress stays at 56%.
 
 PR #19 merged at `58c4d3b` after exact head `54038ae` passed both required
 checks, an OK quality gate and zero unresolved Sonar findings.
+
+<a id="topic-53"></a>
 
 ## Native media rendering checkpoint
 
@@ -1212,6 +1452,8 @@ boundary does not complete the support UI or delivery worker. Progress is 56%.
 PR #20 merged at `5eab808` after final head `1433cf1` passed CI, Sonar,
 an OK quality gate and zero unresolved findings. Its runtime remains the
 live-verified `1c4ad15`; the final commit changed documentation only.
+
+<a id="topic-54"></a>
 
 ## Incremental support albums checkpoint
 
@@ -1232,6 +1474,8 @@ the delivery worker remain pending, so overall progress stays at 56%.
 
 PR #21 merged at `1987760` after exact head `d8b8a94` passed both required
 checks, an OK quality gate and zero unresolved Sonar findings.
+
+<a id="topic-55"></a>
 
 ## Support input forms checkpoint
 
@@ -1254,6 +1498,8 @@ PR #22 merged at `b02b1a1` after final head `05f0f43` passed both required
 checks, an OK quality gate and zero unresolved Sonar findings. All 25 focused
 form cases pass, including the final cooldown-detail regression.
 
+<a id="topic-56"></a>
+
 ## Shared navigation input policy
 
 Branch `feat/navigation-input-policy` replaces FAQ-specific cancellation
@@ -1273,6 +1519,8 @@ support-screen or mobile acceptance; no deployment identities were committed.
 
 PR #23 merged at `6820d5c` after exact head `37513d4` passed both required
 checks, an OK quality gate and zero unresolved findings.
+
+<a id="topic-57"></a>
 
 ## Durable Telegram delivery checkpoint
 
@@ -1295,6 +1543,8 @@ PR #24 merged at `979bce4` after exact head `deab24d` passed both required
 checks, an OK quality gate and zero unresolved findings. Forty-seven focused
 delivery regressions passed after the final exception-handler correction.
 
+<a id="topic-58"></a>
+
 ## Support presentation builders
 
 Branch `feat/support-screens` builds owner/admin directories and full native
@@ -1316,6 +1566,8 @@ Verified overall progress stays at 56%.
 PR #25 merged at `38a36fa` after exact head `26cacd9` passed both required
 checks, an OK quality gate and zero unresolved findings. Twenty-five focused
 presentation regressions passed after the final asynchronous-loop correction.
+
+<a id="topic-59"></a>
 
 ## Support publication integration in progress
 
@@ -1365,6 +1617,8 @@ checks, an OK quality gate and zero unresolved findings. Its dedicated runtime
 passed a real API fallback recheck: loading callbacks were invalid, final
 footer controls remained valid, recorded UI cleanup completed and FAQ data was
 unchanged. Migration 12 is now deployed on the test host and is immutable.
+
+<a id="topic-60"></a>
 
 ## Support message workflow in progress
 
@@ -1421,6 +1675,8 @@ PR #27 merged at `69f93f5` after final head `2a87a2c` passed both required
 checks, an OK quality gate and zero unresolved findings. Its code is identical
 to the live-tested `f76690b`; the final commit records acceptance only.
 
+<a id="topic-61"></a>
+
 ## Support search and lifecycle in progress
 
 Branch `feat/support-search-lifecycle` starts from `69f93f5`. Search reuses the
@@ -1451,6 +1707,8 @@ PR #28 merged at `471e86b` after final head `3bb23c0` passed both required
 checks, an OK gate and zero unresolved findings. Its final changes record the
 live acceptance only; the verified runtime code remains `6bbb80a`.
 
+<a id="topic-62"></a>
+
 ## Support recovery scheduling in progress
 
 Branch `feat/support-delivery-fairness` selects the first incomplete delivery
@@ -1463,6 +1721,8 @@ focused delivery, backlog, ordering, lease, sender and publisher regressions pas
 along with Ruff, formatting and strict mypy. PR #29 merged at `215f078` after
 exact head `4bcdb83` passed full Python quality CI, SonarCloud, an OK gate and
 zero unresolved findings. Overall verified progress remains 56%.
+
+<a id="topic-63"></a>
 
 ## Support display choice in progress
 
@@ -1490,6 +1750,8 @@ PR #30 merged at `125877e` after final head `51239cb` passed full CI, Sonar,
 an OK gate and zero unresolved findings. Runtime code remains the verified
 `6e0aef7`; the final commit records acceptance only.
 
+<a id="topic-64"></a>
+
 ## Inline support reply in progress
 
 The agreed single-card reply workflow still required removal of the extra reply
@@ -1513,6 +1775,8 @@ no duplicate answer or cancelled note message, preserved original history/FAQ,
 and finished input. The synthetic ticket was closed afterward. Deployment had
 zero automatic restarts; panel and production resources were unchanged. Final
 documentation checks remain required. Overall verified progress stays at 56%.
+
+<a id="topic-65"></a>
 
 ## Runtime support closure in progress
 
@@ -1546,6 +1810,8 @@ unfinished.
 PR #32 merged at `ac8c16e` after final head `8a6e725` passed full CI, Sonar,
 an OK gate and zero unresolved findings. Its runtime remains `ad1831e` and the
 post-restart test identity/service check passed.
+
+<a id="topic-66"></a>
 
 ## Counterpart notification delivery in progress
 
@@ -1630,6 +1896,8 @@ ownership and explicit-display receipt helpers now remove those findings
 without changing policy. The revised head requires its own CI/Sonar results
 before dedicated deployment.
 
+<a id="topic-67"></a>
+
 ## Support notification acceptance
 
 Runtime `1568199` passed all 834 CI tests at 95% coverage, SonarCloud, an OK gate
@@ -1657,6 +1925,8 @@ PR #33 merged at `7942411` after final documentation head `e853a32` passed
 Python quality CI, SonarCloud, an OK gate and zero unresolved findings. The live
 test runtime remains the verified `1568199` / schema 14.
 
+<a id="topic-68"></a>
+
 ## Original input cleanup in progress
 
 Branch `feat/support-input-cleanup` adds candidate migration 15. Accepted
@@ -1678,6 +1948,8 @@ upgrade. All 16 focused source/cleanup and corrected compatibility cases pass,
 including late-album revision boundaries, ordinary-footer proof, restart,
 unknown fixed deletes, ownership and schema-14 no-backfill behavior. Final CI,
 Sonar and dedicated acceptance are still pending.
+
+<a id="topic-69"></a>
 
 ## Original input cleanup acceptance
 
@@ -1705,6 +1977,8 @@ PR #34 merged at `d1f4113` after final documentation head `d43aa5c` passed
 Python quality CI, SonarCloud, an OK gate and zero unresolved findings. The live
 runtime remains `5362ce6` / schema 15.
 
+<a id="topic-70"></a>
+
 ## Shared profile preparation
 
 Review of the actual profile entry identified an ownership dependency: replacing
@@ -1731,6 +2005,8 @@ pending work retains explicit source references and timestamps without a false
 completion. Formatting, Ruff and strict typing pass; full CI/Sonar and dedicated
 acceptance remain pending. The profile itself is still unimplemented.
 
+<a id="topic-71"></a>
+
 ## Shared screen replacement acceptance
 
 PR #35 runtime `faa4b7c` passed 863 CI tests at 95% coverage, SonarCloud, an OK
@@ -1754,6 +2030,8 @@ PR #35 merged at `0ca813c` after final head `333676f` passed Python quality CI,
 SonarCloud, an OK gate and zero unresolved findings. Runtime stays on `faa4b7c`
 with immutable schema 16.
 
+<a id="topic-72"></a>
+
 ## Shared administrative profile implementation
 
 Branch `feat/admin-customer-profile` adds the shared local profile reader and
@@ -1775,6 +2053,8 @@ expanded profile, typed-owner pagination, support directory/search and shared
 replacement compatibility run passed all 83 cases. Empty owner-scoped lists
 also retain clickable TGID entities, and their search prompt states its scope.
 Final CI/Sonar and dedicated acceptance remain required before merge.
+
+<a id="topic-73"></a>
 
 ## Local profile and support return acceptance
 
@@ -1831,6 +2111,8 @@ PR #37 merged at `7377943` after final head `c5ccb8e` passed Python quality CI,
 SonarCloud, an OK gate and zero unresolved findings. Runtime stays on `cce2e2b`
 / schema 16; catalog schema 17 has not been deployed.
 
+<a id="topic-74"></a>
+
 ## Administrative catalog metadata implementation
 
 Branch `feat/catalog-admin-drafts` adds transaction-local catalog commands,
@@ -1855,6 +2137,8 @@ post-save presentation: one draft remains saved and is recoverable from the
 catalog without duplicate creation. Exact list-page return, literal names,
 native description entities, cancellation, menu exit and role loss are covered.
 Full CI/Sonar and real dedicated acceptance are still required.
+
+<a id="topic-75"></a>
 
 ## Administrative catalog metadata acceptance
 
@@ -1882,6 +2166,8 @@ scenarios remain part of the active goal.
 PR #38 merged at `68b1b8d` after final documentation head `6f5d91d` passed Python
 quality CI, SonarCloud, an OK gate and zero unresolved findings. Dedicated runtime
 remains the accepted `946f139` / schema 18.
+
+<a id="topic-76"></a>
 
 ## Independent period editing implementation
 
@@ -1929,6 +2215,8 @@ Ruff and strict typing pass across 227 source files. A private online schema-18
 snapshot passed integrity verification; schema 19 remains undeployed. CI/Sonar
 and real Telegram period acceptance remain required. Progress stays at 60%.
 
+<a id="topic-77"></a>
+
 ## Independent period acceptance
 
 PR #40 runtime `b78be80` passed all 1,026 CI tests at 95% coverage, both required
@@ -1956,6 +2244,8 @@ PR #40 merged at `1a15077` after final head `f8cf9ec` passed all 1,026 CI tests 
 95% coverage, both required checks, an OK Sonar quality gate and zero unresolved
 findings. Dedicated runtime remains the accepted `b78be80` / schema 19.
 
+<a id="topic-78"></a>
+
 ## Panel group projection coordination
 
 Branch `feat/panel-profile-projections` extends the proposed read adapter with
@@ -1977,6 +2267,8 @@ Bot PR #41 merged at `9c75d25` after head `0d472ea` passed all 1,050 CI tests at
 findings. Panel PR #41 remains open at `ec1b97a`: all eight reported checks
 succeeded, including the 11 static bot-contract cases. It is still a proposal,
 without endpoints, deployment or authorization to merge the panel PR.
+
+<a id="topic-79"></a>
 
 ## Confirmed draft group binding implementation
 
@@ -2056,12 +2348,13 @@ editing, conflicts and lost-preview recovery are covered. Ruff and strict
 typing pass across 255 source files. CI/Sonar, direct schema-19 deployment and
 live acceptance remain pending; verified progress stays at 61%.
 
+<a id="topic-80"></a>
+
 ## Welcome acceptance
 
 PR #45 runtime `77f693d` passed all 1,149 Linux CI tests at 94% coverage, both
 required checks, an OK Sonar quality gate and zero unresolved findings before
-deployment. A verified online schema-19 snapshot preceded the direct upgrade to
-21. Applied migrations 1–21 are now immutable. Existing SQL copy and all old
+deployment. A verified online schema-19 snapshot preceded the direct upgrade to 21. Applied migrations 1–21 are now immutable. Existing SQL copy and all old
 catalog/period/FAQ/support data were preserved; no earlier fixture was reseeded.
 The test panel process and binary were unchanged.
 
@@ -2107,6 +2400,8 @@ deployment. Complete customer reads and paid operations still require their
 own ownership and atomic operation implementation. This proposal alone does
 not increase verified progress.
 
+<a id="topic-81"></a>
+
 ## 2026-12-14: durable callback intake candidate
 
 Following merged financial reads and documentation PRs #66–67, the callback
@@ -2118,6 +2413,8 @@ existing migrations 1–30 remain unchanged. The initial 160-case set and expand
 225-case native SQL/protocol/failure/upgrade/recovery/read/startup set passed,
 with 98% component coverage and 100% decoder/codec coverage. Own CI/Sonar and
 complete commercial acceptance remain required. See platega-callback-inbox.md.
+
+<a id="topic-82"></a>
 
 ## 2026-12-14: independent provider reconciliation
 
@@ -2134,6 +2431,8 @@ financial/callback/startup cases at 97% component coverage. Queue, common
 financial reads and frozen-attempt lookup reached 100%. Migration 32 is
 undeployed; migrations 1–31 remain unchanged. Exact-head full CI/Sonar,
 runtime composition and complete commercial acceptance remain required.
+
+<a id="topic-83"></a>
 
 ## 2026-12-14: explicit payment runtime candidate
 
@@ -2156,6 +2455,8 @@ credential rotation, partial startup and cancellation. The composed HTTP-to-mone
 case uses synthetic provider responses. See payment-runtime.md. Own exact-head
 CI/Sonar and complete commercial/runtime acceptance remain required; progress
 stays at 64%.
+
+<a id="topic-84"></a>
 
 ## 2026-12-14: payment runtime delivery and native acceptance
 
@@ -2181,6 +2482,8 @@ unpublished publication plan were verified. Remote history, pull refs and caches
 have not been purged. Complete financial, panel, UI and migration acceptance
 remain open; progress stays at 64%.
 
+<a id="topic-85"></a>
+
 ## 2026-12-14: local unsent-order closure candidate
 
 PR #71 final head `d28f53c` passed 2,160 Linux CI cases at 95% coverage, both
@@ -2205,6 +2508,8 @@ claim races, duplicate/replay, ownership, proof/immutability guards, rollback,
 cancellation, stored corruption and interrupted schema-32 upgrade. Exact-head
 CI/Sonar and complete commercial acceptance remain pending; progress stays 64%.
 
+<a id="topic-86"></a>
+
 ## 2026-12-14: verified closure and late-money candidate
 
 PR #72 final head `290eae7` passed 2,198 Linux CI cases at 95% coverage, both
@@ -2227,6 +2532,8 @@ or closing old provider history; interrupted table replacement rolls back before
 retry. Definitions 1–33 are unchanged. No deployment, real provider collection,
 panel mutation or production change occurred. Exact-head full CI/Sonar and
 commercial/application acceptance remain pending; progress stays at 64%.
+
+<a id="topic-87"></a>
 
 ## 2026-12-14: lifecycle delivery and explicit panel ownership candidate
 
@@ -2256,6 +2563,8 @@ verified. There was no force push, protection change or support message. Refresh
 the frozen refs before any approved publication. Progress remains 64% until
 complete commercial, installed-panel, UI and migration acceptance.
 
+<a id="topic-88"></a>
+
 ## 2026-12-15: native command boundary and bot protocol adapter
 
 Panel PR #44 final head `549d103` adds owner-filtered subscription reads, stable
@@ -2280,6 +2589,8 @@ invented vectors matched the actual Go coordinator byte for byte. The initial
 No migration, runtime change, real payment or panel command was enabled.
 Durable application and complete commercial acceptance remain pending, so
 overall verified progress stays at 64%. See [panel commands](panel-commands.md).
+
+<a id="topic-89"></a>
 
 ## 2026-12-15: unchanged-panel architecture reassessment
 
@@ -2311,6 +2622,8 @@ points: current verified progress is 60%. Next acceptance is the native adapter,
 private source-provenance inventory and unchanged-schema copy rehearsal, not
 continuation of the old enrollment stack.
 
+<a id="topic-90"></a>
+
 ## 2026-12-15: clarified membership and native read replacement
 
 The user's later instruction accepts manually created clients when their current
@@ -2336,6 +2649,8 @@ catalog consumers and complete UI are not switched by this increment. Panel and
 production remain unchanged. Current verified progress stays at 60% pending
 complete native/runtime/commercial acceptance.
 
+<a id="topic-91"></a>
+
 ## 2026-12-15: accepted native read boundary and group observations
 
 Bot PR #77 final head `193b1d3` passed the 2,409-case Linux Actions suite at 95%
@@ -2350,6 +2665,8 @@ snapshot. Narrow projections discard unused sensitive bundle fields. Both
 parallel reads are awaited on failure. The initial focused 87 cases and changed
 mypy/Ruff checks passed. Catalog storage/runtime/UI replacement remains pending;
 no schema or behavior changes were made to the panel. Progress remains 60%.
+
+<a id="topic-92"></a>
 
 ## 2026-12-15: compatible native purchased targets
 
@@ -2367,6 +2684,8 @@ snapshots/hashes and all 34 frozen migration checksums unchanged. Runtime,
 catalog selection and paid application still need the native replacement; this
 component does not enable money collection or change panel records. Progress
 remains 60%.
+
+<a id="topic-93"></a>
 
 ## 2026-12-15: native catalog selection and runtime candidate
 
@@ -2393,6 +2712,8 @@ names and callback limits are exercised through the dispatcher. Full latest-head
 Actions/Sonar and installed native conformance remain pending. No panel or
 production change occurred; verified progress remains 60%.
 
+<a id="topic-94"></a>
+
 ## 2026-12-15: accepted native catalog replacement
 
 PR #78 final head `65f582f` passed all 2,454 Linux Actions cases at 95% coverage,
@@ -2407,6 +2728,8 @@ GET responses. The configured group/IP routes currently return a redirect
 rather than a native JSON result. This remains an installed-version dependency;
 the adapter must not follow it or invent successful group facts. No new panel
 API or schema change was made to hide that result. Overall progress stays 60%.
+
+<a id="topic-95"></a>
 
 ## 2026-12-15: catalog-backed paid subscription read component
 
@@ -2434,6 +2757,8 @@ commercial actions, new trials and live acceptance remain separate work. The
 read-only slice does not claim complete subscription workflow acceptance.
 No deployment occurred. The historical estimate is withdrawn; use the fixed function register.
 
+<a id="topic-96"></a>
+
 ## 2026-12-15: native integration disposition and acceptance accounting
 
 The revised goal retires weighted progress percentages in favor of the fixed
@@ -2454,6 +2779,8 @@ merge `13cffa3`. It remains undeployed. The next acceptance is unchanged-panel
 migration and real marker-based access reads, not continuation of the rejected
 storage/command architecture. The function register records remaining work.
 
+
+<a id="topic-97"></a>
 
 ## 2026-12-16: assembled reminders accepted; broadcasts connected
 
@@ -2476,6 +2803,8 @@ actual acceptance remain pending. A separate nonadministrator test account is
 required for real successful delivery because administrators are excluded.
 
 
+<a id="topic-98"></a>
+
 ## 2026-12-16: broadcast follow-up accepted; Telegram proxy block connected
 
 Broadcast revision `9c130f3` passed full Actions and strict Sonar with zero
@@ -2494,6 +2823,8 @@ no server management or panel write. Additive bot migration 47 preserves applied
 1–46. Focused composed, shared-policy and direct-upgrade checks passed; full
 latest-head CI/Sonar and combined actual acceptance remain outstanding. F29 is
 Connected, not live-accepted. Legacy catalog import remains part of F32.
+
+<a id="topic-99"></a>
 
 ## 2026-12-17: independent business-monitoring data component
 
@@ -2517,6 +2848,8 @@ CI was performed. Trial reservation time is not issuance time. Executed-order an
 refund metrics require their authoritative business sources; no zero or invented
 execution/refund record fills that gap. F31 remains incomplete and Not started in
 this candidate's application register.
+
+<a id="topic-100"></a>
 
 ## 2026-12-17: business-monitoring candidate assembled
 
@@ -2542,6 +2875,8 @@ unimplemented entry sources remain explicit dependencies. F31 advances to
 Connected, not Verified. The independent F30 implementation remains separate;
 its code is not silently included in this branch. Production is unchanged.
 
+<a id="topic-101"></a>
+
 ## 2026-12-17: publication follow-on read component
 
 While the assembled monitoring head runs its full Actions checks, the next
@@ -2557,6 +2892,8 @@ page bounds. Changed-source Ruff/format/mypy passed. No helper-only full CI,
 runtime activation or new live rehearsal was performed. F12 remains Code
 implemented until its complete administrative scenario is connected; real
 native group conformance and accepted publishing remain outstanding.
+
+<a id="topic-102"></a>
 
 ## 2026-12-17: reviewed native catalog visibility connected
 
@@ -2579,6 +2916,8 @@ installed native group conformance remain outstanding. There is no panel write,
 new schema, helper-only full CI or live activation. The assembled candidate still
 requires full Actions/Sonar and one combined actual acceptance.
 
+<a id="topic-103"></a>
+
 ## 2026-12-17: monitoring report accepted on Telegram Desktop
 
 PR #94 revision `7bbf0c7` passed 3,129 Actions tests at 94% coverage, both required
@@ -2591,6 +2930,8 @@ message. The test service reported zero automatic restarts.
 F31 remains Connected. The live rehearsal covered administrator navigation and
 rendering. Ordinary-customer observations, genuine trial completion, unavailable
 sources and remaining business projections retain their outstanding status.
+
+<a id="topic-104"></a>
 
 ## 2026-12-17: published and hidden tariffs can be edited
 
@@ -2606,6 +2947,8 @@ An additional 12 cases passed after the catalog projection changed, including
 the saved group, enabled-period count and contextual returns. Targeted type,
 format and lint checks passed. At that stage, ordering, unused-record removal and
 combined acceptance were still open.
+
+<a id="topic-105"></a>
 
 ## 2026-12-17: catalog order and checked removal connected
 
@@ -2624,6 +2967,8 @@ a concurrent manual operation in the panel.
 
 Customer preview, renewal-window settings, installed group conformance and full
 stand acceptance remain open. The function register stays at Connected.
+
+<a id="topic-106"></a>
 
 ## 2026-12-16: combined proxy boundary accepted; external input started
 
@@ -2653,6 +2998,8 @@ checks. Its schema is deliberately unregistered until the block is assembled.
 Eleven real-SQLite/model cases and one additional UTF-8 capacity case passed;
 changed-source mypy/Ruff passed. No source was fetched, no native client changed,
 and the dedicated bot still runs checked proxy revision `f417eba` at schema 47.
+
+<a id="topic-107"></a>
 
 ## 2026-12-17: external-source download, last-good check and ownership components
 
@@ -2728,6 +3075,8 @@ administrative/application code now exists, while root connection and complete
 functional acceptance remain outstanding. The fixed candidate counts are 12
 Verified, 8 Connected, 6 Code implemented and 6 Not started.
 
+<a id="topic-108"></a>
+
 ## Integrated cloud candidate
 
 See [cloud acceptance](cloud-acceptance.md) for exact revisions, build,
@@ -2735,6 +3084,8 @@ migration order and remaining live checks. Combined external input and due
 refresh with Sales. Reconciled native link actions with current paid and
 trial reads and the IP display. Tested upgrade 48 → 49 → latest separately
 from checkout type checking. No historical verification status is extended.
+
+<a id="topic-109"></a>
 
 ## Customer and staff commerce
 
@@ -2745,6 +3096,8 @@ Both staff commands require administrator status at the bound confirmation.
 Sales exposes referral policy. The read-only history does not create money,
 and hiding profile entry does not invalidate already-authorized obligations.
 See purchase-checkout.md and paid-order-lifecycle.md for financial boundaries.
+
+<a id="topic-110"></a>
 
 ## Existing paid card lifecycle
 
@@ -2957,6 +3310,8 @@ source assertions. No analysis settings changed. The 193-case focused
 suite, installed wheel checks and both repeated v50 upgrades passed.
 The PR tracks the CI and Sonar results for the latest head.
 
+<a id="topic-111"></a>
+
 ## PR 105 static-review corrections
 
 Commits b4a631f503f6 and 8ecd75e2a2d0 implement C01–C09 from the subsequent
@@ -2981,6 +3336,8 @@ See pr105-corrections.md for the decision rules and validation boundary.
 Latest-head Actions and Sonar results belong to the PR. Actual Telegram,
 merchant, installed-panel and visual acceptance remain deferred.
 
+<a id="topic-112"></a>
+
 ## Console privacy during startup and polling
 
 The prototype and maintenance commands now share the restricted service log
@@ -2990,14 +3347,17 @@ values or tracebacks. The service retains its existing public failure message.
 Synthetic tests exercise all three entry points, including a failed background
 task. These checks cover local error handling and make no Telegram requests.
 
+<a id="topic-113"></a>
+
 ## Native identity of issued trials
 
-Grant reads join the original panel creation timestamp recorded in migration
-62. An absent stamp or a replacement reusing the same ID, name and description
+Grant reads join the original panel creation timestamp recorded in migration 62. An absent stamp or a replacement reusing the same ID, name and description
 cannot confer trial rights or authorize conversion, group inheritance, source
 reconciliation or completion. The upgrade retains historical issuance facts.
 First issuance requires consistent positive timestamps in both native reads.
 See [new trials](new-trials.md) for the read and recovery rules.
+
+<a id="topic-114"></a>
 
 ## Native save and post-commit refresh
 
@@ -3007,6 +3367,8 @@ A refresh-required success acknowledges the write and still needs exact
 readback. Tests cover both adapter configurations, missing commits, held
 orders, recovery without resending and conditional rejection handling.
 
+<a id="topic-115"></a>
+
 ## Reminder recipients on startup
 
 The public and private dispatchers check registry membership and the latest
@@ -3015,6 +3377,8 @@ A manual panel owner alone receives no automatic notice. Imported customers
 retain eligibility under the same evidence and role checks. This change
 leaves commercial ownership, direct numeric messages and explicitly selected
 broadcast audiences unchanged.
+
+<a id="topic-116"></a>
 
 ## Payment register recovery
 
@@ -3032,6 +3396,8 @@ notification effect. The settlement tests alternate missing, regressive
 and repeated totals with and without a dispute and check the history filter,
 balance and exact application count.
 
+<a id="topic-117"></a>
+
 ## Acceptance follow-up for support and subscription displays
 
 A bounded history could show the latest ticket status without the latest
@@ -3045,6 +3411,8 @@ Regression cases cover private notes on a bounded page, missing media, directory
 return after reconstruction, mixed scales, custom fixed units, resets and
 time boundaries. These are dispatcher and storage checks. Mobile and desktop
 acceptance remains separate.
+
+<a id="topic-118"></a>
 
 ## Native source preview after concurrent edits
 
