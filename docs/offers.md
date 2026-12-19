@@ -135,6 +135,21 @@ Example with ten days left and only 30-day periods priced at 300 and 450 RUB. Th
 
 ## Trials, conversion and repeat eligibility
 
+```mermaid
+flowchart TD
+  A[Customer requests trial] --> B{Eligible and no client with TGID}
+  B -->|No or unknown| C[Stop and review]
+  B -->|Yes| D[Reserve and request creation]
+  D --> E{Original identity confirmed}
+  E -->|No| F[Read-only panel recovery]
+  E -->|Yes| G[Trial card]
+  G --> H{Purchase reserved before retention boundary}
+  H -->|Yes| I[Pin conversion of this record]
+  H -->|No| J[Separate purchase]
+  I --> K[Verify target and execution after settlement]
+  J --> K
+```
+
 Under **Подписки и продажи → Тестовый доступ**, review one setting at a time and choose **Сохранить**. Reopen after a conflict. Use **Описание теста** for the public formatted text without variables. Use **Условия и предпросмотр** before lowering retention. Check the basis, number of expired records, protected or pending grants and whether cleanup is automatic.
 
 ![Offline example of trial settings](images/bot-trial.png)
