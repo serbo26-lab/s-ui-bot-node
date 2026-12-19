@@ -1,5 +1,11 @@
 # Durable Telegram delivery
 
+[English](telegram-delivery.md) | [Русский](telegram-delivery.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 Migration 11 stores ordered private-chat delivery plans and per-method known
 results. A plan has a feature scope and stable source reference. Identical
 enqueue returns the original job, while a changed recipient or request conflicts.
