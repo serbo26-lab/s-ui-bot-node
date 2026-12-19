@@ -17,6 +17,8 @@
 1. [Acceptance](#topic-6)
 <!-- /contents -->
 
+**Revision boundary.** Use the corrected panel with the bot. Both bulk paths accept `preserveTraffic`. Omit an unchanged `enable` on technical edits. Explicit false is an administrative suspension. Only a native quota pause can be lifted by a reset while unexpired. Older ambiguous disabled records stay off for operator review. The pause marker belongs to panel storage and is absent from the API. Ordinary reads and writes can race. Prefer verified conditional writes, especially for concurrent edits and preservation of two zero counters.
+
 The native contract was selected on 2026-12-15. Panel `f6581d7d` includes [conditional writes](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/conditional-client-api.md). Bot `416a7def` still requires explicit `panel.conditional_client_writes` to use them. Verify installed capabilities, actual-copy migration and the complete application path separately. Source and CI evidence cannot replace these scenarios.
 
 The earlier storage-backed proposal is rejected as the integration baseline.

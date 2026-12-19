@@ -55,11 +55,13 @@ disabled, expired, old TEST and unmatched PLAN clients. Failed, malformed or
 duplicate-ID observations never prove absence. Paid membership is narrower and
 must not supply this eligibility test. Old trials/history are not imported.
 
-R01 selects the lowest positive absolute RUB price among enabled public periods,
+For a new trial R01 selects the lowest total price of at least one RUB among enabled public periods,
 before discounts. Ties follow offer order/key, then period order/key. A broken
 mapping for the cheapest period is unavailable, rather than a silent upgrade to
 a different basis. The native group is rechecked and must contain whole-node
 assignments, where the panel implements credential generation.
+
+If a cheaper legacy public period costs less than one ruble, automatic inheritance for existing trials pauses until the operator fixes the catalogue. Review the intended basis before repricing. This protects existing grants during the transition.
 
 Duration is independent, initially ten days. Quota and reset terms follow the
 winning period. A neutral `sub_` name contains 128 random bits, without tariff,

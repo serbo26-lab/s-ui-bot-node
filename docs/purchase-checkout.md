@@ -153,7 +153,7 @@ Local order and trial reservation serialize on the same writer. A pending
 grant or unresolved commercial order blocks conflicting intake.
 
 Migration 52 records accepted referral links, policy revisions and ordered
-contributions. New awards originate only from a proved positive application.
+contributions. Migration 69 requires a verified receipt and successful application of the same positive order. The second fact triggers the check, including a late receipt after manual fulfillment. Neither event alone qualifies. There is no retrospective recalculation.
 A second order by the same invitee supplies fallback evidence without adding
 to the distinct count. Both paused modes stop intake, only one suppresses
 existing discounts. Pricing uses validated basis points and integer ceiling

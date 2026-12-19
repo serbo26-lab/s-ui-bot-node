@@ -3450,3 +3450,5 @@ the same formatting path for a sample lifetime counter and the independently
 rendered traffic line before saving. A SQL notice explains the numeric unit.
 The registry is unchanged. The dispatcher test checks the original SQL text
 before confirmation and the exact submitted text afterwards.
+
+**Subsequent review · isolated checks only.** [Order handling](existing-access.md) preserves suspensions during free changes and checks usable paid quota. [Migration 69](purchase-checkout.md) requires fulfillment and verified money for new referral credit. [Periods](offers.md) start at one ruble. New [trial selection](new-trials.md) excludes cheaper legacy prices. The separate [offline recovery](operations.md) procedure uses the active version. No earlier acceptance status changes.

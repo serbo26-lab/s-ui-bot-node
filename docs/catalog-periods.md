@@ -34,7 +34,7 @@ availability. There is no base period or derived additional period. New forms
 start with unspecified duration, price and quota. A new period is not valid
 until those choices are explicit; unset quota does not mean unlimited.
 
-`PeriodValues` parses positive whole days and RUB with at most two fractional
+`PeriodValues` parses positive whole days and at least one RUB with at most two fractional
 digits, accepting a decimal comma or point. It stores price in integer minor
 units without binary floating point. Finite quota input uses GiB, represented
 as GB in the Russian interface: one unit is 1,073,741,824 bytes. Up to nine

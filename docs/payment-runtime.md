@@ -55,7 +55,7 @@ batch_size = 8
 wake_limit = 256
 ```
 
-Use schema 68 for this candidate. Back up the previous application and
+The installation baseline uses schema 68. The corrected wheel upgrades it to 69 and requires a receipt and fulfillment for new referral credit. Keep existing awards for review. Back up the previous application and
 its matching database before running initialization. Migration 61 settles
 eligible refunds that predate a service attempt. Migration 62 separates
 dismissal and expiry from payment evidence. Migration 63 stores the native

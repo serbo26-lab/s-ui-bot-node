@@ -17,6 +17,8 @@
 - [6. Verify before opening sales](#topic-6)
 <!-- /contents -->
 
+> **Revision boundary.** These pinned sources, wheel and checksums identify schema 68 before the [reviewed corrections](https://github.com/serbo26-lab/s-ui-bot-node/pull/109). The corrected bot migrates to schema 69. Never open that database with the older wheel. For a corrected installation use a newly verified source, wheel and lock set after integration.
+
 Use one polling process, one private SQLite database and a dedicated Telegram identity. This guide targets bot 0.1.0, schema 68, Python 3.14 and the [matching panel and web interface](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/install.md). Follow it on an empty Debian 13 amd64 machine with systemd. The wheel and offline migration can be checked without an external account. Starting either poller has real effects.
 
 <a id="topic-1"></a>
@@ -36,16 +38,15 @@ Use one polling process, one private SQLite database and a dedicated Telegram id
 
 ## 2. Prepare accounts and files
 
-1. In Telegram verify the official **@BotFather**, use `/newbot` and follow the prompts for display name and unique username. Save the token directly to a private password manager. Its decimal prefix before the colon is the expected bot ID. Startup compares it with `getMe`. Revoke exposed tokens in BotFather and replace the protected file while intake is stopped.
-2. Obtain each administrator's **numeric user ID** from a trusted Telegram update belonging to that person. For a fresh bot with no webhook or poller, have just the intended administrator send an agreed private message. Read `message.from.id` from that update in your private Bot API client using [getUpdates](https://core.telegram.org/bots/api#getupdates), verify the person independently and protect the response. Never put the token into browser history, request logs or shell arguments. Repeat for test participants. Usernames can change. Support actions require an administrator. A test participant gains no administrative rights.
-3. For an integrated installation create a dedicated [panel token](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/install.md) and check the API from this host. Obtain a merchant UUID and secret from the approved Platega account before service startup. Telegram uses outbound HTTPS polling. No Telegram webhook should be present. Only the optional Platega callback needs public ingress via a separate HTTPS proxy.
-4. As root in `/` verify the account and directories below are unused. If any already exist follow [upgrades and recovery](operations.md). The example installs uv via a dedicated system Python environment, then lets uv provide Python 3.14. Confirm the trusted package source and version before installation. Reserve space for both environments, two code versions, SQLite, WAL, rehearsal and backups.
+Start with local preparation. No external credentials are needed until step 5.
+
+As root in `/` verify the account and directories below are unused. If any already exist follow [upgrades and recovery](operations.md). The example installs uv via a dedicated system Python environment, then lets uv provide Python 3.14. Confirm the trusted package source and version before installation. Reserve space for both environments, two code versions, SQLite, WAL, rehearsal and backups.
 
 ```bash
 cd /
 set -euo pipefail
 apt-get update
-apt-get install ca-certificates git python3-venv sqlite3 unzip
+apt-get install ca-certificates curl jq git python3-venv sqlite3 unzip
 if id sui-bot >/dev/null 2>&1; then exit 1; fi
 for dir in /opt/sui-tools /opt/sui-bot /etc/s-ui-node-bot /var/lib/sui-bot; do
   test ! -e "$dir"
@@ -74,7 +75,8 @@ uv python install 3.14
 git clone --no-checkout https://github.com/serbo26-lab/s-ui-bot-node.git app
 cd app
 git switch --detach 416a7defee2e321ae2b223983d2d020060e0eb6f
-test -z "$(git status --porcelain)"
+changes=$(git status --porcelain) || exit 1
+test -z "$changes" || exit 1
 echo 'a904409a7086a93ea4277378cd2597ca5a5167b8c4234321ac6e3e6b11e21e50  uv.lock' | sha256sum --strict -c -
 uv sync --frozen --no-dev --no-install-project --python 3.14
 uv build --wheel --out-dir dist
@@ -156,7 +158,7 @@ email = "help@example.test"
 | `source_trust` | Two independent URL lists, up to 64 entries each. `local_downloads` permits listed HTTP downloads. `native_feeds` permits delegation to the panel. Review [external sources](external-sources.md) before enabling conditional writes |
 | `public_contacts` | Optional public email and/or `telegram_username` without `@`, 5–32 ASCII word characters starting with a letter. Never infer contacts from staff IDs |
 
-Run on an **empty** database path. For upgrades first follow [stock text migration](stock-upgrade.md). Both commands below can write to SQLite. The expected results are schema 68, `ok`, no foreign key errors, a nonzero text count and no unexpected upgrades on the second pass. On failure preserve the files, check ownership, clock, TOML types and seed, and stop if a migration checksum or activation record differs.
+Run on an **empty** database path. For upgrades first follow [stock text migration](stock-upgrade.md). Both commands below can write to SQLite. The expected results are schema 68 for the pinned wheel (69 for the corrected build), `ok`, no foreign key errors, a nonzero text count and no unexpected upgrades on the second pass. On failure preserve the files, check ownership, clock, TOML types and seed, and stop if a migration checksum or activation record differs.
 
 ```bash
 cd /opt/sui-bot/app
@@ -165,30 +167,65 @@ cfg=/etc/s-ui-node-bot/service.toml
 chmod 0600 "$cfg"
 .venv/bin/sui-bot initialize --config "$cfg"
 .venv/bin/sui-bot sync-content --config "$cfg"
-sqlite3 -readonly /var/lib/sui-bot/state.sqlite \
-  'SELECT max(version) FROM schema_migrations; PRAGMA integrity_check; PRAGMA foreign_key_check; SELECT count(*) FROM content;'
+db=/var/lib/sui-bot/state.sqlite
+test -s "$db"
+integrity=$(sqlite3 -bail -readonly "$db" 'PRAGMA integrity_check;') || exit 1
+test "$integrity" = ok || exit 1
+violations=$(sqlite3 -bail -readonly "$db" 'PRAGMA foreign_key_check;') || exit 1
+test -z "$violations" || exit 1
+sqlite3 -bail -readonly "$db" 'SELECT max(version) FROM schema_migrations; SELECT count(*) FROM content;'
 ```
 
 <a id="topic-5"></a>
 
 ## 5. Prepare a single poller
 
-In the same shell store one value per file. Use **only on first installation**. The following Bash procedure refuses to overwrite a file. Supply values from the private vault without quotes. Enter the Telegram token, panel token, merchant UUID and merchant secret respectively. For the minimal test profile change the loop to `for file in test-telegram; do` and supply only the test token. Keep it separate from service credentials. Keep files owned by `sui-bot`, mode 0600, in a 0700 directory. No symlinks. Do not print secret values while troubleshooting.
+Complete steps 2–4 without a Telegram, panel or merchant secret. Keep the poller stopped. For the integrated service, confirm the TOML values and obtain the credentials now. For a limited test skip service credentials and use only `test-telegram` with the separate profile below.
+
+1. In Telegram verify the official **@BotFather**, use `/newbot` and follow the prompts for display name and unique username. Save the token directly to a private password manager. Its decimal prefix before the colon is the expected bot ID. Startup compares it with `getMe`. Revoke exposed tokens in BotFather and replace the protected file while intake is stopped.
+2. Obtain each administrator's **numeric user ID** from a trusted Telegram update belonging to that person. For a fresh bot with no webhook or poller, have just the intended administrator send an agreed private message. Read `message.from.id` from that update in your private Bot API client using [getUpdates](https://core.telegram.org/bots/api#getupdates), verify the person independently and protect the response. Never put the token into browser history, request logs or shell arguments. Repeat for test participants. Usernames can change. Support actions require an administrator. A test participant gains no administrative rights.
+3. For the service open **Admins → Token → Add** in the panel. Set a description and a lifetime in whole days (0 for unlimited). Keep the full token in a private vault. Reuse an existing dedicated token file if already provisioned. Obtain merchant credentials from the approved Platega account. Check that polling has no competing process or Telegram webhook. Only the optional Platega callback needs public ingress via its own HTTPS proxy.
+
+As `sui-bot` in Bash with recording disabled, define this helper. Enter one value without quotes at each prompt. A nonempty private file already owned by this account is reused. Review unexpected files or permissions separately. For a limited test call `save_once test-telegram` instead of the service calls.
 
 ```bash
 set +x
+set -euo pipefail
 umask 077
-(
+save_once() (
   set -eC
-  for file in telegram panel merchant provider; do
-    read -r -s -p "$file: " value
+  path=/etc/s-ui-node-bot/$1
+  test ! -L "$path"
+  if test ! -e "$path"; then
+    read -r -s -p "$1: " value
     printf '\n'
     test -n "$value"
-    printf '%s\n' "$value" > "/etc/s-ui-node-bot/$file"
+    printf '%s\n' "$value" > "$path"
     unset value
-  done
+  fi
+  test -f "$path"
+  test -s "$path"
+  test -O "$path"
+  mode=$(stat -c %a "$path")
+  test "$mode" = 600
 )
 ```
+
+For the service run this once.
+
+```bash
+save_once panel
+```
+
+Immediately [perform the read-only panel API check](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/api.md#topic-1) as `sui-bot` using that same file. A successful response must contain the client array. Stop on any failure. Check the URL, trust chain, file permissions, expiry and token owner before retrying. Do not issue or write a second token for the check. Then run the remaining commands and review the service TOML again.
+
+```bash
+save_once telegram
+save_once merchant
+save_once provider
+```
+
+If any step fails leave the poller stopped. Check local files without printing secrets, rerun the specific check, then exit the service account shell before using root. If startup fails, run `systemctl stop sui-bot` and inspect the private journal before any retry.
 
 ### Limited test
 

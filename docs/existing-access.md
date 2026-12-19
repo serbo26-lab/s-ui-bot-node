@@ -14,6 +14,8 @@
 1. [Evidence](#topic-3)
 <!-- /contents -->
 
+**Corrected order handling.** A verified paid renewal or paid change activates its reviewed target on successful application. Preserve a manual suspension on free changes and technical edits. A separate purchase creates its own client. A bot restriction has its own lifecycle. A finite paid target retaining usage must have remaining capacity at preview, reservation and execution. If conditions change, retain the obligation for reconciliation. Never infer permission to undo a later suspension from an old receipt or a duplicate event.
+
 Sales exposes the early renewal window with a current value, proposal,
 revision-checked save and cancel. Zero means expiry at or before now.
 Any recognized owned card can be reviewed. No prior bot purchase is

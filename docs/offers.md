@@ -1,5 +1,7 @@
 # Running the subscription catalog
 
+**Before opening sales on the corrected build**, review existing prices. New or edited paid periods, enablement and publication require at least 1.00 RUB. Correct or disable legacy 0.01–0.99 RUB entries explicitly. They remain stored, unavailable for new purchases, renewals and change pricing. Check the last valid renewal period first. Existing orders and grants keep their terms. For [trials](new-trials.md), a cheaper invalid public term pauses inheritance for existing grants while new grants use eligible prices.
+
 [English](offers.md) | [Русский](offers.ru.md)
 
 <!-- navigation -->
@@ -39,7 +41,7 @@ A configured administrator opens `/admin` → **Подписки и продаж
 | Field | Rule and common error |
 | --- | --- |
 | Срок | Positive whole days. Changing days leaves the price and quota alone. |
-| Цена | Positive undiscounted RUB with up to two fractional digits, e.g. `125,50` or `125.50`. Stored as 12550 kopecks. |
+| Цена | At least one RUB before discounts with up to two fractional digits, e.g. `125,50` or `125.50`. Stored as 12550 kopecks. |
 | Трафик | Positive decimal, up to nine fractional digits. The GB label uses 2³⁰ bytes, rounded to the nearest byte with halves up. Choose **Безлимит** explicitly instead of typing zero. |
 | Включить сброс трафика → Интервал сброса | Positive whole days, finite traffic only. **Выключить сброс трафика** leaves one quota. Unlimited traffic has no reset. |
 
@@ -129,7 +131,7 @@ flowchart TD
     I --> J
 ```
 
-Example with ten days left and only 30-day periods priced at 300 and 450 RUB. The difference is 5 RUB per day, so the base supplement is 50 RUB. Equal rates require explicit confirmation without a charge or referral credit. A lower rate is blocked during that term. A smaller quota may already be exhausted. With expired or perpetual access the customer selects and pays for a full new term starting now. See [pricing](change-pricing.md) and [technical application](existing-access.md).
+Example with ten days left and only 30-day periods priced at 300 and 450 RUB. The difference is 5 RUB per day, so the base supplement is 50 RUB. Equal rates require explicit confirmation without a charge or referral credit. A lower rate is blocked during that term. With the corrections, a paid offer that retains usage must leave traffic available. If usage catches up after payment, reconcile the outstanding service obligation before retrying. With expired or perpetual access the customer selects and pays for a full new term starting now. See [pricing](change-pricing.md) and [technical application](existing-access.md).
 
 <a id="topic-7"></a>
 
@@ -161,7 +163,7 @@ Under **Подписки и продажи → Тестовый доступ**, 
 | Хранение после окончания | Whole days from zero. Keeps the option to convert the same card after expiry without extending access. |
 | Повторный тест, Ожидание до повтора | Require permission, elapsed whole days from recorded completion (zero allowed) and no current client with the TGID. |
 
-1. Find the lowest **total** positive price of an enabled public period before discounts. Offer order and key, then period order and key settle ties. That period supplies quota, reset and group. Repair a broken cheapest option first. The bot cannot silently fall back to a more expensive one. A worker can propagate changed technical terms to unconverted trials asynchronously.
+1. Find the lowest **total** price of at least one ruble of an enabled public period before discounts. Offer order and key, then period order and key settle ties. That period supplies quota, reset and group. Repair a broken cheapest option first. The bot cannot silently fall back to a more expensive one. A worker can propagate changed technical terms to unconverted trials asynchronously.
 2. The customer opens **Тестовый доступ → Получить тест**. Any panel client with the same numeric TGID blocks issuance, including disabled, expired, old TEST or unrecognized access. Missing observations also block it. After success check the trial card. After an uncertain response use recovery to read the original result. Repeated taps do not authorize a second creation.
 3. Suppose expiry is 12:00 UTC on 1 June and retention is two days. Until 12:00 UTC on 3 June a reviewed and reserved purchase converts the exact grant, even if payment arrives later. At 12:00 on 3 June or later a new review selects a separate purchase. The old trial remains untouched by that purchase even when still present. Zero retention places the boundary at expiry. A changed card or boundary crossed before reservation requires a new review.
 4. For cleanup, ordinary APIV2 permits assessment only. With conditional writes, deletion also requires the latest matching grant, original creation timestamp, matching expiry, elapsed current retention and no conflicting work or payment. Do not copy identity from a replacement card. Check protected cases manually. Deletion leaves history intact. Disabling early alone does not establish completion. If deletion was first seen after the fact, the observation time can start the repeat wait. Old trials are outside this history.

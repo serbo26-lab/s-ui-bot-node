@@ -17,6 +17,8 @@
 1. [Service authorization in the integrated candidate](#topic-6)
 <!-- /contents -->
 
+**Receipt and access correction.** A verified receipt alone never proves delivery. Schema 69 checks referral eligibility after both matching payment and successful application. An authorized manual grant on a positive order can activate service. It remains separate from cash. A later receipt can qualify that same order once, without a second panel edit. A full refund removes that contribution. A partial refund leaves it in place. See [renewal safety](settlement-and-renewal.md) before retrying.
+
 See [settlement checks and interrupted renewals](settlement-and-renewal.md)
 for conflicting totals, dispute holds, late payments and cycle recovery.
 

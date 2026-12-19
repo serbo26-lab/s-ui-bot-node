@@ -79,15 +79,19 @@ Use only your own authorized devices. The IP limit concerns active source addres
 
 Choose the right card. **Продлить** offers periods when the renewal window permits. Read the new end date and quota conditions before confirming. An unavailable button may mean it is too early, the plan has no suitable period or another order is still open.
 
+With the corrected service, successful fulfillment of a paid renewal or paid change can reopen that subscription even if an administrator had turned it off. A separate purchase leaves other subscriptions alone. A free change, a traffic reset and refreshing the app cannot lift a manual suspension. Restrictions in the bot remain separate. If the panel changes while payment is pending, keep the order number and contact support.
+
 ![Example renewal options with prices before discount](images/bot-renew.png)
 
-**Сменить тариф** lets you review eligible plans. While a finite term is active, a more expensive daily rate can require a supplement for the time left. An equivalent rate can require confirmation without payment. A cheaper active-term change is unavailable. An expired or perpetual plan can require the full period price. Compare the expiry, traffic retained or reset, and amount in the review. Retained usage at or above the new allowance can immediately stop access. After confirmation check the original order, then refresh both the card and your app.
+**Сменить тариф** lets you review eligible plans. While a finite term is active, a more expensive daily rate can require a supplement for the time left. An equivalent rate can require confirmation without payment. A cheaper active-term change is unavailable. An expired or perpetual plan can require the full period price. Compare the expiry, traffic retained or reset, and amount in the review. A paid option is unavailable if the retained usage already reaches its limit. Check remaining traffic even on a free change. After confirmation check the original order, then refresh both the card and your app.
 
 <a id="topic-7"></a>
 
 ## Profile, referrals and notices
 
 In **Мой профиль** check your Telegram ID, service date and discount. Open **Приглашения и скидка** for the personal invitation and conditions. Share the invitation, never your subscription. A friend joining and a purchase qualifying for a discount are separate events. Look at the credited count, maximum and current program status. During a pause earlier discounts may or may not apply. Check the price before confirming.
+
+Under the revised rules a friend counts once after both payment and successful delivery. A trial, free change or manual grant alone does not count. A partial refund leaves credit in place. A full refund removes that purchase from the calculation. Another qualifying purchase can keep the friend credited.
 
 An expiry reminder may open **Моя подписка**. Check the current date on the card even if the notification arrived late. Reminders depend on the service and Telegram delivery. Set your own calendar reminder for an important expiry.
 

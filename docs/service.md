@@ -16,6 +16,8 @@
 1. [Observe, back up and restore](#topic-5)
 <!-- /contents -->
 
+**Before migrating to 69**, keep a [recoverable kit](operations.md) for the running version. Check [older referral awards](service-desk.md) and [legacy prices](offers.md). New text keys `catalog.period.minimum` and `access.free_status` are seeded in SQL. Check that the local review template still renders `{fee}` and preserves staff changes. Never start the older application on the upgraded file.
+
 For a new host follow [the installation sequence](install.md) first. This entry point is available for review. Deployment, real merchant approval,
 external link preservation, safe native correction and data cutover remain
 separate gates. The acceptance process never starts a live public bot.

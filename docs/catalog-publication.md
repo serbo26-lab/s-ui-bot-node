@@ -14,6 +14,8 @@
 1. [Delivery state](#topic-3)
 <!-- /contents -->
 
+**Corrected publication check.** At least one period must be enabled and every enabled period must cost at least one ruble before discounts. Review legacy prices explicitly in [the catalogue](offers.md) before publishing.
+
 This boundary changes commercial sale visibility only. Publishing or hiding an
 offer does not provision access, edit panel clients, move groups, change period
 terms, cancel invoices or remove existing rights. Hidden offers remain stored

@@ -81,8 +81,9 @@ period or derived additional period. Changing a title or display order does not
 change either key. Start new offers as hidden drafts. Draft persistence must not
 publish a tariff or trigger a technical operation implicitly.
 
-Store money as positive integer RUB minor units with an explicit scale of two;
-do not use binary floating-point prices. Period terms contain positive duration,
+Store paid periods as integer RUB minor units with an explicit scale of two, at least 100 kopecks.
+Enforce this floor at creation, editing, enablement, publication and sale.
+Do not use binary floating-point prices. Period terms contain positive duration,
 explicit finite/unlimited quota and explicit reset policy. Days, price and quota
 are independently configured. Unlimited quota does not expose automatic reset
 settings. Descriptions retain native entities in SQL using the shared codec.
@@ -99,7 +100,7 @@ to the same transaction. Failed insertion must leave neither a partial period
 nor an advanced revision. Stable keys are unique and never silently replaced.
 
 Publication requires a [ready group](catalog-publication.md) with at least
-one enabled node, compatible membership and an enabled positive-price period.
+one enabled node, compatible membership and an enabled period priced at least one ruble. Fix any enabled period below the floor before publication.
 Read the panel outside the local write transaction. Verify the offer revision
 and unchanged group reference again when committing. Checkout must independently recheck current eligibility. A missing
 or failed panel read is an unavailable source, never a zero limit or a valid
@@ -151,7 +152,7 @@ bulk edit only where available preservation semantics suffice. Any demonstrated
 missing API exposure must call existing panel logic; it cannot introduce new
 panel behavior. A reduced-client full save is not a preservation workaround.
 
-Trial basis selection uses the lowest absolute public price among enabled
+For new trials use the lowest total public price of at least one ruble among enabled
 periods of saleable offers, before personal discounts. Catalog order resolves
 price ties. Applying a changed basis to existing unconverted trials preserves
 their expiry, identity, URLs and consumed traffic, and never enables expired
