@@ -289,6 +289,8 @@ See [support presentation](support-presentation.md) and
 
 ### Stable source preview
 
-The isolated native inspection verifies identities and ordered links at two
-observations. Its transient fingerprints remain in process. Read-only inspection
+The isolated native inspection compares every native list with the initial
+inventory before reducing it to candidates or counts. It also checks each
+eligible detail twice, including ordered links. Its transient evidence is
+private to one invocation. Read-only inspection
 has no capability to activate a candidate. See the [migration guide](migration.md).

@@ -11,6 +11,7 @@ import aiosqlite
 
 from sui_bot.config import load_settings
 from sui_bot.external_sources.audit import preview
+from sui_bot.external_sources.impact import InspectionInventory
 from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.migration.audit import audit
 from sui_bot.migration.stage import checked_destination, replay
@@ -49,13 +50,18 @@ async def inspect_candidate(config: Path) -> dict[str, object]:
     db = StagedRead(checked_destination(root, settings.database))
     before = await checkpoint(db)
     async with asyncio.timeout(300), NativePanelClient(settings.panel) as panel:
-        inventory = await audit(db, panel, settings.panel.key)
+        observed = InspectionInventory()
+        inventory = await audit(db, panel, settings.panel.key, inventory=observed)
         sources = await preview(
-            db, panel, settings.panel.key, datetime.now(UTC), settings.source_trust
+            db,
+            panel,
+            settings.panel.key,
+            datetime.now(UTC),
+            settings.source_trust,
+            inventory=observed,
         )
-        if inventory != await audit(db, panel, settings.panel.key) or before != await checkpoint(
-            db
-        ):
+        final = await audit(db, panel, settings.panel.key, inventory=observed)
+        if inventory != final or before != await checkpoint(db):
             raise ValueError("Unstable inventory")
     return {
         "inventory": asdict(inventory),

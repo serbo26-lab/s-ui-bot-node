@@ -3054,3 +3054,13 @@ cause a false failure. A shared card comparison and a second detail observation
 now reject relevant drift. Regression tests exercise ownership, native identity,
 group, expiry, enable state, manual rows and counter changes. The native
 migration rehearsal in both API modes checks the read-only contract.
+
+### Final inventory during isolated inspection
+
+A candidate identified by client and tariff could survive a change visible
+only on the last list read. The outer aggregate check could miss the same
+change. The read-only projection and both outer audits now check one inventory
+throughout the inspection. Regression cases change ownership, status, quota
+and other identifying data after the second detail, then verify the final
+list and outer check with real SQLite state. Reordering clients and changing
+usage counters alone preserve the result. No new fields enter the report.
