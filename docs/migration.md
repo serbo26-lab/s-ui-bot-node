@@ -1,7 +1,12 @@
 # Migration requirements
 
-No production changes are authorized by the development goal. Build and
-rehearse migration on isolated copies before requesting a cutover.
+[English](migration.md) | [Русский](migration.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+> **Start with a [restorable backup](operations.md).** Use new private copies for every rehearsal. Keep intake, callbacks, payment workers and scheduled jobs off. This procedure grants no production authorization. A real HOTFIX166 archive still requires independent acceptance.
 
 The [commercial marker import](commercial-marker-import.md) supplies the old
 catalog's names and exact aliases for native subscription reads without panel
@@ -18,10 +23,10 @@ excluded from working reports, such as the owner's historical Stars tests.
 Preserve the existing panel database schema, client identity, exact names,
 credentials, access and subscription URLs. Import performs no panel DDL, client
 rewrite, credential regeneration or per-client registration. Existing structured
-TGID in desc supplies current owner; optional commercial markers retain their
+TGID in desc supplies current owner. Optional commercial markers retain their
 existing meaning. Usernames do not establish ownership.
 
-The user's clarified membership rule accepts any native client with a valid
+The membership rule accepts any native client with a valid
 TGID and recognized commercial desc markers, including manually created clients.
 Do not require proof of creation, an old payment, CLI enrollment or a provenance
 registry. Empty/unrecognized descriptions are excluded. This does not create
@@ -29,8 +34,7 @@ financial receipts or referral qualification. See
 [the compatibility reassessment](panel-api-reassessment.md).
 
 Do not import old trial accesses or their issuance/eligibility history into the
-new trial system. The administrator may remove expired old records separately;
-migration deletes none of them. Preserve the source archive, and keep actual
+new trial system. The administrator may remove expired old records separately. Migration deletes none of them. Preserve the source archive, and keep actual
 commercial payment/refund/support history independently from the fresh trial
 eligibility rules.
 
@@ -51,6 +55,13 @@ views and triggers, not just table names. It must need no enrollment CLI and
 must report which existing clients match, do not match or have invalid markers. Ordinary
 native traffic updates are accounted for separately. This rehearsal has not
 been performed by the architecture-only review.
+
+## Prepare a HOTFIX166 rehearsal
+
+1. In a new directory owned by the operator (mode 0700), use `umask 077`. Restore the detached bot snapshot as `legacy.sqlite`. If a journal or WAL is present, make another consistent backup with SQLite. Never discard sidecars to make a source pass. The adapter checks file type, checksum before and after reading, SQLite quick check and the required tables in `src/sui_bot/migration/hotfix166.py`.
+2. Save `sui-bot export-schema > business-schema.json`. Prepare `reviewed-settings.json` as a **complete** `business-v1` package conforming to that schema. A TOML file or a table of plan names alone will fail. Review panel key, server code, plans and dated group facts, periods, aliases, policy, switches, information, text, media bot ID, reminder rules and unmapped fields. Source rows supply users, payments, referral bindings, restrictions, support, FAQ, proxies, feeds and reminder history. Account for all conflicts before continuing.
+3. Independently compare `sha256sum legacy.sqlite reviewed-settings.json` with the signed-off archive record. Set `SOURCE_DIGEST` and `MAPPING_DIGEST` to the two verified 64-character lowercase hex strings. After export verify `sha256sum export.json` against the reported digest and use that value as `DIGEST`. Do the same for `approval.json` and `APPROVAL_DIGEST` only after review. Keep all files private.
+4. Proceed in this order — export, inspect the exchange, stage twice, compare the isolated panel, review differences and decide on activation. Each altered source or mapping needs a new package and directory. Retain the old candidate for comparison.
 
 ## Offline rehearsal and source extraction
 
@@ -113,7 +124,7 @@ It preserves the source and rejects live WAL/SHM/journal files.
 
 1. Export the schema with `sui-bot export-schema`. Build the transform against
    a verified read-only source snapshot. Compare the program digest documented
-   in panel-api-reassessment.md. Record the actual schema and immutable archive
+   in the [API reassessment](panel-api-reassessment.md). Record the actual schema and immutable archive
    digests independently. Retain the originals, including excluded records,
    old reminders, external ownership evidence and unmapped fields. The package
    carries their provenance, not the originals. The transform and final counts
@@ -131,13 +142,12 @@ It preserves the source and rejects live WAL/SHM/journal files.
    passes integrity, foreign key, checkpoint and replay checks. On restart a
    clean rebuild must match the logical dump of the existing stage. Never point
    this command to a running database. A changed package needs a fresh target.
-4. Use the existing read-only native API on the isolated panel copy and
-   migration.audit.audit to compare owners, aliases, group fingerprints,
+4. Run the read-only panel comparison below on the isolated panel copy to compare owners, aliases, group fingerprints,
    readiness and unmatched counts. Resolve all discrepancies against the
    source. Do not repair marker text or enroll clients during import. Separately
    verify aliases, names, current credentials, active HAPP/Clash responses,
    support/media portability on the authorized bot, ownership of every external
-   item and all pending merchant liabilities. No live reads occurred here.
+   item and all pending merchant liabilities. The offline exchange checks alone do not perform these reads.
 5. The rehearsal is ineligible for intake until an explicit offline activation
    has been recorded. Retain the checkpoint. Resolve every unmapped field,
    unresolved payment and pending application against its source before
@@ -178,10 +188,9 @@ The comparison models conditional reconciliation, including removal of marked
 rows on disabled and expired cards. Manual rows are preserved. Re-run inspection
 after changing source approvals. Keep the same policy for the service.
 
-Save the native inspection output as `native-review.json`. Its
+Save the successful native inspection output as `native-review.json` (up to 16 KiB). Review `wrong_group`, `changed_groups` and `unready`. They must all be zero. Treat unexpected feed IDs as a manual stop. The activation code does not enforce that list. Its
 `rehearsal_digest` identifies the logical candidate contents. After the
-source, monetary reconciliation and media identity have been checked, prepare
-a private approval JSON with these fields:
+source, monetary reconciliation and media identity have been checked, prepare a private approval JSON (up to 8 KiB). Replace each placeholder with the verified digest. Set the media flag to true only after checking attachment identity.
 
 ```json
 {
@@ -226,7 +235,7 @@ and the normal configuration root. The Telegram identity fields are required by
 the TOML schema, but neither Telegram nor the merchant is contacted.
 
 ```sh
-sui-bot inspect-native --config "$REHEARSAL_CONFIG"
+sui-bot inspect-native --config "$REHEARSAL_CONFIG" > native-review.json
 ```
 
 This opens the staged database read-only, checks the checkpoint and compares
@@ -263,7 +272,6 @@ the rehearsal even if all candidate counts are unchanged. List order,
 traffic counters and online timestamps do not matter. This checks only
 the returned observations. A later change or a change reverted between
 observations can escape detection. Keep writes paused and rerun after edits. The
-second read costs one additional native request per eligible card. The
-existing overall timeout still applies. If inspection fails, verify that
+second read costs one additional native request per eligible card. The native comparison has a 300-second timeout. If inspection fails, verify that
 the isolated copies are stable before rerunning. The output contains aggregate
 counts and unapproved source identifiers. It never authorizes cutover.
