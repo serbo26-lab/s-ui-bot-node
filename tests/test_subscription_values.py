@@ -173,7 +173,7 @@ async def test_access_countdown_omits_small_remainders(copy, seconds, label):
     assert (await expiry_fields(copy, card, NOW))[1] == label
 
 
-@pytest.mark.parametrize("value", ["1", "1,001", "1,004", "5,555", "1,000000001", "2,999999999"])
+@pytest.mark.parametrize("value", ["1", "1,001", "1,004", "5,555", f"1,{1:09d}", f"2,{10**9 - 1}"])
 async def test_agreed_quota_keeps_all_input_digits_but_usage_is_compact(copy, value):
     form = PeriodValues(price_minor=10025).capture(PeriodField.QUOTA, value)
     amount = form.quota_bytes

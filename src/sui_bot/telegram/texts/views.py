@@ -20,6 +20,8 @@ from sui_bot.telegram.templates import PreviewUnavailable, TemplatePreview, bot_
 from sui_bot.telegram.texts.params import DIRECTORY, SLOT, SlotParams
 from sui_bot.telegram.traffic import finite_traffic, size_field
 
+SUBSCRIPTION_BODY = "access.body"
+
 
 class TextViews:
     def __init__(
@@ -70,7 +72,9 @@ class TextViews:
     ) -> tuple[RichText, int, int, bool, RichText]:
         notice = await self.copy.content.get("texts.mode.template" if raw else "texts.mode.result")
         if not raw and template(slot).group and template(slot).variables:
-            mode = "texts.section.mode.traffic" if slot == "access.body" else "texts.section.mode"
+            mode = (
+                "texts.section.mode.traffic" if slot == SUBSCRIPTION_BODY else "texts.section.mode"
+            )
             notice = await self.copy.content.get(mode)
         if not raw:
             try:
@@ -96,7 +100,7 @@ class TextViews:
             facts = {
                 k: await self.copy.content.get("texts.section.sample." + k) for k in spec.variables
             }
-            if slot == "access.body":
+            if slot == SUBSCRIPTION_BODY:
                 await self.subscription_sample(value, facts)
             return await bot_template(self.bot, value, values=facts)
         preview = self.previews.get(slot)
@@ -107,7 +111,9 @@ class TextViews:
         # decisions as a live card, using only invented byte counts.
         used = 5 * (1 << 20)
         if facts["lifetime"] == stock()["texts.section.sample.lifetime"]:
-            facts["lifetime"] = await size_field(self.copy, "access.body", draft, "lifetime", used)
+            facts["lifetime"] = await size_field(
+                self.copy, SUBSCRIPTION_BODY, draft, "lifetime", used
+            )
         if facts["traffic"] == stock()["texts.section.sample.traffic"]:
             facts["traffic"] = await finite_traffic(self.copy, used, GIB)
 

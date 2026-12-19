@@ -113,7 +113,8 @@ async def test_last_list_after_both_details_invalidates_real_source_preview(rehe
     with pytest.raises(SourceUnavailable) as failure:
         await preview(db, panel, "primary", NOW, SourceTrust())
     assert panel.linked_client.await_count == 2
-    assert first.name not in str(failure.value) and VLESS not in str(failure.value)
+    assert first.name not in str(failure.value)
+    assert VLESS not in str(failure.value)
     assert await catalog.read() == original
     if change == {"enable": False}:
         panel.linked_client.return_value = updated
