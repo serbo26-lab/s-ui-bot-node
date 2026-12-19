@@ -1,5 +1,23 @@
 # Support lifecycle
 
+[English](support.md) | [Русский](support.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Source and compatibility](#topic-1)
+1. [Actor and privacy boundary](#topic-2)
+1. [Atomic intake and state changes](#topic-3)
+1. [History and delivery intent](#topic-4)
+1. [Verification scope](#topic-5)
+1. [Directory and displayed-message tracking](#topic-6)
+1. [Incremental albums](#topic-7)
+<!-- /contents -->
+
 Status: domain operations, owner/admin directories, full-history publication,
 create/reply/note forms, search and confirmed close/reopen flows are merged.
 Dedicated API/Desktop and restart evidence is recorded in
@@ -7,8 +25,10 @@ Dedicated API/Desktop and restart evidence is recorded in
 [support-publication.md](support-publication.md). Counterpart notices,
 bounded automatic closure and original-input cleanup are merged and verified.
 The shared local administrative profile entry and exact return are verified in
-PR #36; its full commercial fields and migration remain incomplete. See
+PR #36; that check did not cover commercial fields or migration. See
 [customer-profile.md](customer-profile.md). Production is outside test deployment.
+
+<a id="topic-1"></a>
 
 ## Source and compatibility
 
@@ -34,7 +54,7 @@ using the shared content codec. Nullable historical subject/closure time remain
 representable; current operations still save actual dates. Files stay in
 Telegram; no bytes, download worker or alternate object storage is introduced.
 
-The legacy support database has not been imported. Its floating-point Unix
+No live import was verified here. See [migration](migration.md) for the implemented staging path. Its floating-point Unix
 seconds need an explicit, verified conversion to the new UTC microseconds.
 Import must retain ticket/message numbers, original field values and attachment
 references, including album ordering. Duplicate active rows, inconsistent
@@ -42,6 +62,8 @@ status/waiting pairs or stale closure fields require a preflight discrepancy
 report and source-preserving reconciliation, not silent normalization. Old
 `support_ui_messages` presentation state must not be confused with history or
 an incoming-message receipt. Production remains outside these tests.
+
+<a id="topic-2"></a>
 
 ## Actor and privacy boundary
 
@@ -56,6 +78,8 @@ message. An explicitly requested internal note requires administrative rights
 and text content. Notes may be added to a closed ticket; public replies may
 not reopen one implicitly. Role revocation is checked before a stored incoming
 message receipt is replayed.
+
+<a id="topic-3"></a>
 
 ## Atomic intake and state changes
 
@@ -102,6 +126,8 @@ Original history and FAQ were preserved; fixtures were closed after acceptance.
 The test panel was unchanged. Notification delivery is still separate from the
 durable owner-only intent.
 
+<a id="topic-4"></a>
+
 ## History and delivery intent
 
 History uses owner-checked keyset pages of at most twelve visible messages.
@@ -119,6 +145,8 @@ ambiguous rather than claimed as exactly-once Telegram delivery or blindly
 repeated. See [support-notifications.md](support-notifications.md) for the
 delivery protocol, incoming refresh and dedicated acceptance scope.
 
+<a id="topic-5"></a>
+
 ## Verification scope
 
 Focused SQLite tests cover concurrent same/different-source creation,
@@ -133,6 +161,8 @@ specialized support documents. Complete migration rehearsal remains outstanding.
 Initial domain verification: 350 tests passed at 97.32% statement/branch coverage,
 including 49 support cases. Ruff and strict mypy passed. The domain-only
 implementation was not yet connected to polling at that checkpoint.
+
+<a id="topic-6"></a>
 
 ## Directory and displayed-message tracking
 
@@ -190,6 +220,8 @@ with 97.48% statement/branch coverage; Ruff, formatting and strict mypy pass.
 That component was not deployed independently. The later durable publisher now
 records these receipts only after confirmed presentation; see
 [support-publication.md](support-publication.md).
+
+<a id="topic-7"></a>
 
 ## Incremental albums
 

@@ -1,5 +1,19 @@
 # Support input forms
 
+[English](support-input.md) | [Русский](support-input.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Reply destination and album privacy](#topic-1)
+1. [Posting and recovery](#topic-2)
+1. [Inline reply controls](#topic-3)
+<!-- /contents -->
+
 New forms open directly at the message step. One explicit action accepts one
 text, attachment or media group. It owns the shared `support.input` context
 and creates no empty ticket. The first accepted text or caption supplies a
@@ -10,6 +24,8 @@ derivation. The stored body and its entities are independent of this preview.
 A topic already in progress on an older installation can finish normally.
 Migration 10 retains that phase and the existing subject. The SQL editor still
 addresses the legacy prompt. Historical subjects and search stay intact.
+
+<a id="topic-1"></a>
 
 ## Reply destination and album privacy
 
@@ -34,6 +50,8 @@ removed the note controls. A failed history refresh cannot orphan a private
 label on a card that the bot already considers a new public screen.
 An uncertain edit blocks the public mode. Open the intended ticket and
 retry. The original conversation remains in history.
+
+<a id="topic-2"></a>
 
 ## Posting and recovery
 
@@ -98,6 +116,8 @@ Original-input cleanup uses separate accepted-source ownership and accessible
 presentation proof; see [support-input-cleanup.md](support-input-cleanup.md).
 Counterpart delivery and incoming refresh are described in
 [support-notifications.md](support-notifications.md).
+
+<a id="topic-3"></a>
 
 ## Inline reply controls
 

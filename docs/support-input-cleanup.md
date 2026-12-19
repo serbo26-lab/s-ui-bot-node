@@ -1,5 +1,11 @@
 # Original support input cleanup
 
+[English](support-input-cleanup.md) | [Русский](support-input-cleanup.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 Code revision `5362ce6` passed required CI/Sonar and dedicated text-source
 acceptance. Migration 15 is deployed on the test runtime and is immutable,
 along with migrations 1–14. Final documentation checks and PR merge remain

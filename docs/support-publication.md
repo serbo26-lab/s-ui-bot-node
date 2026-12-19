@@ -1,11 +1,26 @@
 # Support presentation receipts
 
+[English](support-publication.md) | [Русский](support-publication.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Explicit display choice](#topic-1)
+1. [Runtime and navigation](#topic-2)
+1. [UI artifact ownership](#topic-3)
+1. [Replacement from another known message](#topic-4)
+<!-- /contents -->
+
 Status: persistence, runtime publication/recovery, owner/admin controllers,
 reply forms, search and confirmed ticket-state controls are merged with their
 required checks. Dedicated API/Desktop and restart acceptance covers those
 flows, display choice, counterpart notices, automatic closure and original-input
 cleanup. The shared local administrative profile entry and exact return are
-verified in PR #36. Full commercial profile data and migration remain incomplete.
+verified in PR #36. Those checks did not cover full commercial profile data or migration.
 
 Migration 12 binds a prepared navigation context to its frozen primary and
 ordinary-fallback delivery plans. The primary edits a known card and then its
@@ -23,6 +38,8 @@ Only an explicit bad-request rejection of the primary allows the stored
 fallback transition. A pending, uncertain, unrelated API rejection or timed-out
 send is not permission to start a second representation. Exact known delivery
 results, not a guessed message ID, authorize footer controls.
+
+<a id="topic-1"></a>
 
 ## Explicit display choice
 
@@ -88,6 +105,8 @@ delivery runner and actual composed dispatcher. Dedicated live history, input,
 notice and restart evidence is recorded in the support input and notification
 documents. Independent-account and mobile acceptance remain outstanding.
 
+<a id="topic-2"></a>
+
 ## Runtime and navigation
 
 The dedicated application opens the owner's directory through the SQL support
@@ -115,6 +134,8 @@ work and releases recorded bot UI artifacts. It does not close the ticket or
 remove original messages. A previously ambiguous new send is never replayed to
 make the interface appear successful.
 
+<a id="topic-3"></a>
+
 ## UI artifact ownership
 
 Migration 12 also records confirmed bot UI message ownership. Fallback companion
@@ -132,6 +153,8 @@ binding, covering a crash between directory rendering and companion release.
 An independently open history card remains valid and is not treated as an orphan.
 User intake messages never enter this artifact table.
 
+<a id="topic-4"></a>
+
 ## Replacement from another known message
 
 Notification Open reuses a known notice message rather than the old history
@@ -145,5 +168,4 @@ An explicit rejection of deleting a recorded history root queues a fixed empty
 keyboard attempt. This does not claim that the old message was physically
 deleted. Media companions without actions do not receive redundant keyboard
 edits. The fallback rechecks current target ownership and uses finite shared
-delivery retries. These replacement changes are undergoing integration as part
-of counterpart notification work.
+delivery retries. See [counterpart notifications](support-notifications.md) for subsequent integration of these replacement changes.
