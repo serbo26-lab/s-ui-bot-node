@@ -1,6 +1,20 @@
 # Implementation status
 
-The current schema is 68. Review [SQL upgrades](stock-upgrade.md),
+[English](status.md) | [Русский](status.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Review sequence](#topic-1)
+1. [Startup and data](#topic-2)
+1. [Gates recorded for the reviewed candidate](#topic-3)
+<!-- /contents -->
+
+The reference bot revision is `416a7def` (schema 68). PR #106 aligned migration previews with conditional link reconciliation. PR #107 updated support replies, quota display and migration rechecks. Review [SQL upgrades](stock-upgrade.md),
 [settlement checks](settlement-and-renewal.md), [support](support-input.md)
 and the [offline catalogue](screen-catalogue.md) for the latest changes.
 
@@ -17,6 +31,8 @@ branch tips. The [function register](acceptance.md) tracks F01–F32. Earlier
 live observations apply only to the versions and scenarios originally tested.
 The [candidate audit](final-audit.md) distinguishes local native results,
 simulated dependencies, unsolved implementation gaps and later acceptance.
+
+<a id="topic-1"></a>
 
 ## Review sequence
 
@@ -44,6 +60,8 @@ Use the tip's CI and analysis results as a separate review gate. Check ancestry
 and rerun checks after any retarget, rebase or change to a reviewed head.
 PR #82 and f1a530e are ancestors of the integrated stack. Release acceptance remains separate from the merge.
 
+<a id="topic-2"></a>
+
 ## Startup and data
 
 Read [service](service.md), [cloud acceptance](cloud-acceptance.md),
@@ -56,7 +74,9 @@ correction evidence (60), refund settlement (61), lifecycle and migration
 safeguards (62) and native command outcomes (63). A staged database requires
 explicit, digest-bound activation before it can serve traffic.
 
-## Open gates
+<a id="topic-3"></a>
+
+## Gates recorded for the reviewed candidate
 
 - F19 deletion and F30 source reconciliation require the compatible conditional
   API and explicit opt-in. Check actual node assignments, private source

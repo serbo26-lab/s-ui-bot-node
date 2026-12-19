@@ -1,7 +1,13 @@
 # Commercial marker import
 
+[English](commercial-marker-import.md) | [Русский](commercial-marker-import.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 Existing customer access is read from the native panel API. Its owner is the
-current TGID in `desc`; PLAN is an exact alias in the bot's commercial catalog.
+current TGID in `desc`. PLAN is an exact alias in the bot's commercial catalog.
 No panel registry, customer enrollment, payment history or creation provenance
 is needed. Matching manually created access is treated in the same way.
 
@@ -33,8 +39,7 @@ The canonical key and `<key>_<server_code>` are included automatically. `aliases
 is optional and contains only additional known historical PLAN values. The
 import never guesses ownership by stripping an arbitrary suffix. Export the
 effective catalog, including hidden commercial tariffs that still have current
-access. For the frozen legacy implementation, SQL custom overrides are the
-source; any incomplete or inherited values require resolution against that
+access. For the frozen legacy implementation, SQL custom overrides are the source. Any incomplete or inherited values require resolution against that
 implementation before export. Never invent missing keys or titles.
 
 Exclude old trial catalog entries and issuance history. The `test` and `trial`
@@ -67,7 +72,7 @@ administrator changes. Alias ownership conflicts also roll back the batch.
 
 Output contains only created/existing offer counts. An unchanged retry after
 completion or process restart makes no additional changes. An interrupted
-transaction rolls back; retry the same source. Archive that source privately
+transaction rolls back. Retry the same source. Archive that source privately
 with the migration evidence. A changed catalog requires an explicit reviewed
 source, not an overwrite switch or per-client registration.
 
@@ -81,4 +86,4 @@ Those remain separate migration and application scenarios.
 The local scenarios cover idempotent and concurrent retries, interrupted batch
 rollback, source and destination collisions, existing commercial settings and
 recognition without customer/payment rows. Actual Telegram and unchanged-copy
-panel acceptance are recorded separately; these tests do not replace them.
+panel acceptance are recorded separately. These tests do not replace them.
