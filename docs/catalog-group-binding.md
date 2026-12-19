@@ -1,8 +1,24 @@
 # Confirmed native group selection
 
+[English](catalog-group-binding.md) | [Русский](catalog-group-binding.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Read and confirmation boundary](#topic-1)
+1. [Storage and upgrade](#topic-2)
+1. [Recover an interrupted tariff move](#topic-3)
+<!-- /contents -->
+
 An offer selects one existing native group by exact name and a local panel
 configuration key. The panel owns its nodes, IP configuration and enforcement.
 The bot neither creates groups nor registers clients for this selection.
+
+<a id="topic-1"></a>
 
 ## Read and confirmation boundary
 
@@ -26,6 +42,8 @@ lock, historical ABA proof or cross-request atomic snapshot. Later publication,
 checkout and native application must revalidate their own current facts. The
 ordinary native API cannot supply cross-system atomicity by a local hash.
 
+<a id="topic-2"></a>
+
 ## Storage and upgrade
 
 Bot migration 35 appends native selection/form tables. Migrations 1–34 and prior
@@ -39,6 +57,8 @@ access still depends only on current valid TGID and configured desc markers.
 The panel schema, client records and native reset/enforcement behavior remain
 unchanged. This component grants no payment, trial history or technical access.
 Live-offer technical remapping requires its separate reconciliation workflow.
+
+<a id="topic-3"></a>
 
 ## Recover an interrupted tariff move
 

@@ -1,5 +1,11 @@
 # Confirmed catalog visibility
 
+[English](catalog-publication.md) | [Русский](catalog-publication.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 This boundary changes commercial sale visibility only. Publishing or hiding an
 offer does not provision access, edit panel clients, move groups, change period
 terms, cancel invoices or remove existing rights. Hidden offers remain stored
