@@ -1,11 +1,27 @@
 # Platega invoice creation contract
 
+[English](platega-creation-contract.md) | [Русский](platega-creation-contract.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Request values](#topic-1)
+1. [Response values](#topic-2)
+1. [Delivery state](#topic-3)
+<!-- /contents -->
+
+<a id="topic-1"></a>
+
 ## Request values
 
 `CreateRequest` freezes the provider account, stable numeric Telegram identity,
 integer purchased amount, order payload, rendered description and return URLs.
 It is a wire contract, not checkout admission or permission to create a payment.
-The future issuance service must obtain these values from the held immutable
+The [issuance service](invoice-issuance.md) must obtain these values from the held immutable
 order and the existing customer registry, never a callback-supplied identity.
 The description must come from the SQL copy renderer; the adapter has no default
 customer-facing text.
@@ -24,6 +40,8 @@ value. Arbitrary descriptions, payloads and URLs pass through the JSON encoder.
 Serialization is deterministic so durable issuance can fingerprint the exact
 request. Provider values revalidate model instances without serializing an
 unchecked copy first; invalid values cannot escape through serializer warnings.
+
+<a id="topic-2"></a>
 
 ## Response values
 
@@ -53,12 +71,16 @@ and return URLs must fit the native button budget after URL normalization,
 including Unicode percent encoding. Embedded credentials, fragments, controls,
 malformed authorities and port zero are rejected.
 
-Checkout URLs remain secret values in representations. Future durable storage
+Checkout URLs remain secret values in representations. Durable storage
 must persist the actual protected URL explicitly, not a redacted diagnostic
 serialization. A create response, including one saying `CONFIRMED`, is not a
 verified payment. Independent authenticated transaction verification is required.
 
+<a id="topic-3"></a>
+
 ## Delivery state
+
+> This section records the checks and open work at PR #62. See [payments](payments.md) for the integrated workflow.
 
 All 255 local creation, status-verification, transport, panel-adapter and native
 payment-evidence cases passed. Tests first reproduced oversized normalized URLs

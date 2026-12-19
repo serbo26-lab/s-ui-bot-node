@@ -1,5 +1,11 @@
 # Platega create transport
 
+[English](platega-create-transport.md) | [Русский](platega-create-transport.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 ## Invocation and wire behavior
 
 `PlategaClient.create` implements the controlled creator port used by
@@ -41,6 +47,8 @@ relationship is retained. The whole migration is transactional: interruption
 after dropping the original table restores it, its guards and original money.
 
 ## Evidence and limits
+
+> Historical results through PR #64. The percentage below used the retired measure. Use the [function register](acceptance.md) for current status.
 
 All 421 composed local contract, verification, HTTP, native issuance, financial
 evidence, order, checkout, customer, startup and migration cases passed. Coverage
