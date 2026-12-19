@@ -1,6 +1,7 @@
 """Receipt ordering, paused accrual and upgrade from the manual-credit schema."""
 
 import sqlite3
+from contextlib import closing
 
 import pytest
 
@@ -64,7 +65,7 @@ async def test_manual_history_survives_upgrade_restore_and_late_receipt(
         await migrations.migrate(current)
         await migrations.migrate(current)
         assert await contributions(current) == original
-        with sqlite3.connect(current.path) as conn:
+        with closing(sqlite3.connect(current.path)) as conn:
             assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
             assert conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
     await fund(checkout, order)
