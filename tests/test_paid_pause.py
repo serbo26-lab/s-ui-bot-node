@@ -44,29 +44,35 @@ async def test_manual_pause_requires_new_decision_once(issuance, kind, enabled):
     key = inv.order.id
     card = ctx.panel.cards[0]
     card.update(enable=False, pause_version="1", save_revision="b" * 64)
+    automatic = worker(ctx)
     with pytest.raises(PauseConflict) as conflict:
-        await worker(ctx).apply(key)
-    assert (await state(ctx, inv)).held and not ctx.panel.writes
+        await automatic.apply(key)
+    assert (await state(ctx, inv)).held
+    assert not ctx.panel.writes
     decision = ResumeDecision(administrator=1, revision=conflict.value.revision)
     with pytest.raises(ApplicationUnavailable):
-        await worker(ctx).apply(key, resume=decision)
+        await automatic.apply(key, resume=decision)
     staff = worker(ctx, staff=True)
+    unauthorized = ResumeDecision(administrator=2, revision=decision.revision)
     with pytest.raises(ApplicationUnavailable):
-        await staff.apply(key, resume=ResumeDecision(administrator=2, revision=decision.revision))
+        await staff.apply(key, resume=unauthorized)
     card.update(pause_version="2", save_revision="c" * 64)
     with pytest.raises(ApplicationUnavailable):
         await staff.apply(key, resume=decision)
     assert not ctx.panel.writes
     fresh = ResumeDecision(administrator=1, revision=card["save_revision"])
     final = await staff.apply(key, resume=fresh)
-    assert final.phase == "applied" and final.target.resume == fresh
-    assert ctx.panel.cards[0]["enable"] and not (await state(ctx, inv)).held
+    assert final.phase == "applied"
+    assert final.target.resume == fresh
+    assert ctx.panel.cards[0]["enable"]
+    assert not (await state(ctx, inv)).held
     ctx.panel.cards[0].update(enable=False, pause_version="3", save_revision="d" * 64)
     ctx.clock.now += timedelta(hours=7)
     await reconcile(ctx, inv)
-    await worker(ctx).apply(key)
+    await automatic.apply(key)
     await staff.apply(key, resume=fresh)
-    assert len(ctx.panel.writes) == 1 and not ctx.panel.cards[0]["enable"]
+    assert len(ctx.panel.writes) == 1
+    assert not ctx.panel.cards[0]["enable"]
 
 
 @pytest.mark.parametrize("kind", ["renew", "change"])
@@ -79,11 +85,11 @@ async def test_new_decision_cannot_approve_other_changes(issuance, kind):
     with pytest.raises(ApplicationUnavailable) as caught:
         await worker_admin.apply(inv.order.id)
     assert not isinstance(caught.value, PauseConflict)
+    decision = ResumeDecision(administrator=1, revision=card["save_revision"])
     with pytest.raises(ApplicationUnavailable):
-        await worker_admin.apply(
-            inv.order.id, resume=ResumeDecision(administrator=1, revision=card["save_revision"])
-        )
-    assert not ctx.panel.writes and (await state(ctx, inv)).held
+        await worker_admin.apply(inv.order.id, resume=decision)
+    assert not ctx.panel.writes
+    assert (await state(ctx, inv)).held
 
 
 async def test_only_confirmed_quota_pause_with_capacity_reopens(issuance):
@@ -92,8 +98,10 @@ async def test_only_confirmed_quota_pause_with_capacity_reopens(issuance):
     card = ctx.panel.cards[0]
     card.update(enable=False, pause_version="1", save_revision="b" * 64, quota_paused=True)
     final = await worker(ctx).apply(inv.order.id)
-    assert final.phase == "applied" and final.target.resume is None
-    assert ctx.panel.cards[0]["enable"] and len(ctx.panel.writes) == 1
+    assert final.phase == "applied"
+    assert final.target.resume is None
+    assert ctx.panel.cards[0]["enable"]
+    assert len(ctx.panel.writes) == 1
 
 
 @pytest.mark.parametrize("kind", ["renew", "change"])
@@ -101,9 +109,11 @@ async def test_missing_pause_evidence_never_reopens_a_disabled_client(issuance, 
     ctx = issuance
     inv = await paid(ctx, kind, enabled=False)
     ctx.panel.cards[0].update(pause_version=None)
+    automatic = worker(ctx)
     with pytest.raises(ApplicationUnavailable):
-        await worker(ctx).apply(inv.order.id)
-    assert not ctx.panel.writes and (await state(ctx, inv)).held
+        await automatic.apply(inv.order.id)
+    assert not ctx.panel.writes
+    assert (await state(ctx, inv)).held
 
 
 async def test_staff_retry_displays_separate_confirmation_and_back_preserves_hold(tmp_path):
@@ -132,12 +142,14 @@ async def test_staff_retry_displays_separate_confirmation_and_back_preserves_hol
         assert "отключена" in app.card_text()
         await app.click("back")
         assert (await app.view()).state.route == STAFF_ENTRY
-        assert not panel.writes and (await state(ctx, inv)).held
+        assert not panel.writes
+        assert (await state(ctx, inv)).held
         await app.click("retry")
         save = app.button_data("save")
         await app.click("save")
         await app.click("save", data=save)
-        assert len(panel.writes) == 1 and panel.writes[0].resume.administrator == 1
+        assert len(panel.writes) == 1
+        assert panel.writes[0].resume.administrator == 1
         assert not (await state(ctx, inv)).held
     finally:
         await app.bot.session.close()
