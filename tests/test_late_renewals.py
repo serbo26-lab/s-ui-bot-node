@@ -361,14 +361,16 @@ async def test_late_payment_after_a_reversed_step_checks_remaining_effects(issua
     assert len(ctx.panel.writes) == 4
 
 
-@pytest.mark.parametrize("manual", [False, True])
-async def test_late_payment_after_a_new_independently_reviewed_renewal(issuance, manual):
+@pytest.mark.parametrize("conflict", ["none", "manual", "stale", "rollback"])
+async def test_late_payment_after_a_new_independently_reviewed_renewal(issuance, conflict):
     ctx = issuance
     service, _, _, review = await selection(
         ctx, "renew", group="Synthetic group", acknowledged=True
     )
     ctx.panel.cards[0].update(nextReset=STAMP + 4 * DAY)
     expiry = ctx.panel.cards[0]["expiry"]
+    original = ctx.panel.cards[0].copy()
+    initial = await ctx.panel.client(10)
     late = await invoice(ctx, service, review.choice)
     await reconcile(ctx, late, "CANCELED")
     ctx.clock.now += timedelta(seconds=30)
@@ -376,7 +378,7 @@ async def test_late_payment_after_a_new_independently_reviewed_renewal(issuance,
     await reconcile(ctx, first)
     await apply(ctx, first)
     ctx.clock.now += timedelta(seconds=30)
-    if manual:
+    if conflict == "manual":
         ctx.panel.cards[0]["expiry"] -= 500
     async with ctx.database.transaction() as conn:
         await conn.execute("UPDATE renewal_policy SET days=120")
@@ -385,7 +387,20 @@ async def test_late_payment_after_a_new_independently_reviewed_renewal(issuance,
     await apply(ctx, second)
     ctx.clock.now += timedelta(hours=1)
     await reconcile(ctx, late)
-    if manual:
+    if conflict == "rollback":
+        ctx.panel.cards[0].update(original)
+    if conflict == "stale":
+        real = ctx.panel.client
+
+        async def stale(identifier):
+            return initial
+
+        ctx.panel.client = stale
+        with pytest.raises(ApplicationUnavailable):
+            await apply(ctx, late)
+        assert not (await state(ctx, late)).application
+        ctx.panel.client = real
+    if conflict in {"manual", "rollback"}:
         with pytest.raises(ApplicationUnavailable):
             await apply(ctx, late)
         assert not (await state(ctx, late)).application
