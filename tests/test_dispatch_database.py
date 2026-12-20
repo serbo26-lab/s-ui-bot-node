@@ -80,6 +80,12 @@ async def test_timed_out_begin_cannot_poison_the_next_checkout(tmp_path):
             started.set()
             await release.wait()
 
+    timeout = asyncio.timeout(2)
+
+    async def blocked_checkout():
+        async with timeout, db.transaction():
+            pytest.fail("The second writer must be waiting")
+
     owner = asyncio.create_task(writer())
     await asyncio.wait_for(started.wait(), 5)
     async with db.action():
@@ -97,8 +103,7 @@ async def test_timed_out_begin_cannot_poison_the_next_checkout(tmp_path):
             await conn.set_trace_callback(observe)
         try:
             with pytest.raises(TimeoutError):
-                async with asyncio.timeout(2) as timeout, db.transaction():
-                    pytest.fail("The second writer must be waiting")
+                await blocked_checkout()
         finally:
             release.set()
             await owner
