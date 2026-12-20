@@ -432,7 +432,8 @@ async def test_usage_already_open_before_reset_job_preserves_both_directions(
     await reconcile(ctx, selected)
     for _ in range(2):
         result = await apply(ctx, selected)
-        assert not result.target.reset and result.phase == "applied"
+        assert not result.target.reset
+        assert result.phase == "applied"
     after = ctx.panel.cards[0]
     assert after["nextReset"] == STAMP + 30 + 30 * DAY
     assert after["expiry"] == card["expiry"] + 30 * DAY
@@ -460,5 +461,6 @@ async def test_review_in_open_period_survives_schedule_only_advance(issuance):
     ctx.clock.now += timedelta(seconds=30)
     await reconcile(ctx, selected)
     result = await apply(ctx, selected)
-    assert not result.target.reset and result.phase == "applied"
+    assert not result.target.reset
+    assert result.phase == "applied"
     assert ctx.panel.cards[0]["up"] == 17
