@@ -1,6 +1,7 @@
 """Shared bounded HTTPS transport; wire contracts are decoded by each adapter."""
 
 import asyncio
+import logging
 from dataclasses import dataclass, field
 from typing import Protocol
 
@@ -9,6 +10,31 @@ from pydantic import SecretStr
 
 from sui_bot.integrations.http import ResponseTooLarge, response_bytes
 from sui_bot.integrations.panel.errors import PanelError
+
+LOGGER = logging.getLogger(__name__)
+TRANSPORT_EVENTS: dict[type[Exception], str] = {
+    httpx.ConnectError: "panel_connect_error",
+    httpx.ConnectTimeout: "panel_connect_timeout",
+    httpx.PoolTimeout: "panel_pool_timeout",
+    httpx.ReadTimeout: "panel_read_timeout",
+    httpx.WriteTimeout: "panel_write_timeout",
+    TimeoutError: "panel_deadline",
+}
+OTHER_TRANSPORT_EVENT = "panel_transport_error"
+PANEL_EVENTS = frozenset([*TRANSPORT_EVENTS.values(), OTHER_TRANSPORT_EVENT])
+
+
+def _failure(error: Exception) -> PanelError:
+    event = next(
+        (name for kind, name in TRANSPORT_EVENTS.items() if isinstance(error, kind)),
+        OTHER_TRANSPORT_EVENT,
+    )
+    LOGGER.warning(event, extra={"service_code": event})
+    # The native writer relies on this distinction for uncertain commits.
+    before_send = isinstance(error, httpx.ConnectError | httpx.ConnectTimeout | httpx.PoolTimeout)
+    return PanelError(
+        "connection_unavailable" if before_send else "transport_error", retryable=True
+    )
 
 
 class ConnectionSettings(Protocol):
@@ -73,7 +99,5 @@ class PanelTransport:
                 return PanelReply(response.status_code, body)
         except ResponseTooLarge as error:
             raise PanelError("response_too_large", status=error.status) from None
-        except httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout:
-            raise PanelError("connection_unavailable", retryable=True) from None
-        except TimeoutError, httpx.TransportError:
-            raise PanelError("transport_error", retryable=True) from None
+        except (TimeoutError, httpx.TransportError) as error:
+            raise _failure(error) from None
