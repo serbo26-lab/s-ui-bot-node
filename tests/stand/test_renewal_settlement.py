@@ -46,14 +46,14 @@ async def billing(local_panel, tmp_path):
         yield ctx, service, choice
 
 
-async def arrange(ctx, *, cycle):
+async def arrange(ctx, *, cycle, enabled=False):
     now = int(ctx.clock.now.timestamp())
     panel = ctx.panel
     client = await panel.client(1)
     edit = preserve(client, client.group).model_copy(
         update={
             "desc": "TGID=100 PLAN=example",
-            "enable": False,
+            "enable": enabled,
             "expiry": now + 5 * DAY,
             "volume": 1000,
             "auto_reset": cycle,
@@ -69,7 +69,9 @@ async def test_two_independent_native_renewals_after_cancellation(billing):
     ctx, service, choice = billing
     async with ctx.database.transaction() as conn:
         await conn.execute("UPDATE catalog_periods SET reset_days=NULL,auto_reset=0")
-    previous = await arrange(ctx, cycle=False)
+    previous = await arrange(
+        ctx, cycle=False, enabled=not ctx.panel.settings.conditional_client_writes
+    )
     first = await invoice(ctx, service, choice)
     await reconcile(ctx, first, "CANCELED")
     ctx.clock.now += timedelta(seconds=30)
@@ -91,6 +93,11 @@ async def test_two_independent_native_renewals_after_cancellation(billing):
 async def test_native_reset_between_checkout_and_renewal(billing):
     ctx, service, choice = billing
     previous = await arrange(ctx, cycle=True)
+    if not ctx.panel.settings.conditional_client_writes:
+        # The legacy API cannot detect a second explicit disable before a paid resume.
+        with pytest.raises(ApplicationUnavailable):
+            await invoice(ctx, service, choice)
+        previous = await arrange(ctx, cycle=True, enabled=True)
     assert previous.next_reset > int(datetime.now(UTC).timestamp())
     selected = await invoice(ctx, service, choice)
     # Normal expiry triggers the same panel job as the minute maintenance
@@ -110,7 +117,7 @@ async def test_native_reset_between_checkout_and_renewal(billing):
     async with asyncio.timeout(80):
         while (fresh := await ctx.panel.client(1)).next_reset == previous.next_reset:
             await asyncio.sleep(0.25)
-    assert not fresh.enable
+    assert fresh.enable is not ctx.panel.settings.conditional_client_writes
     assert (fresh.up, fresh.down, fresh.total_up, fresh.total_down) == (0, 0, 4, 6)
     ctx.clock.now = datetime.now(UTC)
     await reconcile(ctx, selected)
@@ -129,7 +136,7 @@ async def test_native_reset_between_checkout_and_renewal(billing):
         assert saved.held
         expected = previous.expiry
     after = await ctx.panel.linked_client(1)
-    assert after.enable is ctx.panel.settings.conditional_client_writes
+    assert after.enable
     assert after.expiry == expected
     assert after.next_reset == fresh.next_reset
     assert after.links == previous.links

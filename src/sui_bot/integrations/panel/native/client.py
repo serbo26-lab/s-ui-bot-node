@@ -46,6 +46,8 @@ class GuardedEditableClient(EditableTrial):
 class ClientForSave(NativeValue):
     client: GuardedEditableClient = Field(repr=False)
     revision: str = Field(pattern=r"^[a-f0-9]{64}$")
+    pause_version: str | None = Field(default=None, alias="pauseVersion", min_length=1)
+    quota_paused: bool = Field(default=False, alias="quotaPaused")
 
 
 LINKED = TypeAdapter(list[LinkedClient])
@@ -212,7 +214,16 @@ class NativePanelClient:
         if loaded.client.id != identifier:
             raise PanelError("client_identity_conflict", status=200)
         return loaded.model_copy(
-            update={"client": loaded.client.model_copy(update={"guarded_write": True})}
+            update={
+                "client": loaded.client.model_copy(
+                    update={
+                        "guarded_write": True,
+                        "pause_version": loaded.pause_version,
+                        "quota_paused": loaded.quota_paused,
+                        "save_revision": loaded.revision,
+                    }
+                )
+            }
         )
 
     async def save_current(self, current: ClientForSave, action: str, data: object) -> None:

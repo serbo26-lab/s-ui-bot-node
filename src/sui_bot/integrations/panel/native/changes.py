@@ -26,6 +26,12 @@ def can_preserve(card: NativeClient) -> bool:
     return bool(card.up or card.down or card.guarded_write)
 
 
+class ResumeDecision(NativeValue):
+    # Local audit of an administrator's new decision, never sent to the panel.
+    administrator: ClientID
+    revision: str = Field(pattern=r"^[a-f0-9]{64}$", repr=False)
+
+
 class ExistingEdit(NativeValue):
     client_id: ClientID
     name: str = Field(repr=False, min_length=1)
@@ -48,6 +54,9 @@ class ExistingEdit(NativeValue):
     require_quota: bool = False
     scheduled_reset: Counter | None = None
 
+    pause_version: str | None = None
+    resume: ResumeDecision | None = None
+
     def fields(self) -> dict[str, object]:
         return {
             "name": self.name,
@@ -65,6 +74,8 @@ class ExistingEdit(NativeValue):
     def wire(self, card: EditableTrial) -> dict[str, object]:
         if (
             card.id != self.client_id
+            or (self.pause_version is not None and card.pause_version != self.pause_version)
+            or (self.resume is not None and card.save_revision != self.resume.revision)
             or fingerprint(card) != self.before
             or card.up < self.up
             or card.down < self.down

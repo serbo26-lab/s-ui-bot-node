@@ -63,6 +63,7 @@ class Review(Value):
     window_revision: int
     resulting_quota: int | None = None
     previous_next_reset: int | None = None
+    pause_version: str | None = None
     cycle: Cycle | None = None
 
     def matches(self, fresh: Review) -> bool:
@@ -211,6 +212,7 @@ async def quote(
         window_revision=rev,
         resulting_quota=edit.volume,
         previous_next_reset=card.next_reset,
+        pause_version=card.pause_version,
         cycle=Cycle(
             enabled=card.enable,
             minimum_up=minimum_up,

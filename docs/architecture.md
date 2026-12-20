@@ -34,6 +34,8 @@ storage-backed integration assumptions.
 
 **Late renewals.** The [renewal worker](settlement-and-renewal.md) now checks the full sequence of intervening paid renewals. Tests cover three receipts in different orders, replay, a stale observation, changed lifetime usage and an earlier dispute.
 
+**Access decisions.** For a [paid edit](existing-access.md), the review stores the pause version from `clientForSave`. The observations `pauseVersion` and `quotaPaused` stay outside existing fingerprints. On a pause change, verify the receipt, ownership, terms and original fingerprint with only `enable` allowed to differ. The new operator decision and reviewed revision belong to the immutable single claim. Only the conditional native command goes to the panel. Schema and order admission stay unchanged.
+
 The bot owns customers, offers, prices, period choices, orders, financial
 verification, referral accounting, support, content and Telegram delivery.
 The panel owns technical clients, generated credentials, subscription content,

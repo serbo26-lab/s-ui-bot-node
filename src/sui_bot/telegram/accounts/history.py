@@ -34,6 +34,7 @@ REGISTRY = "admin.payments"
 ENTRY = "customer.payment_record"
 STAFF_ENTRY = "admin.payment_record"
 CONFIRM = "admin.fulfillment"
+RESUME = "admin.paid_resume"
 DATE = "admin.profile.date_format"
 TIMELINE = "admin.payment_events"
 DETAIL = "admin.payment_info"
@@ -344,6 +345,22 @@ class PaymentViews:
             await self.adjusted(value, detail, staff),
             ViewState(
                 route=route, params=Selected(order_id=value.order.id).model_dump(), actions=actions
+            ),
+            tuple(rows),
+        )
+
+    async def resume(self, item: Record, revision: str) -> Screen:
+        rows: list[tuple[ScreenButton, ...]] = [
+            (await controls.button(self.copy, "history.resume", "save"),)
+        ]
+        await controls.tail(self.copy, rows, back=True)
+        return Screen(
+            await self.copy.content.get("history.resume_notice"),
+            await self.staff_detail(item, await self.order_detail(item, True, None)),
+            ViewState(
+                route=RESUME,
+                params=Selected(order_id=item.value.order.id).model_dump(),
+                actions={"save": {"revision": revision}},
             ),
             tuple(rows),
         )
