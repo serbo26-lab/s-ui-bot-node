@@ -2,12 +2,19 @@
 
 import asyncio
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
+from dataclasses import dataclass
 from pathlib import Path
 
 import aiosqlite
 
 from sui_bot.identifiers import positive
+
+
+@dataclass
+class _Action:
+    connection: aiosqlite.Connection
+    busy: bool = False
 
 
 class Database:
@@ -17,9 +24,51 @@ class Database:
             raise ValueError("Database busy timeout exceeds 30000 milliseconds")
         self.path = path
         self.busy_timeout_ms = busy_timeout_ms
+        self._actions: dict[asyncio.Task[object], _Action] = {}
+        self._writer = asyncio.Lock()
+
+    @asynccontextmanager
+    async def action(self) -> AsyncIterator[None]:
+        """Limit reuse to this database and the dispatcher's current task."""
+        task = asyncio.current_task()
+        if task is None or task in self._actions:
+            yield
+            return
+        async with self._open() as connection:
+            self._actions[task] = _Action(connection)
+            try:
+                yield
+            finally:
+                del self._actions[task]
+
+    def _available(self) -> _Action | None:
+        task = asyncio.current_task()
+        action = self._actions.get(task) if task is not None else None
+        return action if action is not None and not action.busy else None
 
     @asynccontextmanager
     async def connect(self) -> AsyncIterator[aiosqlite.Connection]:
+        action = self._available()
+        if action is None:
+            async with self._open() as connection:
+                yield connection
+            return
+        action.busy = True
+        try:
+            yield action.connection
+        except BaseException:
+            # Even BEGIN may still be queued on the worker thread after
+            # cancellation. Wait behind it before making this handle reusable.
+            await action.connection.rollback()
+            action.busy = False
+            raise
+        else:
+            if action.connection.in_transaction:
+                await action.connection.rollback()
+            action.busy = False
+
+    @asynccontextmanager
+    async def _open(self) -> AsyncIterator[aiosqlite.Connection]:
         opening = asyncio.create_task(open_connection(self.path))
         try:
             connection = await asyncio.shield(opening)
@@ -37,7 +86,10 @@ class Database:
 
     @asynccontextmanager
     async def transaction(self) -> AsyncIterator[aiosqlite.Connection]:
-        async with self.connect() as connection:
+        # Queue intake writers before SQLite. Other processes still synchronize
+        # through BEGIN IMMEDIATE. Reads and external calls do not hold this gate.
+        gate = self._writer if self._available() else nullcontext()
+        async with gate, self.connect() as connection:
             await connection.execute("BEGIN IMMEDIATE")
             try:
                 yield connection

@@ -339,3 +339,5 @@ inventory before reducing it to candidates or counts. It also checks each
 eligible detail twice, including ordered links. Its transient evidence is
 private to one invocation. Read-only inspection
 has no capability to activate a candidate. See the [migration guide](migration.md).
+
+**SQLite during dispatch.** One authorized message or button action reuses a connection only across sequential calls from the owning task on the same database. Nested checkouts and other tasks open independent connections. Transactions still commit or roll back individually. Intake writers queue before SQLite. Connections close when that action ends, including cancellation.

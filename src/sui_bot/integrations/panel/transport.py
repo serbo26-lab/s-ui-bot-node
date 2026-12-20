@@ -94,7 +94,7 @@ class PanelTransport:
             base_url=settings.api_url,
             headers={"Token": settings.token().get_secret_value(), "Accept": "application/json"},
             timeout=httpx.Timeout(self.timeout, connect=min(5, self.timeout)),
-            limits=httpx.Limits(max_connections=4, max_keepalive_connections=2),
+            limits=httpx.Limits(max_connections=4, max_keepalive_connections=4),
             follow_redirects=False,
             trust_env=False,
             transport=transport,
