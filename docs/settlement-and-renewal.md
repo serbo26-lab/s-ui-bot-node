@@ -118,8 +118,12 @@ the earlier stable fingerprint using the original date and enable flag.
 Reject mismatched identity, quota, schedule or ownership.
 
 When the native job has already advanced the cycle, preserve current usage
-and the new reset date. When the original cycle is due and still unchanged,
-use one native reset with the renewal. At zero current traffic the ordinary
+and the new reset date. If the date is still due, check `usageCycleOpen` on
+the detailed card. When true, preserve current usage and advance the date.
+The statistics writer or a later manual reset already opened the period.
+Otherwise submit one native rollover with `scheduledReset` equal to the old
+deadline. This keeps delayed node traffic tied to the usage period.
+Deploy the matching panel first. Old versions may ignore the deadline. At zero current traffic the ordinary
 API cannot safely express preservation. An issued obligation remains pending
 until a safe observation is available. The conditional API can preserve a
 verified zero pair. Operational deployments should enable that API only after

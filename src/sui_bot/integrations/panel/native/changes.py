@@ -46,6 +46,7 @@ class ExistingEdit(NativeValue):
     total_up: Counter
     total_down: Counter
     require_quota: bool = False
+    scheduled_reset: Counter | None = None
 
     def fields(self) -> dict[str, object]:
         return {
@@ -82,6 +83,10 @@ class ExistingEdit(NativeValue):
         ):
             raise PanelError("client_identity_conflict")
         fields = self.fields()
+        if self.scheduled_reset is not None:
+            if card.next_reset != self.scheduled_reset or card.usage_cycle_open:
+                raise PanelError("client_identity_conflict")
+            fields["scheduledReset"] = self.scheduled_reset
         if self.enable == card.enable:
             # An echoed flag would override an intervening administrative edit
             # or cancel a quota suspension on the ordinary bulk endpoint.

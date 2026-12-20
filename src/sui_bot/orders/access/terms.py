@@ -48,7 +48,8 @@ def schedule(
         else:
             next_reset = now + (terms.reset_days or 0) * DAY
             if old == "cycle" and kind == OrderKind.RENEW:
-                reset = True
+                # A statistics write or a manual rollover can precede the job.
+                reset = not card.usage_cycle_open
     return quota, next_reset, reset
 
 
@@ -91,6 +92,15 @@ def destination(
         reset_days=terms.reset_days or 0,
         next_reset=next_reset,
         reset=reset,
+        scheduled_reset=(
+            card.next_reset
+            if reset
+            and kind == OrderKind.RENEW
+            and card.auto_reset
+            and terms.auto_reset
+            and 0 < card.next_reset <= now
+            else None
+        ),
         up=card.up,
         down=card.down,
         total_up=card.total_up,

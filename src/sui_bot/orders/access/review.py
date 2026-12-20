@@ -209,8 +209,8 @@ async def quote(
         previous_next_reset=card.next_reset,
         cycle=Cycle(
             enabled=card.enable,
-            minimum_up=card.total_up + card.up,
-            minimum_down=card.total_down + card.down,
+            minimum_up=card.total_up + (0 if card.usage_cycle_open else card.up),
+            minimum_down=card.total_down + (0 if card.usage_cycle_open else card.down),
         )
         if choice.kind == OrderKind.RENEW and card.auto_reset and period.terms.auto_reset
         else None,
