@@ -12,6 +12,9 @@ from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
 from sui_bot.config import Settings, TelegramSettings
+from sui_bot.integrations.panel.transport import PANEL_EVENTS
+
+SERVICE_CODES = PANEL_EVENTS | {"worker_cycle", "access_evidence"}
 
 
 class CustomerIntake(TelegramSettings):
@@ -79,11 +82,7 @@ class PrivateLog(logging.Formatter):
         # External libraries may include URLs, payloads and Telegram IDs in exceptions.
         component = record.name if record.name.startswith("sui_bot.") else "dependency"
         operation = getattr(record, "service_code", None)
-        code = (
-            operation
-            if isinstance(operation, str) and operation in {"worker_cycle", "access_evidence"}
-            else "event"
-        )
+        code = operation if isinstance(operation, str) and operation in SERVICE_CODES else "event"
         return f"{record.levelname} {component} {code}"
 
 
