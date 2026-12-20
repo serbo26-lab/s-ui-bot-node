@@ -49,9 +49,9 @@ def current_target(
         target = target.model_copy(update={"client_fingerprint": fingerprint(card)})
         reset = False
     elif review.cycle and review.previous_next_reset and review.previous_next_reset <= now:
-        # The scheduled cycle is due, but S-UI has not advanced it yet.
+        # The deadline alone does not tell us whether usage already crossed it.
         # destination() still requires the exact original stable fingerprint.
-        reset = True
+        reset = not card.usage_cycle_open
     return review.snapshot.model_copy(update={"target": target}), reset
 
 

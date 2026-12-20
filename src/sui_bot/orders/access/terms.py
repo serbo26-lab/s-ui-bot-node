@@ -48,8 +48,20 @@ def schedule(
         else:
             next_reset = now + (terms.reset_days or 0) * DAY
             if old == "cycle" and kind == OrderKind.RENEW:
-                reset = True
+                # A statistics write or a manual rollover can precede the job.
+                reset = not card.usage_cycle_open
     return quota, next_reset, reset
+
+
+def scheduled_boundary(card: NativeClient, snapshot: NativeOrderSnapshot, now: int) -> int | None:
+    if (
+        snapshot.kind == OrderKind.RENEW
+        and card.auto_reset
+        and snapshot.terms.auto_reset
+        and 0 < card.next_reset <= now
+    ):
+        return card.next_reset
+    return None
 
 
 def destination(
@@ -91,6 +103,7 @@ def destination(
         reset_days=terms.reset_days or 0,
         next_reset=next_reset,
         reset=reset,
+        scheduled_reset=scheduled_boundary(card, snapshot, now) if reset else None,
         up=card.up,
         down=card.down,
         total_up=card.total_up,
