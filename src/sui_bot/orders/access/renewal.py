@@ -123,11 +123,13 @@ async def after_renewal(
         "LEFT JOIN payment_receipts previous ON previous.order_id=a.order_id "
         "LEFT JOIN payment_receipts own ON own.order_id=? "
         "WHERE a.panel_key=? AND a.native_client_id=? AND a.observed_at>=? "
-        "ORDER BY s.sequence DESC",
+        # Only a confirmed native correction removes the effect. A refund
+        # awaiting verification still needs to block the chain.
+        "AND COALESCE(r.phase,'')!='corrected' ORDER BY s.sequence DESC",
         (order.id, target.panel_key, current.id, to_timestamp(order.created_at)),
     ) as cur:
         while row := await cur.fetchone():
-            if not row["card"] or row["phase"] == "corrected":
+            if not row["card"]:
                 break
             before = NativeClient.model_validate_json(row["card"])
             # An unrelated completed edit can precede a fresh review at the

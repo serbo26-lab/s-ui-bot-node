@@ -317,3 +317,45 @@ async def test_chain_requires_each_receipt_and_contiguous_observations(issuance,
         await apply(ctx, last)
     assert not (await state(ctx, last)).application
     assert len(ctx.panel.writes) == 2
+
+
+@pytest.mark.parametrize("event", ["completed", "review", "manual_edit"])
+async def test_late_payment_after_a_reversed_step_checks_remaining_effects(issuance, event):
+    ctx = issuance
+    service, _, _, review = await selection(
+        ctx, "renew", group="Synthetic group", acknowledged=True
+    )
+    ctx.panel.cards[0].update(nextReset=STAMP + 6 * DAY)
+    expiry = ctx.panel.cards[0]["expiry"]
+    invoices = []
+    for _ in range(2):
+        pending = await invoice(ctx, service, review.choice)
+        invoices.append(pending)
+        await reconcile(ctx, pending, "CANCELED")
+        ctx.clock.now += timedelta(seconds=30)
+    late, returned = invoices
+    active = await invoice(ctx, service, review.choice)
+    ctx.clock.now += timedelta(hours=1)
+    for item in (active, returned):
+        await reconcile(ctx, item)
+        await apply(ctx, item)
+    if event == "review":
+        await reconcile(ctx, late)
+    ctx.clock.now += timedelta(hours=6)
+    await reconcile(ctx, returned, "CHARGEBACKED", refundedAmount=100)
+    await Corrections(Database(ctx.database.path), ctx.panel, "primary").scan()
+    if event != "review":
+        assert ctx.panel.cards[0]["expiry"] == expiry + 30 * DAY
+        await reconcile(ctx, late)
+    if event == "manual_edit":
+        ctx.panel.cards[0]["enable"] = False
+    if event != "completed":
+        with pytest.raises(ApplicationUnavailable):
+            await apply(ctx, late)
+        assert not (await state(ctx, late)).application
+        assert len(ctx.panel.writes) == (2 if event == "review" else 3)
+        return
+    for _ in range(2):
+        assert (await apply(ctx, late)).phase == "applied"
+    assert ctx.panel.cards[0]["expiry"] == expiry + 60 * DAY
+    assert len(ctx.panel.writes) == 4

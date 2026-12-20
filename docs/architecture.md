@@ -19,8 +19,6 @@
 1. [Assembled service](#topic-8)
 <!-- /contents -->
 
-**Late renewals.** The [renewal worker](settlement-and-renewal.md) now checks the full sequence of intervening paid renewals. Tests cover three receipts in different orders, replay, a stale observation, changed lifetime usage and an earlier dispute.
-
 **Review correction.** [Migration 69](purchase-checkout.md) changes two referral triggers in the bot database. The second of a matching receipt and successful application can qualify an order. Existing awards remain intact. [Paid periods](offers.md) start at one ruble. [Access decisions](existing-access.md) distinguish authorized activation from maintenance. The panel owns quota suspension and reset. The bot uses the existing API.
 
 The shared foundation remains in use. The rejected panel storage proposals closed without merging.
@@ -31,6 +29,8 @@ storage-backed integration assumptions.
 <a id="topic-1"></a>
 
 ## Ownership
+
+**Late renewals.** The [renewal worker](settlement-and-renewal.md) now checks the full sequence of intervening paid renewals. Tests cover three receipts in different orders, replay, a stale observation, changed lifetime usage and an earlier dispute.
 
 The bot owns customers, offers, prices, period choices, orders, financial
 verification, referral accounting, support, content and Telegram delivery.
