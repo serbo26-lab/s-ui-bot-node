@@ -19,6 +19,8 @@
 1. [Assembled service](#topic-8)
 <!-- /contents -->
 
+The panel adapter emits only a fixed [transport event](operations.md) on failure. The private formatter admits the same finite set. Financial decisions continue to use the stable application error and the saved attempt.
+
 **Review correction.** [Migration 69](purchase-checkout.md) changes two referral triggers in the bot database. The second of a matching receipt and successful application can qualify an order. Existing awards remain intact. [Paid periods](offers.md) start at one ruble. [Access decisions](existing-access.md) distinguish authorized activation from maintenance. The panel owns quota suspension and reset. The bot uses the existing API.
 
 The shared foundation remains in use. The rejected panel storage proposals closed without merging.

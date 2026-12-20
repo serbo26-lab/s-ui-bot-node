@@ -132,6 +132,8 @@
 </details>
 <!-- /contents -->
 
+**Panel diagnostics.** Seven simulated failures exercise the private formatter, the retry classification and single-attempt delivery without recording request values. Existing write tests cover uncertainty after a command.
+
 > This record preserves revision-specific observations, including superseded designs, deployment limits and retired estimates. Entries are not ordered by release. For the integrated revision, use [status](status.md), [panel contract](panel-contract.md), [acceptance](acceptance.md) and the [operating guide](operations.md).
 
 <a id="topic-1"></a>
