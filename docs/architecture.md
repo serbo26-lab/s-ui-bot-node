@@ -19,6 +19,8 @@
 1. [Assembled service](#topic-8)
 <!-- /contents -->
 
+**Access decisions.** For a [paid edit](existing-access.md), the review stores the pause version from `clientForSave`. The observations `pauseVersion` and `quotaPaused` stay outside existing fingerprints. On a pause change, verify the receipt, ownership, terms and original fingerprint with only `enable` allowed to differ. The new operator decision and reviewed revision belong to the immutable single claim. Only the conditional native command goes to the panel. Schema and order admission stay unchanged.
+
 **Review correction.** [Migration 69](purchase-checkout.md) changes two referral triggers in the bot database. The second of a matching receipt and successful application can qualify an order. Existing awards remain intact. [Paid periods](offers.md) start at one ruble. [Access decisions](existing-access.md) distinguish authorized activation from maintenance. The panel owns quota suspension and reset. The bot uses the existing API.
 
 The shared foundation remains in use. The rejected panel storage proposals closed without merging.

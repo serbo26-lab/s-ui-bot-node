@@ -14,6 +14,16 @@
 1. [Evidence](#topic-3)
 <!-- /contents -->
 
+**Resolving a paid order on a disabled subscription**
+
+Upgrade the panel first and enable `conditional_client_writes=true`. A paid activation on a disabled card requires a pause version and a guarded write. Legacy reads cannot distinguish a repeated disable. Checkout stops before billing that card. Capability loss after payment leaves the obligation open.
+
+1. In `/admin` open Payments → Needs review → order. Use Details and Event history to verify payment, owner, client ID, terms and operator intent. Neither webhook arrival nor provider verification proves when payment occurred.
+2. Choose Retry fulfillment. If only a manual pause changed before the first claim, a warning appears. Back keeps the suspension and obligation. For an agreed full refund, choose Check payment and refresh after provider reconciliation. This button only requests a check.
+3. Choose Enable and fulfill order only as a **new** decision to grant access. It covers this order and revision once. Review any intervening edit again. Verify fulfillment, access and availability of the next order.
+
+No override is available for changed ownership or terms, missing evidence, an existing command claim or insufficient target capacity. Retain the history and follow the command outcome rules below for rejected or unknown writes. A retry never sends a second command. A quota suspension can be lifted with sufficient new capacity or an eligible reset. Another manual disable cancels that permission.
+
 **Corrected order handling.** A verified paid renewal or paid change activates its reviewed target on successful application. Preserve a manual suspension on free changes and technical edits. A separate purchase creates its own client. A bot restriction has its own lifecycle. A finite paid target retaining usage must have remaining capacity at preview, reservation and execution. If conditions change, retain the obligation for reconciliation. Never infer permission to undo a later suspension from an old receipt or a duplicate event.
 
 Sales exposes the early renewal window with a current value, proposal,

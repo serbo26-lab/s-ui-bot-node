@@ -9,6 +9,7 @@ from aiogram.types import Message
 from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.config import TelegramSettings
 from sui_bot.integrations.panel.errors import PanelError
+from sui_bot.integrations.panel.native.changes import ResumeDecision
 from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.integrations.platega.errors import PaymentConflict, PlategaError
 from sui_bot.integrations.platega.models import identifier
@@ -17,6 +18,7 @@ from sui_bot.monitoring.events import Observations
 from sui_bot.monitoring.models import Event
 from sui_bot.navigation.models import NavigationUnavailable, ResolvedAction, View
 from sui_bot.orders.access.apply import AccessWorker
+from sui_bot.orders.access.pause import PauseConflict
 from sui_bot.orders.application.manual import ManualFulfillment, eligible
 from sui_bot.orders.application.models import ApplicationUnavailable
 from sui_bot.orders.application.service import PaidPurchase
@@ -40,6 +42,7 @@ from sui_bot.telegram.accounts.history import (
     ENTRY,
     RECOVER,
     REGISTRY,
+    RESUME,
     SEARCH,
     STAFF_ARCHIVE,
     STAFF_ENTRY,
@@ -66,7 +69,7 @@ from sui_bot.telegram.profiles.controller import ProfileController
 from sui_bot.telegram.profiles.views import PROFILE, ProfileParams
 from sui_bot.telegram.screens import Screen, ScreenPublisher
 
-STAFF = {REGISTRY, STAFF_ENTRY, STAFF_ARCHIVE, CONFIRM, ABANDON, DETAIL, TIMELINE}
+STAFF = {RESUME, REGISTRY, STAFF_ENTRY, STAFF_ARCHIVE, CONFIRM, ABANDON, DETAIL, TIMELINE}
 
 
 class Accounts:
@@ -291,7 +294,25 @@ class Accounts:
             raise NavigationUnavailable() from None
         return None
 
+    async def resume_order(self, view: View, origin: View) -> None:
+        revision = view.state.actions.get("save", {}).get("revision")
+        if (
+            origin.state.route != STAFF_ENTRY
+            or not origin.requires_admin
+            or origin.state.params != view.state.params
+            or not isinstance(revision, str)
+        ):
+            raise NavigationUnavailable()
+        key = Selected.model_validate(view.state.params).order_id
+        item = await self.views.history.selected(view.actor_id, key, staff=True)
+        if item.value.order.snapshot.kind == "purchase" or item.value.application is not None:
+            raise NavigationUnavailable()
+        await self.retry(item, ResumeDecision(administrator=view.actor_id, revision=revision))
+
     async def authorize(self, view: View, origin: View) -> None:
+        if view.state.route == RESUME:
+            await self.resume_order(view, origin)
+            return
         if (
             view.state.route == CUSTOMER_ABANDON
             and origin.state.route == ENTRY
@@ -365,7 +386,7 @@ class Accounts:
             parent = view.token if name == "payments" else view.parent_token
         await self.present(view, screen, parent, message_id)
 
-    async def retry(self, item: Record) -> None:
+    async def retry(self, item: Record, resume: ResumeDecision | None = None) -> None:
         if self.panel is None or not retryable(item.value):
             raise NavigationUnavailable()
         key = item.value.order.id
@@ -375,7 +396,20 @@ class Accounts:
                 key, item.value.order.customer_ref
             )
         else:
-            await AccessWorker(db, self.panel, self.panel.settings.key).apply(key)
+            await AccessWorker(
+                db,
+                self.panel,
+                self.panel.settings.key,
+                administrator=self.settings.is_administrator,
+            ).apply(key, resume=resume)
+
+    async def retry_screen(self, item: Record, view: View) -> tuple[Screen, str | None]:
+        try:
+            await self.retry(item)
+        except PauseConflict as conflict:
+            return await self.views.resume(item, conflict.revision), view.token
+        fresh = await self.views.history.selected(view.actor_id, item.value.order.id, staff=True)
+        return await self.views.record(fresh, True), view.parent_token
 
     async def open_related(self, action: ResolvedAction, item: Record, message_id: int) -> bool:
         view, name = action.view, action.name
@@ -456,9 +490,7 @@ class Accounts:
         elif view.state.route == ENTRY and name == "abandon" and customer_can_close(item.value):
             screen, parent = await self.views.record(item, False, abandon=True), view.token
         elif staff and name == "retry":
-            await self.retry(item)
-            item = await self.views.history.selected(actor, key, staff=True)
-            screen, parent = await self.views.record(item, True), view.parent_token
+            screen, parent = await self.retry_screen(item, view)
         elif name in ("refresh", "check"):
             if name == "check" and self.checkout and item.value.reference:
                 await self.checkout.payments.check(item.value)
@@ -486,6 +518,7 @@ def register(accounts: Accounts, navigation: NavigationController) -> Router:
         REGISTRY,
         STAFF_ENTRY,
         STAFF_ARCHIVE,
+        RESUME,
         CONFIRM,
         ABANDON,
         CUSTOMER_ABANDON,

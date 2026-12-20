@@ -67,6 +67,18 @@ def scheduled_boundary(
     return None
 
 
+def require_capacity(card: NativeClient, paid: bool, quota: int, reset: bool) -> None:
+    if (
+        paid
+        and not card.enable
+        and not (card.guarded_write and card.pause_version and card.save_revision)
+    ):
+        # An unchanged legacy flag cannot rule out a later explicit disable.
+        raise ApplicationUnavailable()
+    if not reset and (not can_preserve(card) or (paid and quota and card.up + card.down >= quota)):
+        raise ApplicationUnavailable()
+
+
 def destination(
     card: NativeClient, snapshot: NativeOrderSnapshot, *, now: int, full: bool
 ) -> ExistingEdit:
@@ -86,8 +98,7 @@ def destination(
         raise ApplicationUnavailable()
     quota, next_reset, reset = schedule(card, terms, kind, now, full)
     paid = snapshot.charge.amount_minor > 0
-    if not reset and (not can_preserve(card) or (paid and quota and card.up + card.down >= quota)):
-        raise ApplicationUnavailable()
+    require_capacity(card, paid, quota, reset)
     desc = PLAN.sub("", card.desc).strip()
     desc += f" PLAN={snapshot.offer_key} PERIOD={snapshot.period_key} PERIOD_DAYS={terms.days}"
     return ExistingEdit(
@@ -99,6 +110,7 @@ def destination(
         group=target.group_name,
         enable=card.enable or paid,
         require_quota=paid,
+        pause_version=card.pause_version if paid and not card.enable else None,
         delay_start=False,
         expiry=expiry,
         volume=quota,
