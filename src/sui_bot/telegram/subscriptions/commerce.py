@@ -84,7 +84,7 @@ class AccessController:
     ) -> list[tuple[Choice, str]]:
         result = []
         for target in targets:
-            selected: list[str | None] = [p.key for p in target.periods if p.enabled]
+            selected: list[str | None] = [p.key for p in target.periods if p.available]
             if kind == OrderKind.CHANGE and card.expiry > now:
                 selected = [None]
             for period in selected:
@@ -178,7 +178,9 @@ class AccessController:
                     source=plan.source_title,
                     target=value.metadata.title,
                 ),
-                fee=await self.copy.content.get("access.fee") if charge.amount_minor else "",
+                fee=await self.copy.content.get(
+                    "access.fee" if charge.amount_minor else "access.free_status"
+                ),
                 source=plan.source_title,
                 target=value.metadata.title,
                 name=value.target.client_name or "",

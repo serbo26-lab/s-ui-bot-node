@@ -95,7 +95,9 @@ async def test_only_acquisition_disables_and_keeps_native_identity(checkout):
     before = card.copy()
 
     async def write(edit):
-        card.update(edit.wire(EditableTrial.model_validate(card)))
+        wire = edit.wire(EditableTrial.model_validate(card))
+        assert wire.pop("preserveTraffic") is True
+        card.update(wire)
         panel.writes.append(edit)
 
     panel.edit_access = write

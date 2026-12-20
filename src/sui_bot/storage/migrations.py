@@ -49,6 +49,7 @@ from sui_bot.payments.recovery.schema import SCHEMA as PAYMENT_RECOVERY_SCHEMA
 from sui_bot.payments.refunds import RECHECKS
 from sui_bot.payments.refunds import SCHEMA as REFUND_SCHEMA
 from sui_bot.payments.schema import SCHEMA as PAYMENT_EVIDENCE_SCHEMA
+from sui_bot.referrals.receipt_schema import SCHEMA as REFERRAL_RECEIPTS
 from sui_bot.referrals.schema import SCHEMA as REFERRAL_SCHEMA
 from sui_bot.reminders.delivery_schema import SCHEMA as REMINDER_DELIVERY_SCHEMA
 from sui_bot.reminders.form_store import SCHEMA as REMINDER_POLICY_FORM_SCHEMA
@@ -250,6 +251,7 @@ MIGRATIONS = (
         ),
     ),
     Migration(68, RECHECKS),
+    Migration(69, REFERRAL_RECEIPTS),
 )
 
 

@@ -93,7 +93,7 @@ class Maintenance(PeriodicWorker):
             return
         async with self.db.connect() as conn:
             await conn.execute("BEGIN")
-            selected = await basis.select(conn, self.key)
+            selected = await basis.select(conn, self.key, inherited=True)
             async with conn.execute(
                 "SELECT grant_id,basis_hash FROM access_maintenance WHERE panel_key=? "
                 "AND grant_id IS NOT NULL AND phase='done' ORDER BY id",
@@ -129,7 +129,7 @@ class Maintenance(PeriodicWorker):
         self, selected: basis.Basis, observed: list[tuple[str, int, str]]
     ) -> None:
         async with self.db.transaction() as conn:
-            if await basis.select(conn, self.key) != selected:
+            if await basis.select(conn, self.key, inherited=True) != selected:
                 return
             for grant_id, client_id, digest in observed:
                 if not await protected(conn, client_id):
@@ -208,7 +208,7 @@ class Maintenance(PeriodicWorker):
         card: NativeClient,
         selected: basis.Basis,
     ) -> bool:
-        current = await basis.select(conn, self.key)
+        current = await basis.select(conn, self.key, inherited=True)
         async with conn.execute(
             "SELECT telegram_id FROM trial_grants WHERE id=?", (row["grant_id"],)
         ) as cur:
@@ -229,7 +229,7 @@ class Maintenance(PeriodicWorker):
         selected = None
         if row["grant_id"]:
             async with self.db.connect() as conn:
-                selected = await basis.select(conn, self.key)
+                selected = await basis.select(conn, self.key, inherited=True)
                 name = selected.binding.group_name
         group = await verified_group(self.panel, self.key, name)
         if not group.ready or (row["group_hash"] and group.fingerprint() != row["group_hash"]):

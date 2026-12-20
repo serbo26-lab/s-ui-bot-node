@@ -42,7 +42,7 @@ def remaining_microseconds(remaining: timedelta) -> int:
 
 def nearest_period(periods: Sequence[Period], remaining: timedelta) -> Period:
     duration = remaining_microseconds(remaining)
-    available = [period for period in periods if period.enabled]
+    available = [period for period in periods if period.available]
     if not available:
         raise PricingUnavailable()
     for period in available:

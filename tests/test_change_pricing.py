@@ -124,7 +124,7 @@ def test_period_terms_are_revalidated_before_arithmetic():
 def test_output_charge_still_enforces_sqlite_money_range():
     from sui_bot.identifiers import SQLITE_INTEGER_MAX
 
-    source, target = (period("old", 1, 1),), (period("new", 1, SQLITE_INTEGER_MAX),)
+    source, target = (period("old", 1, 100),), (period("new", 1, SQLITE_INTEGER_MAX),)
     remaining = timedelta(days=2)
     with pytest.raises(ValidationError):
         prorated_change(source, target, remaining)

@@ -70,7 +70,8 @@ def destination(
     else:
         raise ApplicationUnavailable()
     quota, next_reset, reset = schedule(card, terms, kind, now, full)
-    if not reset and not can_preserve(card):
+    paid = snapshot.charge.amount_minor > 0
+    if not reset and (not can_preserve(card) or (paid and quota and card.up + card.down >= quota)):
         raise ApplicationUnavailable()
     desc = PLAN.sub("", card.desc).strip()
     desc += f" PLAN={snapshot.offer_key} PERIOD={snapshot.period_key} PERIOD_DAYS={terms.days}"
@@ -81,7 +82,8 @@ def destination(
         before=fingerprint(card),
         desc=desc,
         group=target.group_name,
-        enable=True,
+        enable=card.enable or paid,
+        require_quota=paid,
         delay_start=False,
         expiry=expiry,
         volume=quota,

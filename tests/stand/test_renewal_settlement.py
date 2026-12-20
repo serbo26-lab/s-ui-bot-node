@@ -110,7 +110,7 @@ async def test_native_reset_between_checkout_and_renewal(billing):
     async with asyncio.timeout(80):
         while (fresh := await ctx.panel.client(1)).next_reset == previous.next_reset:
             await asyncio.sleep(0.25)
-    assert fresh.enable
+    assert not fresh.enable
     assert (fresh.up, fresh.down, fresh.total_up, fresh.total_down) == (0, 0, 4, 6)
     ctx.clock.now = datetime.now(UTC)
     await reconcile(ctx, selected)
@@ -129,7 +129,7 @@ async def test_native_reset_between_checkout_and_renewal(billing):
         assert saved.held
         expected = previous.expiry
     after = await ctx.panel.linked_client(1)
-    assert after.enable
+    assert after.enable is ctx.panel.settings.conditional_client_writes
     assert after.expiry == expected
     assert after.next_reset == fresh.next_reset
     assert after.links == previous.links

@@ -9,6 +9,7 @@ from sui_bot.catalog.binding import store as bindings
 from sui_bot.catalog.binding.models import GroupBinding, GroupReader, GroupUnavailable
 from sui_bot.catalog.group_facts import verified_group
 from sui_bot.catalog.models import (
+    MIN_PRICE_MINOR,
     CatalogConflict,
     CatalogUnavailable,
     OfferMetadata,
@@ -75,7 +76,9 @@ class OfferPreviews:
             ):
                 raise CatalogUnavailable()
             async with connection.execute(
-                "SELECT COUNT(*) FROM catalog_periods WHERE offer_key=? AND enabled=1", (key,)
+                "SELECT COUNT(*) FROM catalog_periods WHERE offer_key=? AND enabled=1 "
+                "AND price_minor>=?",
+                (key, MIN_PRICE_MINOR),
             ) as cursor:
                 count = await cursor.fetchone()
             if count is None:
@@ -86,8 +89,9 @@ class OfferPreviews:
             selected = min(index, pages - 1)
             async with connection.execute(
                 "SELECT * FROM catalog_periods WHERE offer_key=? AND enabled=1 "
+                "AND price_minor>=? "
                 "ORDER BY position,key LIMIT ? OFFSET ?",
-                (key, PERIODS_PER_PAGE, selected * PERIODS_PER_PAGE),
+                (key, MIN_PRICE_MINOR, PERIODS_PER_PAGE, selected * PERIODS_PER_PAGE),
             ) as cursor:
                 periods = tuple(rows.period(period) for period in await cursor.fetchall())
         return PreviewPage(rows.metadata(row), row["revision"], binding, periods, selected, pages)

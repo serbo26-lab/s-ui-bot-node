@@ -32,7 +32,9 @@ async def source(
         raise CatalogConflict()
     binding = await binding_store.binding(connection, key)
     if target == SaleState.PUBLISHED and (
-        binding is None or not any(period.enabled for period in value.periods)
+        binding is None
+        or not any(period.available for period in value.periods)
+        or any(period.enabled and not period.available for period in value.periods)
     ):
         raise PublicationUnavailable()
     return value, binding

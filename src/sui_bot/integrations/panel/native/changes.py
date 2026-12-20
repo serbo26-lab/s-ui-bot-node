@@ -45,6 +45,7 @@ class ExistingEdit(NativeValue):
     down: Counter
     total_up: Counter
     total_down: Counter
+    require_quota: bool = False
 
     def fields(self) -> dict[str, object]:
         return {
@@ -73,8 +74,21 @@ class ExistingEdit(NativeValue):
         # A zero pair means reset. Never invent a positive counter to select preserve.
         if not self.reset and not can_preserve(card):
             raise PanelError("native_preservation_unavailable")
+        if (
+            self.require_quota
+            and not self.reset
+            and self.volume
+            and card.up + card.down >= self.volume
+        ):
+            raise PanelError("client_identity_conflict")
+        fields = self.fields()
+        if self.enable == card.enable:
+            # An echoed flag would override an intervening administrative edit
+            # or cancel a quota suspension on the ordinary bulk endpoint.
+            del fields["enable"]
         return {
-            **self.fields(),
+            **fields,
+            "preserveTraffic": not self.reset,
             "id": card.id,
             "inbounds": card.inbounds,
             "remark": card.remark,
