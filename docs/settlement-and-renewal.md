@@ -16,6 +16,12 @@
 1. [Repeatable checks](#topic-5)
 <!-- /contents -->
 
+Several replacement invoices for the same reviewed target can each receive a verified payment. The worker follows acknowledged applications in reverse observation order until it reaches the reviewed card. It verifies every receipt, plan, stable identity, quota mode and uninterrupted counter transition inside the claim transaction. An incomplete chain, disputed payment or stale observation requires fresh evidence. Only the outstanding order may issue a new command.
+
+A fully reversed renewal drops out of this history only after the panel confirms the correction. A refund receipt alone cannot establish that the earlier entitlement has been restored. Any remaining steps must still match the current card. This also covers a fresh review after an earlier renewal. The panel, group policy and client identity must match, and each applied state must lead to the next recorded state. An intervening manual change to the expiry breaks that proof.
+
+A return to an earlier card value cannot erase an intervening application from the ledger. Even when the review and the grant have identical timestamps, only a confirmed matching final state can be skipped.
+
 **Cycle check in the revised pair.** An unchanged manual suspension can span a scheduled reset. To activate it for a paid renewal require a proven rollover, matching totals and schedule, and no new usage while off. An enabled card that became disabled needs reconciliation. A disabled card that remained disabled cannot reveal a repeated administrative decision from its flag alone. Use conditional revisions and compare the panel event history when the order of events is uncertain.
 
 <a id="topic-1"></a>
@@ -112,8 +118,12 @@ the earlier stable fingerprint using the original date and enable flag.
 Reject mismatched identity, quota, schedule or ownership.
 
 When the native job has already advanced the cycle, preserve current usage
-and the new reset date. When the original cycle is due and still unchanged,
-use one native reset with the renewal. At zero current traffic the ordinary
+and the new reset date. If the date is still due, check `usageCycleOpen` on
+the detailed card. When true, preserve current usage and advance the date.
+The statistics writer or a later manual reset already opened the period.
+Otherwise submit one native rollover with `scheduledReset` equal to the old
+deadline. This keeps delayed node traffic tied to the usage period.
+Deploy the matching panel first. Old versions may ignore the deadline. At zero current traffic the ordinary
 API cannot safely express preservation. An issued obligation remains pending
 until a safe observation is available. The conditional API can preserve a
 verified zero pair. Operational deployments should enable that API only after

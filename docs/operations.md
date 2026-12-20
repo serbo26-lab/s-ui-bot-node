@@ -24,6 +24,8 @@ Use the [installation layout](install.md) and Bash as root from `/` on the bot h
 
 ## Make a coordinated backup
 
+When reconciling several late renewals, match each order to its own receipt, application and added duration. Do not retry an earlier command to make up missing days. See [renewal evidence](settlement-and-renewal.md).
+
 1. Suspend new sales and manual changes. Record the last confirmed provider event, outstanding disputes, unfulfilled orders, delivery attempts, schema, revision and worker state privately. Arrange to retain or recheck provider events during downtime. Stop manual prototypes as well. After the bot backup take [a panel recovery point](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/operations.md).
 2. Check the actual TOML and unit. The source database can have a different name. The snapshot calls its copy `state.sqlite`. Include every referenced file, custom resource, separate test database and unit override in the backup plan. Protect the database and credentials with separate access controls in encrypted off-host storage.
 

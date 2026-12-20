@@ -101,6 +101,9 @@ async def selection(
             nextReset=STAMP + 3000,
             volume=1000,
             enable=False,
+            guarded_write=True,
+            pause_version="0",
+            save_revision="a" * 64,
             remark="preserve",
             inbounds=[3],
         )
@@ -185,7 +188,11 @@ async def test_absolute_target_recovered_after_lost_reply(issuance, kind, price,
 async def test_owner_change_and_zero_counter_ambiguity_stop_before_charge(issuance):
     service, view, key, plan = await selection(issuance, "renew")
     original = issuance.panel.cards[0]
-    for changes in ({"desc": "TGID=101 PLAN=example"}, {"up": 0, "down": 0}, {"name": "other"}):
+    for changes in (
+        {"desc": "TGID=101 PLAN=example"},
+        {"up": 0, "down": 0, "guarded_write": False},
+        {"name": "other"},
+    ):
         issuance.panel.cards = [original | changes]
         with pytest.raises(ApplicationUnavailable):
             await service.confirm(view, key, NOW)

@@ -43,4 +43,10 @@ class NativeClient(NativeClientSummary):
     next_reset: Int64 = Field(alias="nextReset")
     total_up: Counter = Field(alias="totalUp")
     total_down: Counter = Field(alias="totalDown")
+    # Observation only, like counters. It must not change earlier order fingerprints.
+    usage_cycle_open: bool = Field(default=False, alias="usageCycleOpen", exclude=True)
     guarded_write: bool = Field(default=False, exclude=True)
+    # Conditional read metadata. Keep it out of existing order fingerprints.
+    pause_version: str | None = Field(default=None, exclude=True)
+    quota_paused: bool = Field(default=False, exclude=True)
+    save_revision: str | None = Field(default=None, exclude=True, repr=False)

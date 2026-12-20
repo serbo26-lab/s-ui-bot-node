@@ -7,14 +7,13 @@ from datetime import UTC, datetime
 from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.catalog.group_facts import verified_group
 from sui_bot.integrations.panel.errors import PanelError
-from sui_bot.integrations.panel.native.changes import ExistingEdit
+from sui_bot.integrations.panel.native.changes import ExistingEdit, ResumeDecision
 from sui_bot.integrations.panel.native.models import NativeClient
 from sui_bot.jobs.periodic import PeriodicWorker
 from sui_bot.orders import store as orders
 from sui_bot.orders.access.disposition import record_expiry
-from sui_bot.orders.access.renewal import after_renewal, current_target
+from sui_bot.orders.access.pause import reviewed_edit
 from sui_bot.orders.access.review import Panel, Review, bound, owner
-from sui_bot.orders.access.terms import destination
 from sui_bot.orders.application import edits, store
 from sui_bot.orders.application.models import Application, ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.models import Order, OrderKind
@@ -38,9 +37,16 @@ def utc() -> datetime:
 
 class AccessWorker(PeriodicWorker):
     def __init__(
-        self, db: Database, panel: Panel, key: str, clock: Callable[[], datetime] = utc
+        self,
+        db: Database,
+        panel: Panel,
+        key: str,
+        clock: Callable[[], datetime] = utc,
+        *,
+        administrator: Callable[[int], bool] | None = None,
     ) -> None:
         self.db, self.panel, self.key, self.clock = db, panel, key, clock
+        self.administrator = administrator
         self.after = ""
         super().__init__(self.scan, name="existing-access", interval=30, logger=LOGGER)
 
@@ -71,7 +77,7 @@ class AccessWorker(PeriodicWorker):
         if len(rows) < 8:
             self.after = ""
 
-    async def apply(self, key: str) -> Application:
+    async def apply(self, key: str, *, resume: ResumeDecision | None = None) -> Application:
         async with (
             self.db.connect() as conn,
             conn.execute(
@@ -93,7 +99,7 @@ class AccessWorker(PeriodicWorker):
         if order.snapshot != review.snapshot or review.snapshot.target.panel_key != self.key:
             raise ApplicationUnavailable()
         if saved is None:
-            saved = await self.send(order, row[0], review)
+            saved = await self.send(order, row[0], review, resume)
         if saved is None:
             raise ApplicationUnavailable()
         if not isinstance(saved.target, ExistingEdit) or saved.panel_key != self.key:
@@ -106,7 +112,9 @@ class AccessWorker(PeriodicWorker):
                 conn, order, card if saved.target.applied(card) else None, at=self.clock()
             )
 
-    async def send(self, order: Order, actor: int, review: Review) -> Application | None:
+    async def send(
+        self, order: Order, actor: int, review: Review, resume: ResumeDecision | None = None
+    ) -> Application | None:
         now = self.clock()
         if expired_change(review, now):
             async with self.db.transaction() as conn:
@@ -131,12 +139,11 @@ class AccessWorker(PeriodicWorker):
                 or await bound(conn, review.choice.offer, self.key) != group.name
             ):
                 raise ApplicationUnavailable()
-            stamp = int(now.timestamp())
-            snapshot, reset = current_target(review, card, group.name, stamp)
-            snapshot = await after_renewal(conn, order, snapshot, card)
-            edit = destination(card, snapshot, now=stamp, full=review.full)
-            if edit.reset != reset:
+            if resume and not (self.administrator and self.administrator(resume.administrator)):
                 raise ApplicationUnavailable()
+            edit = await reviewed_edit(
+                conn, review, order, card, group.name, int(now.timestamp()), resume
+            )
             await store.claim(conn, order, actor, self.key, edit, conversion=None, at=now)
             await conn.execute(
                 "INSERT INTO service_before VALUES(?,?)",

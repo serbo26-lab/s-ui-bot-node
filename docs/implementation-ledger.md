@@ -140,6 +140,10 @@
 
 ## Customer restrictions during checkout
 
+**Late renewals.** The [renewal worker](settlement-and-renewal.md) now checks the full sequence of intervening paid renewals. Tests cover three receipts in different orders, replay, a stale observation, changed lifetime usage and an earlier dispute.
+
+**Paid edits during suspension.** [Existing access](existing-access.md) checks the pause version and supports a separate administrator decision before the first command. Tests in `tests/test_paid_pause.py` and `tests/stand/test_renewal_settlement.py` cover stale approvals, replay and the legacy API boundary. No live Telegram sign-off.
+
 An administrator can restrict a customer while a confirmation is waiting for
 the panel. New purchase, renewal and plan change orders check the latest
 restriction inside the write transaction. The first invoice send and both
