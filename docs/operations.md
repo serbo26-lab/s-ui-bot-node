@@ -14,6 +14,8 @@
 1. [Rollback and removal](#topic-3)
 <!-- /contents -->
 
+When reconciling several late renewals, match each order to its own receipt, application and added duration. Do not retry an earlier command to make up missing days. See [renewal evidence](settlement-and-renewal.md).
+
 Use the [installation layout](install.md) and Bash as root from `/` on the bot host. Keep one poller across all hosts. A running service can have pending payments or deliveries. Check `systemctl show sui-bot -p ActiveState -p NRestarts` and `journalctl -u sui-bot --since today --no-pager` privately. Compare administration reports, aging problems, scheduled reminders, worker warnings and actual provider events. Keep request logging off.
 
 <a id="topic-1"></a>

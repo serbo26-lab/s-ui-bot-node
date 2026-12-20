@@ -132,6 +132,8 @@
 </details>
 <!-- /contents -->
 
+**Late renewals.** The [renewal worker](settlement-and-renewal.md) now checks the full sequence of intervening paid renewals. Tests cover three receipts in different orders, replay, a stale observation, changed lifetime usage and an earlier dispute.
+
 > This record preserves revision-specific observations, including superseded designs, deployment limits and retired estimates. Entries are not ordered by release. For the integrated revision, use [status](status.md), [panel contract](panel-contract.md), [acceptance](acceptance.md) and the [operating guide](operations.md).
 
 <a id="topic-1"></a>
