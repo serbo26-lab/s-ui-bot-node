@@ -102,6 +102,24 @@ async def predecessor(
     return proof.prior
 
 
+def matches_review(
+    previous: NativeOrderSnapshot, snapshot: NativeOrderSnapshot, current: NativeClient
+) -> bool:
+    target = snapshot.target
+    if previous.target == target:
+        return True
+    # A new review can follow an application in the same timestamp tick.
+    # Do not revisit older grants if the reviewed state is already current.
+    if fingerprint(current) == target.client_fingerprint:
+        return False
+    # Independent reviews can freeze a later state of this same client.
+    # predecessor() proves each actual before/after link back to our review.
+    return (
+        previous.target.model_copy(update={"client_fingerprint": target.client_fingerprint})
+        == target
+    )
+
+
 async def after_renewal(
     conn: aiosqlite.Connection,
     order: Order,
@@ -132,10 +150,10 @@ async def after_renewal(
             if not row["card"]:
                 break
             before = NativeClient.model_validate_json(row["card"])
-            # An unrelated completed edit can precede a fresh review at the
-            # same timestamp. Only follow orders for the same frozen target.
             previous = (await orders.get(conn, row[0], row["customer_ref"])).snapshot
-            if not isinstance(previous, NativeOrderSnapshot) or previous.target != target:
+            if not isinstance(previous, NativeOrderSnapshot) or not matches_review(
+                previous, snapshot, current
+            ):
                 if fingerprint(before) == target.client_fingerprint:
                     raise ApplicationUnavailable()
                 break

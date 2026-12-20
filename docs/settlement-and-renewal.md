@@ -18,7 +18,7 @@
 
 Several replacement invoices for the same reviewed target can each receive a verified payment. The worker follows acknowledged applications in reverse observation order until it reaches the reviewed card. It verifies every receipt, plan, stable identity, quota mode and uninterrupted counter transition inside the claim transaction. An incomplete chain, disputed payment or stale observation requires fresh evidence. Only the outstanding order may issue a new command.
 
-A fully reversed renewal drops out of this history only after the panel confirms the correction. A refund receipt alone cannot establish that the earlier entitlement has been restored. Any remaining steps must still match the current card.
+A fully reversed renewal drops out of this history only after the panel confirms the correction. A refund receipt alone cannot establish that the earlier entitlement has been restored. Any remaining steps must still match the current card. This also covers a fresh review after an earlier renewal. The panel, group policy and client identity must match, and each applied state must lead to the next recorded state. An intervening manual change to the expiry breaks that proof.
 
 **Cycle check in the revised pair.** An unchanged manual suspension can span a scheduled reset. To activate it for a paid renewal require a proven rollover, matching totals and schedule, and no new usage while off. An enabled card that became disabled needs reconciliation. A disabled card that remained disabled cannot reveal a repeated administrative decision from its flag alone. Use conditional revisions and compare the panel event history when the order of events is uncertain.
 

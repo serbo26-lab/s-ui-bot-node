@@ -359,3 +359,39 @@ async def test_late_payment_after_a_reversed_step_checks_remaining_effects(issua
         assert (await apply(ctx, late)).phase == "applied"
     assert ctx.panel.cards[0]["expiry"] == expiry + 60 * DAY
     assert len(ctx.panel.writes) == 4
+
+
+@pytest.mark.parametrize("manual", [False, True])
+async def test_late_payment_after_a_new_independently_reviewed_renewal(issuance, manual):
+    ctx = issuance
+    service, _, _, review = await selection(
+        ctx, "renew", group="Synthetic group", acknowledged=True
+    )
+    ctx.panel.cards[0].update(nextReset=STAMP + 4 * DAY)
+    expiry = ctx.panel.cards[0]["expiry"]
+    late = await invoice(ctx, service, review.choice)
+    await reconcile(ctx, late, "CANCELED")
+    ctx.clock.now += timedelta(seconds=30)
+    first = await invoice(ctx, service, review.choice)
+    await reconcile(ctx, first)
+    await apply(ctx, first)
+    ctx.clock.now += timedelta(seconds=30)
+    if manual:
+        ctx.panel.cards[0]["expiry"] -= 500
+    async with ctx.database.transaction() as conn:
+        await conn.execute("UPDATE renewal_policy SET days=120")
+    second = await invoice(ctx, service, review.choice)
+    await reconcile(ctx, second)
+    await apply(ctx, second)
+    ctx.clock.now += timedelta(hours=1)
+    await reconcile(ctx, late)
+    if manual:
+        with pytest.raises(ApplicationUnavailable):
+            await apply(ctx, late)
+        assert not (await state(ctx, late)).application
+        assert len(ctx.panel.writes) == 2
+        return
+    for _ in range(2):
+        assert (await apply(ctx, late)).phase == "applied"
+    assert ctx.panel.cards[0]["expiry"] == expiry + 90 * DAY
+    assert len(ctx.panel.writes) == 3
