@@ -31,7 +31,7 @@ umask 077
 kit=$PWD/dist/offline
 test ! -e "$kit"
 mkdir -p "$kit/wheels"
-/opt/sui-tools/bin/uv export --frozen --no-dev --no-emit-project \
+/opt/sui-tools/bin/uv export --frozen --no-dev --no-emit-project --no-header \
   --format requirements-txt --output-file "$kit/runtime.txt" >/dev/null
 staging=$(mktemp -d) || exit 1
 .venv/bin/python -I -m venv "$staging"

@@ -63,7 +63,7 @@ input schema start at 51. A pilot database made from an unpublished
 external-only branch is not an accepted migration baseline.
 
 The opt-in test in tests/stand uses an independently compiled panel binary.
-Use backend 1104c5929694359a0c5997ab8b3b71536a4082e1 and its recorded UI
+For the current pair follow the [installation pins](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/install.md#topic-2). To reproduce the historical run below use backend 1104c5929694359a0c5997ab8b3b71536a4082e1 and its recorded UI
 gitlink c0454f0c783c1ed8a36bb3b0bfae40510800d488. The independently checked
 frontend main was 4753e2010034bacd70a6293bc2c8a270ec59e720. Build the pinned
 UI with npm ci and npm run build, place dist contents in web/html, source
@@ -261,7 +261,7 @@ against the original snapshot, checks database integrity and foreign keys,
 and confirms the second initialization is stable. Delivery, referral,
 correction and pruning tables must remain empty. A pre-existing trial cannot
 acquire fabricated creation evidence during upgrade. The target is schema
-68 for this revision. Check the TARGET constant in the matching
+69 for this revision. Check the TARGET constant in the matching
 `tests/stand/upgrade.py`. Native edit outcomes, refund rechecks and
 repeated staff recovery checks also stay empty during these upgrades.
 The initializer starts no consumer. Run only trusted builds.

@@ -17,9 +17,9 @@
 - [6. Verify before opening sales](#topic-6)
 <!-- /contents -->
 
-> **Revision boundary.** These pinned sources, wheel and checksums identify schema 68 before the [reviewed corrections](https://github.com/serbo26-lab/s-ui-bot-node/pull/109). The corrected bot migrates to schema 69. Never open that database with the older wheel. For a corrected installation use a newly verified source, wheel and lock set after integration.
+> **Schema 69.** The [referral correction](https://github.com/serbo26-lab/s-ui-bot-node/pull/109) changes the rules for new awards. Keep a verified snapshot and the previous application together before migrating from 68. To roll back, restore both. Never open the upgraded database with the old wheel.
 
-Use one polling process, one private SQLite database and a dedicated Telegram identity. This guide targets bot 0.1.0, schema 68, Python 3.14 and the [matching panel and web interface](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/install.md). Follow it on an empty Debian 13 amd64 machine with systemd. The wheel and offline migration can be checked without an external account. Starting either poller has real effects.
+Use one polling process, one private SQLite database and a dedicated Telegram identity. This guide targets bot 0.1.0, schema 69, Python 3.14.10 and the [matching panel and web interface](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/install.md). Follow it on an empty Debian 13 amd64 machine with systemd. The wheel and offline migration can be checked without an external account. Starting either poller has real effects.
 
 <a id="topic-1"></a>
 
@@ -71,19 +71,19 @@ set -euo pipefail
 umask 077
 export PATH="/opt/sui-tools/bin:$PATH"
 cd /opt/sui-bot
-uv python install 3.14
+uv python install 3.14.10
 git clone --no-checkout https://github.com/serbo26-lab/s-ui-bot-node.git app
 cd app
-git switch --detach 416a7defee2e321ae2b223983d2d020060e0eb6f
+git switch --detach 1cfbc205caef4b4ec49939fe7fb3ad2083c63537
 changes=$(git status --porcelain) || exit 1
 test -z "$changes" || exit 1
 echo 'a904409a7086a93ea4277378cd2597ca5a5167b8c4234321ac6e3e6b11e21e50  uv.lock' | sha256sum --strict -c -
-uv sync --frozen --no-dev --no-install-project --python 3.14
+uv sync --frozen --no-dev --no-install-project --python 3.14.10
 uv build --wheel --out-dir dist
 sha256sum dist/*.whl
 ```
 
-Alternatively skip the final two commands and download the wheel artifact from the successful [CI run](https://github.com/serbo26-lab/s-ui-bot-node/actions) for that exact SHA. Select `s-ui-node-bot-` followed by the full SHA. Verify the ZIP digest in Actions, unpack into a new `dist` directory, run `(cd dist && sha256sum --strict -c SHA256SUMS)` and `cmp uv.lock dist/uv.lock`. The reviewed wheel digest is `3189d9aa2e2f76465134d364e456421467943712ad98819996e49273979b1eff`. If the artifact expired, use the build above. Keep the provenance and digest of your own build. Stop on any unexplained difference.
+Alternatively skip the final two commands and download the wheel artifact from the successful [CI run](https://github.com/serbo26-lab/s-ui-bot-node/actions/runs/50563280930) for that exact SHA. Select `s-ui-node-bot-` followed by the full SHA. The [ZIP 17341105218](https://github.com/serbo26-lab/s-ui-bot-node/actions/runs/50563280930/artifacts/17341105218) from this run expires on 2027-03-20 UTC. CI used Python 3.14.11 and uv 0.13.14. The offline recovery example uses Python 3.14.10 and uv 0.13.9. For this download verify SHA-256 `ac659566b67d0760c9efd0f8770a54c5105179efca35345058c737b2ee6a58e1`, unpack into a new `dist` directory, run `(cd dist && sha256sum --strict -c SHA256SUMS)` and `cmp uv.lock dist/uv.lock`. The reviewed wheel digest is `15d6fddff51fbdecbcc9e386d70650cda6c379ecb18dd8b658bb01e3b70b86eb`. If the artifact expired, use the build above. Keep the provenance and digest of your own build. Stop on any unexplained difference.
 
 ```bash
 uv pip install --no-deps dist/*.whl
@@ -158,7 +158,7 @@ email = "help@example.test"
 | `source_trust` | Two independent URL lists, up to 64 entries each. `local_downloads` permits listed HTTP downloads. `native_feeds` permits delegation to the panel. Review [external sources](external-sources.md) before enabling conditional writes |
 | `public_contacts` | Optional public email and/or `telegram_username` without `@`, 5–32 ASCII word characters starting with a letter. Never infer contacts from staff IDs |
 
-Run on an **empty** database path. For upgrades first follow [stock text migration](stock-upgrade.md). Both commands below can write to SQLite. The expected results are schema 68 for the pinned wheel (69 for the corrected build), `ok`, no foreign key errors, a nonzero text count and no unexpected upgrades on the second pass. On failure preserve the files, check ownership, clock, TOML types and seed, and stop if a migration checksum or activation record differs.
+Run on an **empty** database path. For upgrades first follow [stock text migration](stock-upgrade.md). Both commands below can write to SQLite. The expected results are schema 69 for the pinned wheel, `ok`, no foreign key errors, a nonzero text count and no unexpected upgrades on the second pass. On failure preserve the files, check ownership, clock, TOML types and seed, and stop if a migration checksum or activation record differs.
 
 ```bash
 cd /opt/sui-bot/app

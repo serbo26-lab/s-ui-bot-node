@@ -14,9 +14,9 @@
 1. [Gates recorded for the reviewed candidate](#topic-3)
 <!-- /contents -->
 
-**After the recorded baseline.** The [review candidate](https://github.com/serbo26-lab/s-ui-bot-node/pull/109) uses schema 69, requires payment and fulfillment for new referral awards, enforces a one-ruble period minimum and preserves a manual suspension during technical operations. See [upgrade and recovery](operations.md). The historical acceptance results below still refer to the earlier builds.
+**Integrated version 1cfbc205.** The [bot in #109](https://github.com/serbo26-lab/s-ui-bot-node/pull/109) uses schema 69, requires payment and fulfillment for new referral awards, enforces a one-ruble period minimum and preserves a manual suspension during technical operations. See [upgrade and recovery](operations.md). The historical acceptance results below still refer to the earlier builds.
 
-The reference bot revision is `416a7def` (schema 68). PR #106 aligned migration previews with conditional link reconciliation. PR #107 updated support replies, quota display and migration rechecks. Review [SQL upgrades](stock-upgrade.md),
+The earlier reference revision was `416a7def` (schema 68). PR #106 aligned migration previews with conditional link reconciliation. PR #107 updated support replies, quota display and migration rechecks. Review [SQL upgrades](stock-upgrade.md),
 [settlement checks](settlement-and-renewal.md), [support](support-input.md)
 and the [offline catalogue](screen-catalogue.md) for the latest changes.
 

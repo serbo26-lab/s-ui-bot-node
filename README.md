@@ -12,7 +12,7 @@ Telegram storefront, subscription management and customer support for **S-UI Nod
 
 ## Quick start
 
-The integrated reference is bot 0.1.0, schema 68, S-UI Nodes 1.6.11 with its pinned frontend and sing-box 1.14.9. No standalone GitHub release is published here. The bot is developed independently of the legacy service. Actual historical migration and activation need separate reconciliation and approval. The included Telegram interface is Russian.
+The integrated reference is bot 0.1.0, schema 69, S-UI Nodes 1.6.11 with its pinned frontend and sing-box 1.14.9. No standalone GitHub release is published here. The bot is developed independently of the legacy service. Actual historical migration and activation need separate reconciliation and approval. The included Telegram interface is Russian.
 
 1. For a build check in a clean checkout use Python 3.14 and uv with the committed lock. The service guide uses Debian 13 amd64, systemd, one polling owner, a private database and HTTPS to Telegram, the panel and Platega.
 
