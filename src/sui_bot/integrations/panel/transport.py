@@ -54,6 +54,19 @@ def _failure(error: Exception, phase: str) -> PanelError:
     )
 
 
+class _RequestTrace:
+    """HTTP Core awaits a coroutine for each event, including cleanup after timeout."""
+
+    def __init__(self, native: bool) -> None:
+        self.phase = "panel_deadline_before_io" if native else "panel_deadline"
+
+    async def __call__(self, event: str, _info: object) -> None:
+        # Keep only the last recognized phase. A cancellation also emits close
+        # events, which must not overwrite the stage where the deadline elapsed.
+        if event.endswith(".started"):
+            self.phase = DEADLINES.get(event.removesuffix(".started"), self.phase)
+
+
 class ConnectionSettings(Protocol):
     api_url: str
     timeout_seconds: float
@@ -101,15 +114,7 @@ class PanelTransport:
     ) -> PanelReply:
         if content is not None and form is not None:
             raise ValueError("A panel request has one body encoding")
-        # A total deadline can fire before the narrower HTTPX exception.
-        # Track only fixed phase names, never the trace payload.
-        phase = "panel_deadline_before_io" if self._native else "panel_deadline"
-
-        async def trace(event: str, _info: object) -> None:
-            nonlocal phase
-            if event.endswith(".started"):
-                phase = DEADLINES.get(event.removesuffix(".started"), phase)
-
+        trace = _RequestTrace(self._native)
         try:
             async with (
                 asyncio.timeout(self.timeout),
@@ -128,4 +133,4 @@ class PanelTransport:
         except ResponseTooLarge as error:
             raise PanelError("response_too_large", status=error.status) from None
         except (TimeoutError, httpx.TransportError) as error:
-            raise _failure(error, phase) from None
+            raise _failure(error, trace.phase) from None
