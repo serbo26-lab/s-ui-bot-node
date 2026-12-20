@@ -63,6 +63,7 @@ class Review(Value):
     window_revision: int
     resulting_quota: int | None = None
     previous_next_reset: int | None = None
+    pause_version: str | None = None
     cycle: Cycle | None = None
 
     def matches(self, fresh: Review) -> bool:
@@ -193,6 +194,10 @@ async def quote(
         ),
     )
     edit = destination(card, snapshot, now=now, full=full)
+    minimum_up, minimum_down = card.total_up, card.total_down
+    if not card.usage_cycle_open:
+        minimum_up += card.up
+        minimum_down += card.down
     return Review(
         choice=choice,
         source_key=source.key,
@@ -207,10 +212,11 @@ async def quote(
         window_revision=rev,
         resulting_quota=edit.volume,
         previous_next_reset=card.next_reset,
+        pause_version=card.pause_version,
         cycle=Cycle(
             enabled=card.enable,
-            minimum_up=card.total_up + card.up,
-            minimum_down=card.total_down + card.down,
+            minimum_up=minimum_up,
+            minimum_down=minimum_down,
         )
         if choice.kind == OrderKind.RENEW and card.auto_reset and period.terms.auto_reset
         else None,
