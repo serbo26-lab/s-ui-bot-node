@@ -1,5 +1,21 @@
 # Existing paid access
 
+[English](existing-access.md) | [Русский](existing-access.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Native boundary](#topic-1)
+1. [Command outcomes and verified refunds](#topic-2)
+1. [Evidence](#topic-3)
+<!-- /contents -->
+
+**Corrected order handling.** A verified paid renewal or paid change activates its reviewed target on successful application. Preserve a manual suspension on free changes and technical edits. A separate purchase creates its own client. A bot restriction has its own lifecycle. A finite paid target retaining usage must have remaining capacity at preview, reservation and execution. If conditions change, retain the obligation for reconciliation. Never infer permission to undo a later suspension from an old receipt or a duplicate event.
+
 Sales exposes the early renewal window with a current value, proposal,
 revision-checked save and cancel. Zero means expiry at or before now.
 Any recognized owned card can be reviewed. No prior bot purchase is
@@ -19,6 +35,8 @@ as real money. Migration 54 introduces only bot-local records.
 
 See [settlement checks and interrupted renewals](settlement-and-renewal.md)
 for conflicting totals, dispute holds, late payments and cycle recovery.
+
+<a id="topic-1"></a>
 
 ## Native boundary
 
@@ -52,6 +70,8 @@ and expiry.
 An observed regular reset-cycle advance can update the renewal precondition
 when all other reviewed technical fields still match.
 
+<a id="topic-2"></a>
+
 ## Command outcomes and verified refunds
 
 The bot records a claim before each edit, then an immutable transport outcome
@@ -72,6 +92,8 @@ An interrupted correction can finish through readback only after its own
 acknowledgment. Missing or uncertain proof leaves the compensation under
 review. Staff can inspect the response and observation as separate events.
 There is no automatic replay of a claimed native mutation.
+
+<a id="topic-3"></a>
 
 ## Evidence
 

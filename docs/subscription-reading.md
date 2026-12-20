@@ -1,8 +1,23 @@
 # Catalog-backed paid subscription cards
 
+[English](subscription-reading.md) | [Русский](subscription-reading.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Commercial recognition](#topic-1)
+1. [Current identity and read consistency](#topic-2)
+1. [Display semantics](#topic-3)
+<!-- /contents -->
+
 This component reads existing paid access. It changes no panel client, creates
-no invoice and grants no access. Complete subscription workflow acceptance still
-requires URLs, native IP statistics, new trials and qualified commercial actions.
+no invoice and grants no access. URL delivery, native IP statistics, new trials and commercial actions have separate [acceptance boundaries](acceptance.md).
+
+<a id="topic-1"></a>
 
 ## Commercial recognition
 
@@ -20,6 +35,8 @@ equally. Missing, malformed, contradictory or unmatched descriptions are exclude
 Old TEST cards and trial issuance history are not imported. Recognition creates
 neither customer rows, payment receipts nor referral qualifications.
 
+<a id="topic-2"></a>
+
 ## Current identity and read consistency
 
 The service validates the numeric Telegram actor, reads the catalog, lists native
@@ -36,6 +53,8 @@ A single card has no arrows. Refresh and restart retain the exact client ID and
 recheck authorization. Callback data carries opaque navigation tokens, never
 names, desc or credentials. Long Unicode names remain complete through shared
 UTF-16 text pagination and SQL entities remain intact.
+
+<a id="topic-3"></a>
 
 ## Display semantics
 

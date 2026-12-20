@@ -1,5 +1,20 @@
 # Immutable commercial orders
 
+[English](orders.md) | [Русский](orders.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Snapshot and identity](#topic-1)
+1. [Global creation gate](#topic-2)
+1. [Admission and authorization](#topic-3)
+1. [Historical delivery state](#topic-4)
+<!-- /contents -->
+
 Panel-target caveat, 2026-12-15: the historical v1 snapshot includes
 references/revision fences from the rejected integration proposal. This schema
 description is implementation history, not proof that native S-UI provides
@@ -13,6 +28,8 @@ An order records the exact purchased conditions before an invoice is created.
 It is a commercial fact, separate from a provider transaction, money receipt,
 technical entitlement operation and notification. A later catalog change cannot
 rewrite its selected duration, price, quota, reset policy or discount.
+
+<a id="topic-1"></a>
 
 ## Snapshot and identity
 
@@ -48,9 +65,11 @@ not part of this merchant charge or silently inferred from it.
 Canonical JSON and its hash are stored together. Decode validates the hash and
 the corresponding indexed kind, amount and selected keys. SQL triggers prohibit
 updating or deleting the purchased order row. Provider status and application
-progress must live in their own future records, not overwrite the snapshot.
+progress live in separate records and leave the snapshot intact.
 Foreign keys preserve the customer identity and used catalog period. This is
 history retention, not permission to display another customer's order.
+
+<a id="topic-2"></a>
 
 ## Global creation gate
 
@@ -67,18 +86,19 @@ hold. Parallel sources cannot reserve two active invoice slots by selecting
 different subscriptions or order kinds. Another customer has an independent
 hold. Failure or cancellation rolls back both the order and hold.
 
-The immutable order record is retained after future invoice closure or completion.
+The immutable order record is retained after invoice closure or completion.
 The payment/application lifecycle must control releasing the hold, preserve late
 confirmed payments and block new creation while an unresolved application needs
 attention. This boundary intentionally exposes no generic hold-removal operation.
 Paid recovery must not depend on occupying a new invoice slot or rewriting the
 original purchased snapshot.
 
+<a id="topic-3"></a>
+
 ## Admission and authorization
 
 `OrderLedger` is a storage boundary. It grants no Telegram role, subscription
-ownership, permission to charge money or verified panel availability. Its future
-checkout use case must first verify the current actor/customer binding, current
+ownership, permission to charge money or verified panel availability. The [checkout use case](purchase-checkout.md) must first verify the current actor/customer binding, current
 catalog/period eligibility, hidden-offer renewal rules, fresh panel ownership and
 group facts, trial conversion and any price/discount calculation. Expected local
 revisions must be checked again inside the reservation transaction. The exposed
@@ -87,6 +107,8 @@ transaction-local store permits those checks and reservation to commit together.
 Telegram checkout and existing-access reviews call the ledger. Separate
 services issue and verify invoices and apply proven obligations to the
 native panel. The ledger alone cannot prove technical delivery.
+
+<a id="topic-4"></a>
 
 ## Historical delivery state
 
@@ -101,5 +123,4 @@ checkout/payment/application work is recorded in status.md.
 The first qualified purchase boundary is described in
 [purchase-checkout.md](purchase-checkout.md). It verifies current local selection,
 owner-scoped trial discovery, advertised entitlement capability and a reviewed
-customer charge before using this ledger. Its current implementation remains a
-controlled read-port workflow, with no live provider or Telegram exposure.
+customer charge before using this ledger. That initial implementation was a controlled read-port workflow, with no live provider or Telegram exposure.

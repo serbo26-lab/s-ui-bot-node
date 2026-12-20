@@ -1,5 +1,11 @@
 # Incremental support albums
 
+[English](support-albums.md) | [Русский](support-albums.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 Telegram supplies a media-group ID with each element, without a count or end
 marker. Intake does not infer completion from a debounce timer. Migration 9
 stores each source element independently and binds a private-chat media group

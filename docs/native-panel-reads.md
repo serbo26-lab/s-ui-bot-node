@@ -1,8 +1,25 @@
 # Native panel reads and subscription markers
 
+[English](native-panel-reads.md) | [Русский](native-panel-reads.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Transport and native wire](#topic-1)
+1. [Marker policy](#topic-2)
+1. [Verification and remaining work](#topic-3)
+1. [Native group observations](#topic-4)
+<!-- /contents -->
+
 The runtime uses the native adapter. See [the audit](final-audit.md) for
 the pinned API and [the reassessment](panel-api-reassessment.md) for the
 rejected storage proposal. No panel schema or deployment change is included.
+
+<a id="topic-1"></a>
 
 ## Transport and native wire
 
@@ -11,7 +28,7 @@ token and a configured HTTPS root ending in `/apiv2/`. It does not need a panel
 identity table, generated integration token, capabilities endpoint, group
 enrollment or per-client registration.
 
-The new and stopped proposed adapters share one bounded HTTPS transport.
+The native adapter uses a bounded HTTPS transport shared with the historical proposal.
 Redirects and environment proxy inheritance are disabled; TLS verification
 uses the HTTP client's default trust. Connections and timeouts are bounded.
 The native response budget is four MiB because the existing client directory
@@ -19,12 +36,16 @@ is not paginated. Larger responses fail explicitly; there is no truncation or
 partial directory result. Request errors are redacted and reads are not retried
 implicitly. Cancellation propagates and client ownership includes explicit close.
 
-The adapter exposes only these native reads:
+The following native reads serve recognition and catalog selection. The same adapter also implements [link discovery](subscription-links.md), IP observations and [client writes](panel-contract.md).
 
 | Method | Existing route | Result |
 | --- | --- | --- |
 | `clients()` | `GET /clients` | Immutable reduced native client projections |
 | `client(id)` | `GET /clients?id=…` | One exact full-card projection |
+| `client_for_save(id)` | `GET /clientForSave?id=…` | Current card and opaque revision for protected writes |
+| `client_ip(id)` | `GET /antiabuse/clients?ids=…` | Individual IP observation when available |
+| `linked_client(id)` | `GET /clients?id=…` | Link-aware projection for source reconciliation |
+| `subscription_base()` | `GET /load` | Published base URI |
 | `group_names()` | `GET /antiabuse/groups` | Exact existing group names |
 | `group_facts(name)` | Existing group names, `GET /nodes`, `GET /antiabuse/settings` | Current configured node membership and displayed native group/default IP policy |
 
@@ -37,11 +58,11 @@ not empty lists. Native errors never expose their message body.
 
 Reduced lists and full cards have different models. Required full-card totals
 and reset fields cannot be inferred from a reduced result. Current counters,
-lifetime counters and reset policy remain separate facts. Config, credentials,
-raw links and unrelated native fields are discarded, not stored in a second
-registry or exposed by the projection. Exact Name and group spelling remain
+lifetime counters and reset policy remain separate facts. The read models for display discard config, credentials, raw links and unrelated native fields. Separate link-aware projections serve reconciliation. Exact Name and group spelling remain
 unchanged. This is a backend adapter; a caller must apply customer authorization
 before displaying client data.
+
+<a id="topic-2"></a>
 
 ## Marker policy
 
@@ -57,15 +78,15 @@ are checked and retained. Duplicate, malformed or contradictory markers are
 excluded. Empty/unrecognized desc is excluded. Usernames and unrelated notes
 do not establish or change ownership. MANUAL=1 does not exclude matching access.
 
-This implements the user's clarification: a manually created marked client is
-managed like bought access. Recognition is not a payment receipt, financial
+A manually created marked client is managed like bought access. Recognition is not a payment receipt, financial
 settlement or referral qualification. It also does not calculate the access
 status, grant a period or change the panel.
 
 Old TEST records are not recognized as paid access or imported as new trial
 grants. Old trial issuance history will not seed the new eligibility rules.
-No old panel record is deleted or rewritten by this component. New trials need
-their own new lifecycle and are not implemented here.
+No old panel record is deleted or rewritten by this component. New trials have a [separate lifecycle](new-trials.md).
+
+<a id="topic-3"></a>
 
 ## Verification and remaining work
 
@@ -91,9 +112,11 @@ The assembled branch connects catalog aliases, native URLs, owner-scoped
 cards, account history, trial observations, native claim/readback and
 rehearsal. The closed proposal remains only in isolated test fixtures.
 
+<a id="topic-4"></a>
+
 ## Native group observations
 
-The next group-selection component uses the group's exact native name, assigned
+The group-selection component uses the group's exact native name, assigned
 node IDs and native IP configuration. It introduces no opaque panel profile ID,
 panel enrollment or monotonic client/group revision. Configured node membership
 is independent of live node health and whether a node is enabled; zero nodes is

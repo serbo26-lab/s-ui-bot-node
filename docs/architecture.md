@@ -1,9 +1,32 @@
 # Architecture
 
-Status: shared foundation retained; rejected panel storage proposals closed unmerged.
+[English](architecture.md) | [Русский](architecture.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Ownership](#topic-1)
+1. [Boundaries](#topic-2)
+1. [Durable state](#topic-3)
+1. [Text and formatting](#topic-4)
+1. [Navigation and security](#topic-5)
+1. [Runtime assembly](#topic-6)
+1. [Native command evidence](#topic-7)
+1. [Assembled service](#topic-8)
+<!-- /contents -->
+
+**Review correction.** [Migration 69](purchase-checkout.md) changes two referral triggers in the bot database. The second of a matching receipt and successful application can qualify an order. Existing awards remain intact. [Paid periods](offers.md) start at one ruble. [Access decisions](existing-access.md) distinguish authorized activation from maintenance. The panel owns quota suspension and reset. The bot uses the existing API.
+
+The shared foundation remains in use. The rejected panel storage proposals closed without merging.
 No production migration is authorized. The
 [panel API reassessment](panel-api-reassessment.md) supersedes the earlier
 storage-backed integration assumptions.
+
+<a id="topic-1"></a>
 
 ## Ownership
 
@@ -33,12 +56,14 @@ manual creation has the same access status and needs no origin evidence.
 Customers, orders, attempts and migration evidence live in
 the bot database. No client-registration CLI is a migration prerequisite.
 
+<a id="topic-2"></a>
+
 ## Boundaries
 
 Use Python 3.14 and aiogram 3.34 for Telegram Bot API 10.5. The initial runtime
 is a single application process with SQLite in WAL mode. Blocking database work
 is performed through aiosqlite, with bounded transactions and a busy timeout.
-The test host has one CPU; no Redis, broker or additional database server is
+No Redis, broker or additional database server is
 required for the first deployment.
 
 Feature packages own their domain types, use cases, repository interfaces and
@@ -67,7 +92,11 @@ use case and present its result. Business rules do not import aiogram.
 | `orders` | Immutable order terms and entitlement operation ledger |
 | `payments` | Money events, reconciliation and refunds |
 | `referrals` | Qualification, rewards and reversals |
-| `notifications` | Reminders, broadcasts and direct messages |
+| `reminders`, `broadcasts` | Scheduled notices and administrative campaigns |
+| `external_sources`, `telegram_proxies` | Subscription feeds and a separate proxy directory |
+| `monitoring`, `migration` | Business observations and staged legacy data |
+| `interaction`, `navigation` | Persistent input ownership and return paths |
+| `prototype`, `service` | Runtime composition and admission policy |
 | `telegram` | Routing, reusable views, navigation and middleware |
 | `jobs` | Durable scheduling, retry policy and delivery outbox |
 
@@ -84,6 +113,8 @@ the checked immutable order and stores money independently from access delivery.
 The [invoice issuance boundary](invoice-issuance.md) commits a single create claim
 before provider I/O and records its result/reference together. Uncertain outcomes
 cannot return to a sendable state.
+
+<a id="topic-3"></a>
 
 ## Durable state
 
@@ -104,18 +135,21 @@ Use bounded retries with jitter for transient failures. Unknown outcomes remain
 visible as pending reconciliation. Cancellation of an invoice does not discard
 a later confirmed payment.
 
+<a id="topic-4"></a>
+
 ## Text and formatting
 
 Every displayed string, button caption and editable document is stored in SQL.
-Versioned resources provide first-install text and new keys only. An existing
+Versioned resources supply defaults and new keys. Synchronization can also upgrade recognized, unmodified stock copy under the [SQL upgrade rules](stock-upgrade.md). An existing
 empty value or tombstone is intentional and wins over the resource. Changing
 a placeholder contract requires an explicit migration.
 
 Keep text and native Telegram entities together. Entity offsets use UTF-16
 code units. Variables are substituted through one renderer which shifts or
 extends entity ranges without dropping supported formatting. Native Rich Messages supply structured headings, fields and actions. All
-visible copy comes from SQL. HTML Widgets are not a runtime dependency: the
-live Bot API currently rejects them for ordinary bots.
+visible copy comes from SQL. The application does not depend on HTML Widgets.
+
+<a id="topic-5"></a>
 
 ## Navigation and security
 
@@ -139,6 +173,8 @@ Direct-message delivery checks the current recipient policy both at enqueue
 and before transmission. Credentials come from private files outside the
 checkout. HTTP uses certificate verification and bounded timeouts. Review
 [restart safeguards](service.md) before enabling workers with an existing database.
+
+<a id="topic-6"></a>
 
 ## Runtime assembly
 
@@ -183,13 +219,13 @@ Menu refresh intents reference that same durable Telegram delivery ledger. They
 are keyed to the existing customer registry and rendered keyboard, with explicit
 source-update ordering. The feature adds no second outbox or user registry. Its
 runtime adapter must share actor serialization with update intake and recheck the
-current role and rendered keyboard before transport. See menu-refresh.md.
+current role and rendered keyboard before transport. See [menu refresh](menu-refresh.md).
 
 The append-only commercial order ledger stores versioned purchased terms and one
 customer-wide creation hold across purchase, renewal and tariff change. Financial
 events and application progress must reference the immutable order rather than
 rewrite it. This storage boundary is not checkout admission or provider payment
-verification; those remain explicit application responsibilities. See orders.md.
+verification; those remain explicit application responsibilities. See [orders](orders.md).
 
 Invoice creation and verified money are separate durable facts. A claimed create
 attempt is never automatically resent after uncertainty. Recovery compares an
@@ -235,8 +271,7 @@ An immutable confirmed recipient list and per-part delivery receipts drive the
 result card. Current sender/recipient permissions guard API entry; audience
 observations never alter native access or create another panel identity registry.
 
-Administrative [monitoring](monitoring.md) reads the existing customer registry
-and immutable verified-money source. Calendar periods follow the display timezone;
+Administrative [monitoring](monitoring.md) reads the existing customer registry, verified money and eligible archived records. Calendar periods follow the display timezone;
 accepted entry events remain separate from application outcomes. Missing history
 or an unavailable source is never silently replaced by zero. A shared matched-route
 observer counts admitted entries; the existing trial result transaction records
@@ -261,6 +296,8 @@ API enabled, reconciliation rechecks native feed approval against the running
 configuration and uses a revision-guarded links patch. The original full-card
 edit remains unsuitable for this operation. See [the boundary](external-sources.md).
 
+<a id="topic-7"></a>
+
 ## Native command evidence
 
 A single bot-side receipt records the response to each claimed commercial
@@ -269,6 +306,8 @@ payload in the receipt. An acknowledgment, a lost response and rejection
 have distinct recovery paths. The current native card remains a separate
 observation. Refund handling joins both kinds of evidence before considering
 an inverse. See [existing access](existing-access.md#command-outcomes-and-verified-refunds).
+
+<a id="topic-8"></a>
 
 ## Assembled service
 

@@ -1,9 +1,26 @@
 # Administrative direct messages
 
+[English](direct-messages.md) | [Русский](direct-messages.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Recipient and text](#topic-1)
+1. [Confirmation and delivery](#topic-2)
+1. [Administrative route](#topic-3)
+1. [Dedicated-bot acceptance](#topic-4)
+<!-- /contents -->
+
 This function sends one administrator-confirmed text message. It is separate
 from support tickets, broadcasts and technical panel access. It does not create
 a conversation, new user registry, segment, schedule or message-history screen.
 Images, albums and URL action buttons are outside the agreed scope.
+
+<a id="topic-1"></a>
 
 ## Recipient and text
 
@@ -28,6 +45,8 @@ The form accepts native text/entities, up to 4,096 UTF-16 units. Existing text
 rendering and the shared input coordinator preserve formatting and update
 ordering. Cancel or opening another input operation retires unconfirmed work.
 
+<a id="topic-2"></a>
+
 ## Confirmation and delivery
 
 Bot migration 37 adds an operational form/confirmation table. It changes no
@@ -49,6 +68,8 @@ outcome and interface presentation are distinct facts. Telegram provides no
 general exactly-once send API: an ambiguous result stays explicit instead of
 being reported as a definite failure or retried as a new send.
 
+<a id="topic-3"></a>
+
 ## Administrative route
 
 Open the administrative home and choose the SQL-labelled direct-message entry.
@@ -63,6 +84,8 @@ a saved result uses the same durable job, not a new message or confirmation.
 The current administrator check applies to navigation, input, confirmation and
 each attempt. Callback navigation stores form references and keyset positions;
 text stays in the bot's form and frozen delivery records.
+
+<a id="topic-4"></a>
 
 ## Dedicated-bot acceptance
 

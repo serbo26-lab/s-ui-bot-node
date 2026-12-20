@@ -1,8 +1,12 @@
 # Administrative customer profile
 
-Status: local profile and support entry verified on the dedicated test bot. This is the shared
-profile boundary, not acceptance of the complete commercial customer profile.
-Payment, access, referral and bot-restriction sections remain required.
+[English](customer-profile.md) | [Русский](customer-profile.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+The local profile and support entry were verified on the dedicated test bot. The first verification covered the shared profile boundary. See [acceptance](acceptance.md) for the separate payment, access, referral and bot-restriction results.
 
 `ProfileRepository.read(telegram_id)` reads the existing customer registry and
 support counts in one local read transaction. It creates neither a customer nor

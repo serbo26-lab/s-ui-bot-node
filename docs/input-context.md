@@ -1,5 +1,20 @@
 # Durable input coordination
 
+[English](input-context.md) | [Русский](input-context.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Source ordering](#topic-1)
+1. [Schema and compatibility](#topic-2)
+1. [Telegram and FAQ integration](#topic-3)
+1. [Support adoption](#topic-4)
+<!-- /contents -->
+
 `interaction.InputCoordinator` owns one current input context per Telegram
 actor. A context stores an opaque feature reference, a phase and an expiry;
 message bodies, file IDs and credentials stay in their domain repositories.
@@ -14,6 +29,8 @@ database work. Telegram delivery, panel calls and other network work happen
 after commit. A failed operation or cancelled coroutine rolls back domain
 state, input ownership and ordering together. Current authorization remains
 the responsibility of the application handler at every entry point.
+
+<a id="topic-1"></a>
 
 ## Source ordering
 
@@ -36,6 +53,8 @@ to that interval. Telegram may randomize the next ID after a week without
 updates, so a permanent high-water mark would incorrectly lock out that user.
 See the official [Update and intake definitions](https://core.telegram.org/bots/api#update).
 
+<a id="topic-2"></a>
+
 ## Schema and compatibility
 
 Migration 7 adds `input_contexts` and `input_cursors`. It adopts existing active
@@ -49,6 +68,8 @@ A removed feature is not routable. A new registered feature can replace its
 orphaned context without attempting to execute a stored function name. Domain
 data is retained when no cancellation hook is registered. Runtime composition
 must register all supported features before accepting updates.
+
+<a id="topic-3"></a>
 
 ## Telegram and FAQ integration
 
@@ -70,8 +91,7 @@ advances the ordering cursor while keeping the prompt and draft unchanged.
 Saving ends input in the same commit that publishes the document. An obsolete
 FAQ close action cannot cancel another feature's current context.
 
-The shared primitive merged in PR #15. FAQ routing adoption is the next PR;
-support forms are pending. Tests cover restart, exact-reference cancellation,
+The shared primitive merged in PR #15. At that point FAQ routing was planned for the next PR and support forms were pending. Tests cover restart, exact-reference cancellation,
 cross-actor isolation, queued/repeated updates, immediate answers, concurrent
 entry, rollback, expired and removed features, post-finish cursors, weekly ID
 randomization and migration of a formatted unpublished FAQ preview.
@@ -84,12 +104,14 @@ cancelled the domain draft. Published FAQ text/revision and the test panel
 process remained unchanged. This is Desktop/restart evidence, not a mobile or
 support workflow acceptance claim.
 
+<a id="topic-4"></a>
+
 ## Support adoption
 
 The support form adapter uses the same coordinator for topic, message and
 cancellation transitions; see [support-input.md](support-input.md). Saving one
 explicit reply finishes input with its posting and presentation intents in the
 same commit. Invalid input rolls back attempted domain writes before retaining
-the prompt. Its polling handlers remain pending. Bound late album parts use
+the prompt. Polling handlers were still pending at this step. See [the integrated workflow](support.md) for subsequent work. Bound late album parts use
 their durable original-message binding before generic input routing and must
 not consume or cancel a newer feature's context.

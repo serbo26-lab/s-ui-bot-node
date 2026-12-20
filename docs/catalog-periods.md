@@ -1,10 +1,31 @@
 # Independent period editing
 
+[English](catalog-periods.md) | [Русский](catalog-periods.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Staged values](#topic-1)
+1. [Input and save lifecycle](#topic-2)
+1. [Verification and remaining delivery](#topic-3)
+1. [Telegram presentation in progress](#topic-4)
+1. [Candidate route and input integration](#topic-5)
+1. [Dedicated Telegram acceptance](#topic-6)
+<!-- /contents -->
+
+> Historical implementation record. Status and pending checks below refer to the indicated revision. For current controls see [running the catalog](offers.md) and [acceptance](acceptance.md).
+
 Status: domain implementation merged in PR #39; the PR #40 period interface
 passed dedicated Telegram acceptance at runtime revision `b78be80`. Schema 19
 is deployed after a verified online schema-18 backup. Applied migrations 1–19
 are now immutable. Final documentation checks and PR merge are pending;
 publication, group selection and customer checkout remain open.
+
+<a id="topic-1"></a>
 
 ## Staged values
 
@@ -13,7 +34,7 @@ availability. There is no base period or derived additional period. New forms
 start with unspecified duration, price and quota. A new period is not valid
 until those choices are explicit; unset quota does not mean unlimited.
 
-`PeriodValues` parses positive whole days and RUB with at most two fractional
+`PeriodValues` parses positive whole days and at least one RUB with at most two fractional
 digits, accepting a decimal comma or point. It stores price in integer minor
 units without binary floating point. Finite quota input uses GiB, represented
 as GB in the Russian interface: one unit is 1,073,741,824 bytes. Up to nine
@@ -26,6 +47,8 @@ Enabling reset requires finite quota. Its interval must be explicitly entered
 before Save. Selecting unlimited quota clears the staged reset policy. Changing
 duration does not recalculate price or quota, and editing one period does not
 change sibling terms. No paid subscription or issued order is changed here.
+
+<a id="topic-2"></a>
 
 ## Input and save lifecycle
 
@@ -59,6 +82,8 @@ cannot be applied. Saved-form replay and Cancel preserve a newer feature's input
 Presentation and contextual return remain responsibilities of the forthcoming
 Telegram adapter and existing navigation/screen receipts.
 
+<a id="topic-3"></a>
+
 ## Verification and remaining delivery
 
 The shared-session extraction passed 49 metadata/UI/value cases. The expanded
@@ -88,6 +113,8 @@ Final PR #39 head `42c9c60` passed all 1,003 CI tests at 94% coverage, both
 required checks, an OK Sonar quality gate and zero unresolved findings. It
 merged at `f99af36`. Schema 19 remains undeployed and editable.
 
+<a id="topic-4"></a>
+
 ## Telegram presentation in progress
 
 The next branch implements bounded position/key period projections, exact
@@ -113,6 +140,8 @@ passed 16 cases; strict typing passes across 222 source files. These are local
 renderer/projection checks, not real Telegram interaction acceptance. Route,
 input and composition integration were subsequently implemented as described
 below. CI/Sonar and dedicated restart/return acceptance are next.
+
+<a id="topic-5"></a>
 
 ## Candidate route and input integration
 
@@ -145,6 +174,8 @@ offer-card default applies to new SQL entries; existing prototype copy is not
 silently rewritten when installing the candidate. A verified online schema-18
 snapshot exists privately on the designated test host before first schema-19
 deployment. No candidate runtime deployment or live period acceptance is claimed.
+
+<a id="topic-6"></a>
 
 ## Dedicated Telegram acceptance
 

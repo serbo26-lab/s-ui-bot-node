@@ -1,5 +1,21 @@
 # Platega create transport
 
+[English](platega-create-transport.md) | [Русский](platega-create-transport.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Invocation and wire behavior](#topic-1)
+1. [Advisory expiry and identity](#topic-2)
+1. [Evidence and limits](#topic-3)
+<!-- /contents -->
+
+<a id="topic-1"></a>
+
 ## Invocation and wire behavior
 
 `PlategaClient.create` implements the controlled creator port used by
@@ -21,6 +37,8 @@ identities/URLs, an oversized response or an HTTP/transport failure cannot becom
 an empty success or authorize another create request. Cancellation propagates.
 A create response never substitutes for independent financial verification.
 
+<a id="topic-2"></a>
+
 ## Advisory expiry and identity
 
 The provider schema does not define a duration format. Missing or unfamiliar
@@ -40,7 +58,11 @@ replacing the table and restoring its guards. The composite order/transaction
 relationship is retained. The whole migration is transactional: interruption
 after dropping the original table restores it, its guards and original money.
 
+<a id="topic-3"></a>
+
 ## Evidence and limits
+
+> Historical results through PR #64. The percentage below used the retired measure. Use the [function register](acceptance.md) for current status.
 
 All 421 composed local contract, verification, HTTP, native issuance, financial
 evidence, order, checkout, customer, startup and migration cases passed. Coverage

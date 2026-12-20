@@ -1,6 +1,24 @@
 # Panel API compatibility reassessment
 
-Date: 2026-12-15. Status: rejected PR stack closed; native scenario acceptance in progress.
+[English](panel-api-reassessment.md) | [Русский](panel-api-reassessment.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Required boundary](#topic-1)
+1. [Evidence and scope](#topic-2)
+1. [Review by PR](#topic-3)
+1. [Existing API first](#topic-4)
+1. [Marker-based membership: clarified user policy](#topic-5)
+1. [Guarantees under an unchanged panel](#topic-6)
+1. [Revised acceptance and implementation order](#topic-7)
+<!-- /contents -->
+
+> Historical assessment on 2026-12-15. The rejected PR stack was closed and native scenario acceptance was in progress. The limits below concern `1104c59`. For later conditional writes consult the [current contract](panel-contract.md).
 
 The previous integration proposal does not satisfy the migration requirement.
 Panel PRs #41–#45 and dependent bot PR #76 are now closed without merge.
@@ -12,6 +30,8 @@ The initial source review changed no panel source, PR state, database or running
 It does not claim that migration has been rehearsed. The initial documentation-only
 review started no tests. The subsequent native read implementation and its
 focused verification are documented in [native-panel-reads.md](native-panel-reads.md).
+
+<a id="topic-1"></a>
 
 ## Required boundary
 
@@ -33,6 +53,8 @@ but is not exposed sufficiently. It must call the existing service logic. A
 missing distributed guarantee is not permission to introduce a new panel
 subsystem or silently modify native behavior.
 
+<a id="topic-2"></a>
+
 ## Evidence and scope
 
 The reviewed panel main is `1104c5929694359a0c5997ab8b3b71536a4082e1`. Its
@@ -48,6 +70,8 @@ The approved functional notes use existing `TGID`, `PLAN`, `PERIOD`,
 The actual source, not a proposed binding model, determines what evidence is
 available for import. No real client identities or operational addresses are
 included in this document.
+
+<a id="topic-3"></a>
 
 ## Review by PR
 
@@ -89,6 +113,8 @@ The stack also extends native backup/restore schemas and integrity validation.
 Those additions must disappear with the removed integration records; they are
 not needed merely to read existing subscriptions. Native backup functionality
 that already existed on panel main remains outside this reassessment.
+
+<a id="topic-4"></a>
 
 ## Existing API first
 
@@ -133,6 +159,8 @@ Any narrow wrapper proposal must identify the exact native functionality it
 exposes and preserve this normal save path. A new conditional mutation,
 idempotency service or access-review engine is not merely API exposure and is
 not authorized by this requirement.
+
+<a id="topic-5"></a>
 
 ## Marker-based membership: clarified user policy
 
@@ -181,6 +209,8 @@ The current native-read/marker component is an implementation increment, not a
 completed customer screen. It has no import, payment or native mutation methods.
 The actual-copy rehearsal and new trial flow remain pending.
 
+<a id="topic-6"></a>
+
 ## Guarantees under an unchanged panel
 
 | Guarantee | Achievable with existing operations and bot storage? | Limitation |
@@ -210,6 +240,8 @@ native client data/semantics and only disguise the same architectural exception.
 Under current constraints, ambiguous paid application must remain visible for
 reconciliation; automatic recovery must not assert facts it cannot establish.
 No additional panel guarantee is silently accepted as a prerequisite.
+
+<a id="topic-7"></a>
 
 ## Revised acceptance and implementation order
 

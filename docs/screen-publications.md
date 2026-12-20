@@ -1,8 +1,12 @@
 # Compact screen replacement receipts
 
-Status: migration 16 is deployed on the dedicated test runtime. Applied
-migrations 1–16 are immutable. This change precedes the shared
-administrative customer profile and does not implement that profile.
+[English](screen-publications.md) | [Русский](screen-publications.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+This record covers the deployment of migration 16 to the dedicated test runtime. Applied migrations 1–16 are immutable. This change preceded the [shared administrative customer profile](customer-profile.md).
 
 `ScreenPublisher` keeps a receipt when binding a compact screen to a known
 private message. The pending receipt, active navigation binding and actual

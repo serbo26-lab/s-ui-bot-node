@@ -1,7 +1,21 @@
 # Administrative monitoring
 
-The agreed section is one compact business card. It contains users, observed
-actions, executed sales and confirmed money for Today, 7 days, 30 days or All.
+[English](monitoring.md) | [Русский](monitoring.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Periods and identity](#topic-1)
+1. [Observed actions](#topic-2)
+1. [Confirmed money](#topic-3)
+1. [Completion boundaries](#topic-4)
+<!-- /contents -->
+
+The section is a compact business report. The overview and actions/sales view cover users, observed actions, executed sales and confirmed money for Today, 7 days, 30 days or All.
 It is the first administrative entry. Technical subsystem dashboards and another
 payment-status screen are outside this scope; waiting/error details belong to the
 payment directory.
@@ -12,6 +26,8 @@ adds bot migration 48. Revision `7bbf0c7` applied it on the isolated stand after
 3,129 tests passed in Actions at 94% coverage and Sonar reported zero unresolved
 issues with an OK gate. The upgrade preserved 79 predecessor bot tables,
 the prior profile, native clients and the panel schema.
+
+<a id="topic-1"></a>
 
 ## Periods and identity
 
@@ -32,6 +48,8 @@ lines instead of duplicating the current total.
 Configured administrators are excluded from this summary by Telegram identity,
 including their historical observations and money. Their records remain available
 in the financial directory. No separate user registry or username matching exists.
+
+<a id="topic-2"></a>
 
 ## Observed actions
 
@@ -63,6 +81,8 @@ composition restart; stale or foreign controls cannot change another actor's
 card. All headings, explanations, missing-value markers and button labels come
 from SQL content, with native entities and seed-preservation semantics.
 
+<a id="topic-3"></a>
+
 ## Confirmed money
 
 The report reads existing `payment_receipts`, joined to the original order and
@@ -78,17 +98,18 @@ cursor batches, with no floating-point amount conversion or SQLite `SUM` overflo
 An order/receipt amount or currency/scale inconsistency makes the observation
 unavailable. Reading creates no invoice, receipt, access, refund or hold release.
 
-The old bot's payment history has not been imported. The UI must identify the
+An activated historical import can contribute known verified, received, executed and refunded amounts or events by their respective dates. An unknown received total is tracked separately. The [migration guide](migration.md) describes the conditions. Import of actual historical records remains unverified. The UI must identify the
 available saved history; a zero in this ledger is not proof of no earlier payments.
 Historical excluded payment experiments are not part of this product or report.
+
+<a id="topic-4"></a>
 
 ## Completion boundaries
 
 Executed purchase, renewal and tariff-change counts require authoritative bot
 application facts. Verified money is not such a fact, and current native access
 cannot prove which order caused it. No parallel execution journal is added merely
-to populate monitoring. These projections remain dependent on the corresponding
-commercial application work.
+to populate monitoring. The integrated projections read the corresponding commercial application records.
 
 Migration 48 adds a nullable bot-owned trial confirmation timestamp. The existing
 successful grant result records it in the same transaction, after authoritative
@@ -99,9 +120,7 @@ is unavailable. Started/recovery grants make the observed result partial until
 their existing reconciliation resolves the uncertainty. This changes neither
 native issuance semantics nor the panel schema.
 
-No authoritative refund amount source is implemented yet. Do not infer a full
-refund from a later dispute/negative provider status or silently display zero.
-Display the missing projection explicitly until the refund work supplies facts.
+Refund amounts use recorded adjustments, including confirmed cumulative increments. Do not infer a full refund from a later dispute or negative provider status. Inspect the original [settlement evidence](settlement-and-renewal.md) for missing or contradictory observations.
 
 The Telegram Desktop rehearsal exercised the first admin entry, all four periods,
 in-place refresh, the saved All period after a service restart and return to the

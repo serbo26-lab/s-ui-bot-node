@@ -1,12 +1,18 @@
 # Reminder template rendering component
 
+[English](reminder-rendering.md) | [Русский](reminder-rendering.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 This independent component defines the eleven agreed type/stage slots and their
 shared variables: `subscription_name`, `tariff`, `expires_at`, `remaining` and
 `bot_name`. The paid-access informational variant is valid only for trial expiry.
 The feature-owned chooser registers these slots with the existing SQL text editor;
 it does not enqueue work, send messages or edit access.
 
-Preview and future delivery use one native rich-text renderer. Full names and
+Preview and [delivery](expiry-reminders.md) use one native rich-text renderer. Full names and
 entity offsets are preserved; expiry uses the existing SQL date/time formatting.
 Remaining duration uses the supplied observation. Days include whole hours,
 shorter periods show whole hours and minutes, and seconds appear in the final

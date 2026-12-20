@@ -1,5 +1,19 @@
 # Historical panel command adapter
 
+[English](panel-commands.md) | [Русский](panel-commands.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Immutable intention and execution fence](#topic-1)
+1. [Transport and recovery](#topic-2)
+1. [Remaining application work](#topic-3)
+<!-- /contents -->
+
 The closed proposal survives only in tests/support/rejected_panel to run its
 contract vectors. The service wheel has no such endpoints or settings.
 
@@ -11,9 +25,9 @@ these assumptions. See [the reassessment](panel-api-reassessment.md) and
 
 The bot adapter implements the proposed native `renew` and `access_control`
 boundary. It does not expose a customer handler, start a worker, apply an order,
-collect money or change runtime configuration. Panel PR #45 is ready for review
-at `2f3ec3c`; it remains unmerged and undeployed. Installed API conformance and
-the bot's durable application coordinator are still required.
+collect money or change runtime configuration. Panel PR #45 reached review at `2f3ec3c` and closed without merge or deployment. The proposal still required installed API conformance and a durable bot application coordinator.
+
+<a id="topic-1"></a>
 
 ## Immutable intention and execution fence
 
@@ -37,6 +51,8 @@ The existing immutable paid-snapshot codec and migration definitions are
 unchanged. A future application coordinator must persist its verified snapshot,
 the exact command and attempt before any command request. It must not rebuild
 paid terms from a mutable catalog during recovery.
+
+<a id="topic-2"></a>
 
 ## Transport and recovery
 
@@ -66,6 +82,8 @@ does not convert the paid grant into failure or authorize another period.
 The execution-context read verifies both customer and subscription identity.
 Unknown access review stays explicitly unknown; it is not interpreted as proof
 that disabled access is unrestricted.
+
+<a id="topic-3"></a>
 
 ## Remaining application work
 

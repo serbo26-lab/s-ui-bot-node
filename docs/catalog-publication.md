@@ -1,9 +1,27 @@
 # Confirmed catalog visibility
 
+[English](catalog-publication.md) | [Русский](catalog-publication.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Shared reads and states](#topic-1)
+1. [Preview and confirmation](#topic-2)
+1. [Delivery state](#topic-3)
+<!-- /contents -->
+
+**Corrected publication check.** At least one period must be enabled and every enabled period must cost at least one ruble before discounts. Review legacy prices explicitly in [the catalogue](offers.md) before publishing.
+
 This boundary changes commercial sale visibility only. Publishing or hiding an
 offer does not provision access, edit panel clients, move groups, change period
 terms, cancel invoices or remove existing rights. Hidden offers remain stored
 with their stable keys, mapping and complete renewable period values.
+
+<a id="topic-1"></a>
 
 ## Shared reads and states
 
@@ -20,6 +38,8 @@ enabled flag or monotonic revision. An administrator can bind an empty group
 and see its actual zero locations. Publication needs at least one enabled
 member and all members must support assignment, including disabled ones.
 Explicit unlimited IP access remains valid. Missing facts stay unknown.
+
+<a id="topic-2"></a>
 
 ## Preview and confirmation
 
@@ -53,6 +73,8 @@ fresh clock after the read. Cancellation propagates and a failed read blocks pub
 hide purchase actions until the group is ready. Both checkout and application
 independently revalidate native facts. Existing subscribers can renew hidden
 offers within the configured renewal window.
+
+<a id="topic-3"></a>
 
 ## Delivery state
 

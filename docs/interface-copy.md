@@ -1,11 +1,27 @@
 # Telegram interface copy and review
 
+[English](interface-copy.md) | [Русский](interface-copy.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Writing a screen](#topic-1)
+1. [Facts that must survive editing](#topic-2)
+1. [Reviewing a change](#topic-3)
+<!-- /contents -->
+
 The Russian interface uses editable SQL content. The resource file in
 `resources/prototype.ru.json` supplies stock values. The code chooses the
 available actions, enforces permissions and supplies current facts to the
 renderer. A label change must keep the original action and authorization
 checks. For storage and editing, see [SQL text editing](sql-text-editing.md).
 For transport limits, see [content delivery](content-delivery.md).
+
+<a id="topic-1"></a>
 
 ## Writing a screen
 
@@ -27,6 +43,8 @@ For transport limits, see [content delivery](content-delivery.md).
    the current list. See [support presentation](support-presentation.md)
    for author privacy and private notes.
 
+<a id="topic-2"></a>
+
 ## Facts that must survive editing
 
 | Area | Required distinction |
@@ -40,6 +58,8 @@ For transport limits, see [content delivery](content-delivery.md).
 | Money | Preserve price, discount, amount due, potential provider commission and order number. Use integer amounts and display rubles with a decimal comma. Free changes have no commission prompt. |
 | Settlement | An order can already be fulfilled when payment is disputed. Show both facts, suppress another payment request and keep the case visible in the staff registry. |
 | Monitoring | Keep customers and settled amounts in the overview. Open actions and sales for the selected period. Keep incomplete coverage and missing data visible. |
+
+<a id="topic-3"></a>
 
 ## Reviewing a change
 

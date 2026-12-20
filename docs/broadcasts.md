@@ -1,5 +1,22 @@
 # Administrative broadcasts
 
+[English](broadcasts.md) | [Русский](broadcasts.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Functional scope](#topic-1)
+1. [Audience boundary](#topic-2)
+1. [Implementation status](#topic-3)
+1. [Connected draft and delivery flow](#topic-4)
+<!-- /contents -->
+
+<a id="topic-1"></a>
+
 ## Functional scope
 
 The agreed flow accepts text or one photo with an optional caption, preserves
@@ -9,6 +26,8 @@ individual rows. The administrator chooses an audience, reviews its count and
 warnings, edits or cancels the draft, then confirms once. Result counts describe
 Telegram API acceptance, rejection, uncertainty and skipped work, not reading.
 There is no scheduler, campaign builder, additional media type or history UI.
+
+<a id="topic-2"></a>
 
 ## Audience boundary
 
@@ -30,6 +49,8 @@ user directory. It only requests sources needed by the selected audience and
 rechecks the commercial marker basis after the complete observation. Known-only
 selection does not require the panel. It introduces no panel storage or API.
 
+<a id="topic-3"></a>
+
 ## Implementation status
 
 The audience rules and shared access observation are internal implementation
@@ -49,6 +70,8 @@ validate up to eight labelled URL buttons without fetching destinations. Preview
 and user delivery call the same planner with different recipient IDs. Shared
 text/caption splitting preserves long content and places URL buttons on its last
 part; no media is downloaded to local storage.
+
+<a id="topic-4"></a>
 
 ## Connected draft and delivery flow
 

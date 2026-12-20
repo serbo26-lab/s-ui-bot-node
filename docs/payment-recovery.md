@@ -1,5 +1,22 @@
 # Recovery of an existing provider transaction
 
+[English](payment-recovery.md) | [Русский](payment-recovery.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Boundary](#topic-1)
+1. [Read and commit](#topic-2)
+1. [Lost responses](#topic-3)
+1. [Historical checks for the original recovery component](#topic-4)
+<!-- /contents -->
+
+<a id="topic-1"></a>
+
 ## Boundary
 
 `PaymentRecovery` reconciles a claimed invoice attempt with an existing Platega
@@ -17,6 +34,8 @@ owner and any different existing transaction reference. It loads the immutable
 create request, checks its integrity and customer/order correspondence, and uses
 its merchant, payload and purchased amount as the expected values. Current
 catalog values, usernames and submitted provider values are not expectations.
+
+<a id="topic-2"></a>
 
 ## Read and commit
 
@@ -42,6 +61,8 @@ Existing verified money survives later pending or disputed observations. A new
 confirmed observation with conflicting money cannot rewrite the original receipt.
 No account credentials, raw provider body or checkout URL is stored in this table.
 
+<a id="topic-3"></a>
+
 ## Lost responses
 
 Provider GET does not promise the original checkout URL. Recovery therefore does
@@ -51,11 +72,12 @@ lost response; its recovered reference, observations and money are distinct
 financial facts. An existing issued result is retained unchanged. The issuer
 continues to refuse a second POST for every already claimed attempt.
 
-The eventual checkout read model must combine these facts rather than infer the
-financial state from the raw creation phase alone. Time elapsed, advisory expiry
+The [financial read model](financial-order-reads.md) combines these facts independently of the raw creation phase. Time elapsed, advisory expiry
 and even a terminal-unpaid observation do not release the global hold here.
 Terminal closure, late confirmations, serialized entitlement application and
 reversals require their own durable transitions before commercial acceptance.
+
+<a id="topic-4"></a>
 
 ## Historical checks for the original recovery component
 

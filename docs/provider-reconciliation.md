@@ -1,5 +1,23 @@
 # Independent provider reconciliation
 
+[English](provider-reconciliation.md) | [Русский](provider-reconciliation.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Responsibilities](#topic-1)
+1. [Claims and provider reads](#topic-2)
+1. [Atomic financial outcome](#topic-3)
+1. [Scheduling and failures](#topic-4)
+1. [Historical validation of the queue and schema 32](#topic-5)
+<!-- /contents -->
+
+<a id="topic-1"></a>
+
 ## Responsibilities
 
 `ProviderReconciler` reads existing Platega transactions and records checked
@@ -18,6 +36,8 @@ It generalizes the existing callback signal table rather than creating another
 queue. Callback provenance is nullable for independently issued references.
 Existing callbacks, requested/completed generations and financial history remain.
 Migrations 1–31 are unchanged.
+
+<a id="topic-2"></a>
 
 ## Claims and provider reads
 
@@ -41,6 +61,8 @@ strict correlation, buyer-fee verification and reference/receipt storage. Automa
 reconciliation does not impersonate an administrator. Operator authorization is
 still enforced on the separate human entry point.
 
+<a id="topic-3"></a>
+
 ## Atomic financial outcome
 
 After the read, a short write transaction checks current claim ownership and
@@ -61,6 +83,8 @@ human recovery records. The common owner-scoped financial read includes the last
 provider attempt separately from the last operator recovery. It verifies the
 observation against the immutable reference before exposing financial truth.
 
+<a id="topic-4"></a>
+
 ## Scheduling and failures
 
 Successful reads schedule another independent poll: pending/unknown states after
@@ -78,13 +102,14 @@ are not disguised as successful processing.
 A callback received during GET advances the requested generation without changing
 the current claim. Completion advances only the captured generation, leaving the
 newer signal pending. Callbacks wake a long scheduled poll while preserving a
-five-second minimum spacing after the previous completed read. An expired
-callback URL or a terminal-negative observation does not release the order hold.
+five-second minimum spacing after the previous completed read. An expired checkout URL or an arbitrary negative status cannot release the order hold.
 
 The [lifecycle extension](paid-order-lifecycle.md) permits release only for a
 current independently matched `CANCELED` without money or a newer callback
 generation. Other observations retain the barrier. Verified money atomically
 enrolls a separate durable application obligation and survives later negatives.
+
+<a id="topic-5"></a>
 
 ## Historical validation of the queue and schema 32
 

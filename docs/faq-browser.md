@@ -1,10 +1,24 @@
 # User FAQ browser
 
-The FAQ menu and `/faq` open the SQL FAQ tree. The dedicated test runtime
-restricts this feature to its configured acceptance administrators, using the
-same bot identity guard and polling process as the prototype. It does not
-start another process or use a production token. A fresh FAQ remains empty;
+[English](faq-browser.md) | [Русский](faq-browser.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Current content and navigation](#topic-1)
+1. [Shared screen publication](#topic-2)
+1. [Verification](#topic-3)
+1. [Live acceptance, 2026-12-12](#topic-4)
+<!-- /contents -->
+
+The FAQ menu and `/faq` open the SQL FAQ tree. The recorded test revision restricted the feature to acceptance administrators using the prototype's identity guard and poller, without another process or a production token. See [current intake modes](install.md) for participant and service access. A fresh FAQ remains empty;
 the only fallback is the SQL empty-state message, not historical instructions.
+
+<a id="topic-1"></a>
 
 ## Current content and navigation
 
@@ -26,6 +40,8 @@ Expired, foreign, replaced, hidden or removed targets show the SQL stale-view
 alert and leave a recoverable menu entry. Close invalidates the current view
 and removes that card; if Telegram refuses deletion, its controls are removed.
 Closing a card does not clear the FAQ or change an order/subscription.
+
+<a id="topic-2"></a>
 
 ## Shared screen publication
 
@@ -51,6 +67,8 @@ The publisher is intentionally a Telegram boundary. Feature repositories and
 commercial rules remain framework-independent. Routes must validate both saved
 parameters and present access; callback references do not authorize mutations.
 
+<a id="topic-3"></a>
+
 ## Verification
 
 Tests exercise real SQL repositories, view building, navigation and a mocked
@@ -60,9 +78,9 @@ the controller, closure, foreign actors/messages, role removal, SQL labels,
 unknown routes and ambiguous network outcomes. Separate checks cover cancelled
 lock waiters, body-size/URL-or-action invariants and native edit fallback.
 
-Live API/Desktop acceptance of this application revision is recorded separately
-before merge. Administrator editing, route assignment UI, a production import,
-global menu controls and the full subscription-origin workflow remain pending.
+The API/Desktop record below predates the merge. At that point administrator editing, route assignment UI, a production import, global menu controls and the full subscription-origin workflow were pending. See [FAQ management](faq-management.md) for subsequent controls.
+
+<a id="topic-4"></a>
 
 ## Live acceptance, 2026-12-12
 

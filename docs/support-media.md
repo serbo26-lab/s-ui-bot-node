@@ -1,5 +1,11 @@
 # Support message and attachment data
 
+[English](support-media.md) | [Русский](support-media.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 `telegram.incoming` extracts original text/caption and native entities without
 trimming whitespace or converting through Markdown. FAQ editing uses the same
 text extractor. Support extraction accepts text, photo, document, video, audio

@@ -1,9 +1,27 @@
 # Function acceptance register
 
+[English](acceptance.md) | [Русский](acceptance.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [States](#topic-1)
+1. [Functions](#topic-2)
+1. [Original delivery order (historical)](#topic-3)
+1. [Conditional link inspection follow-up](#topic-4)
+1. [Display follow-up](#topic-5)
+<!-- /contents -->
+
 This fixed register replaces the withdrawn weighted progress percentage.
 It follows the agreed functional scope; changes to scope require an explicit
 decision. A feature's internal modules, PR count and test count are not separate
 completed functions. Evidence applies only to the boundary stated in each row.
+
+<a id="topic-1"></a>
 
 ## States
 
@@ -18,6 +36,8 @@ completed functions. Evidence applies only to the boundary stated in each row.
   repeated-action and restart cases. Remaining cross-client acceptance is
   tracked separately; it must not be inferred from component tests.
 
+<a id="topic-2"></a>
+
 ## Functions
 
 | ID | Function | State | Boundary or remaining work |
@@ -30,7 +50,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F06 | Information section | Verified on the stand | Content, links, visibility and configured feedback. New fixed document slots tested locally only. |
 | F07 | Customer support | Verified on the stand | Creation, replies, history, attachments and albums |
 | F08 | Support administration | Verified on the stand | Directory/search, reply, notes, lifecycle, notices and shared profile entry |
-| F09 | Informational text editor | Connected | Shared editor and grouped section inventory connected. See sql-text-editing.md. Real client review remains outstanding |
+| F09 | Informational text editor | Connected | Shared editor and grouped section inventory connected. See [text editing](sql-text-editing.md). Real client review remains outstanding |
 | F10 | Tariff drafts and independent periods | Verified on the stand | Metadata, price, days, quota and reset parameters; no live sale claim |
 | F11 | Native group selection | Connected | [Interrupted transfer recovery](catalog-group-binding.md#recover-an-interrupted-tariff-move), persistent progress and readback exercised on three synthetic clients on a native build. Check the real stand separately. |
 | F12 | Tariff publication and withdrawal | Connected | Group readiness at preview and confirmation, hidden renewals, all-state editing, ordering, checked removal, last-period protection and offer previews connected. Renewal window is configurable. Final acceptance remains outstanding |
@@ -57,7 +77,9 @@ completed functions. Evidence applies only to the boundary stated in each row.
 
 The table follows implementation across the candidate branches. Earlier stand
 results describe the recorded runs on those branches. Recheck the combined
-candidate before release. Local native evidence is in cloud-acceptance.md.
+candidate before release. Local native evidence is in [cloud acceptance](cloud-acceptance.md).
+
+<a id="topic-3"></a>
 
 ## Original delivery order (historical)
 
@@ -72,6 +94,8 @@ Production remains unchanged. Test deployment uses the dedicated bot and stand.
 Panel code changes stay PR-only. Full completion additionally requires the
 agreed Desktop/mobile/display variants, privacy and operational acceptance.
 
+
+<a id="topic-4"></a>
 
 ## Conditional link inspection follow-up
 
@@ -88,6 +112,8 @@ approved native feed it reported the excluded source ID. Approving the feed
 changed only the predicted active card. Neither inspection changed the staged
 database or panel. Actual legacy data, Telegram delivery and live billing
 were outside this run.
+
+<a id="topic-5"></a>
 
 ## Display follow-up
 

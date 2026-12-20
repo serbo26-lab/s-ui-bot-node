@@ -1,10 +1,31 @@
 # New trial access
 
-Status: first issuance and read routing are connected in the candidate.
-The complete F19 lifecycle and live acceptance remain outstanding.
+[English](new-trials.md) | [Русский](new-trials.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Checked candidate and partial stand evidence](#topic-1)
+1. [First issuance](#topic-2)
+1. [Mutation and recovery](#topic-3)
+1. [Shared reads and UI](#topic-4)
+1. [Completion and repeat eligibility](#topic-5)
+1. [Remaining work](#topic-6)
+1. [Administrator settings candidate](#topic-7)
+1. [Checked settings deployment](#topic-8)
+<!-- /contents -->
+
+F19 connects issuance, administration, conversion, repeat eligibility and
+conditional cleanup. Full live lifecycle acceptance remains outstanding.
 [Purchase checkout](purchase-checkout.md#which-card-is-purchased) uses the
 same retention boundary as inventory, independent of cleanup. Changing
 retention cannot retarget an already reserved order.
+
+<a id="topic-1"></a>
 
 ## Checked candidate and partial stand evidence
 
@@ -17,8 +38,10 @@ remained available unchanged. Panel code, schema and client values were preserve
 Actual Telegram acceptance verified Active with an existing paid owner and an
 empty new-trial history, exact return from the shared profile, the unavailable
 trial entry and repeated refresh without a grant. This is partial F22/F19
-evidence. Installed native group endpoints remain unavailable, so no successful
+evidence. Native group endpoints were unavailable on that revision, so no successful
 first-issuance or complete trial-lifecycle acceptance is claimed.
+
+<a id="topic-2"></a>
 
 ## First issuance
 
@@ -32,15 +55,19 @@ disabled, expired, old TEST and unmatched PLAN clients. Failed, malformed or
 duplicate-ID observations never prove absence. Paid membership is narrower and
 must not supply this eligibility test. Old trials/history are not imported.
 
-R01 selects the lowest positive absolute RUB price among enabled public periods,
+For a new trial R01 selects the lowest total price of at least one RUB among enabled public periods,
 before discounts. Ties follow offer order/key, then period order/key. A broken
 mapping for the cheapest period is unavailable, rather than a silent upgrade to
 a different basis. The native group is rechecked and must contain whole-node
 assignments, where the panel implements credential generation.
 
+If a cheaper legacy public period costs less than one ruble, automatic inheritance for existing trials pauses until the operator fixes the catalogue. Review the intended basis before repricing. This protects existing grants during the transition.
+
 Duration is independent, initially ten days. Quota and reset terms follow the
 winning period. A neutral `sub_` name contains 128 random bits, without tariff,
 trial type or TGID. The panel generates credentials and subscription content.
+
+<a id="topic-3"></a>
 
 ## Mutation and recovery
 
@@ -75,6 +102,8 @@ requests but cannot atomically exclude a concurrent manual creation. Current
 state is not proof of unique historical causation. These limits do not authorize
 a registry or DDL in the panel.
 
+<a id="topic-4"></a>
+
 ## Shared reads and UI
 
 New trial access requires the latest issued grant, the same native ID,
@@ -97,6 +126,8 @@ history differs from an unavailable native observation. Enable/expiry report
 current access; native depletion/reset remain panel responsibilities. SQL owns
 all copy and preserves existing, empty or deleted values. Keyboard rebuilding
 uses current eligibility; old entries are checked again before issuance.
+
+<a id="topic-5"></a>
 
 ## Completion and repeat eligibility
 
@@ -125,7 +156,9 @@ worker's lifecycle utility; failures retain pending work and log only their
 exception class. This component is locally checked, not live lifecycle
 acceptance. The component passed final-head checks at `af08eab` and is included
 in the dedicated bot's isolated `35bd8f3`/schema-40 profile. No real new grant
-has been issued; earlier profiles and native clients remain unchanged.
+had been issued at that point. Earlier profiles and native clients remained unchanged.
+
+<a id="topic-6"></a>
 
 ## Remaining work
 
@@ -143,6 +176,8 @@ Installed group routes and credential generation must pass native conformance.
 Actual dedicated Telegram/API tests must cover first grant, repeated/concurrent
 actions, uncertain outcomes, restart and ownership changes. HAPP conformance is
 the separate F14 dependency. Local fixtures are not live acceptance evidence.
+
+<a id="topic-7"></a>
 
 ## Administrator settings candidate
 
@@ -187,6 +222,8 @@ new-duration issuance, preservation of issued clients, formatted SQL copy,
 long previews, native-read failure/recovery and schema-40 upgrade preservation.
 Full latest-head Actions/Sonar and actual dedicated-bot acceptance remain
 required. No production or panel change is part of this candidate.
+
+<a id="topic-8"></a>
 
 ## Checked settings deployment
 

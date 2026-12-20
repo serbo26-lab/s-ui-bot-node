@@ -1,7 +1,24 @@
 # Platega verification boundary
 
+[English](platega-verification.md) | [Русский](platega-verification.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Contract and authority](#topic-1)
+1. [Buyer commission compatibility](#topic-2)
+1. [Transport and data handling](#topic-3)
+1. [Evidence and limits](#topic-4)
+<!-- /contents -->
+
 See [settlement checks and interrupted renewals](settlement-and-renewal.md)
 for conflicting totals, dispute holds, late payments and cycle recovery.
+
+<a id="topic-1"></a>
 
 ## Contract and authority
 
@@ -22,7 +39,9 @@ from successful authentication. Unknown statuses remain observations.
 The status observation, verified money and successful entitlement application
 are separate types and facts. Verification neither changes an order nor grants
 access. [Invoice creation](platega-create-transport.md) follows its own durable
-claim boundary. A callback HTTP server is still separate work.
+claim boundary. The [optional listener](payment-runtime.md) receives signals separately.
+
+<a id="topic-2"></a>
 
 ## Buyer commission compatibility
 
@@ -47,6 +66,8 @@ rounding behavior. The narrow rule is compatibility with the established project
 policy, not a general claim about every provider payment method. Other fee forms
 require explicit reconciliation rather than an invented tolerance.
 
+<a id="topic-3"></a>
+
 ## Transport and data handling
 
 Credentials are read from separate private files. HTTPS certificate verification
@@ -63,11 +84,12 @@ merchant aliases, non-finite amounts and boolean monetary fields are rejected.
 Errors and representations contain no credential, provider payload or identity.
 Raw exceptions from transport and parsing are not chained into public failures.
 
-The provider documents duplicate and unordered callbacks. Future durable
-reconciliation must therefore deduplicate by transaction identity and preserve
+The provider documents duplicate and unordered callbacks. [Durable reconciliation](provider-reconciliation.md) must therefore deduplicate by transaction identity and preserve
 late confirmations, including a confirmation after a dispute, without applying
 the same payment twice. Hold release, refund effects and unknown create outcomes
 remain payment/application lifecycle work.
+
+<a id="topic-4"></a>
 
 ## Evidence and limits
 

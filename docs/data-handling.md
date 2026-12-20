@@ -1,5 +1,11 @@
 # Repository data policy
 
+[English](data-handling.md) | [Русский](data-handling.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 Documentation, examples, resource seeds and tests contain invented data only.
 Do not copy live Telegram updates, customer records, panel payloads, payments,
 provider credentials, host inventories, logs or workstation paths into Git.

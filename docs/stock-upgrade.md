@@ -1,5 +1,19 @@
 # SQL copy upgrade and rollback
 
+[English](stock-upgrade.md) | [Русский](stock-upgrade.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Decision record](#topic-1)
+1. [Rollback](#topic-2)
+1. [Unit labels and history controls](#topic-3)
+<!-- /contents -->
+
 Use the wheel and lock from the same commit. Stop all writers and retain a tested
 SQLite backup, the old wheel, its lock and its settings. Use SQLite's backup API
 or a consistent offline snapshot that includes committed WAL data. Rehearse on an
@@ -21,6 +35,8 @@ Use the text editor or its versioned update operation for individual SQL edits.
 The low-level `ContentRepository.seed` helper builds original stock fixtures.
 It creates revision-one rows without custom file provenance. An exact historic
 default written through that helper is eligible for a later stock upgrade.
+
+<a id="topic-1"></a>
 
 ## Decision record
 
@@ -70,6 +86,8 @@ the original. Use the editor for future changes. The historical ledger is
 reproducible with `python scripts/content_history.py` from a full checkout.
 Its fixed predecessor must remain available when regenerating it.
 
+<a id="topic-2"></a>
+
 ## Rollback
 
 Stop the new process before restoring. Revert database, wheel, dependency
@@ -78,6 +96,8 @@ content revisions and outstanding orders. Reconcile intervening operator,
 payment and delivery events before restarting any workers. Never remove migration
 rows to force the old code to accept a newer database. Keep one polling owner.
 See [support input](support-input.md) and [operating procedure](service.md).
+
+<a id="topic-3"></a>
 
 ## Unit labels and history controls
 

@@ -1,5 +1,19 @@
 # Support counterpart notifications
 
+[English](support-notifications.md) | [Русский](support-notifications.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Open and return context](#topic-1)
+1. [Incoming history and ongoing input](#topic-2)
+1. [Verification](#topic-3)
+<!-- /contents -->
+
 Code revision `1568199` passed full CI, SonarCloud, an OK quality gate and zero
 unresolved findings before dedicated API/Desktop deployment. Audience resolution,
 frozen delivery plans, confirmed controls, replacement/Open, incoming refresh
@@ -41,6 +55,8 @@ history is already displayed. Cleanup checks the actual current binding again;
 a target reused by another view is removed from cleanup work. None of these
 notification results advance displayed-message receipts.
 
+<a id="topic-1"></a>
+
 ## Open and return context
 
 Open converts the confirmed notice message through the same complete history
@@ -66,6 +82,8 @@ return, owner privacy, filtered-source replacement, unknown ordinary-send
 restart, transaction rollback, another administrator's rejected callback and
 closing an alert during an active reply. Existing sender/inline regressions
 also pass after introducing the shared source boundary.
+
+<a id="topic-2"></a>
 
 ## Incoming history and ongoing input
 
@@ -101,6 +119,8 @@ Ordinary history consists of multiple independently sent messages and is kept
 intact during incoming events. Its notice offers the existing complete Open
 path. It is never silently replaced with a shortened native rendering, and an
 automatic edit does not create another footer or discard files.
+
+<a id="topic-3"></a>
 
 ## Verification
 

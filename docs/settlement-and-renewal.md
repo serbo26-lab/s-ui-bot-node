@@ -1,5 +1,25 @@
 # Settlement checks and interrupted renewals
 
+[English](settlement-and-renewal.md) | [Русский](settlement-and-renewal.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Provider totals](#topic-1)
+1. [Disputes and adjustments](#topic-2)
+1. [Independently paid renewals](#topic-3)
+1. [Periodic reset during checkout](#topic-4)
+1. [Repeatable checks](#topic-5)
+<!-- /contents -->
+
+**Cycle check in the revised pair.** An unchanged manual suspension can span a scheduled reset. To activate it for a paid renewal require a proven rollover, matching totals and schedule, and no new usage while off. An enabled card that became disabled needs reconciliation. A disabled card that remained disabled cannot reveal a repeated administrative decision from its flag alone. Use conditional revisions and compare the panel event history when the order of events is uncertain.
+
+<a id="topic-1"></a>
+
 ## Provider totals
 
 Provider callbacks schedule an independent transaction read. That read must
@@ -19,6 +39,8 @@ the provider response can strengthen or contradict that evidence.
 A rejected amount produces a verification conflict. It cannot establish a
 receipt or release an unpaid invoice. A later consistent confirmation can
 still establish genuine money. Existing receipts remain immutable.
+
+<a id="topic-2"></a>
 
 ## Disputes and adjustments
 
@@ -54,6 +76,8 @@ When the provider cannot establish a final result, review the independent
 merchant record and order events. Never clear a claim, replay a native write
 or infer that a later CONFIRMED status resolves the dispute.
 
+<a id="topic-3"></a>
+
 ## Independently paid renewals
 
 A canceled invoice can receive a late payment after the customer has already
@@ -74,6 +98,8 @@ renewals require the same quota and interval. Different modes, changes of
 owner, manual technical edits, unacknowledged writes or ambiguous predecessors
 require review. A full refund of the final reversible renewal restores its own
 before image. A refund of an earlier renewal cannot remove the later right.
+
+<a id="topic-4"></a>
 
 ## Periodic reset during checkout
 
@@ -98,6 +124,8 @@ their original snapshots and claims. Older reviews without counter evidence
 cannot authorize the new recovery of an already-due or re-enabled cycle.
 Use a matched application and database snapshot for rollback and preserve any
 new payment records separately for reconciliation.
+
+<a id="topic-5"></a>
 
 ## Repeatable checks
 

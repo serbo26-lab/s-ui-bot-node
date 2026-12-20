@@ -1,5 +1,24 @@
 # Qualified purchase reservation
 
+[English](purchase-checkout.md) | [Русский](purchase-checkout.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Customer checkout controller](#topic-1)
+1. [Admission before preview](#topic-2)
+1. [Which card is purchased](#topic-3)
+1. [Review, reservation and replay](#topic-4)
+1. [Historical checks before runtime integration](#topic-5)
+1. [Runtime integration](#topic-6)
+<!-- /contents -->
+
+<a id="topic-1"></a>
+
 ## Customer checkout controller
 
 The storefront exposes enabled period actions when composed with checkout
@@ -20,6 +39,8 @@ trial admission and referral pricing. Real merchant validation remains open.
 `PurchaseCheckout` connects a reviewed catalog choice to the immutable order
 ledger. It performs scoped panel reads and local SQL writes only. It creates no
 provider transaction or technical client. Telegram delegates those steps to separate services.
+
+<a id="topic-2"></a>
 
 ## Admission before preview
 
@@ -50,6 +71,8 @@ pricing port supplies the current customer charge/discount; its pre-discount bas
 must match the selected period. Missing pricing eligibility is not replaced with
 a guessed zero discount.
 
+<a id="topic-3"></a>
+
 ## Which card is purchased
 
 Match the issued grant to both native reads, including its expiry. Review
@@ -67,6 +90,8 @@ order creation time. The old card may be gone or still present unchanged.
 A reused identity, marker mismatch or extended expiry stops the send.
 Leave the old trial untouched. Existing orders without this optional field
 retain their original canonical snapshot and digest.
+
+<a id="topic-4"></a>
 
 ## Review, reservation and replay
 
@@ -94,8 +119,9 @@ Current actor permission and customer/source identity remain mandatory. Saved
 order replay is not a substitute for provider confirmation or entitlement lookup.
 Existing access membership for renewal/change comes from current recognized
 TGID/PLAN markers, including valid manually created clients, rather than payment
-or creation provenance or a shared technical group alone. Those qualified flows
-and the new trial implementation remain separate work.
+or creation provenance or a shared technical group alone. See [existing access](existing-access.md) and [new trials](new-trials.md) for the corresponding flows.
+
+<a id="topic-5"></a>
 
 ## Historical checks before runtime integration
 
@@ -113,19 +139,21 @@ at 94% coverage, both required checks and an OK Sonar quality gate with zero
 unresolved issues. It merged at `d9c8523`. Complete commercial and live scoped
 panel acceptance remain required.
 
+<a id="topic-6"></a>
+
 ## Runtime integration
 
 The test runtime composes checkout only with a configured native adapter,
 initialized provider and the observed test bot username. Provider absence
 keeps browsing available. No fake invoice or default merchant is substituted.
-An empty node selection can be published for inspection, but cannot be billed.
+An empty group can be bound for inspection, but cannot be published or billed.
 The application also rejects that destination. A current complete directory
 and, for a retained grant, an exact card must agree before commitment.
 Local order and trial reservation serialize on the same writer. A pending
 grant or unresolved commercial order blocks conflicting intake.
 
 Migration 52 records accepted referral links, policy revisions and ordered
-contributions. New awards originate only from a proved positive application.
+contributions. Migration 69 requires a verified receipt and successful application of the same positive order. The second fact triggers the check, including a late receipt after manual fulfillment. Neither event alone qualifies. There is no retrospective recalculation.
 A second order by the same invitee supplies fallback evidence without adding
 to the distinct count. Both paused modes stop intake, only one suppresses
 existing discounts. Pricing uses validated basis points and integer ceiling

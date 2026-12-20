@@ -1,5 +1,29 @@
 # Integrated bot candidate
 
+[English](cloud-acceptance.md) | [Русский](cloud-acceptance.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Original and conditional panel profiles](#topic-1)
+1. [Historical baseline](#topic-2)
+1. [Observations](#topic-3)
+1. [Gates](#topic-4)
+1. [Native membership and integrated checkout](#topic-5)
+1. [Repeatable volume cases](#topic-6)
+1. [Reproduction on a fresh machine](#topic-7)
+1. [Optional Linux observation](#topic-8)
+1. [Offline upgrades from monitoring and storefront](#topic-9)
+<!-- /contents -->
+
+The integrated pair is listed in the [installation guide](install.md). The historical baseline through the retention observations below describes a previous review. Use the [current panel contract](panel-contract.md) for conditional deletion and link changes.
+
+<a id="topic-1"></a>
+
 ## Original and conditional panel profiles
 
 Build the review pair from the selected backend and its recorded frontend.
@@ -8,7 +32,7 @@ runs both profiles against fresh disposable panel stores when invoked with
 
 ```sh
 SUI_TEST_BINARY="$(cd .. && pwd)/sui" SUI_TEST_CONDITIONAL=1 \
-  uv run --no-sync pytest -q tests/stand --tb=short
+  uv run --no-sync pytest -v tests/stand --tb=short
 ```
 
 Omit `SUI_TEST_CONDITIONAL` for the older panel baseline below. Check the
@@ -27,6 +51,8 @@ revision after an independent manual link change, the exact approved loopback
 URL and revocation on restart. The client counters and unrelated rows must
 match after each operation. The fixture never reaches a remote panel.
 
+<a id="topic-2"></a>
+
 ## Historical baseline
 
 The review order is #96, #97 and then the integration branch. The latter
@@ -37,7 +63,7 @@ input schema start at 51. A pilot database made from an unpublished
 external-only branch is not an accepted migration baseline.
 
 The opt-in test in tests/stand uses an independently compiled panel binary.
-Use backend 1104c5929694359a0c5997ab8b3b71536a4082e1 and its recorded UI
+For the current pair follow the [installation pins](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/install.md#topic-2). To reproduce the historical run below use backend 1104c5929694359a0c5997ab8b3b71536a4082e1 and its recorded UI
 gitlink c0454f0c783c1ed8a36bb3b0bfae40510800d488. The independently checked
 frontend main was 4753e2010034bacd70a6293bc2c8a270ec59e720. Build the pinned
 UI with npm ci and npm run build, place dist contents in web/html, source
@@ -46,6 +72,8 @@ and ldflags. Set SUI_TEST_BINARY to the absolute resulting binary path and
 run pytest -q tests/stand. The harness requires openssl and free loopback
 ports. Only test setup knows the disposable SQLite fixture. The application
 has no access to the panel filesystem. Use an isolated environment.
+
+<a id="topic-3"></a>
 
 ## Observations
 
@@ -57,6 +85,8 @@ the enabled flag, name, effective subscription base and exact format on the
 authorized test installation during later acceptance, without logging URLs.
 No panel patch was needed for these reads.
 
+<a id="topic-4"></a>
+
 ## Gates
 
 No credentialed Telegram, provider, or deployed panel calls in this run.
@@ -67,6 +97,8 @@ panel verify traffic, IP observations, native node effects and trial retention.
 Use the designated merchant sandbox to compare verified amount, currency,
 transaction, reconciliation and refunds. Never infer live verification from
 component checks or paid status. No cutover is authorized by this document.
+
+<a id="topic-5"></a>
 
 ## Native membership and integrated checkout
 
@@ -114,7 +146,7 @@ technical basis in pages of eight. Open commercial work takes priority.
 Automatic deletion remains off. The native delete service selects by ID without
 a conditional identity check. A bot-side reread cannot close that race.
 
-The sixth native test stages and replays the synthetic transfer with the panel
+A native migration test stages and replays the synthetic transfer with the panel
 already running. It compares all SQLite schema definitions and the entire
 synthetic clients table before and after the operation in the test fixture,
 checks all five API rows and three matches, rejects another owner, and fetches
@@ -122,6 +154,8 @@ both subscription formats. Only the test fixture touches the isolated native
 database. No panel file path exists in the importer. The business tests also
 cover interruption, conflicting sources, modified candidates, restored copies,
 exclusions, unavailable first seen, private notes and reminder suppression.
+
+<a id="topic-6"></a>
 
 ## Repeatable volume cases
 
@@ -140,6 +174,8 @@ memory was 259212 KiB for the entire test process including both fixtures,
 in-memory observations, pytest and captured requests. This is a regression
 sample. Real network latency, sustained operation, host memory limits and
 provider throttling need a dedicated soak with telemetry.
+
+<a id="topic-7"></a>
 
 ## Reproduction on a fresh machine
 
@@ -173,6 +209,8 @@ existing installation. The known identities, groups, old access states and
 links are generated by tests/stand/test_native_runtime.py. No credential,
 existing database, agent registration or administrator session is needed.
 
+<a id="topic-8"></a>
+
 ## Optional Linux observation
 
 With the same isolated binary and no real services, exercise the dispatcher
@@ -190,6 +228,8 @@ Samples give process descriptor and task counts, peak RSS in KiB and current
 WAL bytes. Counts may include temporary network operations. Each lifetime
 checks SQLite consistency, foreign keys and shutdown of application tasks.
 The resource numbers include the Python test runner, not the panel subprocess.
+
+<a id="topic-9"></a>
 
 ## Offline upgrades from monitoring and storefront
 
@@ -221,7 +261,7 @@ against the original snapshot, checks database integrity and foreign keys,
 and confirms the second initialization is stable. Delivery, referral,
 correction and pruning tables must remain empty. A pre-existing trial cannot
 acquire fabricated creation evidence during upgrade. The target is schema
-68 for this revision. Check the TARGET constant in the matching
+69 for this revision. Check the TARGET constant in the matching
 `tests/stand/upgrade.py`. Native edit outcomes, refund rechecks and
 repeated staff recovery checks also stay empty during these upgrades.
 The initializer starts no consumer. Run only trusted builds.

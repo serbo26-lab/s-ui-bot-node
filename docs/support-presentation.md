@@ -1,10 +1,27 @@
 # Support list and history presentation
 
+[English](support-presentation.md) | [Русский](support-presentation.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Directory and identity](#topic-1)
+1. [One coherent history snapshot](#topic-2)
+1. [Native media and complete fallback](#topic-3)
+1. [Answers on other pages](#topic-4)
+<!-- /contents -->
+
 The presentation builders use `SupportRepository` and SQL copy. They perform
 no Telegram I/O and do not claim a display simply because a history page was
 constructed. The polling controller and durable presentation worker consume
 these builders; see [support-publication.md](support-publication.md) for the
 integration and its remaining acceptance limits.
+
+<a id="topic-1"></a>
 
 ## Directory and identity
 
@@ -35,6 +52,8 @@ numeric IDs. The shared content renderer now accepts formatted variables,
 retaining both SQL template entities and inserted link metadata at every
 occurrence. It does not interpret inserted text as another template.
 
+<a id="topic-2"></a>
+
 ## One coherent history snapshot
 
 `snapshot` reads the owner-checked ticket, current username and visible history
@@ -50,6 +69,8 @@ database on systems without operating-system zone data. UTC storage is unchanged
 Each record retains its sender role/ID and timestamp. Internal notes are visibly
 labelled for administrators. Known automatic-closure keys resolve through SQL
 copy without modifying their original stored value.
+
+<a id="topic-3"></a>
 
 ## Native media and complete fallback
 
@@ -75,6 +96,8 @@ notes, all five media types, repeated album captions, unsupported-entity fallbac
 long historical captions, inaccessible media, system events and timezone output.
 The dispatcher runs a synthetic journey in tests/test_support_journey.py.
 Independent Telegram accounts are still needed for live acceptance.
+
+<a id="topic-4"></a>
 
 ## Answers on other pages
 

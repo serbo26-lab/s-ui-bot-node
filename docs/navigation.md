@@ -1,5 +1,22 @@
 # Durable navigation
 
+[English](navigation.md) | [Русский](navigation.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Publishing](#topic-1)
+1. [Drafts and commercial commands](#topic-2)
+1. [Lifetime and cleanup](#topic-3)
+1. [Evidence](#topic-4)
+1. [Input policy at destination registration](#topic-5)
+1. [Preparing specialized content](#topic-6)
+<!-- /contents -->
+
 Reminder observations open from the existing administrative text directory.
 `admin.reminders` contains the overview; `admin.reminders.queue` retains type,
 record page and long-text page. Shared owner/admin checks, publication and parent
@@ -36,6 +53,8 @@ public failure. Unsupported state versions also fail without exposing their
 payload. The feature dispatcher must additionally check the current route's
 authorization and business policy before invoking a use case.
 
+<a id="topic-1"></a>
+
 ## Publishing
 
 1. Create a context for the actor, with typed feature parameters and named
@@ -65,6 +84,8 @@ the card or disables its controls. Closing a payment card must not cancel an
 invoice, refund money, revoke access or delete an order. Those are separate
 explicit domain actions with their own confirmation and idempotency.
 
+<a id="topic-2"></a>
+
 ## Drafts and commercial commands
 
 Navigation does not consume callbacks and does not provide exactly-once
@@ -74,6 +95,8 @@ superseded draft and recovers a repeated command durably. Starting another
 editing or reply workflow must close the old input context in that feature's
 own transaction. A callback must never resolve to the latest mutable draft.
 No database transaction is held while contacting Telegram or a provider.
+
+<a id="topic-3"></a>
 
 ## Lifetime and cleanup
 
@@ -95,6 +118,8 @@ Publication and Close must also be serialized per message by the runtime,
 including Telegram I/O. Database checks protect stale callbacks but cannot
 serialize an external message edit against an already-running delete request.
 
+<a id="topic-4"></a>
+
 ## Evidence
 
 Tests cover restart-safe returns, owner/chat/message isolation, role revocation,
@@ -103,6 +128,8 @@ immutable old-draft references, schema-version rejection, bounded cleanup,
 token collision failure and concurrent contexts. Runtime publication and the
 Telegram stale-view response are verified when a feature adopts this boundary;
 the standalone store does not claim that existing prototype callbacks use it.
+
+<a id="topic-5"></a>
 
 ## Input policy at destination registration
 
@@ -123,6 +150,8 @@ FAQ uses this registration metadata for its edit prompt and input-start actions.
 Its existing input ownership, restart, stale-update and menu-cancellation
 regressions remain the acceptance boundary. New features declare their own
 metadata instead of adding another conditional to the composition root.
+
+<a id="topic-6"></a>
 
 ## Preparing specialized content
 

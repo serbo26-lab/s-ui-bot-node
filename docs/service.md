@@ -1,8 +1,28 @@
 # Single-host service candidate
 
-This is a release entry point for review. Deployment, real merchant approval,
+[English](service.md) | [Русский](service.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Build and configuration](#topic-1)
+1. [Mutually exclusive operation](#topic-2)
+1. [Restart with an existing database](#topic-3)
+1. [Example systemd unit](#topic-4)
+1. [Observe, back up and restore](#topic-5)
+<!-- /contents -->
+
+**Before migrating to 69**, keep a [recoverable kit](operations.md) for the running version. Check [older referral awards](service-desk.md) and [legacy prices](offers.md). New text keys `catalog.period.minimum` and `access.free_status` are seeded in SQL. Check that the local review template still renders `{fee}` and preserves staff changes. Never start the older application on the upgraded file.
+
+For a new host follow [the installation sequence](install.md) first. This entry point is available for review. Deployment, real merchant approval,
 external link preservation, safe native correction and data cutover remain
 separate gates. The acceptance process never starts a live public bot.
+
+<a id="topic-1"></a>
 
 ## Build and configuration
 
@@ -34,8 +54,10 @@ back restore the matching pre-upgrade data and code together, reconciling
 any intervening provider events before reactivation.
 
 ```sh
-uv sync --frozen --no-dev --no-editable
-uv build --wheel
+uv sync --frozen --no-dev --no-install-project --python 3.14
+uv build --wheel --out-dir dist
+uv pip install --no-deps dist/*.whl
+uv pip check
 sha256sum dist/*.whl
 .venv/bin/sui-bot --help
 ```
@@ -45,7 +67,7 @@ configuration and all secret files 0600. Provide an absolute TOML path under
 the trusted configuration directory. The default is /etc/s-ui-node-bot.
 Set SUI_BOT_CONFIG_DIRECTORY before import for an isolated test. The seed can
 be copied from resources/prototype.ru.json at the same revision or extracted
-from sui_bot/resources/ru.json in the wheel. Setup adds missing keys only.
+from sui_bot/resources/ru.json in the wheel. Setup adds missing keys and upgrades proven stock values. Edited, intentionally empty and deleted content is retained.
 Review older stored welcomes and explanatory text in the editor.
 
 Illustrative paths and synthetic identifiers follow. Supply the actual values
@@ -54,7 +76,7 @@ Each credential file contains just its corresponding value.
 
 ```toml
 database = "/var/lib/sui-bot/state.sqlite"
-content_file = "/opt/sui-bot/resources/prototype.ru.json"
+content_file = "/opt/sui-bot/app/resources/prototype.ru.json"
 timezone = "Europe/Moscow"
 
 [telegram]
@@ -64,7 +86,7 @@ token_file = "/etc/s-ui-node-bot/telegram"
 
 [panel]
 key = "primary"
-api_url = "https://panel.example.test/app/apiv2"
+api_url = "https://panel.example.test:2095/app/apiv2"
 token_file = "/etc/s-ui-node-bot/panel"
 # Enable only with the conditional native client API installed.
 conditional_client_writes = false
@@ -85,6 +107,8 @@ the provider independently. No startup charge or live provider credential
 probe is made. Verify merchant access in a designated acceptance environment
 before opening sales. Keep new admissions off until the commercial paths pass.
 See [payment runtime](payment-runtime.md) and [native reads](native-panel-reads.md).
+
+<a id="topic-2"></a>
 
 ## Mutually exclusive operation
 
@@ -111,6 +135,8 @@ See [payment runtime](payment-runtime.md) and [native reads](native-panel-reads.
   lock preserves a customer's input and callback sequence across these tasks.
   Polling shutdown releases the application workers and outbound clients.
 
+<a id="topic-3"></a>
+
 ## Restart with an existing database
 
 1. Confirm the designated test identity, webhook state and sole polling
@@ -118,7 +144,7 @@ See [payment runtime](payment-runtime.md) and [native reads](native-panel-reads.
    a consistent backup made with the SQLite backup API. Keep the prior
    code, data, resources and settings together for rollback.
 2. Run `sui-bot initialize --config FILE` on a separate working copy in
-   isolation. This migrates the bot database, checks activation, seeds missing
+   isolation. This migrates the bot database, checks activation, synchronizes
    content and initializes monitoring. Repeat and check integrity, foreign keys,
    existing orders, trials, role settings and delivery receipts. Both polling
    entry points prepare local data before Telegram confirms identity and
@@ -152,7 +178,9 @@ See [payment runtime](payment-runtime.md) and [native reads](native-panel-reads.
 The configured IANA timezone is used by SQL-backed date renderers, reminders
 and monitoring periods. Invalid names fail configuration loading.
 See [the correction contract](pr105-corrections.md) for conditional native
-writes and the separate panel PR.
+writes and the corresponding panel changes.
+
+<a id="topic-4"></a>
 
 ## Example systemd unit
 
@@ -168,8 +196,8 @@ StartLimitIntervalSec=300
 [Service]
 Type=simple
 User=sui-bot
-WorkingDirectory=/opt/sui-bot
-ExecStart=/opt/sui-bot/.venv/bin/sui-bot serve --config /etc/s-ui-node-bot/service.toml
+WorkingDirectory=/opt/sui-bot/app
+ExecStart=/opt/sui-bot/app/.venv/bin/sui-bot serve --config /etc/s-ui-node-bot/service.toml
 Restart=on-failure
 RestartSec=20
 TimeoutStopSec=90
@@ -184,9 +212,11 @@ PrivateTmp=yes
 WantedBy=multi-user.target
 ```
 
+<a id="topic-5"></a>
+
 ## Observe, back up and restore
 
-Review the service state, restart count and sanitized warning levels in the
+See [backup and recovery](operations.md). Review the service state, restart count and sanitized warning levels in the
 journal. Keep debug and request logs disabled. Confirm a private /start and
 /admin under the appropriate roles, native refresh, pending reconciliation
 age, menu and delivery receipts and payment callback reachability. An active

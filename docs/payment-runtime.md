@@ -1,5 +1,23 @@
 # Payment intake and reconciliation runtime
 
+[English](payment-runtime.md) | [Русский](payment-runtime.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Explicit activation](#topic-1)
+1. [HTTP boundary](#topic-2)
+1. [Scheduling and ownership](#topic-3)
+1. [Historical checks for the original adapter](#topic-4)
+1. [Historical dedicated test-host acceptance at schema 32](#topic-5)
+<!-- /contents -->
+
+<a id="topic-1"></a>
+
 ## Explicit activation
 
 The dedicated test entry can omit `payments`. In that case credentials,
@@ -13,7 +31,7 @@ real transactions and issue access. Use only separately authorized sandbox
 services for tests. The callback layer records signals, independent provider
 reads establish evidence and separate workers handle grants and notices.
 
-These optional TOML sections belong in the existing protected configuration.
+Use these TOML sections in the protected configuration. The provider section is mandatory in service mode.
 Paths are illustrative; secret contents never belong in the repository.
 
 ```toml
@@ -37,7 +55,7 @@ batch_size = 8
 wake_limit = 256
 ```
 
-Use schema 68 for this candidate. Back up the previous application and
+The pinned wheel migrates schema 68 to 69 and requires a receipt and fulfillment for new referral credit. Keep existing awards for review. Back up the previous application and
 its matching database before running initialization. Migration 61 settles
 eligible refunds that predate a service attempt. Migration 62 separates
 dismissal and expiry from payment evidence. Migration 63 stores the native
@@ -53,6 +71,8 @@ Credential files are loaded once at startup into a shared snapshot for the inbox
 queue and provider client. Restart after controlled rotation; replacing files
 cannot mix accounts or secrets in one process. Missing or invalid files fail
 startup with a redacted diagnostic.
+
+<a id="topic-2"></a>
 
 ## HTTP boundary
 
@@ -92,6 +112,8 @@ post-commit wake hint still returns 200: durable SQL retains the work. Provider
 redelivery is safe. Subscription-status events are stored without being treated
 as payment transactions.
 
+<a id="topic-3"></a>
+
 ## Scheduling and ownership
 
 The worker consumes the same durable queue for callbacks and independent polls.
@@ -113,6 +135,8 @@ and test-server facilities. See the upstream
 [advanced server documentation](https://docs.aiohttp.org/en/stable/web_advanced.html)
 and [testing reference](https://docs.aiohttp.org/en/stable/testing.html).
 
+<a id="topic-4"></a>
+
 ## Historical checks for the original adapter
 
 The 155-case local adapter, lifecycle, configuration, client and database set
@@ -127,6 +151,8 @@ prototype identity/webhook guards are covered. No live provider request occurred
 PR #70 final head `1443494` passed 2,160 Linux CI cases at 95% coverage, both
 required checks and an OK Sonar gate with zero unresolved findings before merge
 at `cbc0dea`.
+
+<a id="topic-5"></a>
 
 ## Historical dedicated test-host acceptance at schema 32
 

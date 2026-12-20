@@ -1,8 +1,28 @@
 # Administrative catalog metadata editing
 
+[English](catalog-editing.md) | [Русский](catalog-editing.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Scope and input transaction](#topic-1)
+1. [Save and recovery](#topic-2)
+1. [Presentation and boundaries](#topic-3)
+1. [Local verification](#topic-4)
+1. [Dedicated Telegram acceptance](#topic-5)
+<!-- /contents -->
+
+> Historical implementation record. Status and pending checks below refer to the indicated revision. For current controls see [running the catalog](offers.md) and [acceptance](acceptance.md).
+
 Status: implemented in PR #38 and accepted on the dedicated test bot.
 Runtime revision `946f139` includes migrations 17–18, upgraded from schema 16
 after a verified online backup. Applied migrations 1–18 are now immutable.
+
+<a id="topic-1"></a>
 
 ## Scope and input transaction
 
@@ -27,6 +47,8 @@ create or modify an offer. Invalid content advances the source-update barrier
 while retaining the prompt. Explicit Edit resumes intake; explicit empty
 description is a valid preview. Cancel and menu exit leave catalog data intact.
 
+<a id="topic-2"></a>
+
 ## Save and recovery
 
 Save validates the form revision and the offer's expected revision. Catalog
@@ -49,6 +71,8 @@ saved receipt never recreates a later-removed result. A presentation failure
 after commit does not undo the saved draft; the catalog remains its recovery
 entry point. Shared screen receipts govern message acknowledgement and reuse.
 
+<a id="topic-3"></a>
+
 ## Presentation and boundaries
 
 Catalog lists use a bounded keyset projection ordered by position/key. Counts
@@ -69,6 +93,8 @@ part of this feature. User-facing copy identifies draft status and the currently
 unimplemented period/group/publication functions. Customer sales acceptance,
 full catalog controls and a verified panel contract remain outstanding.
 
+<a id="topic-4"></a>
+
 ## Local verification
 
 The composed catalog/profile compatibility set passed 22 cases. The expanded
@@ -80,6 +106,8 @@ The latter keeps one saved draft and recovers through the catalog; stale Save
 controls do not duplicate it. Ruff and strict typing pass across 211 source
 files. Runtime revision `946f139` passed all 960 CI tests at 94% coverage and
 SonarCloud with an OK quality gate and zero unresolved findings before deployment.
+
+<a id="topic-5"></a>
 
 ## Dedicated Telegram acceptance
 

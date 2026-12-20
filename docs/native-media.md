@@ -1,5 +1,19 @@
 # Native text and media rendering
 
+[English](native-media.md) | [Русский](native-media.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Attachment rendering](#topic-1)
+1. [Acceptance boundary](#topic-2)
+1. [Editable history capability probe](#topic-3)
+<!-- /contents -->
+
 `telegram.native_text` translates the platform-neutral text/entity model into
 Bot API Rich Text nodes and Rich Message blocks. Inline boundaries use UTF-16;
 overlapping styles are segmented without losing either range. Link segments
@@ -18,6 +32,8 @@ result. Callers must use the original ordinary Telegram text/entities in that
 case. The mapper must never quietly discard a future field or guess an
 equivalent visual format. Existing FAQ document delivery is unchanged by this
 component; its text extraction already shares the new incoming-message helper.
+
+<a id="topic-1"></a>
 
 ## Attachment rendering
 
@@ -41,6 +57,8 @@ deletion. Those operations belong to the durable support delivery workflow.
 Delete original user input only after durable intake and successful accessible
 presentation, never merely because a delivery plan was constructed.
 
+<a id="topic-2"></a>
+
 ## Acceptance boundary
 
 Twenty-six focused cases cover native node metadata, overlapping styles,
@@ -59,6 +77,8 @@ Operational identifiers and file references remain outside the repository.
 
 All repository fixtures are invented. The support screen, durable cross-update
 album intake and notification worker are not completed by these helpers.
+
+<a id="topic-3"></a>
 
 ## Editable history capability probe
 

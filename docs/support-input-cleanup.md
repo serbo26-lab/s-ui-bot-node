@@ -1,9 +1,26 @@
 # Original support input cleanup
 
+[English](support-input-cleanup.md) | [Русский](support-input-cleanup.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Accepted source ownership](#topic-1)
+1. [Presentation proof](#topic-2)
+1. [Delivery and limits](#topic-3)
+1. [Verification](#topic-4)
+<!-- /contents -->
+
 Code revision `5362ce6` passed required CI/Sonar and dedicated text-source
 acceptance. Migration 15 is deployed on the test runtime and is immutable,
 along with migrations 1–14. Final documentation checks and PR merge remain
 required. Production is unchanged.
+
+<a id="topic-1"></a>
 
 ## Accepted source ownership
 
@@ -17,6 +34,8 @@ The first accepted album file is enrolled with the saved form. Later bound
 parts retain the revision that first contains each file. Duplicate album
 updates do not enroll another source. Only already enrolled forms acquire late
 sources; upgrade does not infer historical ownership from old message IDs.
+
+<a id="topic-2"></a>
 
 ## Presentation proof
 
@@ -37,6 +56,8 @@ source. Original messages never become disposable UI artifacts. Durable proof
 outlives temporary navigation contexts, and deleting the Telegram original does
 not remove stored ticket history or its retained file references.
 
+<a id="topic-3"></a>
+
 ## Delivery and limits
 
 The worker uses shared actor locks, ordered delivery steps, leases, bounded
@@ -46,6 +67,8 @@ Only the recorded private source message is targeted. An unknown delete retries
 that fixed target; it never creates another history send or guesses message IDs.
 Telegram deletion rejection is retained as a terminal outcome. Invalid input and
 sources predating enrollment are preserved.
+
+<a id="topic-4"></a>
 
 ## Verification
 

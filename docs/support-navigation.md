@@ -1,5 +1,11 @@
 # Support search and ticket state controls
 
+[English](support-navigation.md) | [Русский](support-navigation.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 Status: PR #28 merged at `471e86b` after final head `3bb23c0` passed required CI,
 Sonar and an OK gate with zero unresolved findings. Code revision `6bbb80a`
 passed dedicated API/Desktop and restart acceptance. Production remains outside

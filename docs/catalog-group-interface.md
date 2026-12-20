@@ -1,16 +1,23 @@
 # Administrative native group selection
 
+[English](catalog-group-interface.md) | [Русский](catalog-group-interface.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 The active candidate uses the existing native API. Earlier opaque-profile and
 capability-based implementation notes are historical evidence in the ledger,
 not the current runtime contract. No panel deployment accompanies this change.
 
 ## Connection ownership
 
-Runtime settings may contain an optional `[panel]` table. Without it, metadata
-and periods remain usable and the group screen explains the missing connection.
-Loading and initializing configuration read no panel credential and start no
-network request. The test runtime constructs the native client after checking
-the Telegram identity and webhook; it closes it on normal and failed polling.
+The `[panel]` table is optional for the prototype. The service requires it.
+Without a panel in the prototype, metadata and periods remain usable and
+the group screen explains the missing connection. Loading the configuration
+does not contact the panel. The test runtime constructs the native client after
+checking the Telegram identity and webhook. It closes the client on normal
+and failed polling. See [installation](install.md) for mode-specific checks.
 
 ```toml
 [panel]

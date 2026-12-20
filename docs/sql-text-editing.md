@@ -1,11 +1,33 @@
 # Confirmed SQL text editing
 
-Status: domain merged in PR #44; Telegram adapter PR #45 has live acceptance on
+[English](sql-text-editing.md) | [Русский](sql-text-editing.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Slot and storage ownership](#topic-1)
+1. [Input and confirmation](#topic-2)
+1. [Verification](#topic-3)
+1. [Telegram welcome adapter](#topic-4)
+1. [Live acceptance](#topic-5)
+1. [Assembled interface](#topic-6)
+1. [Subscription values in a draft](#topic-7)
+<!-- /contents -->
+
+> Historical evidence through PR #45 precedes the assembled interface below. Earlier percentages are retired. For current controls see [menus and texts](texts.md) and [acceptance](acceptance.md).
+
+The domain merged in PR #44 and the Telegram adapter PR #45 has live acceptance on
 runtime `77f693d`. Migrations 20 and 21 were deployed after a verified online
 schema-19 snapshot; applied migrations 1–21 are immutable. Final documentation
 head `3473268` passed the same 1,149 CI tests at 94% coverage, both required
 checks, an OK Sonar quality gate and zero unresolved findings. PR #45 merged at
 `216e5d5`.
+
+<a id="topic-1"></a>
 
 ## Slot and storage ownership
 
@@ -21,13 +43,13 @@ explicit template registry defines the supported information slots. Initially
 `welcome` was registered. The information adapter also declares `information.body`
 and `information.feedback.body`, using the same bot-name provider and native
 entity handling. The registry explicitly selects each slot's editor-copy namespace.
-Button labels, financial messages and error text
+Button labels, unregistered financial messages and error text
 are not exposed through arbitrary-key editing. Future information slots reuse
 the same engine with their own declared variables and publication rules.
 
 The initial supported variable is `{bot_name}`. It must be supplied by the bot
 identity when the welcome is rendered; it is not a configured customer identity
-or a fabricated value. The default welcome will include it. A literal welcome
+or a fabricated value. The stock welcome includes it. A literal welcome
 without variables and an explicitly empty welcome are valid administrator
 choices. The editor validates only declared variables and rejects a native
 entity boundary that splits a variable. It does not interpret Markdown or HTML.
@@ -39,6 +61,8 @@ registry, so it can be inspected and repaired. This is not a declaration that
 legacy `{locations}` or `{support}` already has a runtime data provider. Their
 migration and rendering must be resolved before cutover, without stripping the
 stored original or guessing values.
+
+<a id="topic-2"></a>
 
 ## Input and confirmation
 
@@ -70,6 +94,8 @@ write fails, the text update rolls back. Duplicate and concurrent confirmations
 resolve the same saved slot instead of publishing a second revision. Saved
 replay and cancellation preserve a newer feature's input.
 
+<a id="topic-3"></a>
+
 ## Verification
 
 The initial domain/schema-20-upgrade/content/customer/WAL set passed 59 cases.
@@ -81,12 +107,13 @@ The final combined edit/upgrade/content/customer/WAL set passed 67 cases after
 adding the expected-card-revision guard. Source, staged content and receipt
 projections are read through the caller's transaction; no expiry sentinel or
 separate write connection is used.
-Strict typing passes across 244 source files. Telegram composition, real bot-name
-substitution, `/start` versus `/menu`, UI acceptance, CI and Sonar remain pending.
+Strict typing passes across 244 source files. At this point Telegram composition, real bot-name substitution, `/start` versus `/menu`, UI acceptance, CI and Sonar were pending.
 PR #44 final head `e8306d7` passed all 1,135 Linux CI tests at 94% coverage, both
 required checks, an OK Sonar quality gate and zero unresolved findings. It merged
 at `bf4eab4`. No live acceptance or completion-percentage credit is assigned to
 this domain boundary alone.
+
+<a id="topic-4"></a>
 
 ## Telegram welcome adapter
 
@@ -121,9 +148,9 @@ SQL label keys.
 
 The initial welcome/prototype/runtime set passed 35 cases. The expanded welcome
 and existing metadata/period/group dispatcher set passed 57 cases. Ruff and
-strict typing pass across 255 source files. Full CI, Sonar, schema-19 upgrade
-deployment and actual Telegram/restart acceptance remain required before this
-adapter receives completion credit.
+strict typing pass across 255 source files. These local checks still required full CI, Sonar, a schema-19 upgrade deployment and actual Telegram and restart acceptance before the adapter could receive completion credit.
+
+<a id="topic-5"></a>
 
 ## Live acceptance
 
@@ -151,19 +178,17 @@ directory with a completed screen receipt. Final checks found no active input
 and preserved the old copy, catalog, FAQ, support and identity records. Both real
 restarts had zero automatic restarts. Production was not accessed.
 
-This verifies the welcome/edit/command scenario and adds one support/content/
-administration point, bringing overall verified progress to 62%. Mobile,
-independent-account and enlarged-text acceptance remain separate work. The
-group API, publication, commercial operations and the full remaining goal remain
-open; this acceptance does not make the complete new bot ready for production.
+At that revision the welcome/edit/command scenario added one support/content/administration point, bringing the former verified progress measure to 62%. Mobile, independent-account and enlarged-text acceptance were separate work. The group API, publication, commercial operations and the remaining goal were still open. This evidence does not establish production readiness.
+
+<a id="topic-6"></a>
 
 ## Assembled interface
 
-Admin → Interface and texts → Section texts groups 15 additional SQL slots.
+Admin → Interface and texts → Section texts groups 19 additional SQL slots.
 Purchase covers tariff selection, no available tariffs and choosing terms.
 Subscriptions covers the empty state and current card. Profile covers identity
 and referrals. Support covers topic and first message. Results covers paid,
-applied, closed, manual, free and fully refunded outcomes. Welcome, Information,
+applied, closed, manual, free, fully refunded, refunded before service, expired paid and free changes and dismissed invoices. Welcome, Information,
 trial description, proxy and reminder templates keep their own editors.
 
 These additional slots require a nonempty value. Keep each listed factual
@@ -173,9 +198,11 @@ its own facts and performs its usual authorization checks. Editing changes
 neither amounts nor access. System errors, callback names and button commands
 remain outside this editing surface.
 
+<a id="topic-7"></a>
+
 ## Subscription values in a draft
 
-Open **Interface → Texts → Subscriptions → Subscription card** and inspect
+Open **Интерфейс и тексты → Тексты разделов → Мои подписки → Карточка подписки** and inspect
 the rendered example before saving. The registered slot is `access.body`.
 Its `{lifetime}` field uses an automatic unit for the stock text, including
 formatting-only edits. Changing the words switches it to the original numeric

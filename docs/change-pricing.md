@@ -1,5 +1,13 @@
 # Tariff-change price calculation
 
+[English](change-pricing.md) | [Русский](change-pricing.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+> Historical implementation record. Status and pending checks below refer to the indicated revision. For current controls see [running the catalog](offers.md) and [acceptance](acceptance.md).
+
 This module computes the commercial supplement for an existing finite paid term.
 It performs no catalog mutation, provider request or technical access operation.
 Expired and perpetual subscriptions use their separately agreed full-period

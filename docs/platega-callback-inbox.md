@@ -1,5 +1,22 @@
 # Durable Platega callback intake
 
+[English](platega-callback-inbox.md) | [Русский](platega-callback-inbox.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Provider contract](#topic-1)
+1. [Intake boundary](#topic-2)
+1. [Persistence and reconciliation signals](#topic-3)
+1. [Runtime and validation](#topic-4)
+<!-- /contents -->
+
+<a id="topic-1"></a>
+
 ## Provider contract
 
 The provider sends JSON callbacks authenticated with `X-MerchantId` and
@@ -14,6 +31,8 @@ The documentation's retry paragraph gives inconsistent attempt counts. Local
 reconciliation must not depend on receiving every callback. The general fields
 and minimal payload examples also differ about payload presence; missing or
 empty payload is retained without guessing an order.
+
+<a id="topic-2"></a>
 
 ## Intake boundary
 
@@ -34,6 +53,8 @@ raw request bodies, headers or secrets. UUID spelling, exact decimal values and
 equivalent timezone representations have stable fingerprints. Decimal encoding
 does not expand large negative exponents or depend on global arithmetic precision.
 Amounts remain informational; expected purchased money must come from the order.
+
+<a id="topic-3"></a>
 
 ## Persistence and reconciliation signals
 
@@ -57,14 +78,15 @@ observed generation. A callback arriving during a provider read remains pending.
 Slow completions cannot move the completed generation backwards. Queue completion
 does not mean terminal non-payment, released hold or applied access.
 
+<a id="topic-4"></a>
+
 ## Runtime and validation
 
 This storage component does not install an endpoint or start a worker. The
 optional [runtime adapter](payment-runtime.md) enforces method, content type,
 exactly one authorization-header value and a streaming body bound, acknowledging
 only after the durable result. Financial verification remains an independent
-provider read. Terminal closure, late payment and access application remain
-separate work before payment collection can be enabled.
+provider read. See the [order lifecycle](paid-order-lifecycle.md) for terminal closure, late payment and access application.
 
 The [independent reconciler](provider-reconciliation.md) adds due times and
 fenced claims to this same queue through migration 32. The callback inbox pending

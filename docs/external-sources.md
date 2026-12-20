@@ -1,11 +1,28 @@
 # External source catalog
 
+[English](external-sources.md) | [Русский](external-sources.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Input boundary](#topic-1)
+1. [Catalog persistence component](#topic-2)
+1. [Existing native API and preservation limit](#topic-3)
+1. [Destination policy in the service](#topic-4)
+<!-- /contents -->
+
 Sales connects the revisioned catalog, administrator forms and scheduled
 refresh. Text and TXT input can supply individual keys or a feed address.
 A native subscription retains one approved URL. The catalog assigns desired
 contributions to tariffs or current new trials. The default configuration
 limits the bot to checks and comparison. Applying rows requires the conditional
 native API described below and explicit opt-in.
+
+<a id="topic-1"></a>
 
 ## Input boundary
 
@@ -50,6 +67,8 @@ loopback feed and returned its synthetic outbound without changing a client or
 the native service/binary. The temporary server was closed. This capability probe
 is not full user acceptance or authorization for client writes.
 
+<a id="topic-2"></a>
+
 ## Catalog persistence component
 
 New sources are enabled and unassigned. Stable numeric IDs are never reused;
@@ -63,7 +82,7 @@ Metadata, switches, assignment changes and deletion use one catalog revision
 inside `BEGIN IMMEDIATE`. Concurrent or stale commands cannot overwrite each
 other. Up to 64 undeleted sources are retained. For each tariff or trial audience,
 enabled assignments are deduplicated by native type plus URI and checked against
-2,000 entries and the previous approximately one-MiB UTF-8 budget. A rejected
+2,000 entries and a one-MiB budget counting the UTF-8 bytes of each distinct URI plus 96 bytes per entry. A rejected
 assignment leaves the entire catalog unchanged. Disabled sources do not consume
 an audience's delivery budget. No native client or remote request participates
 in these transactions.
@@ -108,7 +127,7 @@ tariff/trial checkboxes remain drafts until confirmation. Download preparation
 runs outside SQL; a newer form fences a delayed response. Source list/detail and
 form cards use SQL copy with opaque bounded callbacks and assignment pagination.
 The impact estimate uses enabled, unexpired managed commercial access and exact
-genuine new-trial identities; Double VPN counters alone do not remove paid access.
+genuine new-trial identities; traffic counters alone do not remove paid access.
 Unavailable native observations hide confirmation instead of claiming zero.
 The count is candidate subscriptions under the old/new assignment, not people or
 proof of native application. Capacity is checked before displaying confirmation.
@@ -130,17 +149,18 @@ failed-source observation. A changed source revision is skipped before fetching.
 The runtime includes the Sales entry, migration 51 and a bounded refresh job.
 A source check updates the bot cache only. The administrator must not infer
 delivery to a subscription from a successful check. Use the staged inspection
-described in migration.md to measure differences on an isolated panel.
+described in the [migration guide](migration.md) to measure differences on an isolated panel.
 Real Telegram navigation and scheduled feeds require separate acceptance.
+
+<a id="topic-3"></a>
 
 ## Existing native API and preservation limit
 
-The original full-card edit regenerates local links and interprets two
-submitted zero traffic counters as a reset. The disposable test on backend
+The original full-card edit regenerates local links. Without `preserveTraffic: true` two submitted zero traffic counters can request a reset. The disposable test on backend
 1104c5929694 also confirmed that `editbulk` restores original links. Neither
 operation can protect a concurrent manual edit with an atomic comparison.
 
-The optional [conditional API](pr105-corrections.md) supports a links-only
+The optional [conditional API](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/conditional-client-api.md) described in the [corrections](pr105-corrections.md) supports a links-only
 change. Deploy and verify that API before enabling
 `panel.conditional_client_writes`. The worker reads up to eight managed clients
 per pass, matches each current card to its observed identity and rereads the
@@ -149,6 +169,8 @@ merged set of link rows with the revision from `clientForSave`. A stale write
 or uncertain result causes a fresh read on a later pass. There is no fallback
 to full-card edits. Disabled and expired managed clients retain only unrelated
 rows. All assignment, source and check state stays in bot SQL.
+
+<a id="topic-4"></a>
 
 ## Destination policy in the service
 

@@ -1,6 +1,23 @@
 # Panel integration contract
 
-Historical rejected proposal. It is not the current implementation target.
+[English](panel-contract-rejected-proposal.md) | [Русский](panel-contract-rejected-proposal.ru.md)
+
+<!-- navigation -->
+[Overview](../../README.md) · [All guides](../index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Existing capabilities and limitations](#topic-1)
+1. [Proposed integration namespace](#topic-2)
+1. [Entitlement commands](#topic-3)
+1. [Operation result](#topic-4)
+1. [Read projection](#topic-5)
+1. [Contract acceptance](#topic-6)
+<!-- /contents -->
+
+> Historical rejected proposal. The PRs described as open below [closed without merge](../panel-pr-disposition.md) on 2026-12-15. Do not configure this namespace.
 The [current boundary](../panel-contract.md) and
 [compatibility reassessment](../panel-api-reassessment.md) supersede its storage,
 enrollment, ownership and paid-operation assumptions. Statements retained
@@ -28,6 +45,8 @@ count and effective group IP policy plus a direct selected-profile read.
 Lifetime traffic, current effective IP statistics and history still require
 read-model additions before complete subscription screens are accepted.
 
+<a id="topic-1"></a>
+
 ## Existing capabilities and limitations
 
 The panel serves `<webPath>/apiv2` with a `Token` header and a common
@@ -44,6 +63,8 @@ substitute for a per-order operation result.
 The panel already owns group inheritance, native subscriptions and IP-limit
 enforcement. Keep these functions there. Do not fetch complete credentials
 merely to show a customer's subscription card.
+
+<a id="topic-2"></a>
 
 ## Proposed integration namespace
 
@@ -65,6 +86,8 @@ error code describe failures; human-readable error messages are not parsed.
 `customer_ref` is a stable bot-owned customer ID. A controlled import can bind
 legacy clients after confirming TGID ownership; a displayed description is not
 long-term authorization. Binding namespace and ownership are enforced server-side.
+
+<a id="topic-3"></a>
 
 ## Entitlement commands
 
@@ -98,6 +121,8 @@ before/after revision and result. Revocation references the original operation,
 never blindly subtracts from the current expiry. Ambiguous reversals require
 manual review and must not remove rights bought by another payment.
 
+<a id="topic-4"></a>
+
 ## Operation result
 
 The current result separates the business aggregate, immutable selected attempt
@@ -115,6 +140,8 @@ transport outcome requires the saved operation/attempt lookup, not a new order.
 
 Panel workers reuse native reconciliation. The bot reads this status; it does
 not inspect every node or reconstruct server configuration.
+
+<a id="topic-5"></a>
 
 ## Read projection
 
@@ -249,6 +276,8 @@ validation, required facts, direct-read identity, refreshed revisions and path
 validation. Panel OpenAPI examples are coordinated from the same models; its
 conditional schemas independently reject contradictory availability/limit
 states. No live panel acceptance is claimed.
+
+<a id="topic-6"></a>
 
 ## Contract acceptance
 

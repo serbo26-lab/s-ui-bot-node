@@ -1,5 +1,24 @@
 # Commercial catalog
 
+[English](catalog.md) | [Русский](catalog.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Native publication follow-on candidate](#topic-1)
+1. [Ownership and identities](#topic-2)
+1. [Transactions and publication](#topic-3)
+1. [Purchased terms and group changes](#topic-4)
+1. [Historical implementation order](#topic-5)
+1. [Draft repository](#topic-6)
+<!-- /contents -->
+
+<a id="topic-1"></a>
+
 ## Native publication follow-on candidate
 
 Administrative reads now have a bounded all-state directory and header, so an
@@ -47,6 +66,8 @@ per-client progress together. Customer preview and renewal settings are wired.
 The earlier hidden draft and independent-period scenarios had dedicated
 Telegram acceptance. Recheck the combined service separately.
 
+<a id="topic-2"></a>
+
 ## Ownership and identities
 
 The bot owns offers, public names, formatted descriptions, prices, period terms,
@@ -60,12 +81,15 @@ period or derived additional period. Changing a title or display order does not
 change either key. Start new offers as hidden drafts. Draft persistence must not
 publish a tariff or trigger a technical operation implicitly.
 
-Store money as positive integer RUB minor units with an explicit scale of two;
-do not use binary floating-point prices. Period terms contain positive duration,
+Store paid periods as integer RUB minor units with an explicit scale of two, at least 100 kopecks.
+Enforce this floor at creation, editing, enablement, publication and sale.
+Do not use binary floating-point prices. Period terms contain positive duration,
 explicit finite/unlimited quota and explicit reset policy. Days, price and quota
 are independently configured. Unlimited quota does not expose automatic reset
 settings. Descriptions retain native entities in SQL using the shared codec.
 First-install resources do not overwrite existing catalog content.
+
+<a id="topic-3"></a>
 
 ## Transactions and publication
 
@@ -76,7 +100,7 @@ to the same transaction. Failed insertion must leave neither a partial period
 nor an advanced revision. Stable keys are unique and never silently replaced.
 
 Publication requires a [ready group](catalog-publication.md) with at least
-one enabled node, compatible membership and an enabled positive-price period.
+one enabled node, compatible membership and an enabled period priced at least one ruble. Fix any enabled period below the floor before publication.
 Read the panel outside the local write transaction. Verify the offer revision
 and unchanged group reference again when committing. Checkout must independently recheck current eligibility. A missing
 or failed panel read is an unavailable source, never a zero limit or a valid
@@ -91,6 +115,8 @@ unavailable as new purchases or plan-change targets. Disabled periods cannot
 start new acquisitions. Removing a used offer/period or its last renewable
 period requires the complete usage guards; draft-only operations must not expose
 an unsafe generic deletion or group-reassignment path ahead of those guards.
+
+<a id="topic-4"></a>
 
 ## Purchased terms and group changes
 
@@ -126,11 +152,13 @@ bulk edit only where available preservation semantics suffice. Any demonstrated
 missing API exposure must call existing panel logic; it cannot introduce new
 panel behavior. A reduced-client full save is not a preservation workaround.
 
-Trial basis selection uses the lowest absolute public price among enabled
+For new trials use the lowest total public price of at least one ruble among enabled
 periods of saleable offers, before personal discounts. Catalog order resolves
 price ties. Applying a changed basis to existing unconverted trials preserves
 their expiry, identity, URLs and consumed traffic, and never enables expired
 trials or changes paid clients. It requires its own confirmed panel operation.
+
+<a id="topic-5"></a>
 
 ## Historical implementation order
 
@@ -140,6 +168,8 @@ the administrative catalog/preview UI through the existing input/navigation
 components. Complete customer purchase/renewal/change scenarios with immutable
 orders and the verified panel operation contract. Do not treat a draft-only
 repository or fixture-backed panel client as a finished sales feature.
+
+<a id="topic-6"></a>
 
 ## Draft repository
 
@@ -171,9 +201,10 @@ backup. Its actual Telegram acceptance is in [catalog-editing.md](catalog-editin
 The independent period editor is documented in [catalog-periods.md](catalog-periods.md).
 
 The next binding use case is described in
-[catalog-group-binding.md](catalog-group-binding.md). Its preview and fresh
-read-port confirmation are local domain work only; an installed scoped panel
-API and actual Telegram selection are still required. Confirming a draft's
+[catalog-group-binding.md](catalog-group-binding.md). The first preview and read-port checks
+were local. The original scoped API proposal was retired. The current
+[selection interface](catalog-group-interface.md) uses native routes.
+Check the current acceptance register for deployment evidence. Confirming a draft's
 commercial mapping never changes technical clients or publishes it.
 
 The next local publication boundary is described in

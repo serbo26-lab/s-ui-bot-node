@@ -1,5 +1,22 @@
 # Durable payment evidence
 
+[English](payment-evidence.md) | [Русский](payment-evidence.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
+<!-- contents -->
+**Contents**
+
+1. [Invariants](#topic-1)
+1. [Verification](#topic-2)
+1. [Scope and evidence](#topic-3)
+1. [Historical evidence checks](#topic-4)
+<!-- /contents -->
+
+<a id="topic-1"></a>
+
 ## Invariants
 
 The immutable order describes purchased terms. A provider reference identifies
@@ -14,11 +31,11 @@ identity is globally unique; one order cannot acquire a replacement identity.
 Exact replay returns the original registration, including its creation time.
 Changing transaction or merchant conflicts rather than overwriting either.
 
-Registration does not make an external request. Durable create intent, an
-unknown create result and recovery must be implemented before a caller can use
-this boundary in a live checkout. An unknown create result cannot be made safe
+Registration does not make an external request. The [issuer](invoice-issuance.md) and [recovery path](payment-recovery.md) handle durable creation intent and an unknown result before registration in checkout. An unknown create result cannot be made safe
 by calling `register` with a guessed ID or sending another create request.
 Existing legacy payment payloads require a separately controlled migration.
+
+<a id="topic-2"></a>
 
 ## Verification
 
@@ -45,6 +62,8 @@ retain the receipt's amount decomposition. Readback also compares purchased
 amount with the checked order snapshot. A damaged indexed order amount or
 receipt cannot silently become new expected money.
 
+<a id="topic-3"></a>
+
 ## Scope and evidence
 
 Migration 27 appends these tables without modifying migrations 1–26.
@@ -52,6 +71,8 @@ Initialize through the current [service schema](service.md).
 There is no hold-release path, entitlement command, refund executor, provider
 create method or Telegram entry in this component. It does not claim invoice or
 technical-application lifecycle completion.
+
+<a id="topic-4"></a>
 
 ## Historical evidence checks
 

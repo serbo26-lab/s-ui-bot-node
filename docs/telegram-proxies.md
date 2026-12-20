@@ -1,5 +1,11 @@
 # Telegram proxy catalog
 
+[English](telegram-proxies.md) | [Русский](telegram-proxies.ru.md)
+
+<!-- navigation -->
+[Overview](../README.md) · [All guides](index.md)
+<!-- /navigation -->
+
 The agreed function manages existing URL metadata, not proxy servers. It has a
 global switch and default paid/paid-or-trial audience. Entries preserve stable
 numeric IDs and order and have a title, URL, enabled flag and explicit mode:
@@ -19,7 +25,7 @@ uses the existing subscription read contract. The panel retains infrastructure
 responsibility. There is no SSH, installer, backend selection or connection probe.
 The native route inventory contains no Telegram-proxy metadata catalog to wrap.
 
-This independent branch currently implements visibility, validated values and
+The catalog implements visibility, validated values and
 current native rights. The rights source reuses native validation, commercial
 marker recognition and exact genuine-grant correlation; it rechecks the marker
 and grant bases after one native client observation. A missing source fails
