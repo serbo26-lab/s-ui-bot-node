@@ -14,6 +14,8 @@
 1. [Rollback and removal](#topic-3)
 <!-- /contents -->
 
+The native client can retain all four connections between requests. The maximum concurrency remains four per transport. A custom HTTPX transport owns its own pool and must set limits explicitly for comparable measurements. Measure entire actions and individual reads separately.
+
 Use the [installation layout](install.md) and Bash as root from `/` on the bot host. Keep one poller across all hosts. A running service can have pending payments or deliveries. Check `systemctl show sui-bot -p ActiveState -p NRestarts` and `journalctl -u sui-bot --since today --no-pager` privately. Compare administration reports, aging problems, scheduled reminders, worker warnings and actual provider events. Keep request logging off.
 
 <a id="topic-1"></a>

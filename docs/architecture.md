@@ -19,6 +19,8 @@
 1. [Assembled service](#topic-8)
 <!-- /contents -->
 
+**SQLite during dispatch.** One authorized message or button action reuses a connection only across sequential calls from the owning task on the same database. Nested checkouts and other tasks open independent connections. Transactions still commit or roll back individually. Intake writers queue before SQLite. Connections close when that action ends, including cancellation.
+
 **Review correction.** [Migration 69](purchase-checkout.md) changes two referral triggers in the bot database. The second of a matching receipt and successful application can qualify an order. Existing awards remain intact. [Paid periods](offers.md) start at one ruble. [Access decisions](existing-access.md) distinguish authorized activation from maintenance. The panel owns quota suspension and reset. The bot uses the existing API.
 
 The shared foundation remains in use. The rejected panel storage proposals closed without merging.

@@ -15,6 +15,8 @@
 1. [Native group observations](#topic-4)
 <!-- /contents -->
 
+The native client can retain all four connections between requests. The maximum concurrency remains four per transport. A custom HTTPX transport owns its own pool and must set limits explicitly for comparable measurements. Measure entire actions and individual reads separately.
+
 The runtime uses the native adapter. See [the audit](final-audit.md) for
 the pinned API and [the reassessment](panel-api-reassessment.md) for the
 rejected storage proposal. No panel schema or deployment change is included.

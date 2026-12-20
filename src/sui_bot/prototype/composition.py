@@ -258,7 +258,7 @@ def compose(
     copy = Copy(ContentRepository(database))
     dispatcher = Dispatcher()
     locks = ActorLocks()
-    intake = ActorIntake(locks, settings.allows_customer)
+    intake = ActorIntake(locks, settings.allows_customer, database)
     dispatcher.message.outer_middleware(intake)
     dispatcher.callback_query.outer_middleware(intake)
     customers = CustomerMiddleware(CustomerRepository(database), settings.allows_customer)

@@ -132,6 +132,8 @@
 </details>
 <!-- /contents -->
 
+**SQLite during dispatch.** One authorized message or button action reuses a connection only across sequential calls from the owning task on the same database. Nested checkouts and other tasks open independent connections. Transactions still commit or roll back individually. Intake writers queue before SQLite. Connections close when that action ends, including cancellation.
+
 > This record preserves revision-specific observations, including superseded designs, deployment limits and retired estimates. Entries are not ordered by release. For the integrated revision, use [status](status.md), [panel contract](panel-contract.md), [acceptance](acceptance.md) and the [operating guide](operations.md).
 
 <a id="topic-1"></a>

@@ -5,6 +5,7 @@ import asyncio
 import pytest
 from aiogram.types import CallbackQuery, Chat, Message, User
 
+from sui_bot.storage.database import Database
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.serialization import ActorIntake
 from tests.support.telegram_app import NOW, OWNER
@@ -55,9 +56,9 @@ def message(actor=OWNER):
     )
 
 
-async def test_callback_and_message_share_intake_lock_but_another_actor_is_independent():
+async def test_callback_and_message_share_intake_lock_but_another_actor_is_independent(tmp_path):
     locks = ActorLocks()
-    intake = ActorIntake(locks, lambda actor: True)
+    intake = ActorIntake(locks, lambda actor: True, Database(tmp_path / "intake.sqlite"))
     started, release = asyncio.Event(), asyncio.Event()
     trace = []
 
@@ -85,9 +86,9 @@ async def test_callback_and_message_share_intake_lock_but_another_actor_is_indep
     assert not locks._entries
 
 
-async def test_non_private_or_disallowed_events_continue_without_actor_lock():
+async def test_non_private_or_disallowed_events_continue_without_actor_lock(tmp_path):
     locks = ActorLocks()
-    intake = ActorIntake(locks, lambda actor: False)
+    intake = ActorIntake(locks, lambda actor: False, Database(tmp_path / "intake.sqlite"))
 
     async def handler(event, data):
         assert not locks._entries
