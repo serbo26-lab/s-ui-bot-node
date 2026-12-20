@@ -53,9 +53,12 @@ def schedule(
     return quota, next_reset, reset
 
 
-def scheduled_boundary(card: NativeClient, snapshot: NativeOrderSnapshot, now: int) -> int | None:
+def scheduled_boundary(
+    card: NativeClient, snapshot: NativeOrderSnapshot, now: int, reset: bool
+) -> int | None:
     if (
-        snapshot.kind == OrderKind.RENEW
+        reset
+        and snapshot.kind == OrderKind.RENEW
         and card.auto_reset
         and snapshot.terms.auto_reset
         and 0 < card.next_reset <= now
@@ -103,7 +106,7 @@ def destination(
         reset_days=terms.reset_days or 0,
         next_reset=next_reset,
         reset=reset,
-        scheduled_reset=scheduled_boundary(card, snapshot, now) if reset else None,
+        scheduled_reset=scheduled_boundary(card, snapshot, now, reset),
         up=card.up,
         down=card.down,
         total_up=card.total_up,
