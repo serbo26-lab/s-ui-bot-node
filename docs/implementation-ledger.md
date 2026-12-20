@@ -140,6 +140,8 @@
 
 **Late renewals.** The [renewal worker](settlement-and-renewal.md) now checks the full sequence of intervening paid renewals. Tests cover three receipts in different orders, replay, a stale observation, changed lifetime usage and an earlier dispute.
 
+**Paid edits during suspension.** [Existing access](existing-access.md) checks the pause version and supports a separate administrator decision before the first command. Tests in `tests/test_paid_pause.py` and `tests/stand/test_renewal_settlement.py` cover stale approvals, replay and the legacy API boundary. No live Telegram sign-off.
+
 An administrator can restrict a customer while a confirmation is waiting for
 the panel. New purchase, renewal and plan change orders check the latest
 restriction inside the write transaction. The first invoice send and both
@@ -3456,5 +3458,3 @@ before confirmation and the exact submitted text afterwards.
 **Subsequent review · isolated checks only.** [Order handling](existing-access.md) preserves suspensions during free changes and checks usable paid quota. [Migration 69](purchase-checkout.md) requires fulfillment and verified money for new referral credit. [Periods](offers.md) start at one ruble. New [trial selection](new-trials.md) excludes cheaper legacy prices. The separate [offline recovery](operations.md) procedure uses the active version. No earlier acceptance status changes.
 
 **Offline migration rehearsal.** The predecessor check in `tests/stand/upgrade.py` now expects schema 69. The previous expectation of 68 stopped after a successful upgrade. Repeated initialization with an issued trial from 48 and with funded and applied orders from 50 preserved the original business rows, edited and empty texts, and the untouched backup. These synthetic checks do not qualify a live migration.
-
-**Paid edits during suspension.** [Existing access](existing-access.md) checks the pause version and supports a separate administrator decision before the first command. Tests in `tests/test_paid_pause.py` and `tests/stand/test_renewal_settlement.py` cover stale approvals, replay and the legacy API boundary. No live Telegram sign-off.
