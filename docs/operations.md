@@ -214,3 +214,5 @@ test -z "$violations" || exit 1
 Restore the previous application, interpreter, lock, seed, TOML, unit and verified database together. Repeat the checks above. Use [payment recovery](payment-recovery.md) for missing evidence and [HOTFIX166](migration.md) only for a separately reviewed historical transfer.
 
 For retirement, take and test a final backup, resolve financial obligations, redirect or retire callbacks and run `systemctl disable --now sui-bot`. Verify no poller remains. Quarantine the unit outside systemd search paths, reload systemd and retain application data under the agreed retention policy. Revoke dedicated credentials only when no successor needs them. Removing this bot does not cancel panel clients or provider transactions. Retain the service account until ownership of all retained files is resolved.
+
+The native client can retain all four connections between requests. The maximum concurrency remains four per transport. A custom HTTPX transport owns its own pool and must set limits explicitly for comparable measurements. Measure entire actions and individual reads separately.
