@@ -17,6 +17,8 @@
 1. [Acceptance](#topic-6)
 <!-- /contents -->
 
+Connect failures, connect timeouts and pool timeouts retain the retryable application code `connection_unavailable`. Their [operational events](operations.md) distinguish the three causes. A response timeout can follow a committed write. Do not retry a command on the strength of a diagnostic alone.
+
 **Access state.** The browser card can echo its previous state with a checked base. The bot uses `editbulk`. Do not copy the browser’s `enableExplicit` convention into a technical patch. See the [API table](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/api.md#topic-2). Use the corrected panel with the bot. Both bulk paths accept `preserveTraffic`. Omit an unchanged `enable` on technical edits. Explicit false is an administrative suspension. Only a native quota pause can be lifted by a reset while unexpired. Older ambiguous disabled records stay off for operator review. The pause marker belongs to panel storage and is absent from the API. Ordinary reads and writes can race. Prefer verified conditional writes, especially for concurrent edits and preservation of two zero counters.
 
 The native contract was selected on 2026-12-15. Panel `c0737ea0` includes [conditional writes](https://github.com/serbo26-lab/s-ui-node/blob/main/docs/conditional-client-api.md). Bot `1cfbc205` still requires explicit `panel.conditional_client_writes` to use them. Verify installed capabilities, actual-copy migration and the complete application path separately. Source and CI evidence cannot replace these scenarios.
