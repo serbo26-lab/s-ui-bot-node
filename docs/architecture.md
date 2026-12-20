@@ -32,6 +32,8 @@ storage-backed integration assumptions.
 
 ## Ownership
 
+**Late renewals.** The [renewal worker](settlement-and-renewal.md) now checks the full sequence of intervening paid renewals. Tests cover three receipts in different orders, replay, a stale observation, changed lifetime usage and an earlier dispute.
+
 The bot owns customers, offers, prices, period choices, orders, financial
 verification, referral accounting, support, content and Telegram delivery.
 The panel owns technical clients, generated credentials, subscription content,

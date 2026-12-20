@@ -76,53 +76,73 @@ def compatible(previous: PeriodTerms, current: PeriodTerms) -> bool:
     return (previous.quota_bytes is None) == (current.quota_bytes is None)
 
 
+async def predecessor(
+    conn: aiosqlite.Connection,
+    order: Order,
+    snapshot: NativeOrderSnapshot,
+    observed: NativeClient,
+    row: aiosqlite.Row,
+    previous: NativeOrderSnapshot,
+) -> NativeClient:
+    """Prove a single uninterrupted paid step before walking further back."""
+    if row["phase"] or not row["paid"] or not row["own"] or await blocks_service(conn, row[0]):
+        raise ApplicationUnavailable()
+    proof = await proof_for(conn, row[0])
+    if (
+        proof is None
+        or proof.prior is None
+        or proof.ref != order.customer_ref
+        or proof.kind != OrderKind.RENEW
+        or proof.reset
+        or not continuous(proof.applied, observed)
+    ):
+        raise ApplicationUnavailable()
+    if previous.offer_key != snapshot.offer_key or not compatible(previous.terms, snapshot.terms):
+        raise ApplicationUnavailable()
+    return proof.prior
+
+
 async def after_renewal(
     conn: aiosqlite.Connection,
     order: Order,
     snapshot: NativeOrderSnapshot,
     current: NativeClient,
 ) -> NativeOrderSnapshot:
-    """Compare the last observed effect under the same writer lock as the next claim."""
+    """Walk the observed effects under the writer lock used for the next claim."""
     if snapshot.kind != OrderKind.RENEW:
         return snapshot
     target = snapshot.target
+    observed = current
     async with conn.execute(
-        "SELECT a.order_id,b.card,r.phase,previous.order_id,own.order_id "
+        "SELECT a.order_id,b.card,r.phase,previous.order_id AS paid,own.order_id AS own,"
+        "o.customer_ref "
         "FROM commercial_access_applications a JOIN service_after s ON s.order_id=a.order_id "
+        "JOIN commercial_orders o ON o.id=a.order_id "
         "LEFT JOIN service_before b ON b.order_id=a.order_id "
         "LEFT JOIN service_corrections r ON r.order_id=a.order_id "
         "LEFT JOIN payment_receipts previous ON previous.order_id=a.order_id "
         "LEFT JOIN payment_receipts own ON own.order_id=? "
         "WHERE a.panel_key=? AND a.native_client_id=? AND a.observed_at>=? "
-        "ORDER BY s.sequence DESC LIMIT 1",
+        # Only a confirmed native correction removes the effect. A refund
+        # awaiting verification still needs to block the chain.
+        "AND COALESCE(r.phase,'')!='corrected' ORDER BY s.sequence DESC",
         (order.id, target.panel_key, current.id, to_timestamp(order.created_at)),
     ) as cur:
-        row = await cur.fetchone()
-    if not row or not row[1] or row[2] == "corrected":
-        return snapshot
-    before = NativeClient.model_validate_json(row[1])
-    if fingerprint(before) != target.client_fingerprint:
-        return snapshot
-    # A worker may have read the original card before its peer committed.
-    # Do not consume a claim on that stale read, even if it matches the invoice.
-    if row[2] or not row[3] or not row[4] or await blocks_service(conn, row[0]):
+        while row := await cur.fetchone():
+            if not row["card"]:
+                break
+            before = NativeClient.model_validate_json(row["card"])
+            # An unrelated completed edit can precede a fresh review at the
+            # same timestamp. Only follow orders for the same frozen target.
+            previous = (await orders.get(conn, row[0], row["customer_ref"])).snapshot
+            if not isinstance(previous, NativeOrderSnapshot) or previous.target != target:
+                if fingerprint(before) == target.client_fingerprint:
+                    raise ApplicationUnavailable()
+                break
+            observed = await predecessor(conn, order, snapshot, observed, row, previous)
+            if fingerprint(observed) == target.client_fingerprint:
+                updated = target.model_copy(update={"client_fingerprint": fingerprint(current)})
+                return snapshot.model_copy(update={"target": updated})
+    if observed is not current:
         raise ApplicationUnavailable()
-    proof = await proof_for(conn, row[0])
-    if (
-        proof is None
-        or proof.ref != order.customer_ref
-        or proof.kind != OrderKind.RENEW
-        or proof.reset
-        or not continuous(proof.applied, current)
-    ):
-        raise ApplicationUnavailable()
-    previous = (await orders.get(conn, proof.order, proof.ref)).snapshot
-    if (
-        not isinstance(previous, NativeOrderSnapshot)
-        or previous.offer_key != snapshot.offer_key
-        or previous.target != target
-        or not compatible(previous.terms, snapshot.terms)
-    ):
-        raise ApplicationUnavailable()
-    updated = target.model_copy(update={"client_fingerprint": fingerprint(current)})
-    return snapshot.model_copy(update={"target": updated})
+    return snapshot

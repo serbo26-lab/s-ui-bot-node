@@ -260,3 +260,102 @@ async def test_two_frozen_prices_and_additive_quotas_survive_catalog_changes(iss
     assert after["volume"] == before["volume"] + 1500
     assert after["up"] == before["up"]
     assert after["down"] == before["down"]
+
+
+async def three_receipts(ctx):
+    service, _, _, review = await selection(
+        ctx, "renew", group="Synthetic group", acknowledged=True
+    )
+    ctx.panel.cards[0].update(nextReset=STAMP + 4 * DAY)
+    orders = []
+    for _ in range(2):
+        pending = await invoice(ctx, service, review.choice)
+        orders.append(pending)
+        await reconcile(ctx, pending, "CANCELED")
+        ctx.clock.now += timedelta(seconds=30)
+    orders.append(await invoice(ctx, service, review.choice))
+    ctx.clock.now += timedelta(hours=1)
+    for item in reversed(orders):
+        await reconcile(ctx, item)
+    return orders
+
+
+@pytest.mark.parametrize("order", [(0, 1, 2), (2, 1, 0), (1, 2, 0)])
+async def test_three_independent_paid_renewals_extend_the_same_target_once(issuance, order):
+    ctx = issuance
+    invoices = await three_receipts(ctx)
+    expiry = ctx.panel.cards[0]["expiry"]
+    for index in order:
+        assert (await apply(ctx, invoices[index])).phase == "applied"
+        ctx.panel.cards[0]["up"] += 5
+    for item in invoices:
+        assert (await apply(ctx, item)).phase == "applied"
+        assert (await state(ctx, item)).receipt
+    assert len(ctx.panel.writes) == 3
+    assert ctx.panel.cards[0]["expiry"] == expiry + 90 * DAY
+
+
+@pytest.mark.parametrize("reason", ["disputed_first", "changed_usage", "replayed_old_read"])
+async def test_chain_requires_each_receipt_and_contiguous_observations(issuance, reason):
+    ctx = issuance
+    first, second, last = await three_receipts(ctx)
+    old = await ctx.panel.client(10)
+    await apply(ctx, first)
+    await apply(ctx, second)
+    if reason == "disputed_first":
+        ctx.clock.now += timedelta(hours=6)
+        await reconcile(ctx, first, "DISPUTED")
+    elif reason == "changed_usage":
+        ctx.panel.cards[0]["totalUp"] += 9
+    else:
+
+        async def stale(identifier):
+            return old
+
+        ctx.panel.client = stale
+    with pytest.raises(ApplicationUnavailable):
+        await apply(ctx, last)
+    assert not (await state(ctx, last)).application
+    assert len(ctx.panel.writes) == 2
+
+
+@pytest.mark.parametrize("event", ["completed", "review", "manual_edit"])
+async def test_late_payment_after_a_reversed_step_checks_remaining_effects(issuance, event):
+    ctx = issuance
+    service, _, _, review = await selection(
+        ctx, "renew", group="Synthetic group", acknowledged=True
+    )
+    ctx.panel.cards[0].update(nextReset=STAMP + 6 * DAY)
+    expiry = ctx.panel.cards[0]["expiry"]
+    invoices = []
+    for _ in range(2):
+        pending = await invoice(ctx, service, review.choice)
+        invoices.append(pending)
+        await reconcile(ctx, pending, "CANCELED")
+        ctx.clock.now += timedelta(seconds=30)
+    late, returned = invoices
+    active = await invoice(ctx, service, review.choice)
+    ctx.clock.now += timedelta(hours=1)
+    for item in (active, returned):
+        await reconcile(ctx, item)
+        await apply(ctx, item)
+    if event == "review":
+        await reconcile(ctx, late)
+    ctx.clock.now += timedelta(hours=6)
+    await reconcile(ctx, returned, "CHARGEBACKED", refundedAmount=100)
+    await Corrections(Database(ctx.database.path), ctx.panel, "primary").scan()
+    if event != "review":
+        assert ctx.panel.cards[0]["expiry"] == expiry + 30 * DAY
+        await reconcile(ctx, late)
+    if event == "manual_edit":
+        ctx.panel.cards[0]["enable"] = False
+    if event != "completed":
+        with pytest.raises(ApplicationUnavailable):
+            await apply(ctx, late)
+        assert not (await state(ctx, late)).application
+        assert len(ctx.panel.writes) == (2 if event == "review" else 3)
+        return
+    for _ in range(2):
+        assert (await apply(ctx, late)).phase == "applied"
+    assert ctx.panel.cards[0]["expiry"] == expiry + 60 * DAY
+    assert len(ctx.panel.writes) == 4

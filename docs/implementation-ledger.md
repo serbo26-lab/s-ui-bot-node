@@ -140,6 +140,8 @@
 
 ## Customer restrictions during checkout
 
+**Late renewals.** The [renewal worker](settlement-and-renewal.md) now checks the full sequence of intervening paid renewals. Tests cover three receipts in different orders, replay, a stale observation, changed lifetime usage and an earlier dispute.
+
 An administrator can restrict a customer while a confirmation is waiting for
 the panel. New purchase, renewal and plan change orders check the latest
 restriction inside the write transaction. The first invoice send and both
