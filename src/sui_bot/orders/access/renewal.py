@@ -102,22 +102,24 @@ async def predecessor(
     return proof.prior
 
 
-def matches_review(
-    previous: NativeOrderSnapshot, snapshot: NativeOrderSnapshot, current: NativeClient
-) -> bool:
-    target = snapshot.target
-    if previous.target == target:
-        return True
-    # A new review can follow an application in the same timestamp tick.
-    # Do not revisit older grants if the reviewed state is already current.
-    if fingerprint(current) == target.client_fingerprint:
-        return False
+def matches_review(previous: NativeOrderSnapshot, snapshot: NativeOrderSnapshot) -> bool:
     # Independent reviews can freeze a later state of this same client.
     # predecessor() proves each actual before/after link back to our review.
+    target = snapshot.target
     return (
         previous.target.model_copy(update={"client_fingerprint": target.client_fingerprint})
         == target
     )
+
+
+def already_reviewed(
+    row: aiosqlite.Row, snapshot: NativeOrderSnapshot, current: NativeClient, created: int
+) -> bool:
+    # A new checkout may share its timestamp with an earlier completed grant.
+    # A stale preflight read alone is never evidence for skipping a later grant.
+    if row["observed_at"] != created or fingerprint(current) != snapshot.target.client_fingerprint:
+        return False
+    return continuous(NativeClient.model_validate_json(row["applied"]), current)
 
 
 async def after_renewal(
@@ -131,9 +133,10 @@ async def after_renewal(
         return snapshot
     target = snapshot.target
     observed = current
+    created = to_timestamp(order.created_at)
     async with conn.execute(
         "SELECT a.order_id,b.card,r.phase,previous.order_id AS paid,own.order_id AS own,"
-        "o.customer_ref "
+        "o.customer_ref,a.observed_at,s.card AS applied "
         "FROM commercial_access_applications a JOIN service_after s ON s.order_id=a.order_id "
         "JOIN commercial_orders o ON o.id=a.order_id "
         "LEFT JOIN service_before b ON b.order_id=a.order_id "
@@ -144,19 +147,18 @@ async def after_renewal(
         # Only a confirmed native correction removes the effect. A refund
         # awaiting verification still needs to block the chain.
         "AND COALESCE(r.phase,'')!='corrected' ORDER BY s.sequence DESC",
-        (order.id, target.panel_key, current.id, to_timestamp(order.created_at)),
+        (order.id, target.panel_key, current.id, created),
     ) as cur:
         while row := await cur.fetchone():
-            if not row["card"]:
+            if already_reviewed(row, snapshot, current, created):
                 break
-            before = NativeClient.model_validate_json(row["card"])
+            if not row["card"]:
+                raise ApplicationUnavailable()
             previous = (await orders.get(conn, row[0], row["customer_ref"])).snapshot
             if not isinstance(previous, NativeOrderSnapshot) or not matches_review(
-                previous, snapshot, current
+                previous, snapshot
             ):
-                if fingerprint(before) == target.client_fingerprint:
-                    raise ApplicationUnavailable()
-                break
+                raise ApplicationUnavailable()
             observed = await predecessor(conn, order, snapshot, observed, row, previous)
             if fingerprint(observed) == target.client_fingerprint:
                 updated = target.model_copy(update={"client_fingerprint": fingerprint(current)})
