@@ -6,6 +6,7 @@ import aiosqlite
 from pydantic import TypeAdapter
 
 from sui_bot.catalog.models import (
+    MIN_PRICE_MINOR,
     CatalogConflict,
     CatalogKey,
     CatalogUnavailable,
@@ -13,6 +14,7 @@ from sui_bot.catalog.models import (
     OfferMetadata,
     PeriodTerms,
     SaleState,
+    require_price,
 )
 from sui_bot.content.codec import encode_entities
 from sui_bot.identifiers import positive
@@ -109,6 +111,7 @@ async def add_period(
 ) -> None:
     identifier, period = KEY.validate_python(key), KEY.validate_python(period_key)
     timestamp = to_timestamp(now)
+    require_price(terms.price_minor)
     if type(enabled) is not bool:
         raise ValueError("An explicit period availability flag is required")
     await touch(connection, identifier, expected_revision, timestamp)
@@ -148,6 +151,7 @@ async def edit_period(
 ) -> None:
     identifier, period = KEY.validate_python(key), KEY.validate_python(period_key)
     timestamp = to_timestamp(now)
+    require_price(terms.price_minor)
     if type(enabled) is not bool:
         raise ValueError("An explicit period availability flag is required")
     state = await touch(connection, identifier, expected_revision, timestamp)
@@ -175,8 +179,9 @@ async def require_renewable_period(
     connection: aiosqlite.Connection, offer_key: str, period_key: str
 ) -> None:
     async with connection.execute(
-        "SELECT key FROM catalog_periods WHERE offer_key=? AND enabled=1 LIMIT 2",
-        (offer_key,),
+        "SELECT key FROM catalog_periods WHERE offer_key=? AND enabled=1 "
+        "AND price_minor>=? LIMIT 2",
+        (offer_key, MIN_PRICE_MINOR),
     ) as cursor:
         active = list(await cursor.fetchall())
     if len(active) == 1 and active[0]["key"] == period_key:

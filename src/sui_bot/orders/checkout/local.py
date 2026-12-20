@@ -44,7 +44,7 @@ async def select(
     await admission.require_clear(connection, owner)
     offer = await entries.load(connection, offer_key, state=SaleState.PUBLISHED)
     identifier = draft_store.KEY.validate_python(period_key)
-    period = next((p for p in offer.periods if p.key == identifier and p.enabled), None)
+    period = next((p for p in offer.periods if p.key == identifier and p.available), None)
     binding = await bindings.binding(connection, offer.key)
     if period is None or binding is None:
         raise PurchaseUnavailable()

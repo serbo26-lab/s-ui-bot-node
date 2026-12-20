@@ -18,7 +18,9 @@ def test_creation_requires_independent_duration_price_and_explicit_quota():
     assert values.unlimited().terms() == PeriodTerms(days=30, price_minor=10125, quota_bytes=None)
 
 
-@pytest.mark.parametrize("text,minor", [("0.01", 1), (" 125,5 ", 12550), ("100", 10000)])
+@pytest.mark.parametrize(
+    "text,minor", [("1.00", 100), ("1,01", 101), (" 125,5 ", 12550), ("100", 10000)]
+)
 def test_price_is_integer_minor_units(text, minor):
     assert PeriodValues().capture(PeriodField.PRICE, text).price_minor == minor
 
@@ -27,6 +29,8 @@ def test_price_is_integer_minor_units(text, minor):
     "field,text",
     [
         (PeriodField.PRICE, "0"),
+        (PeriodField.PRICE, "0,01"),
+        (PeriodField.PRICE, "0.99"),
         (PeriodField.PRICE, "-1"),
         (PeriodField.PRICE, "1.001"),
         (PeriodField.PRICE, "1e2"),

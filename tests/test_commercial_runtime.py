@@ -91,6 +91,22 @@ def runtime(checkout):
     return panel, application, trials
 
 
+async def test_separate_paid_purchase_leaves_disabled_sibling_untouched(checkout):
+    from tests.native_panel_fixtures import detail
+
+    panel, application, _ = runtime(checkout)
+    disabled = detail(enable=False, desc="TGID=100 PLAN=example", group="Exact group")
+    panel.cards = [disabled.copy()]
+    order = await order_for(checkout)
+    await fund(checkout, order)
+    for _ in range(2):
+        await application.run(order.id, order.customer_ref)
+    assert panel.cards[0] == disabled
+    assert len(panel.cards) == 2
+    assert panel.cards[1]["enable"]
+    assert panel.cards[1]["id"] != disabled["id"]
+
+
 async def test_real_admission_observes_absence_and_single_creation(checkout):
     panel, application, trials = runtime(checkout)
     good = panel.group
@@ -207,11 +223,16 @@ async def test_manual_requires_role_and_later_verified_money_does_not_repeat(
     assert saved.receipt is None
     assert saved.obligation is None
     async with db.connect() as conn:
-        assert (await summary(conn, 200)).qualified == 1
+        assert (await summary(conn, 200)).qualified == 0
     if not closed:
         await fund(checkout, order)
         await PaidPurchaseWorker(application).apply_pending()
         assert (await FinancialOrders(db).get(order.id, order.customer_ref)).receipt
+        await fund(checkout, order)
+        async with db.connect() as conn:
+            assert (await summary(conn, 200)).qualified == 1
+            async with conn.execute("SELECT COUNT(*) FROM referral_contributions") as rows:
+                assert (await rows.fetchone())[0] == 1
     assert len(panel.writes) == 1
     app = await create_harness(tmp_path)
     content = ContentRepository(db)

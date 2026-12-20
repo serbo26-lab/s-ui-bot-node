@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from sui_bot.catalog import draft_store, entries
 from sui_bot.catalog import rows as catalog_rows
-from sui_bot.catalog.models import OfferMetadata, SaleState
+from sui_bot.catalog.models import MIN_PRICE_MINOR, OfferMetadata, SaleState
 from sui_bot.catalog.ordering import Neighbors, neighbors
 from sui_bot.features import store as features
 from sui_bot.features.models import Feature
@@ -92,9 +92,9 @@ class CatalogQueries:
                 " AND EXISTS (SELECT 1 FROM catalog_native_group_bindings b "
                 "WHERE b.offer_key=o.key AND b.panel_key=?) "
                 "AND EXISTS (SELECT 1 FROM catalog_periods p "
-                "WHERE p.offer_key=o.key AND p.enabled=1)"
+                "WHERE p.offer_key=o.key AND p.enabled=1 AND p.price_minor>=?)"
             )
-            selected_args += (panel_key,)
+            selected_args += (panel_key, MIN_PRICE_MINOR)
         args = selected_args
         if after is not None:
             position = " AND (o.position>? OR (o.position=? AND o.key>?))"
@@ -114,13 +114,13 @@ class CatalogQueries:
                 "(SELECT COUNT(*) FROM catalog_periods p "
                 "WHERE p.offer_key=o.key) AS periods,"
                 "(SELECT COUNT(*) FROM catalog_periods p "
-                "WHERE p.offer_key=o.key AND p.enabled=1) AS available "
+                "WHERE p.offer_key=o.key AND p.enabled=1 AND p.price_minor>=?) AS available "
                 "FROM catalog_offers o LEFT JOIN catalog_native_group_bindings b "
                 "ON b.offer_key=o.key WHERE "
                 + selected
                 + position
                 + " ORDER BY o.position,o.key LIMIT ?",
-                (*args, limit + 1),
+                (MIN_PRICE_MINOR, *args, limit + 1),
             ) as cursor:
                 rows = list(await cursor.fetchall())
         if counted is None:
@@ -153,10 +153,10 @@ class CatalogQueries:
             await connection.execute("BEGIN")
             row = await entries.require(connection, identifier, state=state)
             async with connection.execute(
-                "SELECT COUNT(*),COUNT(*) FILTER (WHERE enabled=1),"
+                "SELECT COUNT(*),COUNT(*) FILTER (WHERE enabled=1 AND price_minor>=?),"
                 "(SELECT group_name FROM catalog_native_group_bindings WHERE offer_key=?) "
                 "FROM catalog_periods WHERE offer_key=?",
-                (identifier, identifier),
+                (MIN_PRICE_MINOR, identifier, identifier),
             ) as cursor:
                 counted = await cursor.fetchone()
             adjacent = await neighbors(connection, identifier, row["position"])

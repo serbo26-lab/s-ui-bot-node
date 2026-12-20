@@ -110,6 +110,7 @@ async def selection(
         original = panel.cards[0]
         wire = edit.wire(EditableTrial.model_validate(original))
         panel.writes.append(edit)
+        assert wire.pop("preserveTraffic") is not edit.reset
         result = original | wire
         if not (wire["up"] or wire["down"]):
             result.update(
@@ -169,7 +170,8 @@ async def test_absolute_target_recovered_after_lost_reply(issuance, kind, price,
     assert snapshot.executed.renew == int(kind == "renew")
     assert snapshot.executed.change == int(kind == "change")
     after = issuance.panel.cards[0]
-    assert after["enable"]
+    # A user-confirmed zero-cost change does not lift an administrative disable.
+    assert after["enable"] is bool(charge)
     assert after["name"] == "example-client"
     assert "note" in after["desc"]
     assert after["expiry"] == (

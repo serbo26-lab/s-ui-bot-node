@@ -6,7 +6,14 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from sui_bot.catalog.models import SQLITE_INTEGER_MAX, Period, PeriodTerms, Positive, Value
+from sui_bot.catalog.models import (
+    SQLITE_INTEGER_MAX,
+    Period,
+    PeriodTerms,
+    Positive,
+    Value,
+    require_price,
+)
 from sui_bot.quantities import GIB as GIB
 
 
@@ -53,6 +60,7 @@ class PeriodValues(Value):
     def terms(self) -> PeriodTerms:
         if self.days is None or self.price_minor is None or self.quota_mode == "unset":
             raise ValueError("Duration, price and quota must be explicitly configured")
+        require_price(self.price_minor)
         return PeriodTerms(
             days=self.days,
             price_minor=self.price_minor,
@@ -74,7 +82,12 @@ class PeriodValues(Value):
         )
 
     def changed(self, **fields: object) -> PeriodValues:
-        return self.model_validate(self.model_dump() | fields)
+        result = self.model_validate(self.model_dump() | fields)
+        if result.price_minor is not None and (
+            "price_minor" in fields or fields.get("enabled") is True
+        ):
+            require_price(result.price_minor)
+        return result
 
     def capture(self, selected: PeriodField, text: str) -> PeriodValues:
         if selected == PeriodField.PRICE:

@@ -1,4 +1,4 @@
-"""Offline v48 and v50 to v68 rehearsals. Run with the pinned predecessor on PYTHONPATH."""
+"""Offline v48 and v50 to v69 rehearsals. Run with the pinned predecessor on PYTHONPATH."""
 
 import asyncio
 import json
@@ -14,7 +14,7 @@ from sui_bot.content.repository import ContentRepository
 from sui_bot.storage.migrations import MIGRATIONS
 
 START = len(MIGRATIONS)
-TARGET = 68
+TARGET = 69
 
 TABLES = (
     "schema_migrations",
