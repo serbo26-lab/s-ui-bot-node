@@ -16,6 +16,8 @@
 
 On a panel failure the private service log records one fixed event. `panel_connect_error` means connection setup failed, `panel_connect_timeout` means setup timed out and `panel_pool_timeout` means no pooled connection became available in time. `panel_read_timeout`, `panel_write_timeout`, `panel_deadline` and `panel_transport_error` indicate a read timeout, write timeout, total deadline or another transport failure. A deadline alone does not identify a phase. Check event counts alongside load and worker state. Treat a write with an unknown outcome as a reconciliation case. Keep request logs disabled.
 
+On the built-in HTTP transport the last observed stage can refine the total deadline. The suffixes `_before_io`, `_connect`, `_write` and `_read` mean no I/O event yet, TCP or TLS setup, sending the request and receiving the response respectively. The first can include pool wait. It alone does not establish pool exhaustion.
+
 Use the [installation layout](install.md) and Bash as root from `/` on the bot host. Keep one poller across all hosts. A running service can have pending payments or deliveries. Check `systemctl show sui-bot -p ActiveState -p NRestarts` and `journalctl -u sui-bot --since today --no-pager` privately. Compare administration reports, aging problems, scheduled reminders, worker warnings and actual provider events. Keep request logging off.
 
 <a id="topic-1"></a>

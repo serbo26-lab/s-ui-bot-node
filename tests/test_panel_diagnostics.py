@@ -45,3 +45,28 @@ async def test_failure_retains_class_and_hides_request(
     assert "private marker" not in repr(record.__dict__)
     assert "synthetic-native-token" not in repr(record.__dict__)
     assert str(calls[0].url) not in repr(record.__dict__)
+
+
+@pytest.mark.parametrize(
+    ("trace", "phase"),
+    [
+        ("connection.connect_tcp.started", "connect"),
+        ("connection.start_tls.started", "connect"),
+        ("http11.send_request_headers.started", "write"),
+        ("http11.receive_response_headers.started", "read"),
+        ("http11.receive_response_body.started", "read"),
+    ],
+)
+async def test_outer_deadline_reports_only_last_phase(native_settings, caplog, trace, phase):
+    async def stop(request):
+        await request.extensions["trace"](trace, {"request": request})
+        await request.extensions["trace"]("http11.response_closed.started", {})
+        raise TimeoutError("sensitive")
+
+    async with NativePanelClient(native_settings, transport=httpx.MockTransport(stop)) as client:
+        with pytest.raises(PanelError, match="transport_error"):
+            await client.clients()
+    record = next(r for r in caplog.records if r.name == "sui_bot.integrations.panel.transport")
+    assert PrivateLog().format(record).endswith(f" panel_deadline_{phase}")
+    assert record.args == ()
+    assert "sensitive" not in repr(record.__dict__)

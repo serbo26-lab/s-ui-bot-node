@@ -21,14 +21,31 @@ TRANSPORT_EVENTS: dict[type[Exception], str] = {
     TimeoutError: "panel_deadline",
 }
 OTHER_TRANSPORT_EVENT = "panel_transport_error"
-PANEL_EVENTS = frozenset([*TRANSPORT_EVENTS.values(), OTHER_TRANSPORT_EVENT])
+DEADLINES = {
+    "connection.connect_tcp": "panel_deadline_connect",
+    "connection.start_tls": "panel_deadline_connect",
+    "http11.send_request_headers": "panel_deadline_write",
+    "http11.send_request_body": "panel_deadline_write",
+    "http11.receive_response_headers": "panel_deadline_read",
+    "http11.receive_response_body": "panel_deadline_read",
+}
+PANEL_EVENTS = frozenset(
+    [
+        *TRANSPORT_EVENTS.values(),
+        OTHER_TRANSPORT_EVENT,
+        *DEADLINES.values(),
+        "panel_deadline_before_io",
+    ]
+)
 
 
-def _failure(error: Exception) -> PanelError:
+def _failure(error: Exception, phase: str) -> PanelError:
     event = next(
         (name for kind, name in TRANSPORT_EVENTS.items() if isinstance(error, kind)),
         OTHER_TRANSPORT_EVENT,
     )
+    if isinstance(error, TimeoutError):
+        event = phase
     LOGGER.warning(event, extra={"service_code": event})
     # The native writer relies on this distinction for uncertain commits.
     before_send = isinstance(error, httpx.ConnectError | httpx.ConnectTimeout | httpx.PoolTimeout)
@@ -59,6 +76,7 @@ class PanelTransport:
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self.timeout, self.limit = settings.timeout_seconds, limit
+        self._native = transport is None or isinstance(transport, httpx.AsyncHTTPTransport)
         self._http = httpx.AsyncClient(
             base_url=settings.api_url,
             headers={"Token": settings.token().get_secret_value(), "Accept": "application/json"},
@@ -83,6 +101,15 @@ class PanelTransport:
     ) -> PanelReply:
         if content is not None and form is not None:
             raise ValueError("A panel request has one body encoding")
+        # A total deadline can fire before the narrower HTTPX exception.
+        # Track only fixed phase names, never the trace payload.
+        phase = "panel_deadline_before_io" if self._native else "panel_deadline"
+
+        async def trace(event: str, _info: object) -> None:
+            nonlocal phase
+            if event.endswith(".started"):
+                phase = DEADLINES.get(event.removesuffix(".started"), phase)
+
         try:
             async with (
                 asyncio.timeout(self.timeout),
@@ -92,6 +119,7 @@ class PanelTransport:
                     params=params,
                     content=content,
                     data=form,
+                    extensions={"trace": trace},
                     headers={"Content-Type": "application/json"} if content is not None else None,
                 ) as response,
             ):
@@ -100,4 +128,4 @@ class PanelTransport:
         except ResponseTooLarge as error:
             raise PanelError("response_too_large", status=error.status) from None
         except (TimeoutError, httpx.TransportError) as error:
-            raise _failure(error) from None
+            raise _failure(error, phase) from None
