@@ -219,6 +219,12 @@ synthetic. The installed wheel passed two initializations of each synthetic
 predecessor at schemas 48 and 50 through schema 63. Live Telegram, merchant
 and deployed panel checks remain separate.
 
+The opt-in stand now checks transitions of the write revision after a
+refund, trial expiry and group transfer. It checks the pause evidence
+separately and requires a rejected quote on a disabled legacy target.
+The guarded profile still requires successful application and replay.
+This updates the test contract only. The original measurements above stand.
+
 <a id="topic-8"></a>
 
 ## Native command evidence in migration 63
