@@ -199,7 +199,8 @@ async def confirm_purchase_twice(app):
 def assert_saved(actual, expected, previous):
     """Compare every field while checking the post-write revision separately."""
     if previous.guarded_write:
-        assert previous.save_revision and actual.save_revision
+        assert previous.save_revision
+        assert actual.save_revision
         assert actual.save_revision != previous.save_revision
         expected = expected.model_copy(update={"save_revision": actual.save_revision})
     assert actual == expected
@@ -238,7 +239,8 @@ async def issue_expired_trial(app, panel):
             await asyncio.sleep(0.1)
     expected = original.model_copy(update={"expiry": expiry, "enable": False})
     if panel.settings.conditional_client_writes:
-        assert not original.pause_version and ended.pause_version
+        assert original.pause_version is None
+        assert ended.pause_version
         assert not ended.quota_paused
         expected = expected.model_copy(update={"pause_version": ended.pause_version})
     assert_saved(ended, expected, original)
@@ -426,7 +428,8 @@ async def test_real_native_group_move(tmp_path, local_panel):
                 expected = card.model_copy(update={"group": "Destination"})
                 if card.guarded_write and not card.enable:
                     # The group move changes the seeded assignment generation.
-                    assert card.pause_version and current.pause_version
+                    assert card.pause_version
+                    assert current.pause_version
                     assert current.pause_version != card.pause_version
                     assert await panel.client(card.id) == current
                     expected = expected.model_copy(update={"pause_version": current.pause_version})
