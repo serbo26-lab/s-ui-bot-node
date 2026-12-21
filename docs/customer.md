@@ -57,7 +57,7 @@ Test time and traffic do not carry over as a bonus. A purchase can convert your 
 ## Connect a device
 
 1. Open **Мои подписки** to view the first subscription. The heading shows your position when you have more than one subscription. Use **Следующая** and **Предыдущая** to switch in the same message. Check the name, plan, status and expiry before proceeding.
-2. Select the subscription with the arrows. Expand **Ссылки для подключения** or use a copy button for Clash Mi or Happ. Choose **Заметка** to add a private label, replace it by sending a new line or delete it. Enter up to 100 characters within ten minutes.
+2. Select the subscription with the arrows. Tap **Добавить в Clash Mi** or **Добавить в Happ** and confirm the import. If the browser blocks the launch, retry from the import page or copy the address. Expand **Ссылки для подключения** or use a copy button for Clash Mi or Happ. Choose **Заметка** to add a private label, replace it by sending a new line or delete it. Enter up to 100 characters within ten minutes.
 3. Obtain the recommended client from a source you trust. Use its subscription import by URL. Import privately, update the profile, select an available connection and allow the operating system's VPN permission only for that trusted app. Check a permitted website. Names and availability of controls depend on the app and version. Consult the service's FAQ for tested combinations.
 4. Refresh the saved subscription **inside the client app** after a change. **Обновить** on the bot card refreshes the information shown there. Reimport a changed link if necessary. Check the selected profile before deleting any old one.
 

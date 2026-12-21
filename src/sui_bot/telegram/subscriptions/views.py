@@ -215,7 +215,13 @@ class SubscriptionViews:
                     }
                     arrows.append(await controls.button(self.copy, "access." + name, name))
             rows.append(tuple(arrows))
-        await links.controls(self.copy, card.urls, rows)
+        await links.controls(
+            self.copy,
+            card.urls,
+            rows,
+            allow_import=values.status_key(card.access.client, card.observed_at)
+            in {"active", "waiting"},
+        )
         if self.commerce:
             await self.commercial_buttons(card, actions, rows)
         actions["refresh"] = {}

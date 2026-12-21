@@ -106,11 +106,11 @@ async def test_connection_has_two_independent_native_copy_buttons_and_masked_url
     assert all(url in bot.card_text() for url in copies)
     for name, url in zip(("Clash Mi", "Happ"), copies, strict=True):
         assert f"\n{name}\n{url}" in bot.card_text()
-        assert any(
-            b.text == f"Скопировать для {name}" and b.copy_text and b.copy_text.text == url
-            for row in markup.inline_keyboard
-            for b in row
+        launch, copy = next(
+            row for row in markup.inline_keyboard if row[0].text == f"Добавить в {name}"
         )
+        assert launch.url == url.replace("?format=", "?format=import-")
+        assert copy.text == "Скопировать" and copy.copy_text.text == url
     method = bot.session.contents[identifier]
     rich = method.rich_message
     assert rich.skip_entity_detection
@@ -252,3 +252,18 @@ async def test_address_larger_than_one_page_is_not_published_as_a_fragment(app):
     await open_card(bot)
     assert "Адрес слишком длинный" in bot.card_text()
     assert BASE not in bot.card_text()
+
+
+def test_import_pages_only_for_supported_native_https_urls():
+    assert SubscriptionURLs.from_native("http://example.test/", "one").import_page("happ") is None
+    assert SubscriptionURLs.from_native(BASE, "one").import_page("other") is None
+    assert SubscriptionURLs.from_native(BASE, "a" * 2048).import_page("clash") is None
+
+
+async def test_disabled_copy_stays_available_without_import(app):
+    bot, server, _ = app
+    server.cards[10]["enable"] = False
+    await open_card(bot)
+    buttons = [b for row in bot.session.markup.inline_keyboard for b in row]
+    assert not any(b.url for b in buttons)
+    assert sum(bool(b.copy_text) for b in buttons) == 2

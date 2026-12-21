@@ -39,6 +39,17 @@ class SubscriptionURLs:
     happ: str = field(repr=False)
     clash: str = field(repr=False)
 
+    def import_page(self, kind: str) -> str | None:
+        """Only native HTTPS exports can be handed to the panel import page."""
+        if kind not in {"clash", "happ"}:
+            return None
+        address = self.clash if kind == "clash" else self.happ
+        base, _, query = address.partition("?")
+        page = f"{base}?format=import-{kind}"
+        if not base.startswith("https://") or query != f"format={kind}" or len(page) > 2048:
+            return None
+        return page
+
     @classmethod
     def from_native(cls, base: str, name: str) -> SubscriptionURLs:
         root = subscription_base({"subURI": base})
