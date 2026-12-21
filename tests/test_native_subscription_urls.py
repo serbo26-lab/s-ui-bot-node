@@ -110,7 +110,9 @@ async def test_connection_has_two_independent_native_copy_buttons_and_masked_url
             row for row in markup.inline_keyboard if row[0].text == f"Добавить в {name}"
         )
         assert launch.url == url.replace("?format=", "?format=import-")
-        assert copy.text == "Скопировать" and copy.copy_text.text == url
+        assert copy.text == "Скопировать"
+        assert copy.copy_text is not None
+        assert copy.copy_text.text == url
     method = bot.session.contents[identifier]
     rich = method.rich_message
     assert rich.skip_entity_detection
