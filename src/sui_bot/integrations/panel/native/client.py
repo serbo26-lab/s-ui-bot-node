@@ -26,7 +26,7 @@ from sui_bot.integrations.panel.native.models import (
     NativeValue,
 )
 from sui_bot.integrations.panel.native.settings import NativePanelSettings
-from sui_bot.integrations.panel.native.subscriptions import subscription_base
+from sui_bot.integrations.panel.native.subscriptions import SubscriptionContext
 from sui_bot.integrations.panel.native.trial_conversion import (
     EditableTrial,
     TrialConversion,
@@ -189,10 +189,10 @@ class NativePanelClient:
             raise PanelError("protocol_error", status=200)
         return len(value)
 
-    async def subscription_base(self) -> str:
+    async def subscription_context(self) -> SubscriptionContext:
         # Native load already computes GetFinalSubURI. Its other fields are
         # discarded; no settings, credentials or subscription body are copied.
-        return subscription_base(await self._get("load", {}))
+        return SubscriptionContext.from_load(await self._get("load", {}))
 
     async def linked_client(self, client_id: int) -> LinkedClient:
         """Read link rows only for a controlled inventory. Do not retain native config."""

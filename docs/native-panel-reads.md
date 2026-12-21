@@ -47,7 +47,7 @@ The following native reads serve recognition and catalog selection. The same ada
 | `client_for_save(id)` | `GET /clientForSave?id=…` | Current card and opaque revision for protected writes |
 | `client_ip(id)` | `GET /antiabuse/clients?ids=…` | Individual IP observation when available |
 | `linked_client(id)` | `GET /clients?id=…` | Link-aware projection for source reconciliation |
-| `subscription_base()` | `GET /load` | Published base URI |
+| `subscription_context()` | `GET /load` | Published base URI and optional `subImportFormats` |
 | `group_names()` | `GET /antiabuse/groups` | Exact existing group names |
 | `group_facts(name)` | Existing group names, `GET /nodes`, `GET /antiabuse/settings` | Current configured node membership and displayed native group/default IP policy |
 

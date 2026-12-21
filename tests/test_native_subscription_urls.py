@@ -33,7 +33,7 @@ async def test_existing_load_supplies_final_uri_without_calling_subscription_or_
         return httpx.Response(200, json=envelope({"subURI": BASE, "tls": "ignored secret"}))
 
     async with NativePanelClient(native_settings, transport=httpx.MockTransport(handle)) as panel:
-        assert await panel.subscription_base() == BASE
+        assert (await panel.subscription_context()).base == BASE
     assert len(calls) == 1
 
 
@@ -257,9 +257,13 @@ async def test_address_larger_than_one_page_is_not_published_as_a_fragment(app):
 
 
 def test_import_pages_only_for_supported_native_https_urls():
-    assert SubscriptionURLs.from_native("http://example.test/", "one").import_page("happ") is None
+    formats = frozenset({"clash", "happ"})
+    assert (
+        SubscriptionURLs.from_native("http://example.test/", "one", formats).import_page("happ")
+        is None
+    )
     assert SubscriptionURLs.from_native(BASE, "one").import_page("other") is None
-    assert SubscriptionURLs.from_native(BASE, "a" * 2048).import_page("clash") is None
+    assert SubscriptionURLs.from_native(BASE, "a" * 2048, formats).import_page("clash") is None
 
 
 async def test_disabled_copy_stays_available_without_import(app):
@@ -269,3 +273,28 @@ async def test_disabled_copy_stays_available_without_import(app):
     buttons = [b for row in bot.session.markup.inline_keyboard for b in row]
     assert not any(b.url for b in buttons)
     assert sum(bool(b.copy_text) for b in buttons) == 2
+
+
+@pytest.mark.parametrize(
+    ("extra", "kinds"),
+    [
+        ({}, []),
+        ({"subImportFormats": []}, []),
+        ({"subImportFormats": "clash"}, []),
+        ({"subImportFormats": ["happ", False]}, []),
+        ({"subImportFormats": ["happ", "future"]}, ["happ"]),
+        ({"subImportFormats": ["clash"]}, ["clash"]),
+    ],
+)
+async def test_import_controls_follow_current_panel_capabilities(app, extra, kinds):
+    bot, server, _ = app
+    await open_card(bot)
+    server.on_base = lambda: httpx.Response(200, json=envelope({"subURI": BASE, **extra}))
+    await bot.click("refresh")
+    buttons = [b for row in bot.session.markup.inline_keyboard for b in row]
+    assert [b.url for b in buttons if b.url] == [
+        BASE + "Exact%20name%2010?format=import-" + kind for kind in kinds
+    ]
+    assert [b.copy_text.text for b in buttons if b.copy_text] == [
+        BASE + "Exact%20name%2010?format=" + kind for kind in ("clash", "happ")
+    ]

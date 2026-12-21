@@ -54,7 +54,13 @@ class AccessServer:
                 if isinstance(reply, httpx.Response):
                     return reply
             return httpx.Response(
-                200, json=envelope({"subURI": "https://sub.example.test/access/"})
+                200,
+                json=envelope(
+                    {
+                        "subURI": "https://sub.example.test/access/",
+                        "subImportFormats": ["clash", "happ"],
+                    }
+                ),
             )
         assert request.url.path.endswith("/apiv2/clients")
         identifier = request.url.params.get("id")

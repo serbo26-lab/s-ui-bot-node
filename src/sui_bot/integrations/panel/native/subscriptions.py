@@ -35,13 +35,29 @@ def subscription_base(value: object) -> str:
 
 
 @dataclass(frozen=True)
+class SubscriptionContext:
+    base: str = field(repr=False)
+    formats: frozenset[str] = frozenset()
+
+    @classmethod
+    def from_load(cls, value: object) -> SubscriptionContext:
+        base = subscription_base(value)
+        raw = value.get("subImportFormats") if isinstance(value, dict) else None
+        if not isinstance(raw, list) or not all(isinstance(item, str) for item in raw):
+            return cls(base)
+        return cls(base, frozenset(raw).intersection({"clash", "happ"}))
+
+
+@dataclass(frozen=True)
 class SubscriptionURLs:
     happ: str = field(repr=False)
     clash: str = field(repr=False)
 
+    formats: frozenset[str] = frozenset()
+
     def import_page(self, kind: str) -> str | None:
         """Only native HTTPS exports can be handed to the panel import page."""
-        if kind not in {"clash", "happ"}:
+        if kind not in self.formats or kind not in {"clash", "happ"}:
             return None
         address = self.clash if kind == "clash" else self.happ
         base, _, query = address.partition("?")
@@ -51,11 +67,13 @@ class SubscriptionURLs:
         return page
 
     @classmethod
-    def from_native(cls, base: str, name: str) -> SubscriptionURLs:
+    def from_native(
+        cls, base: str, name: str, formats: frozenset[str] = frozenset()
+    ) -> SubscriptionURLs:
         root = subscription_base({"subURI": base})
         # Native :subid is a single route segment. Do not invent a URL for a
         # name the native route cannot address or normalize an existing name.
         if name in {".", ".."} or "/" in name or not name:
             raise PanelError("subscription_url_unavailable")
         url = root + quote(name, safe="")
-        return cls(url + "?format=happ", url + "?format=clash")
+        return cls(url + "?format=happ", url + "?format=clash", formats)

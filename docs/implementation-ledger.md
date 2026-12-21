@@ -3507,3 +3507,5 @@ Migration 70 stores private notes only in the bot database by panel key, owner a
 ## F14 — subscription import
 
 Deploy a panel supporting `format=import-clash` and `format=import-happ` first. The card derives both URL buttons from the selected owner-checked client without persisting addresses in navigation. HTTP, expired and disabled subscriptions retain manual copy. SQL content supplies the button labels. Device acceptance remains pending.
+
+Each open or refresh reads `subImportFormats` from the same `/load` response as the subscription base. Older panels and absent, empty or malformed capabilities retain manual copy only. Existing Telegram messages change on card refresh.

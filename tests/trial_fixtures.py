@@ -9,6 +9,7 @@ from sui_bot.catalog.models import OfferMetadata, PeriodTerms
 from sui_bot.integrations.panel.native.client_ip import ClientIP
 from sui_bot.integrations.panel.native.groups import NativeGroupFacts
 from sui_bot.integrations.panel.native.models import NativeClient, NativeClientSummary
+from sui_bot.integrations.panel.native.subscriptions import SubscriptionContext
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import migrate
 from sui_bot.trials.issuance import TrialIssuance
@@ -29,8 +30,8 @@ class Panel:
         self.settings = SimpleNamespace(key="primary")
         self.ip_observation: ClientIP | None = None
 
-    async def subscription_base(self):
-        return "https://subscriptions.example.test/sub/"
+    async def subscription_context(self):
+        return SubscriptionContext("https://subscriptions.example.test/sub/")
 
     async def clients(self):
         if self.failure:
