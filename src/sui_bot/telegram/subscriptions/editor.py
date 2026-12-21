@@ -25,7 +25,7 @@ class NoteEditor:
         card = await self.cards.views.lookup(actor, client)
         return card is not None and card.access.client.id == client
 
-    async def act(self, action: ResolvedAction, data: str, message_id: int) -> str | None:
+    async def act(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
         actor = action.view.actor_id
         update = action.source_update_id
         client = action.view.state.params.get("client_id")
@@ -53,14 +53,13 @@ class NoteEditor:
         return None
 
     async def prompt(self, actor: int, client: int, message: int, update: int) -> None:
-        current = await self.notes.read(actor, client)
-        context = await self.notes.begin(self.inputs, actor, client, message, update)
+        context, current = await self.notes.begin(self.inputs, actor, client, message, update)
         actions = ["cancel_note"]
         if current:
             actions.insert(0, "delete_note")
-        rows = tuple(
-            [(ScreenButton(await self.copy.text("access.note." + key), key),) for key in actions]
-        )
+        rows = []
+        for key in actions:
+            rows.append((ScreenButton(await self.copy.text("access.note." + key), key),))
         screen = Screen(
             await self.copy.content.get("access.note.button"),
             await self.copy.fill("access.note.prompt", note=current),
@@ -69,7 +68,7 @@ class NoteEditor:
                 params={"client_id": client, "context": context.id},
                 actions={k: {} for k in actions},
             ),
-            rows,
+            tuple(rows),
         )
         try:
             await self.cards.publisher.show(

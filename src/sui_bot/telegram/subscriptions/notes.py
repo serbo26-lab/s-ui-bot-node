@@ -27,16 +27,20 @@ class Notes:
 
     async def begin(
         self, inputs: InputCoordinator, owner: int, client: int, message: int, update: int
-    ) -> InputContext:
+    ) -> tuple[InputContext, str]:
         now = datetime.now(UTC)
 
-        async def target(_: aiosqlite.Connection) -> Target[None]:
+        async def target(conn: aiosqlite.Connection) -> Target[str]:
+            rows = await conn.execute_fetchall(
+                "SELECT note FROM subscription_notes WHERE panel=? AND owner=? AND client=?",
+                (self.panel, owner, client),
+            )
+            current = next((str(row[0]) for row in rows), "")
             return Target(
-                f"{self.scope}:{client}:{message}", True, now + timedelta(minutes=10), None
+                f"{self.scope}:{client}:{message}", True, now + timedelta(minutes=10), current
             )
 
-        context, _ = await inputs.begin(owner, NOTE, update, target, now=now)
-        return context
+        return await inputs.begin(owner, NOTE, update, target, now=now)
 
     async def save(
         self, inputs: InputCoordinator, context: InputContext, update: int, client: int, text: str

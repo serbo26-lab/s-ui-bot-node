@@ -259,7 +259,7 @@ async def test_full_unicode_name_and_native_sql_entities_survive_text_pagination
     await open_card(bot)
     first = bot.session.contents[bot.session.card_id]
     assert "bold" in first.rich_message.model_dump_json()
-    before = bot.card_text().split("\n",1)[1].split("\nАдрес")[0]
+    before = bot.card_text().split("\n", 1)[1].split("\nАдрес")[0]
     assert len(bot.button_data("text_next").encode()) <= 64
     await bot.click("text_next")
     after = bot.session.contents[bot.session.card_id].text.split("\n\n", 1)[1]
