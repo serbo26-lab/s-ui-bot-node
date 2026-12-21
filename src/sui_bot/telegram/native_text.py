@@ -61,12 +61,6 @@ def _check_metadata(value: RichText) -> None:
 
 
 def _wrap(entity: Entity, original: str, inner: RichTextUnion) -> RichTextUnion:
-    if (
-        entity.type == "spoiler"
-        and isinstance(inner, str)
-        and inner.startswith(("https://", "http://"))
-    ):
-        return RichTextSpoiler(text=RichTextCode(text=inner))
     if entity.type in STYLES:
         return STYLES[entity.type](inner)
     if entity.type in {"url", "text_link"}:

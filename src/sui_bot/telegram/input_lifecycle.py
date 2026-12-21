@@ -1,9 +1,12 @@
 """Commands and SQL-defined main menus end the previous text input context."""
 
 from collections.abc import Awaitable, Callable
+from contextlib import suppress
 from typing import Any
 
 from aiogram import BaseMiddleware
+from aiogram.dispatcher.event.bases import UNHANDLED
+from aiogram.exceptions import TelegramAPIError
 from aiogram.types import Message, TelegramObject, Update
 
 from sui_bot.content.repository import ContentRepository
@@ -24,6 +27,16 @@ class InputExitMiddleware(BaseMiddleware):
         self.content, self.menu_keys, self.locks = content, menu_keys, locks
         self.cancel, self.allowed = cancel, allowed
 
+    async def exit_input(self, actor_id: int, update: object) -> bool:
+        if not isinstance(update, Update):
+            return False
+        async with self.locks.hold(actor_id):
+            try:
+                await self.cancel(actor_id, update.update_id)
+            except InputUnavailable:
+                return False
+        return True
+
     async def __call__(
         self,
         handler: Callable[[TelegramObject, dict[str, Any]], Awaitable[Any]],
@@ -32,19 +45,23 @@ class InputExitMiddleware(BaseMiddleware):
     ) -> Any:
         actor = private_actor(event)
         if (
-            isinstance(event, Message)
-            and actor is not None
-            and self.allowed(actor.id)
-            and event.text
+            not isinstance(event, Message)
+            or not event.text
+            or actor is None
+            or not self.allowed(actor.id)
         ):
-            labels = [value.text for value in await self.content.get_many(self.menu_keys)]
-            if event.text.startswith("/") or event.text in labels:
-                update = data.get("event_update")
-                if not isinstance(update, Update):
-                    return None
-                async with self.locks.hold(actor.id):
-                    try:
-                        await self.cancel(actor.id, update.update_id)
-                    except InputUnavailable:
-                        return None
-        return await handler(event, data)
+            return await handler(event, data)
+
+        labels = await self.content.get_many(self.menu_keys)
+        selected = any(event.text == label.text for label in labels)
+        if (selected or event.text.startswith("/")) and not await self.exit_input(
+            actor.id, data.get("event_update")
+        ):
+            return None
+
+        result = await handler(event, data)
+        if selected and result is not UNHANDLED and event.forward_origin is None:
+            # Only the incoming reply-keyboard echo, never the published card or a callback.
+            with suppress(TelegramAPIError, TimeoutError):
+                await data["bot"](event.delete(), request_timeout=3)
+        return result

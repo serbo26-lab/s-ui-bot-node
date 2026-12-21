@@ -3493,3 +3493,11 @@ keyboard layout and copy actions before extending the stand verdict.
 Numeric durations use дн., ч., мин. and сек. Prices use ₽. The navigation
 model accepts reveal flags from stored subscription cards and omits them on
 the next write. Removed copy stays in the SQL inventory for audit purposes.
+
+### Reply keyboard and address copying
+
+Private menu selection cleanup runs after dispatch. The subscription and
+invitation views share inline address formatting. The connection screen uses
+the same details control as the profile. Tests cover SQL labels, deletion
+failures, address boundaries, copy buttons and ordinary fallback. Check
+clipboard behavior separately on desktop and mobile clients.

@@ -1,1 +1,1 @@
-"""Shared persistent keyboard rendering and current root-entry policy guards."""
+"""Shared collapsible keyboard rendering and current root-entry policy guards."""

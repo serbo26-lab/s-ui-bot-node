@@ -166,3 +166,20 @@ async def test_profile_fallback_keeps_details_and_masked_url_without_preview():
     assert call.args[1] == "Profile\n\n" + url + "\n\nHistory\n\nOne order"
     assert call.kwargs["link_preview_options"].is_disabled
     assert [e.type for e in call.kwargs["entities"]] == ["bold", "spoiler", "bold"]
+
+
+async def test_rejected_link_details_keep_ordinary_urls_hidden_on_edit():
+    from sui_bot.telegram.content import LinkDetails, edit_document
+    from sui_bot.telegram.links import copyable_address
+
+    bot = AsyncMock(spec=Bot)
+    rejected = TelegramBadRequest(
+        method=SendRichMessage(chat_id=1, rich_message={"blocks": []}), message="unsupported"
+    )
+    bot.edit_message_text.side_effect = [rejected, rejected]
+    details = LinkDetails(RichText("Addresses"), copyable_address("https://example.test/abc"))
+    with pytest.raises(TelegramBadRequest):
+        await edit_document(bot, 1, 2, RichText("Connect"), RichText("Choose"), details=details)
+    ordinary = bot.edit_message_text.await_args.kwargs
+    assert ordinary["link_preview_options"].is_disabled
+    assert [e.type for e in ordinary["entities"]] == ["bold", "bold", "spoiler"]

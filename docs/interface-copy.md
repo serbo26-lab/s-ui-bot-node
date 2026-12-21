@@ -52,7 +52,9 @@ Opening subscriptions displays one card. With several subscriptions the
 heading reports the current position. The navigation buttons target exact
 native client IDs. The controller checks ownership and reloads the selected
 client before every switch. It never uses an index as proof of ownership.
-The connection screen uses masked addresses with entity detection disabled. Ordinary messages
+The connection screen places complete inline code spans inside a collapsed
+details block with automatic entity detection disabled. The invitation screen
+uses a regular code entity for the referral address. Ordinary VPN messages
 retain spoilers and disable previews. An address that exceeds the 3,000-unit
 page budget is replaced by a support instruction instead of a partial URL.
 
@@ -114,3 +116,12 @@ Focused regression coverage includes `tests/test_interface_copy.py`,
 entities, rendered text, button targets and navigation. Actual Telegram
 clients are still needed to inspect line wrapping, accessibility and
 keyboard presentation on different screen sizes.
+
+The reply keyboard allows manual collapse and stays available after use.
+Its input hint is stored under `menu.placeholder`. Telegram clients choose
+the appearance and position of the keyboard toggle.
+
+Private reply keyboard selections are ordinary messages. After the handler
+returns, the bot tries to delete the incoming message matching a current
+SQL menu caption. Manual entry of exactly the same text is indistinguishable.
+A deletion error does not retry the action or invalidate the new card.

@@ -8,6 +8,11 @@ def can_copy(value: str) -> bool:
     return 1 <= utf16_length(value) <= 256
 
 
+def copyable_address(url: str) -> RichText:
+    """Format the exact address as one inline code span, excluding surrounding labels."""
+    return RichText(url, (Entity("code", 0, utf16_length(url)),))
+
+
 def user_reference(user_id: int) -> RichText:
     positive(user_id)
     value = str(user_id)

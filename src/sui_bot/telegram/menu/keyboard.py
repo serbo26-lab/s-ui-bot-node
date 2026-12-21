@@ -39,6 +39,7 @@ class MenuKeyboard:
             keys.append("menu.admin")
         if not keys:
             return ReplyKeyboardRemove(remove_keyboard=True)
+        keys.append("menu.placeholder")
         labels = [value.text for value in await self.content.get_many(tuple(keys))]
         captions = dict(zip(keys, labels, strict=True))
         rows: list[list[KeyboardButton]] = []
@@ -64,5 +65,9 @@ class MenuKeyboard:
         if not rows:
             return ReplyKeyboardRemove(remove_keyboard=True)
         return ReplyKeyboardMarkup(
-            keyboard=rows, resize_keyboard=True, is_persistent=True, one_time_keyboard=False
+            keyboard=rows,
+            resize_keyboard=True,
+            is_persistent=False,
+            one_time_keyboard=False,
+            input_field_placeholder=captions["menu.placeholder"].strip()[:64] or None,
         )

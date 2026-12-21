@@ -117,7 +117,7 @@ async def test_keyboard_preview_does_not_create_domain_actions_or_repeat_welcome
     )
     assert "только просмотр" in sent.text
     assert "Hello" not in sent.text
-    assert sent.reply_markup.is_persistent
+    assert sent.reply_markup.is_persistent is False
     assert await repository(app).get() == before
     assert (await app.view()).token == origin.token
     async with (
