@@ -64,7 +64,7 @@ from sui_bot.telegram.content import send_text
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.form_input import TextFormRuntime
 from sui_bot.telegram.locks import ActorLocks
-from sui_bot.telegram.navigation import NavigationController
+from sui_bot.telegram.navigation import ActionHandler, NavigationController
 from sui_bot.telegram.profiles.controller import ProfileController
 from sui_bot.telegram.profiles.views import PROFILE, ProfileParams
 from sui_bot.telegram.screens import Screen, ScreenPublisher
@@ -88,6 +88,7 @@ class Accounts:
         self.profiles, self.locks, self.checkout = profiles, locks, checkout
         db = copy.content.database
         self.panel = panel
+        self.shortcuts: dict[str, ActionHandler] = {}
         panel_key = panel.settings.key if panel else None
         profiles.open_payments = self.for_customer
         inputs.register(SEARCH)
@@ -190,7 +191,9 @@ class Accounts:
 
     async def account(self, actor: int, detail: bool, page: int = 0) -> Screen:
         username = (await self.publisher.bot.me()).username
-        return await profile(self.copy, actor, username, detail=detail, page=page)
+        return await profile(
+            self.copy, actor, username, detail=detail, page=page, source=self.profiles.views.source
+        )
 
     async def present(
         self, view: View, screen: Screen, parent: str | None, message_id: int
@@ -269,6 +272,8 @@ class Accounts:
                 await self.publisher.close(
                     data, actor, message_id, now=datetime.now(UTC), administrator=staff
                 )
+            elif view.state.route == ACCOUNT and action.name in self.shortcuts:
+                return await self.shortcuts[action.name](action, data, message_id)
             elif action.name in {"back", "save"}:
                 await self.return_to_parent(action, message_id)
             elif view.state.route == INVITES and action.name in {"previous", "next"}:

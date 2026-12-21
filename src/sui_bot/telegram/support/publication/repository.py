@@ -156,7 +156,7 @@ class PresentationRepository:
         if type(mark_seen) is not bool:
             raise ValueError("An explicit display receipt choice is required")
         params = frame_params(view, footer, frame)
-        native = frame.native() if params.presentation == "native" else None
+        native = frame.native()
         primary = None
         async with self.database.transaction() as connection:
             await source_contexts(connection, view, footer, now)

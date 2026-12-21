@@ -82,7 +82,6 @@ class SenderPresenter:
                 ticket_id=intent.ticket_id,
                 before=intent.message_id + 1,
                 directory_token=origin.token if history is None else history.directory_token,
-                presentation="native" if history is None else history.presentation,
             ),
             origin.message_id,
             parent_token=origin.token,

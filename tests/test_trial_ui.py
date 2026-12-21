@@ -92,7 +92,7 @@ async def test_preview_is_readonly_and_confirmation_opens_shared_new_trial_card(
     await app.click("issue")
     view = await app.view()
     assert view.state.route == SUBSCRIPTIONS
-    assert "Тариф: Тестовый доступ" in app.card_text()
+    assert "Тестовый доступ   🟢 Активна" in app.card_text()
     assert "Лимит IP: 3" in app.card_text()
     assert "Активных IP: 0" in app.card_text()
     assert len(native.writes) == 1
@@ -100,7 +100,7 @@ async def test_preview_is_readonly_and_confirmation_opens_shared_new_trial_card(
     assert len(native.writes) == 1
     await app.text("/subscriptions")
     assert (await app.view()).state.route == SUBSCRIPTIONS
-    assert "Тариф: Тестовый доступ" in app.card_text()
+    assert "Тестовый доступ   🟢 Активна" in app.card_text()
     await app.bot.session.close()
 
 
@@ -118,23 +118,24 @@ async def test_old_native_test_blocks_preview_without_becoming_new_bot_access(tm
     await app.bot.session.close()
 
 
-async def test_pending_attempt_survives_composition_restart_and_refresh_never_creates(tmp_path):
+async def test_pending_attempt_survives_composition_restart_and_reopening_never_creates(tmp_path):
     native = Panel()
     app = await create_harness(tmp_path, panel=native)
     await offer(app.database, "example")
     await app.text("/trial")
+    assert "refresh" not in (await app.view()).state.actions
     service = TrialIssuance(app.database, native, "primary", lambda owner: owner == 1)
     saved = await service.prepare(1)
     async with app.database.transaction() as connection:
         assert await store.claim(connection, saved)
     app.dispatcher = compose(app.bot, app.database, app.settings, panel=native)
-    await app.click("refresh")
+    await app.text("/trial")
     assert "результат пока не подтверждён" in app.card_text()
     assert "reconcile" in (await app.view()).state.actions
     await app.click("reconcile")
     assert (await service.existing(1)).phase == Phase.RECOVERY
     assert native.writes == []
-    await app.click("refresh")
+    await app.text("/trial")
     assert native.writes == []
     await app.bot.session.close()
 

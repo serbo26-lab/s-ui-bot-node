@@ -135,13 +135,19 @@ async def test_individual_modes_disable_and_global_menu_switch_share_current_vis
     await app.text("/proxy")
     assert len(urls(app)) == 1
     assert (await app.view()).state.route == PUBLIC
-    public = app.button_data("refresh"), app.session.card_id
+    assert "refresh" not in (await app.view()).state.actions
     feature = FeatureRepository(app.database)
     await feature.configure(Feature.PROXY, False, expected_revision=(await feature.get()).revision)
     assert not (await catalog(app).read()).settings.enabled
-    await app.click("refresh", data=public[0], message_id=public[1])
-    assert not urls(app)
-    assert "недоступен" in app.card_text(focused=True)
+    before = len(app.session.calls)
+    await app.text("/proxy")
+    assert "Раздел сейчас выключен" in app.card_text()
+    assert not any(
+        button.url
+        for method in app.session.calls[before:]
+        for row in getattr(getattr(method, "reply_markup", None), "inline_keyboard", ())
+        for button in row
+    )
     await open_catalog(app)
     await app.click("global_enabled")
     assert not (await feature.get()).enabled(Feature.PROXY)
@@ -167,6 +173,11 @@ async def test_failed_native_rights_reveal_only_public_urls_and_keep_native_desc
     method = app.session.contents[app.session.card_id]
     assert any(entity.type == "bold" for entity in method.entities)
     assert "Native heading" in method.text
+    feature = FeatureRepository(app.database)
+    await feature.configure(Feature.PROXY, False, expected_revision=(await feature.get()).revision)
+    await app.click("refresh")
+    assert not urls(app)
+    assert "недоступен" in app.card_text(focused=True)
 
 
 async def test_second_page_confirmed_order_and_remove_restore_original_list(app):

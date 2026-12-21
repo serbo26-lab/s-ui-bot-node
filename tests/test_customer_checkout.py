@@ -73,6 +73,7 @@ async def customer_checkout(setup, request):
     await app.text("/catalog")
     await app.click("offer_0")
     assert (await app.view()).state.route == SALE_CARD
+    assert "refresh" not in (await app.view()).state.actions
     if number:
         assert f"{number} ГБ" in app.card_text(focused=True)
     await app.click("purchase_0")
@@ -89,6 +90,8 @@ async def test_bound_review_survives_restart_and_creates_exactly_one_invoice(cus
     assert "Локации: 1" in review_text
     assert "Лимит IP: " in review_text
     assert "К сумме заказа может добавиться комиссия" in review_text
+    assert "на странице оплаты" in review_text
+    assert "platega" not in review_text.casefold()
     assert creation.calls == []
     assert await services.payments.active(1) is None
     confirm = app.button_data("confirm")
@@ -102,10 +105,12 @@ async def test_bound_review_survives_restart_and_creates_exactly_one_invoice(cus
     assert payment.message_id == review.message_id
     assert payment.parent_token == review.parent_token
     assert set(payment.state.params) == {"order_id"}
-    assert f"Заказ #{payment.state.params['order_id']} · Покупка" in app.card_text(focused=True)
+    assert f"Заказ #{payment.state.params['order_id']} — Покупка" in app.card_text(focused=True)
     assert creation.calls[0][0].amount_minor == 9000
     assert any(
         button.url == "https://pay.example.test/checkout"
+        and button.text == "Оплатить"
+        and button.style == "success"
         for row in app.session.markup.inline_keyboard
         for button in row
     )
@@ -158,7 +163,7 @@ async def test_unknown_provider_creation_never_reoffers_invoice_or_resends(custo
     creation.failure = True
     await app.click("confirm")
     assert (await app.view()).state.route == PAYMENT
-    assert "Platega пока не подтвердила создание счёта" in app.card_text(focused=True)
+    assert "Создание счёта пока не подтверждено" in app.card_text(focused=True)
     assert set((await app.view()).state.actions) == {"refresh"}
     await app.click("refresh")
     await app.text("/payment")
@@ -206,6 +211,7 @@ async def test_unready_sale_card_suppresses_purchase_and_recovers_on_refresh(cus
     server.nodes[0]["enable"] = True
     await app.click("refresh")
     assert "purchase_0" in (await app.view()).state.actions
+    assert "refresh" not in (await app.view()).state.actions
     assert creation.calls == []
 
 

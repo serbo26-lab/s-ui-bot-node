@@ -15,6 +15,7 @@ from sui_bot.telegram.delivery.repository import DeliveryRepository
 from sui_bot.telegram.support.forms.controls import SCOPE
 from sui_bot.telegram.support.forms.views import FormViews
 from sui_bot.telegram.support.params import HistoryParams
+from tests.support.history_fallback import unsupported_card
 from tests.support.telegram_app import OWNER, Harness, next_message_date
 from tests.test_support_browser import NOW, open_administrative
 from tests.test_support_browser import browser as browser
@@ -259,8 +260,8 @@ async def test_own_public_reply_keeps_entry_scope_without_becoming_an_administra
 async def test_ordinary_companions_survive_inline_input_and_an_unfinished_replacement(browser):
     app, _, _ = browser
     await open_administrative(app)
-    await app.click("ticket_0")
-    await app.click("ordinary")
+    with unsupported_card():
+        await app.click("ticket_0")
     await settle(app)
     before = len(app.session.calls)
     card = app.session.card_id
@@ -275,7 +276,8 @@ async def test_ordinary_companions_survive_inline_input_and_an_unfinished_replac
         return await transport(bot, method, timeout)
 
     app.session.make_request = limited
-    await app.click("close")
+    with unsupported_card():
+        await app.click("close")
     assert await input_context(app) is None
     await sender(app).histories.tick()
     assert app.session.card_id == card

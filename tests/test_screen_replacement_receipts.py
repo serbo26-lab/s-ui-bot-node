@@ -11,6 +11,7 @@ from sui_bot.support.models import Actor
 from sui_bot.telegram.screen_receipts import ScreenReceipts
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.telegram.support.params import HistoryParams
+from tests.support.history_fallback import unsupported_card
 from tests.test_support_browser import NOW, open_administrative
 from tests.test_support_browser import browser as browser
 from tests.test_support_display_modes import settle
@@ -32,8 +33,8 @@ def screen(*, plain=False):
 async def ordinary(browser):
     app, _, _ = browser
     await open_administrative(app)
-    await app.click("ticket_0")
-    await app.click("ordinary")
+    with unsupported_card():
+        await app.click("ticket_0")
     await settle(app)
     origin = await app.view()
     histories = worker(app).publisher

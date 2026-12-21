@@ -36,7 +36,7 @@ class PreviewViews:
         parts = split(page.metadata.description, 1700) or (RichText(""),)
         text_page = min(params.text_page, len(parts) - 1)
         rows: list[tuple[ScreenButton, ...]] = []
-        actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
+        actions: dict[str, dict[str, JsonValue]] = {}
         purchasing = sale_only and purchasing and item.group is not None and item.group.ready
         if purchasing:
             await self.period_buttons(page.periods, actions, rows)
@@ -50,7 +50,9 @@ class PreviewViews:
                     (await controls.button(self.copy, "catalog.preview." + action, action),)
                 )
         await controls.text_pages(self.copy, text_page, len(parts), actions, rows, prefix="catalog")
-        rows.append((await controls.button(self.copy, "catalog.refresh", "refresh"),))
+        if not sale_only or item.group is None or not item.group.ready:
+            actions["refresh"] = {}
+            rows.append((await controls.button(self.copy, "catalog.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=True)
         return Screen(
             RichText(page.metadata.title),

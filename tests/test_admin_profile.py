@@ -1,5 +1,6 @@
 """Real composed profile, current identities, typed owner scope and durable Back flows."""
 
+from contextlib import nullcontext
 from datetime import timedelta
 
 import pytest
@@ -12,6 +13,7 @@ from sui_bot.support.models import Actor, Payload, TicketUnavailable
 from sui_bot.telegram.profiles.views import PROFILE
 from sui_bot.telegram.support.params import ADMIN_DIRECTORY, ADMIN_HISTORY
 from sui_bot.users.repository import CustomerRepository
+from tests.support.history_fallback import unsupported_card
 from tests.support.telegram_app import Harness
 from tests.test_customers import identity
 from tests.test_support_browser import NOW, open_administrative
@@ -36,10 +38,10 @@ async def test_profile_returns_to_the_exact_history_and_directory_after_restart(
     await open_administrative(app)
     await app.click("filter_closed" if closed else "filter_open")
     directory = (await app.view()).state.params
-    await app.click("ticket_0")
-    if ordinary:
-        await app.click("ordinary")
+    with unsupported_card() if ordinary else nullcontext():
+        await app.click("ticket_0")
         await settle(app)
+    assert not {"ordinary", "native"} & (await app.view()).state.actions.keys()
     expected = await app.view()
     await app.click("profile")
     profile = await app.view()
@@ -49,8 +51,8 @@ async def test_profile_returns_to_the_exact_history_and_directory_after_restart(
     assert profile.message_id == expected.message_id
     assert "Telegram ID: 100" in app.card_text()
     assert "нет данных" in app.card_text()
-    assert "Заказов: 0 · исполнено: 0" in app.card_text()
-    assert "Всего: 0 · зачтено: 0" in app.card_text()
+    assert "Заказов: 0, исполнено: 0" in app.card_text()
+    assert "Всего: 0, зачтено: 0" in app.card_text()
     assert await CustomerRepository(app.database).get(100) is None
     restarted = Harness(app.bot, app.database, app.settings, app.session)
     restarted.updates = app.updates

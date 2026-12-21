@@ -161,10 +161,12 @@ class AccessController:
                 expiry = await self.copy.format_time(stamp, "access.date_format")
         rows: list[tuple[ScreenButton, ...]] = [
             (
-                await controls.button(
-                    self.copy,
-                    "access.free" if not charge.amount_minor else "checkout.confirm",
+                ScreenButton(
+                    await self.copy.text(
+                        "access.free" if not charge.amount_minor else "checkout.confirm"
+                    ),
                     "confirm",
+                    style="primary",
                 ),
             )
         ]

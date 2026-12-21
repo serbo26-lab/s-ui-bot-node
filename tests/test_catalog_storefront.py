@@ -36,7 +36,7 @@ async def test_public_offer_lists_enabled_periods_and_reads_latest_native_terms(
     calls = len(server.calls)
     await app.text("🛍 Купить подписку")
     assert (await app.view()).state.route == PUBLIC
-    assert (await app.view()).state.actions == {"refresh": {}, "offer_0": {"key": "example"}}
+    assert (await app.view()).state.actions == {"offer_0": {"key": "example"}}
     assert len(server.calls) == calls
     assert (await CatalogQueries(app.database).saleable("other-panel")).items == ()
     origin = await app.view()
@@ -48,11 +48,12 @@ async def test_public_offer_lists_enabled_periods_and_reads_latest_native_terms(
     assert "Локации: 2" in app.card_text(focused=True)
     assert "192 дн." not in app.card_text(focused=True)
     assert "Покупка пока недоступна" in app.card_text(focused=True)
-    assert set((await app.view()).state.actions) == {"refresh"}
+    assert "refresh" not in (await app.view()).state.actions
 
     app.dispatcher = compose(app.bot, app.database, app.settings, panel=panel)
     server.detail_failure = True
-    await app.click("refresh")
+    await app.click("back")
+    await app.click("offer_0")
     assert "Локации: нет данных" in app.card_text(focused=True)
     await app.click("back")
     assert (await app.view()).state.route == PUBLIC
@@ -80,14 +81,15 @@ async def test_old_offer_actions_stop_when_sales_are_disabled_or_an_offer_is_hid
     current = await repository.get()
     await repository.configure(Feature.CATALOG, True, expected_revision=current.revision)
     await app.click("offer_0")
+    await app.click("back")
     async with app.database.transaction() as connection:
         await connection.execute(
             "UPDATE catalog_offers SET state='hidden',revision=revision+1 WHERE key='example'"
         )
-    await app.click("refresh")
+    await app.click("offer_0")
     assert "тариф сейчас недоступен" in alert(app)
-    await app.click("back")
-    assert (await app.view()).state.actions == {"refresh": {}}
+    await app.text("/catalog")
+    assert not (await app.view()).state.actions
     assert "Сейчас нет доступных тарифов" in app.card_text(focused=True)
 
 

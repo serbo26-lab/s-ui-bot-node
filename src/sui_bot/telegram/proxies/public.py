@@ -50,14 +50,16 @@ class PublicProxies:
         )
         parts = split(description, 2400) or (description,)
         text_page = min(params.text_page, len(parts) - 1)
-        actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
+        actions: dict[str, dict[str, JsonValue]] = {}
         rows: list[tuple[ScreenButton, ...]] = [
             (ScreenButton(item.value.title, url=item.value.url),)
             for item in current.entries[page * PAGE_SIZE : (page + 1) * PAGE_SIZE]
         ]
         await pages(self.copy, page, count, actions, rows)
         await controls.text_pages(self.copy, text_page, len(parts), actions, rows, prefix="texts")
-        rows.append((await controls.button(self.copy, "texts.refresh", "refresh"),))
+        if not current.rights_available:
+            actions["refresh"] = {}
+            rows.append((await controls.button(self.copy, "texts.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=False)
         notice_key = "proxy.public.available" if current.entries else "proxy.public.empty"
         if not current.rights_available:

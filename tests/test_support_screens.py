@@ -364,6 +364,20 @@ async def test_owner_never_gets_staff_ids_or_profile_links_under_legacy_copy(vie
     assert "987654321" in staff.entries[-1].heading.text
 
 
+@pytest.mark.parametrize("actor", [OWNER, ADMIN])
+async def test_saved_ordinary_preference_returns_to_automatic_history(views, actor):
+    receipt = await create(views)
+    params = HistoryParams(ticket_id=receipt.ticket_id, presentation="ordinary")
+    page = await views.history.build(actor, params, back=True)
+    state = page.controls.state
+    assert state.params["presentation"] == "native"
+    assert page.native() is not None
+    assert not {"native", "ordinary"} & state.actions.keys()
+    assert not {"native", "ordinary"} & {
+        button.action for row in page.controls.buttons for button in row
+    }
+
+
 async def test_old_page_identifies_a_later_reply_without_exposing_a_note(views):
     receipt = await create(views)
     before = receipt.message_id + 1
@@ -377,12 +391,17 @@ async def test_old_page_identifies_a_later_reply_without_exposing_a_note(views):
     old = await screen(views, receipt, before=before)
     assert "Поддержка ответила" not in old.controls.body.text
     assert "новые сообщения" in old.controls.body.text
+    assert "(стр. 1)" not in old.controls.title.text
     assert "latest" in old.controls.state.actions
     assert [entry.source.sender_role for entry in old.entries] == ["user"]
     current = await screen(views, receipt)
     assert "Поддержка ответила" in current.controls.body.text
     assert [entry.source.sender_role for entry in current.entries] == ["user", "admin"]
-    assert len(current.controls.buttons) <= 4
+    assert "refresh" not in old.controls.state.actions
+    assert "refresh" in current.controls.state.actions
+    assert len(current.controls.buttons) == 3
+    assert [button.action for button in current.controls.buttons[0]] == ["reply", "refresh"]
+    assert current.controls.buttons[-1][-1].label == "Закрыть"
 
 
 async def test_unavailable_latest_reply_does_not_claim_a_visible_answer(views):

@@ -7,20 +7,25 @@ from aiogram.types import (
     InlineKeyboardButton,
     InlineKeyboardMarkup,
     InputRichBlockButtons,
+    InputRichBlockDetails,
     InputRichBlockParagraph,
-    InputRichBlockSectionHeading,
     InputRichBlockUnion,
     InputRichMessage,
+    LinkPreviewOptions,
     Message,
     MessageEntity,
     ReplyKeyboardMarkup,
     ReplyKeyboardRemove,
     RichMessageButton,
+    RichTextBold,
 )
 
 from sui_bot.content.models import Entity, RichText, utf16_length
 from sui_bot.content.splitting import split
 from sui_bot.telegram.confirmations import require_message
+from sui_bot.telegram.native_text import blocks, inline
+
+Details = tuple[RichText, RichText]
 
 Markup = InlineKeyboardMarkup | ReplyKeyboardMarkup | ReplyKeyboardRemove
 
@@ -34,6 +39,7 @@ async def send_text(
             method.text,
             entities=method.entities,
             parse_mode=None,
+            link_preview_options=method.link_preview_options,
             reply_markup=method.reply_markup,
         )
         for method in text_methods(chat_id, value, reply_markup=reply_markup)
@@ -51,6 +57,9 @@ def text_methods(
             text=chunk.text,
             entities=[MessageEntity.model_validate(entity.to_dict()) for entity in chunk.entities],
             parse_mode=None,
+            link_preview_options=LinkPreviewOptions(is_disabled=True)
+            if any(e.type == "spoiler" for e in value.entities)
+            else None,
             reply_markup=reply_markup if index == len(chunks) - 1 else None,
         )
         for index, chunk in enumerate(chunks)
@@ -58,27 +67,52 @@ def text_methods(
 
 
 def document_text(title: RichText, body: RichText) -> RichText:
-    separator = "\n\n" if title.text and body.text else ""
-    shift = utf16_length(title.text + separator)
     entities = title.entities
     if title.text and not entities:
         entities = (Entity("bold", 0, utf16_length(title.text)),)
-    entities += tuple(
-        Entity(entity.type, entity.offset + shift, entity.length, entity.attributes)
-        for entity in body.entities
-    )
-    return RichText(title.text + separator + body.text, entities)
+    return document_text_body(RichText(title.text, entities), body)
 
 
-def native_document(title: RichText, body: RichText) -> InputRichMessage | None:
-    if title.entities or body.entities or utf16_length(document_text(title, body).text) > 4096:
+def with_details(body: RichText, details: Details | None) -> RichText:
+    if not details:
+        return body
+    return document_text_body(body, document_text(*details))
+
+
+def document_text_body(first: RichText, second: RichText) -> RichText:
+    separator = "\n\n" if first.text and second.text else ""
+    shift = utf16_length(first.text + separator)
+    moved = tuple(Entity(e.type, e.offset + shift, e.length, e.attributes) for e in second.entities)
+    return RichText(first.text + separator + second.text, first.entities + moved)
+
+
+def native_document(
+    title: RichText, body: RichText, details: Details | None = None
+) -> InputRichMessage | None:
+    if utf16_length(document_text(title, with_details(body, details)).text) > 4096:
         return None
-    blocks: list[InputRichBlockUnion] = []
+    spoilers = any(e.type == "spoiler" for e in body.entities)
+    if not details and not spoilers and (title.entities or body.entities):
+        return None
+    result: list[InputRichBlockUnion] = []
     if title.text:
-        blocks.append(InputRichBlockSectionHeading(text=title.text, size=1))
-    if body.text:
-        blocks.append(InputRichBlockParagraph(text=body.text))
-    return InputRichMessage(blocks=blocks)
+        heading = inline(title)
+        if heading is None:
+            return None
+        result.append(
+            InputRichBlockParagraph(text=heading if title.entities else RichTextBold(text=heading))
+        )
+    parts = blocks(body)
+    if parts is None:
+        return None
+    result.extend(parts)
+    if details:
+        summary = inline(details[0])
+        more = blocks(details[1])
+        if not summary or not more:
+            return None
+        result.append(InputRichBlockDetails(summary=summary, blocks=more))
+    return InputRichMessage(blocks=result, skip_entity_detection=True if spoilers else None)
 
 
 async def send_document(
@@ -88,11 +122,12 @@ async def send_document(
     body: RichText,
     *,
     actions: tuple[tuple[str, str], ...] = (),
+    details: Details | None = None,
 ) -> list[Message]:
-    value = document_text(title, body)
+    value = document_text(title, with_details(body, details))
     if not value.text:
         return []
-    native = native_document(title, body)
+    native = native_document(title, body, details)
     if native is not None:
         if actions:
             assert native.blocks is not None
@@ -121,13 +156,19 @@ async def send_document(
 
 
 async def edit_document(
-    bot: Bot, chat_id: int, message_id: int, title: RichText, body: RichText
+    bot: Bot,
+    chat_id: int,
+    message_id: int,
+    title: RichText,
+    body: RichText,
+    *,
+    details: Details | None = None,
 ) -> None:
-    value = document_text(title, body)
+    value = document_text(title, with_details(body, details))
     if not value.text or utf16_length(value.text) > 4096:
         raise ValueError("An editable card must have 1..4096 UTF-16 units")
     empty = InlineKeyboardMarkup(inline_keyboard=[])
-    native = native_document(title, body)
+    native = native_document(title, body, details)
     if native is not None:
         try:
             confirmed = await bot.edit_message_text(
@@ -145,6 +186,9 @@ async def edit_document(
             text=value.text,
             entities=[MessageEntity.model_validate(entity.to_dict()) for entity in value.entities],
             parse_mode=None,
+            link_preview_options=LinkPreviewOptions(is_disabled=True)
+            if any(e.type == "spoiler" for e in value.entities)
+            else None,
             reply_markup=empty,
         )
         require_message(confirmed, chat_id, message_id)

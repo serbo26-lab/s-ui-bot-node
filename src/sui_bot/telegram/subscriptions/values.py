@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 from sui_bot.content.models import RichText
 from sui_bot.integrations.panel.native.client_ip import ClientIP
-from sui_bot.integrations.panel.native.models import NativeClient
+from sui_bot.integrations.panel.native.models import NativeClient, NativeClientSummary
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.reminders.rendering import remaining
 from sui_bot.telegram.traffic import finite_traffic
@@ -23,18 +23,22 @@ async def ip_fields(copy: SqlCopy, observation: ClientIP | None) -> tuple[str, s
     return limit, count
 
 
-def status_key(client: NativeClient, observed: datetime) -> str:
+def status_key(client: NativeClientSummary, observed: datetime) -> str:
     if client.expiry > 0 and client.expiry <= int(observed.timestamp()):
         return "expired"
     if not client.enable:
         return "disabled"
-    if client.delay_start or client.expiry < 0:
+    if (isinstance(client, NativeClient) and client.delay_start) or client.expiry < 0:
         return "waiting"
     return "active"
 
 
-async def expiry_fields(copy: SqlCopy, client: NativeClient, observed: datetime) -> tuple[str, str]:
-    if client.expiry < 0 or (client.delay_start and client.expiry == 0):
+async def expiry_fields(
+    copy: SqlCopy, client: NativeClientSummary, observed: datetime
+) -> tuple[str, str]:
+    if client.expiry < 0 or (
+        (isinstance(client, NativeClient) and client.delay_start) and client.expiry == 0
+    ):
         pending = await copy.text("access.waiting_start")
         return pending, await copy.text("access.remaining.waiting")
     if client.expiry == 0:

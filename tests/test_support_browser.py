@@ -217,3 +217,57 @@ async def test_support_home_returns_to_the_real_keyboard_without_prior_start(bro
     assert len(prompts) == 1
     assert prompts[0].reply_markup.keyboard
     assert "Выберите раздел" in prompts[0].text
+
+
+async def test_long_customer_thread_first_page_and_back_after_new_reply(browser):
+    app, support, _ = browser
+    owner = Actor(1)
+    staff = Actor(900, True)
+    ticket = await support.create(
+        owner, "Topic", Payload(RichText("Question")), source_key="long-question", now=NOW
+    )
+    for n in range(1, 27):
+        await support.reply(
+            staff if n % 2 else owner,
+            ticket.ticket_id,
+            Payload(RichText(f"line-{n:02d}")),
+            source_key=f"long-{n}",
+            now=NOW,
+        )
+    await support.reply(
+        staff,
+        ticket.ticket_id,
+        Payload(RichText("Not for owner")),
+        source_key="internal-only",
+        note=True,
+        now=NOW,
+    )
+    await app.text("/support")
+    await app.click("ticket_0")
+    for number, lo, hi in ((1, 15, 26), (2, 3, 14), (3, 1, 2)):
+        if number > 1:
+            await app.click("older")
+        text = app.card_text()
+        assert f"(стр. {number})" in text
+        assert "Not for owner" not in text
+        assert text.index(f"line-{lo:02d}") < text.index(f"line-{hi:02d}")
+        assert text.count("line-") == hi - lo + 1
+    assert "older" not in (await app.view()).state.actions
+    await app.click("back")
+    assert "(стр. 2)" in app.card_text()
+    await support.reply(
+        staff,
+        ticket.ticket_id,
+        Payload(RichText("Fresh answer")),
+        source_key="later-reply",
+        now=NOW,
+    )
+    await app.click("latest")
+    assert "(стр. 1)" in app.card_text()
+    assert "Fresh answer" in app.card_text()
+    assert "Not for owner" not in app.card_text()
+    assert "line-15" not in app.card_text()
+    await app.click("older")
+    assert "line-15" in app.card_text()
+    await app.click("directory")
+    assert app.button_data("ticket_0")

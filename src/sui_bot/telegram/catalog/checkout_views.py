@@ -110,7 +110,7 @@ class CheckoutViews:
             else await self.copy.content.get("checkout.new_access")
         )
         rows: list[tuple[ScreenButton, ...]] = [
-            (await controls.button(self.copy, "checkout.confirm", "confirm"),)
+            (ScreenButton(await self.copy.text("checkout.confirm"), "confirm", style="primary"),)
         ]
         await controls.tail(self.copy, rows, back=True)
         return Screen(
@@ -142,7 +142,7 @@ class CheckoutViews:
         actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
         rows: list[tuple[ScreenButton, ...]] = []
         if url is not None:
-            rows.append((ScreenButton(await self.copy.text("checkout.pay"), url=url),))
+            rows.append((await controls.payment_link(self.copy, url),))
         if can_request(value):
             actions["issue"] = {}
             actions["abandon"] = {}

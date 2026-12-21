@@ -68,6 +68,8 @@ class SubscriptionController:
                 data, view.actor_id, message_id, now=datetime.now(UTC), administrator=False
             )
         elif action.name in {
+            "connect",
+            "overview",
             "earlier",
             "later",
             "previous",
@@ -79,6 +81,8 @@ class SubscriptionController:
             "clash",
         }:
             params = SubscriptionParams.model_validate({**view.state.params, **action.params})
+            if action.name in {"happ", "clash"}:
+                params = params.model_copy(update={"connection": True, "text_page": 0})
             await self.show(view.actor_id, params, message_id)
         else:
             raise NavigationUnavailable()

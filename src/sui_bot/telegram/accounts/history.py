@@ -174,7 +174,7 @@ class PaymentViews:
             number=position.number,
         )
         rows: list[tuple[ScreenButton, ...]] = []
-        actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
+        actions: dict[str, dict[str, JsonValue]] = {}
         if staff:
             await self.filters(actions, rows)
         now = datetime.now(UTC)
@@ -201,7 +201,9 @@ class PaymentViews:
         await controls.pages(
             self.copy, position.page, result.count, actions, rows, prefix=HISTORY_PREFIX
         )
-        rows.append((await controls.button(self.copy, "catalog.refresh", "refresh"),))
+        if staff or result.records:
+            actions["refresh"] = {}
+            rows.append((await controls.button(self.copy, "catalog.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=True)
         body = (
             await self.copy.fill(
@@ -331,7 +333,7 @@ class PaymentViews:
         actions: dict[str, dict[str, JsonValue]] = {action: {} for action, _ in options}
         if not (confirm or abandon):
             if url:
-                rows.append((ScreenButton(await self.copy.text("checkout.pay"), url=url),))
+                rows.append((await controls.payment_link(self.copy, url),))
             actions["refresh"] = {}
             rows.append((await controls.button(self.copy, "catalog.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=True)
@@ -487,7 +489,7 @@ class PaymentViews:
             delivered = from_timestamp(notice[1]) if notice[1] else None
             delivery = await self.copy.text("history.notice." + notice[0])
             if delivered is not None:
-                delivery += " · " + await date(delivered)
+                delivery += ", " + await date(delivered)
         reset = await self.copy.text("catalog.period.reset_off")
         if terms.auto_reset:
             reset = (

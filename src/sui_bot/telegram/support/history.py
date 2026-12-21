@@ -5,7 +5,13 @@ from typing import Any
 
 from aiogram.methods import SendMessage
 from aiogram.methods.base import TelegramMethod
-from aiogram.types import InputRichBlockUnion, InputRichMessage, MessageEntity
+from aiogram.types import (
+    InputRichBlockBlockQuotation,
+    InputRichBlockParagraph,
+    InputRichBlockUnion,
+    InputRichMessage,
+    MessageEntity,
+)
 
 from sui_bot.content.media import Attachment
 from sui_bot.content.models import RichText, utf16_length
@@ -59,7 +65,11 @@ class Entry:
                 heading.extend(media)
             return heading
         body = blocks(self.body)
-        return None if body is None else [*heading, *body]
+        if body is None:
+            return None
+        if body and all(isinstance(part, InputRichBlockParagraph) for part in (*heading, *body)):
+            return [InputRichBlockBlockQuotation(blocks=[*heading, *body])]
+        return [*heading, *body]
 
     def ordinary(self, recipient_id: int) -> list[TelegramMethod[Any]]:
         if not self.attachments:
@@ -121,14 +131,18 @@ class HistoryViews:
         summary = await self._summary(actor, snapshot, entries)
         actions, rows = await self._ticket_controls(current.status, actor.administrator)
         await self._reading_controls(params, snapshot, entries, actions, rows, back=back)
+        title = await self.copy.fill("support.history.title", ticket=str(current.id))
+        # A saved cursor from an earlier release has no reliable page number.
+        if (params.before is None and "older" in actions) or params.page > 1:
+            title = await self.copy.fill("ux.thread.page", title=title, page=str(params.page))
         controls = Screen(
-            await self.copy.fill("support.history.title", ticket=str(current.id)),
+            title,
             summary,
             ViewState(
                 route=route(actor.administrator, history=True),
-                params=params.model_copy(update={"revision": current.revision}).model_dump(
-                    mode="json"
-                ),
+                params=params.model_copy(
+                    update={"revision": current.revision, "presentation": "native"}
+                ).model_dump(mode="json"),
                 actions=actions,
             ),
             tuple(rows),
@@ -154,37 +168,39 @@ class HistoryViews:
         *,
         back: bool,
     ) -> None:
+        if not snapshot.has_newer and snapshot.ticket.status != "closed":
+            actions["refresh"] = {}
+            refresh = ScreenButton(await self.copy.text("support.refresh"), "refresh")
+            if "note" in actions:
+                rows.append((refresh,))
+            else:
+                rows[0] = (*rows[0], refresh)
+        navigation = []
         if entries and (snapshot.has_older or len(entries) < len(snapshot.messages)):
             actions["older"] = {"before": entries[0].source.id}
-            rows.append((ScreenButton(await self.copy.text("support.history.older"), "older"),))
+            navigation.append(ScreenButton(await self.copy.text("support.history.older"), "older"))
         if snapshot.has_newer:
+            if back and params.page > 2:
+                navigation.append(ScreenButton(await self.copy.text("ux.thread.newer"), "back"))
             actions["latest"] = {}
             rows.insert(
                 0, (ScreenButton(await self.copy.text("support.history.latest"), "latest"),)
             )
-        alternative = "ordinary" if params.presentation == "native" else "native"
-        actions[alternative] = {"presentation": alternative}
-        actions["refresh"] = {}
-        rows.append(
-            (
-                ScreenButton(await self.copy.text("support.refresh"), "refresh"),
-                ScreenButton(await self.copy.text("support.history." + alternative), alternative),
-            )
-        )
+        if navigation:
+            rows.insert(0, tuple(navigation))
         footer = []
         if params.directory_token is not None:
             actions["directory"] = {}
             footer.append(
                 ScreenButton(await self.copy.text("support.history.directory"), "directory")
             )
-        if back:
+        if back and not snapshot.has_newer:
             label = "support.history.previous" if footer else "button.back"
             footer.append(ScreenButton(await self.copy.text(label), "back"))
-        hide = ScreenButton(await self.copy.text("support.history.hide"), "close")
         if len(footer) == 2:
             rows.append(tuple(footer))
             footer = []
-        rows.append((*footer, hide))
+        rows.append((*footer, ScreenButton(await self.copy.text("button.close"), "close")))
 
     async def _summary(
         self, actor: Actor, snapshot: TicketHistory, entries: tuple[Entry, ...]
@@ -211,6 +227,8 @@ class HistoryViews:
                 status = "support.history.media_unavailable"
             summary = await self.copy.fill(
                 "support.customer.summary",
+                created=await self.copy.stamp(current.created_at),
+                updated=await self.copy.stamp(current.updated_at),
                 subject=subject,
                 status=await self.copy.text(status),
             )
@@ -226,7 +244,11 @@ class HistoryViews:
         if status != "closed":
             actions["reply"] = {}
             rows.append(
-                (ScreenButton(await self.copy.text("support.input.reply_button"), "reply"),)
+                (
+                    ScreenButton(
+                        await self.copy.text("support.input.reply_button"), "reply", style="primary"
+                    ),
+                )
             )
         if administrator:
             actions["note"] = {}

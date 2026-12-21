@@ -50,7 +50,7 @@ class PublicCatalog:
         except FeatureUnavailable:
             page = Page((), 0, None)
         rows: list[tuple[ScreenButton, ...]] = []
-        actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
+        actions: dict[str, dict[str, JsonValue]] = {}
         for index, item in enumerate(page.items):
             action = "offer_" + str(index)
             actions[action] = {"key": item.key}
@@ -59,7 +59,6 @@ class PublicCatalog:
             cursor = Cursor(position=page.next_position.position, key=page.next_position.key)
             actions["next"] = {"page": params.page + 1, "after": cursor.model_dump()}
             rows.append((await controls.button(copy, "catalog.next", "next"),))
-        rows.append((await controls.button(copy, "catalog.refresh", "refresh"),))
         await controls.tail(copy, rows, back=back)
         return Screen(
             await copy.content.get(LABEL),

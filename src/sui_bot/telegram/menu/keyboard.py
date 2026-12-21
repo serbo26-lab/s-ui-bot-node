@@ -52,7 +52,10 @@ class MenuKeyboard:
         )
         for group in layout:
             buttons = [
-                KeyboardButton(text=captions[MENU_PREFIX + name])
+                KeyboardButton(
+                    text=captions[MENU_PREFIX + name],
+                    style="primary" if name == "subscriptions" else None,
+                )
                 for name in group
                 if captions.get(MENU_PREFIX + name)
             ]

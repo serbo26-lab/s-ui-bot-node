@@ -200,16 +200,21 @@ class SupportController:
             )
             await self.restore(origin, message_id, replacing=action.view.token)
             return None
-        if action.name not in {"older", "latest", "refresh", "ordinary", "native"}:
+        if action.name not in {"older", "latest", "refresh"}:
             raise NavigationUnavailable()
         selected = HistoryParams.model_validate({**params.model_dump(), **action.params})
-        if action.name == "latest":
-            selected = selected.model_copy(update={"before": None})
+        parent = action.view.parent_token
+        if action.name == "older":
+            selected = selected.model_copy(update={"page": params.page + 1})
+            parent = action.view.token
+        elif action.name == "latest":
+            selected = selected.model_copy(update={"before": None, "page": 1})
+            parent = params.directory_token
         return await self._show_history(
             self.actor(action.view),
             selected,
             message_id,
-            parent=action.view.parent_token if action.name == "refresh" else action.view.token,
+            parent=parent,
             replacing=action.view.token,
         )
 

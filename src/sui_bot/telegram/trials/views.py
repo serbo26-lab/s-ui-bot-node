@@ -77,7 +77,9 @@ class TrialViews:
         parts = split(body, 2800) or (RichText(""),)
         page = min(text_page, len(parts) - 1)
         await controls.text_pages(self.copy, page, len(parts), actions, rows, prefix="catalog")
-        rows.append((await controls.button(self.copy, "trial.refresh", "refresh"),))
+        if action is None:
+            actions["refresh"] = {}
+            rows.append((await controls.button(self.copy, "trial.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=False)
         return Screen(
             await self.copy.content.get("trial.title"),
@@ -85,7 +87,7 @@ class TrialViews:
             ViewState(
                 route=TRIAL,
                 params=TrialParams(text_page=page).model_dump(),
-                actions={**actions, "refresh": {}},
+                actions=actions,
             ),
             tuple(rows),
         )
