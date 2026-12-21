@@ -196,6 +196,16 @@ async def confirm_purchase_twice(app):
     await app.click("confirm", data=replay)
 
 
+def assert_saved(actual, expected, previous):
+    """Compare every field while checking the post-write revision separately."""
+    if previous.guarded_write:
+        assert previous.save_revision
+        assert actual.save_revision
+        assert actual.save_revision != previous.save_revision
+        expected = expected.model_copy(update={"save_revision": actual.save_revision})
+    assert actual == expected
+
+
 async def issue_expired_trial(app, panel):
     """Issue a valid trial first so panel expiry cannot race the creation receipt."""
     import asyncio
@@ -227,7 +237,13 @@ async def issue_expired_trial(app, panel):
     async with asyncio.timeout(10):
         while (ended := await panel.client(grant.client_id)).enable:
             await asyncio.sleep(0.1)
-    assert ended == original.model_copy(update={"expiry": expiry, "enable": False})
+    expected = original.model_copy(update={"expiry": expiry, "enable": False})
+    if panel.settings.conditional_client_writes:
+        assert original.pause_version is None
+        assert ended.pause_version
+        assert not ended.quota_paused
+        expected = expected.model_copy(update={"pause_version": ended.pause_version})
+    assert_saved(ended, expected, original)
     return grant
 
 
@@ -372,7 +388,7 @@ async def test_real_renew_manual_paid_card_preserves_link_and_counters(tmp_path,
             await Corrections(db, panel, settings.key).scan()
         assert await state(db, order) == "corrected"
         restored = await panel.client(1)
-        assert before == restored
+        assert_saved(restored, before, after)
         async with httpx.AsyncClient(verify=trust, trust_env=False) as http:
             response = await http.get(SubscriptionURLs.from_native(base, restored.name).happ)
             assert response.status_code == 200
@@ -406,10 +422,20 @@ async def test_real_native_group_move(tmp_path, local_panel):
         for _ in range(2):
             await Maintenance(db, panel, settings.key).scan()
         assert await phases(db) == ["done"] * 3
-        assert [await panel.client(i) for i in range(1, 6)] == [
-            card.model_copy(update={"group": "Destination"}) if card.id <= 3 else card
-            for card in before
-        ]
+        for card in before:
+            current = await panel.client(card.id)
+            if card.id <= 3:
+                expected = card.model_copy(update={"group": "Destination"})
+                if card.guarded_write and not card.enable:
+                    # The group move changes the seeded assignment generation.
+                    assert card.pause_version
+                    assert current.pause_version
+                    assert current.pause_version != card.pause_version
+                    assert await panel.client(card.id) == current
+                    expected = expected.model_copy(update={"pause_version": current.pause_version})
+                assert_saved(current, expected, card)
+            else:
+                assert current == card
         async with httpx.AsyncClient(verify=trust, trust_env=False) as http:
             response = await http.get(SubscriptionURLs.from_native(base, before[0].name).happ)
             assert LINK in response.text or LINK.encode() in base64.b64decode(response.content)
@@ -671,10 +697,21 @@ async def test_real_native_change_and_replay(tmp_path, local_panel, client_id, p
             offer="second",
             period="period" if full else None,
         )
-        if charge is None:
+        legacy_pause = client_id in (2, 3) and not settings.conditional_client_writes
+        if client_id in (2, 3):
+            assert not before.enable
+            observed = await panel.client(client_id)
+            assert bool(observed.pause_version) == settings.conditional_client_writes
+            assert bool(observed.save_revision) == settings.conditional_client_writes
+        if charge is None or legacy_pause:
             with pytest.raises(ApplicationUnavailable):
                 await review.prepare(origin, choice, now)
             assert await panel.linked_client(client_id) == before
+            async with (
+                db.connect() as conn,
+                conn.execute("SELECT COUNT(*) FROM commercial_orders") as cursor,
+            ):
+                assert (await cursor.fetchone())[0] == 0
             return
         key, plan = await review.prepare(origin, choice, now)
         assert plan.snapshot.charge.amount_minor == charge

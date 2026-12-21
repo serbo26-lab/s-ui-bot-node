@@ -44,6 +44,14 @@ with nonzero totals, stale revision rejection, assignment and removal of
 External Links and External Subscriptions, and expiry-based deletion of an
 issued trial. The original profile must omit both automatic workers.
 
+For paid changes on disabled cards, check the two profiles separately.
+The original client cannot establish the version of a pause. It must refuse
+the quote before creating an order. With conditional writes, read the
+pause version from the guarded card and verify the purchase, reactivation
+and replay. A refund can restore the business fields with a new revision.
+Check all fields, including counters, and check the revision transition
+separately. An untouched card must retain its revision as well.
+
 The source test uses an ordinary native save to establish group assignments
 for a client seeded directly into the disposable fixture. A links-only edit
 must not silently repair inconsistent node assignments. It then tests a stale
