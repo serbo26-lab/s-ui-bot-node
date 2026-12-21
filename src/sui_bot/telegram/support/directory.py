@@ -59,19 +59,7 @@ class DirectoryViews:
         if back:
             rows.append((ScreenButton(await self.copy.text("button.back"), "back"),))
         rows.append((ScreenButton(await self.copy.text("button.close"), "close"),))
-        label = await self.filter_label(params.selected, actor.administrator)
-        if not actor.administrator and not params.query:
-            body = await self.copy.fill("ux.history.title", selected=label)
-        else:
-            body = await self.copy.fill(
-                "support.directory.body",
-                filter=label,
-                query=params.query or await self.copy.text("support.search.none"),
-            )
-        if params.owner_id is not None:
-            body = await self.copy.fill(
-                "support.directory.owner", context=body, tgid=user_reference(params.owner_id)
-            )
+        body = await self._heading(actor, params)
         if previews:
             body = document_text(body, RichText("\n".join(previews)))
         if not page.tickets:
@@ -86,6 +74,22 @@ class DirectoryViews:
             ),
             tuple(rows),
         )
+
+    async def _heading(self, actor: Actor, params: DirectoryParams) -> RichText:
+        label = await self.filter_label(params.selected, actor.administrator)
+        if not actor.administrator and not params.query:
+            body = await self.copy.fill("ux.history.title", selected=label)
+        else:
+            body = await self.copy.fill(
+                "support.directory.body",
+                filter=label,
+                query=params.query or await self.copy.text("support.search.none"),
+            )
+        if params.owner_id is not None:
+            body = await self.copy.fill(
+                "support.directory.owner", context=body, tgid=user_reference(params.owner_id)
+            )
+        return body
 
     async def filter_label(self, selected: TicketFilter, administrator: bool) -> str:
         if not administrator and selected == TicketFilter.ANSWERED:

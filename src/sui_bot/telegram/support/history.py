@@ -130,7 +130,9 @@ class HistoryViews:
         current = snapshot.ticket
         summary = await self._summary(actor, snapshot, entries)
         actions, rows = await self._ticket_controls(current.status, actor.administrator)
-        await self._reading_controls(params, snapshot, entries, actions, rows, back=back)
+        await self._refresh_action(snapshot, actions, rows)
+        await self._paging(params, snapshot, entries, actions, rows, back=back)
+        await self._footer(params, actions, rows, back=back and not snapshot.has_newer)
         title = await self.copy.fill("support.history.title", ticket=str(current.id))
         # A saved cursor from an earlier release has no reliable page number.
         if (params.before is None and "older" in actions) or params.page > 1:
@@ -158,7 +160,22 @@ class HistoryViews:
             subject_hash(current.subject),
         )
 
-    async def _reading_controls(
+    async def _refresh_action(
+        self,
+        snapshot: TicketHistory,
+        actions: dict[str, dict[str, Any]],
+        rows: list[tuple[ScreenButton, ...]],
+    ) -> None:
+        if snapshot.has_newer or snapshot.ticket.status == "closed":
+            return
+        actions["refresh"] = {}
+        refresh = ScreenButton(await self.copy.text("support.refresh"), "refresh")
+        if "note" in actions:
+            rows.append((refresh,))
+        else:
+            rows[0] = (*rows[0], refresh)
+
+    async def _paging(
         self,
         params: HistoryParams,
         snapshot: TicketHistory,
@@ -168,13 +185,6 @@ class HistoryViews:
         *,
         back: bool,
     ) -> None:
-        if not snapshot.has_newer and snapshot.ticket.status != "closed":
-            actions["refresh"] = {}
-            refresh = ScreenButton(await self.copy.text("support.refresh"), "refresh")
-            if "note" in actions:
-                rows.append((refresh,))
-            else:
-                rows[0] = (*rows[0], refresh)
         navigation = []
         if entries and (snapshot.has_older or len(entries) < len(snapshot.messages)):
             actions["older"] = {"before": entries[0].source.id}
@@ -188,13 +198,22 @@ class HistoryViews:
             )
         if navigation:
             rows.insert(0, tuple(navigation))
+
+    async def _footer(
+        self,
+        params: HistoryParams,
+        actions: dict[str, dict[str, Any]],
+        rows: list[tuple[ScreenButton, ...]],
+        *,
+        back: bool,
+    ) -> None:
         footer = []
         if params.directory_token is not None:
             actions["directory"] = {}
             footer.append(
                 ScreenButton(await self.copy.text("support.history.directory"), "directory")
             )
-        if back and not snapshot.has_newer:
+        if back:
             label = "support.history.previous" if footer else "button.back"
             footer.append(ScreenButton(await self.copy.text(label), "back"))
         if len(footer) == 2:

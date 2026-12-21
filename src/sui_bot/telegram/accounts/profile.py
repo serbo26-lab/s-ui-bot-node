@@ -4,6 +4,7 @@ import aiosqlite
 from aiogram.utils.link import create_telegram_link
 from pydantic import JsonValue
 
+from sui_bot.content.models import RichText
 from sui_bot.features.models import Feature
 from sui_bot.features.repository import FeatureRepository
 from sui_bot.navigation.models import NavigationUnavailable, ViewState
@@ -17,6 +18,7 @@ from sui_bot.telegram.accounts.dashboard import access_summary
 from sui_bot.telegram.content import document_text_body
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.screens import Screen, ScreenButton
+from sui_bot.users.models import Customer
 
 ACCOUNT = "customer.account"
 INVITES = "customer.invites"
@@ -66,6 +68,48 @@ async def invited_names(copy: SqlCopy, people: tuple[aiosqlite.Row, ...], page: 
     return "\n".join(lines) or await copy.text("refs.empty")
 
 
+async def profile_identity(copy: SqlCopy, owner: Customer, discount: str, unknown: str) -> RichText:
+    since = (
+        await copy.format_time(owner.first_seen_at, "account.date")
+        if owner.first_seen_at
+        else unknown
+    )
+    body = await copy.fill(
+        "account.body",
+        actor=str(owner.telegram_id),
+        date=since,
+        discount=discount,
+        name="@" + owner.username if owner.username else await copy.text("ux.no_username"),
+    )
+    name = " ".join(filter(None, (owner.first_name, owner.last_name)))
+    if name:
+        body = document_text_body(await copy.fill("ux.account.identity", name=name), body)
+    return body
+
+
+async def profile_actions(
+    copy: SqlCopy,
+    link: str | None,
+    actions: dict[str, dict[str, JsonValue]],
+    rows: list[tuple[ScreenButton, ...]],
+) -> None:
+    flags = await FeatureRepository(copy.content.database).get()
+    if flags.root_enabled(Feature.SUBSCRIPTIONS):
+        actions["subscriptions"] = {}
+        rows.append(
+            (ScreenButton(await copy.text("menu.subscriptions"), "subscriptions", style="primary"),)
+        )
+    actions.update({"payments": {}, "invites": {}})
+    rows.append(
+        (
+            await controls.button(copy, "account.payments", "payments"),
+            await controls.button(copy, "ux.invites", "invites"),
+        )
+    )
+    if link:
+        rows.append((ScreenButton(await copy.text("refs.copy"), copy_text=link),))
+
+
 async def profile(
     copy: SqlCopy,
     actor: int,
@@ -109,22 +153,8 @@ async def profile(
         )
     else:
         title, route, params = "menu.profile", ACCOUNT, {}
-        since = (
-            await copy.format_time(owner.first_seen_at, "account.date")
-            if owner.first_seen_at
-            else unknown
-        )
-        body = await copy.fill(
-            "account.body",
-            actor=str(actor),
-            date=since,
-            discount=percent(value.discount),
-            name="@" + owner.username if owner.username else await copy.text("ux.no_username"),
-        )
         assert totals is not None
-        name = " ".join(filter(None, (owner.first_name, owner.last_name)))
-        if name:
-            body = document_text_body(await copy.fill("ux.account.identity", name=name), body)
+        body = await profile_identity(copy, owner, percent(value.discount), unknown)
         body = document_text_body(body, await access_summary(copy, source, actor))
         if totals.held:
             body = document_text_body(body, await copy.content.get("ux.account.held"))
@@ -137,25 +167,7 @@ async def profile(
             qualified=str(value.qualified),
         )
         extra = (await copy.content.get("ux.account.details"), details)
-        flags = await FeatureRepository(db).get()
-        if flags.root_enabled(Feature.SUBSCRIPTIONS):
-            actions["subscriptions"] = {}
-            rows.append(
-                (
-                    ScreenButton(
-                        await copy.text("menu.subscriptions"), "subscriptions", style="primary"
-                    ),
-                )
-            )
-        actions.update({"payments": {}, "invites": {}})
-        rows.append(
-            (
-                await controls.button(copy, "account.payments", "payments"),
-                await controls.button(copy, "ux.invites", "invites"),
-            )
-        )
-        if link:
-            rows.append((ScreenButton(await copy.text("refs.copy"), copy_text=link),))
+        await profile_actions(copy, link, actions, rows)
     await controls.tail(copy, rows, back=detail)
     return Screen(
         await copy.content.get(title),

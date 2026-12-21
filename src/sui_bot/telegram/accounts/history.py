@@ -163,6 +163,16 @@ class PaymentViews:
         actions["search"] = {}
         rows.append((await controls.button(self.copy, "history.search.title", "search"),))
 
+    async def _staff_scope(self, position: Position, body: RichText) -> RichText:
+        filter_number = position.order_id or position.number
+        scope = "#" + filter_number if filter_number else str(position.owner or "")
+        return await self.copy.fill(
+            "history.scope",
+            body=body,
+            scope=scope,
+            mode=await self.copy.text("history.filter." + position.mode),
+        )
+
     async def directory(self, actor: int, staff: bool, position: Position) -> Screen:
         result = await self.history.page(
             actor,
@@ -213,14 +223,7 @@ class PaymentViews:
             else await self.copy.content.get("history.empty")
         )
         if staff:
-            filter_number = position.order_id or position.number
-            scope = "#" + filter_number if filter_number else str(position.owner or "")
-            body = await self.copy.fill(
-                "history.scope",
-                body=body,
-                scope=scope,
-                mode=await self.copy.text("history.filter." + position.mode),
-            )
+            body = await self._staff_scope(position, body)
         return Screen(
             await self.copy.content.get("admin.payments" if staff else "account.payments"),
             body,

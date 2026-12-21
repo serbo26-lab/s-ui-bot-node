@@ -393,7 +393,8 @@ async def test_profile_links_use_customer_identity_and_keep_support_separate(app
     bot, _, _ = app
     await bot.text("/profile")
     assert "Активные подписки: 7" in bot.card_text()
-    assert "Exact name" in bot.card_text() and "https://" not in bot.card_text()
+    assert "Exact name" in bot.card_text()
+    assert "https://" not in bot.card_text()
     rich = bot.session.contents[bot.session.card_id].rich_message
     assert rich.blocks[-1].type == "details"
     await bot.click("subscriptions")
@@ -404,7 +405,8 @@ async def test_profile_links_use_customer_identity_and_keep_support_separate(app
     await bot.text("/support")
     await bot.click("create")
     await bot.text("Где взять ссылку на подписку?")
-    assert "Открыто:" in bot.card_text() and "Обновлено:" in bot.card_text()
+    assert "Открыто:" in bot.card_text()
+    assert "Обновлено:" in bot.card_text()
     assert "profile" not in (await bot.view()).state.actions
     assert "my_profile" not in (await bot.view()).state.actions
     labels = {b.text for row in bot.session.markup.inline_keyboard for b in row}
