@@ -10,6 +10,10 @@ async def button(copy: SqlCopy, key: str, action: str) -> ScreenButton:
     return ScreenButton(await copy.text(key), action)
 
 
+async def payment_link(copy: SqlCopy, url: str) -> ScreenButton:
+    return ScreenButton(await copy.text("checkout.pay"), url=url, style="success")
+
+
 async def text_pages(
     copy: SqlCopy,
     page: int,

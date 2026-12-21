@@ -90,11 +90,11 @@ async def test_first_card_and_arrows_handle_seven_accesses_in_the_same_message(a
     first = bot.session.card_id
     assert "1 из 7" in bot.card_text()
     assert "Exact name 10" in bot.card_text()
-    assert "Тариф: Configured tariff" in bot.card_text()
-    assert "Статус: Активна" in bot.card_text()
+    assert "Configured tariff" in bot.card_text()
+    assert "🟢 Активна" in bot.card_text()
     assert "Трафик: безлимит" in bot.card_text()
     assert "Лимит IP: нет данных" in bot.card_text()
-    assert set((await bot.view()).state.actions) == {"refresh", "next", "happ", "clash"}
+    assert set((await bot.view()).state.actions) == {"refresh", "next", "connect"}
     await bot.click("next")
     assert bot.session.card_id == first
     assert "2 из 7" in bot.card_text()
@@ -108,8 +108,9 @@ async def test_one_manual_subscription_has_no_arrows_and_no_payment_history_gate
     bot, server, _ = app
     server.cards = {10: server.cards[10] | {"desc": "TGID=1 PLAN=sample MANUAL=1"}}
     await open_card(bot)
-    assert "1 из 1" in bot.card_text()
-    assert set((await bot.view()).state.actions) == {"refresh", "happ", "clash"}
+    assert "1 из 1" not in bot.card_text()
+    assert "Exact name 10" in bot.card_text()
+    assert set((await bot.view()).state.actions) == {"refresh", "connect"}
 
 
 def ip_status(identifier, *, enabled=True, row=None):
@@ -330,7 +331,7 @@ async def test_contextual_help_returns_to_the_same_card_and_respects_withdrawal(
     await instructions.replace(bot.database, (article.id,), await bot.faq.current_revision())
     await open_card(bot)
     await bot.click("next")
-    await bot.click("happ")
+    await bot.click("connect")
     before = await bot.view()
     await bot.click("guide_0")
     assert "Instructions" in bot.card_text()
@@ -340,7 +341,8 @@ async def test_contextual_help_returns_to_the_same_card_and_respects_withdrawal(
     await instructions.replace(bot.database, (), await bot.faq.current_revision())
     await bot.click("guide_0")
     assert (await bot.view()).state.route == SUBSCRIPTIONS
-    await bot.click("refresh")
+    await bot.click("overview")
+    await bot.click("connect")
     assert "guide_0" not in (await bot.view()).state.actions
     async with (
         bot.database.connect() as conn,
@@ -354,7 +356,7 @@ async def test_staff_profile_pages_native_cards_without_revealing_links(app):
     await bot.text("/admin")
     await bot.click("users")
     await bot.click("user_0")
-    assert "Платные 7" in bot.card_text()
+    assert "Платные: 7" in bot.card_text()
     assert bot.card_text().count("Exact name") == 3
     assert "Exact name 16" in bot.card_text()
     assert "https://" not in bot.card_text()
@@ -366,5 +368,87 @@ async def test_staff_profile_pages_native_cards_without_revealing_links(app):
     server.failed = True
     await bot.click("refresh")
     assert "Подписки не проверены" in bot.card_text()
-    assert "Платные 0" not in bot.card_text()
+    assert "Платные: 0" not in bot.card_text()
     assert "Exact name" not in bot.card_text()
+
+
+async def test_pager_never_opens_a_different_owner_or_includes_a_list(app):
+    bot, server, _ = app
+    await open_card(bot)
+    message = bot.session.card_id
+    for index in range(6):
+        assert bot.card_text().count("Exact name") == 1
+        assert f"Exact name {10 + index}" in bot.card_text()
+        assert bot.session.card_id == message
+        assert "directory" not in (await bot.view()).state.actions
+        if index < 5:
+            await bot.click("next")
+    server.cards[16]["desc"] = "TGID=991 PLAN=sample"
+    await bot.click("next")
+    assert "Не удалось получить актуальные данные" in bot.card_text()
+    assert "Exact name" not in bot.card_text()
+
+
+async def test_profile_links_use_customer_identity_and_keep_support_separate(app):
+    bot, _, _ = app
+    await bot.text("/profile")
+    assert "Активные подписки: 7" in bot.card_text()
+    assert "Exact name" in bot.card_text()
+    assert "https://" not in bot.card_text()
+    rich = bot.session.contents[bot.session.card_id].rich_message
+    assert rich.blocks[-1].type == "details"
+    await bot.click("subscriptions")
+    assert bot.card_text().count("Exact name") == 1
+    await bot.text("/profile")
+    assert "support" not in (await bot.view()).state.actions
+    assert all("Поддержка" not in b.text for row in bot.session.markup.inline_keyboard for b in row)
+    await bot.text("/support")
+    await bot.click("create")
+    await bot.text("Где взять ссылку на подписку?")
+    assert "Открыто:" in bot.card_text()
+    assert "Обновлено:" in bot.card_text()
+    assert "profile" not in (await bot.view()).state.actions
+    assert "my_profile" not in (await bot.view()).state.actions
+    labels = {b.text for row in bot.session.markup.inline_keyboard for b in row}
+    assert {"Закрыть", "Завершить обращение"} <= labels
+    assert not {"ordinary", "native"} & (await bot.view()).state.actions.keys()
+    assert "👤 Мой профиль" not in labels
+    await bot.click("close")
+    await bot.text("/profile")
+    assert "Активные подписки: 7" in bot.card_text()
+    assert "Открыто: 1" in bot.card_text()
+    assert "support" not in (await bot.view()).state.actions
+
+
+async def test_two_subscriptions_do_not_show_a_single_page_counter(app):
+    bot, server, _ = app
+    server.cards = {k: server.cards[k] for k in (10, 11)}
+    server.cards[11]["expiry"] = 1
+    await bot.text("/subscriptions")
+    assert "1 из 1" not in bot.card_text()
+    assert "1 из 2" in bot.card_text()
+    await bot.click("next")
+    assert "Срок истёк" in bot.card_text()
+    assert "Осталось: 0 дн." in bot.card_text()
+    assert "2 из 2" in bot.card_text()
+    assert "next" not in (await bot.view()).state.actions
+    assert "Exact name 11" in bot.card_text()
+    assert any(
+        "Ссылки подписки" in button.text
+        for row in bot.session.markup.inline_keyboard
+        for button in row
+    )
+    await bot.click("connect")
+    assert "Подписка неактивна" in bot.card_text()
+    assert "Exact%20name%2011" in bot.card_text()
+
+
+async def test_account_keeps_customer_facts_when_panel_cannot_respond(app):
+    bot, server, _ = app
+    server.failed = True
+    await bot.text("/profile")
+    assert "Не удалось обновить подписки" in bot.card_text()
+    assert "Нет активных подписок" not in bot.card_text()
+    assert "В сервисе с" in bot.card_text()
+    await bot.click("payments")
+    assert "Заказов пока нет" in bot.card_text()

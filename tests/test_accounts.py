@@ -61,7 +61,7 @@ async def test_invite_without_username_never_discloses_the_invitee_id(tmp_path):
         await app.text("/start ref_1", actor=actor)
         await app.text("/profile")
         await app.click("invites")
-        assert "Участник 1 · присоединился" in app.card_text()
+        assert "Участник 1 — присоединился" in app.card_text()
         assert str(actor.id) not in app.card_text()
     finally:
         await app.bot.session.close()

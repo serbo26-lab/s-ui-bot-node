@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Literal
 
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
@@ -12,7 +13,13 @@ from sui_bot.navigation.callbacks import callback_data
 from sui_bot.navigation.models import View, ViewState
 from sui_bot.navigation.repository import NavigationRepository
 from sui_bot.telegram.confirmations import require_message
-from sui_bot.telegram.content import document_text, edit_document, send_document
+from sui_bot.telegram.content import (
+    Details,
+    document_text,
+    edit_document,
+    send_document,
+    with_details,
+)
 from sui_bot.telegram.links import can_copy
 from sui_bot.telegram.screen_receipts import ScreenReceipts
 
@@ -23,6 +30,8 @@ class ScreenButton:
     action: str | None = None
     url: str | None = field(default=None, repr=False)
     copy_text: str | None = field(default=None, repr=False)
+
+    style: Literal["primary", "success", "danger"] | None = None
 
     def __post_init__(self) -> None:
         targets = (self.action, self.url, self.copy_text)
@@ -38,6 +47,7 @@ class Screen:
     body: RichText = field(repr=False)
     state: ViewState
     buttons: tuple[tuple[ScreenButton, ...], ...]
+    details: Details | None = field(default=None, repr=False)
 
 
 class ScreenPublisher:
@@ -56,7 +66,7 @@ class ScreenPublisher:
         requires_admin: bool = False,
         administrator: bool = False,
     ) -> View:
-        value = document_text(screen.title, screen.body)
+        value = document_text(screen.title, with_details(screen.body, screen.details))
         if not 1 <= utf16_length(value.text) <= 4096:
             raise ValueError("A screen must fit one complete Telegram message")
         view = await self.prepare(
@@ -68,14 +78,18 @@ class ScreenPublisher:
             administrator=administrator,
         )
         if message_id is None:
-            messages = await send_document(self.bot, actor_id, screen.title, screen.body)
+            messages = await send_document(
+                self.bot, actor_id, screen.title, screen.body, details=screen.details
+            )
             require_message(messages[0], actor_id, messages[0].message_id)
             message_id = messages[0].message_id
             await self.receipts.bind(view, message_id, now=now, administrator=administrator)
         else:
             # Supersede previous callbacks before I/O. Unknown edit outcomes stay inert.
             await self.receipts.bind(view, message_id, now=now, administrator=administrator)
-            await edit_document(self.bot, actor_id, message_id, screen.title, screen.body)
+            await edit_document(
+                self.bot, actor_id, message_id, screen.title, screen.body, details=screen.details
+            )
         confirmed = await self.bot.edit_message_reply_markup(
             chat_id=actor_id, message_id=message_id, reply_markup=self.markup(screen, view.token)
         )
@@ -122,6 +136,7 @@ class ScreenPublisher:
                 [
                     InlineKeyboardButton(
                         text=button.label,
+                        style=button.style,
                         url=button.url,
                         copy_text=CopyTextButton(text=button.copy_text)
                         if button.copy_text is not None

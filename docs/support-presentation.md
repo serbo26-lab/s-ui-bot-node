@@ -56,6 +56,16 @@ occurrence. It does not interpret inserted text as another template.
 
 ## One coherent history snapshot
 
+The latest page is page 1. Within each page entries run from oldest to
+newest. The page number follows the browsing session. The cursor is the
+first visible message ID on the previous page, so new arrivals do not shift
+older pages. A page contains up to 12 complete messages. Large text or media
+can reduce that number, so the title never predicts a total from row count.
+The latest action clears the cursor and rereads the conversation. The
+one-page return uses the stored navigation parent. Refresh and presentation
+changes keep the current position. Both customer and staff views follow the
+same rules with the existing visibility predicates.
+
 `snapshot` reads the owner-checked ticket, current username and visible history
 inside one SQLite read transaction. Notes are excluded before customer paging.
 Pages open at the latest twelve visible records, then preserve chronological

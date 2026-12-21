@@ -1,18 +1,15 @@
 """Show actual local profile facts; missing commercial projections are explicit."""
 
-from datetime import UTC, datetime
-
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
 from sui_bot.content.models import RichText, utf16_length
 from sui_bot.content.splitting import split
 from sui_bot.navigation.models import ViewState
-from sui_bot.payments.reading.archive import historical
+from sui_bot.profiles.commerce import commerce
 from sui_bot.profiles.repository import ProfileRepository
 from sui_bot.quantities import decimal_ratio
 from sui_bot.referrals.service import summary
 from sui_bot.restrictions.repository import Restrictions
-from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.subscriptions.catalog import CustomerSubscriptions
 from sui_bot.telegram import controls
 from sui_bot.telegram.copy import SqlCopy
@@ -52,29 +49,10 @@ class ProfileViews:
                 (actor,),
             ) as cur:
                 parent = await cur.fetchone()
-            async with conn.execute(
-                "SELECT count(*),count(a.order_id),"
-                "coalesce(sum(CASE WHEN p.order_id IS NOT NULL THEN o.amount_minor END),0) "
-                "FROM commercial_orders o JOIN customers c ON c.customer_ref=o.customer_ref "
-                "LEFT JOIN payment_receipts p ON p.order_id=o.id "
-                "LEFT JOIN commercial_access_applications a ON o.id=a.order_id "
-                "AND a.phase='applied' "
-                "WHERE c.telegram_id=?",
-                (actor,),
-            ) as cursor:
-                row = await cursor.fetchone()
-            archived = applied = paid = 0
-            async for order in historical(conn, until=to_timestamp(datetime.now(UTC)), owner=actor):
-                archived += 1
-                applied += int(order.applied_at is not None)
-                paid += order.verified_minor or 0
-        if row is None:
-            return await self.copy.content.get("admin.profile.unknown")
+            facts = await commerce(conn, actor)
         result = await self.copy.fill(
             "admin.profile.commerce",
-            orders=str(row[0] + archived),
-            applied=str(row[1] + applied),
-            paid=decimal_ratio(row[2] + paid, 100, 2),
+            **facts.fields(),
             invited=str(referrals.invited),
             qualified=str(referrals.qualified),
             discount=decimal_ratio(referrals.discount, 100, 2),

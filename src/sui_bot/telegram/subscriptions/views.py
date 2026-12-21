@@ -1,4 +1,4 @@
-"""First real card and in-place arrows; unknown integrations never become fabricated facts."""
+"""Customer access, subscription selection and connection instructions."""
 
 from pydantic import JsonValue
 
@@ -17,10 +17,20 @@ from sui_bot.telegram import controls
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.telegram.subscriptions import links, values
+from sui_bot.telegram.subscriptions.labels import compact
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionParams
 from sui_bot.telegram.traffic import with_sizes
+from sui_bot.trials.models import TrialUnavailable
 
 NO_ACCESS = "access.none"
+
+
+def can_connect(card: SubscriptionCard) -> bool:
+    return values.status_key(card.access.client, card.observed_at) in {"active", "waiting"}
+
+
+def connection_title(card: SubscriptionCard) -> str:
+    return "ux.connect" if can_connect(card) else "ux.links"
 
 
 class SubscriptionViews:
@@ -33,7 +43,7 @@ class SubscriptionViews:
             return await self.notice(params, "access.unavailable")
         try:
             card = await self.subscriptions.read(actor_id, params.client_id)
-        except PanelError, SubscriptionUnavailable, CatalogChanged:
+        except PanelError, SubscriptionUnavailable, CatalogChanged, TrialUnavailable:
             return await self.notice(params, "access.unavailable")
         if card is None:
             return await self.notice(params, NO_ACCESS)
@@ -82,8 +92,21 @@ class SubscriptionViews:
             rows.append(tuple(arrows))
 
     async def body(self, card: SubscriptionCard, params: SubscriptionParams) -> RichText:
+        if params.connection:
+            return await self.copy.fill(
+                "ux.connect.body" if can_connect(card) else "ux.connect.inactive",
+                name=compact(card.access.client.name, 60),
+                offer=await self.copy.text("access.trial_label")
+                if card.is_trial
+                else card.offer_title,
+                links=await links.body(self.copy, card.urls),
+                notice=await self.copy.content.get("access.commercial_actions"),
+            )
         client = card.access.client
         expiry, remaining = await values.expiry_fields(self.copy, client, card.observed_at)
+        state = values.status_key(client, card.observed_at)
+        if state == "expired":
+            remaining = (await self.copy.fill("access.days", days="0")).text
         ip_limit, active_ips = await values.ip_fields(self.copy, card.client_ip)
         return await with_sizes(
             self.copy,
@@ -91,9 +114,7 @@ class SubscriptionViews:
             {"lifetime": values.lifetime_bytes(client)},
             name=client.name,
             offer=await self.copy.text("access.trial_label") if card.is_trial else card.offer_title,
-            status=await self.copy.text(
-                "access.status." + values.status_key(client, card.observed_at)
-            ),
+            status=await self.copy.text("access.status." + state),
             expiry=expiry,
             remaining=remaining,
             traffic=await self.copy.fill(
@@ -103,12 +124,8 @@ class SubscriptionViews:
             ),
             ip_limit=ip_limit,
             active_ips=active_ips,
-            pending=await self.copy.fill(
-                "access.details",
-                commercial=await self.copy.content.get(
-                    "access.commercial_actions" if self.commerce else "access.commercial_pending"
-                ),
-                links=await links.body(self.copy, card.urls, params),
+            pending=await self.copy.content.get(
+                "access.links.copy_empty" if card.urls else "access.links.unavailable"
             ),
         )
 
@@ -121,6 +138,7 @@ class SubscriptionViews:
         flags = await FeatureRepository(self.copy.content.database).get()
         async with self.copy.content.database.connect() as conn:
             _, days = await window(conn)
+        offers = []
         if card.is_trial:
             if flags.enabled(Feature.CATALOG):
                 actions["buy"] = {}
@@ -130,40 +148,39 @@ class SubscriptionViews:
                 card.access.client.expiry, int(card.observed_at.timestamp()), days
             ):
                 actions["renew"] = {}
-                rows.append((await controls.button(self.copy, "access.renew", "renew"),))
+                offers.append(
+                    ScreenButton(
+                        await self.copy.text("access.renew"),
+                        "renew",
+                        style="primary"
+                        if 0 < card.access.client.expiry <= int(card.observed_at.timestamp())
+                        else None,
+                    )
+                )
             if flags.enabled(Feature.CHANGE):
                 actions["change"] = {}
-                rows.append((await controls.button(self.copy, "access.change", "change"),))
+                offers.append(await controls.button(self.copy, "access.change", "change"))
+        if offers:
+            rows.append(tuple(offers))
 
     async def card(self, card: SubscriptionCard, params: SubscriptionParams) -> Screen:
-        parts = split(await self.body(card, params), 3000) or (RichText(""),)
+        body = await self.body(card, params)
+        parts = links.pages(body) if params.connection else split(body, 3000) or (RichText(""),)
         page = min(params.text_page, len(parts) - 1)
-        actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
+        actions: dict[str, dict[str, JsonValue]] = {}
         rows: list[tuple[ScreenButton, ...]] = []
-        if card.total > 1:
-            arrows = []
-            for name, identifier in (("previous", card.previous_id), ("next", card.next_id)):
-                if identifier is not None:
-                    actions[name] = {
-                        "client_id": identifier,
-                        "instructions_page": 0,
-                        "text_page": 0,
-                        "show_happ": False,
-                        "show_clash": False,
-                    }
-                    arrows.append(await controls.button(self.copy, "access." + name, name))
-            rows.append(tuple(arrows))
         await controls.text_pages(self.copy, page, len(parts), actions, rows, prefix="catalog")
-        await links.controls(self.copy, card.urls, params, actions, rows)
-        if self.commerce:
-            await self.commercial_buttons(card, actions, rows)
-        await self.guides(params, actions, rows)
-        rows.append((await controls.button(self.copy, "access.refresh", "refresh"),))
+        if params.connection:
+            await links.controls(self.copy, card.urls, rows)
+            await self.guides(params, actions, rows)
+            actions["overview"] = {"connection": False, "text_page": 0, "instructions_page": 0}
+            rows.append((await controls.button(self.copy, "ux.access.back", "overview"),))
+            title = await self.copy.content.get(connection_title(card))
+        else:
+            title = await self.overview(card, actions, rows)
         await controls.tail(self.copy, rows, back=False)
         return Screen(
-            await self.copy.fill(
-                "access.position", position=str(card.position), total=str(card.total)
-            ),
+            title,
             parts[page],
             ViewState(
                 route=SUBSCRIPTIONS,
@@ -171,10 +188,47 @@ class SubscriptionViews:
                     client_id=card.access.client.id,
                     text_page=page,
                     instructions_page=params.instructions_page,
-                    show_happ=params.show_happ,
-                    show_clash=params.show_clash,
+                    connection=params.connection,
                 ).model_dump(),
                 actions=actions,
             ),
             tuple(rows),
         )
+
+    async def overview(
+        self,
+        card: SubscriptionCard,
+        actions: dict[str, dict[str, JsonValue]],
+        rows: list[tuple[ScreenButton, ...]],
+    ) -> RichText:
+        if card.total > 1:
+            arrows = []
+            for name, identifier in (("previous", card.previous_id), ("next", card.next_id)):
+                if identifier is not None:
+                    actions[name] = {
+                        "client_id": identifier,
+                        "text_page": 0,
+                        "instructions_page": 0,
+                    }
+                    arrows.append(await controls.button(self.copy, "access." + name, name))
+            rows.append(tuple(arrows))
+        if card.urls:
+            actions["connect"] = {"connection": True, "text_page": 0}
+            rows.append(
+                (
+                    ScreenButton(
+                        await self.copy.text(connection_title(card)),
+                        "connect",
+                        style="primary" if can_connect(card) else None,
+                    ),
+                )
+            )
+        if self.commerce:
+            await self.commercial_buttons(card, actions, rows)
+        actions["refresh"] = {}
+        rows.append((await controls.button(self.copy, "access.refresh", "refresh"),))
+        if card.total > 1:
+            return await self.copy.fill(
+                "access.position", position=str(card.position), total=str(card.total)
+            )
+        return await self.copy.content.get("access.title")

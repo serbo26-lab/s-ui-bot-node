@@ -56,7 +56,7 @@ async def test_plain_documents_use_native_rich_blocks():
     bot = AsyncMock(spec=Bot)
     await send_document(bot, 1, RichText("Heading"), RichText("Body"), actions=(("Back", "back"),))
     payload = bot.send_rich_message.await_args.kwargs["rich_message"]
-    assert payload.blocks[0].text == "Heading"
+    assert payload.blocks[0].text.text == "Heading"
     assert payload.blocks[1].text == "Body"
     assert payload.blocks[-1].buttons[0].callback_data == "back"
     bot.send_message.assert_not_awaited()
@@ -150,3 +150,19 @@ async def test_plain_long_documents_also_use_bounded_delivery():
     await send_document(bot, 1, RichText(""), RichText("x" * 5000))
     assert bot.send_message.await_count == 2
     bot.send_rich_message.assert_not_awaited()
+
+
+async def test_profile_fallback_keeps_details_and_masked_url_without_preview():
+    bot = AsyncMock(spec=Bot)
+    bot.send_rich_message.side_effect = TelegramBadRequest(
+        method=SendRichMessage(chat_id=1, rich_message={"blocks": []}), message="unsupported"
+    )
+    url = "https://example.test/sub"
+    value = RichText(url, (Entity("spoiler", 0, len(url)),))
+    await send_document(
+        bot, 1, RichText("Profile"), value, details=(RichText("History"), RichText("One order"))
+    )
+    call = bot.send_message.await_args
+    assert call.args[1] == "Profile\n\n" + url + "\n\nHistory\n\nOne order"
+    assert call.kwargs["link_preview_options"].is_disabled
+    assert [e.type for e in call.kwargs["entities"]] == ["bold", "spoiler", "bold"]

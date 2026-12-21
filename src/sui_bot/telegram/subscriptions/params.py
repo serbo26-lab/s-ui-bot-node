@@ -12,5 +12,7 @@ class SubscriptionParams(Params):
     client_id: Positive | None = Field(default=None, repr=False)
     text_page: int = Field(default=0, strict=True, ge=0)
     instructions_page: int = Field(default=0, strict=True, ge=0)
-    show_happ: bool = Field(default=False, strict=True)
-    show_clash: bool = Field(default=False, strict=True)
+    connection: bool = Field(default=False, strict=True)
+    # Accept durable views published before the connection screen was introduced.
+    show_happ: bool = Field(default=False, strict=True, exclude=True)
+    show_clash: bool = Field(default=False, strict=True, exclude=True)

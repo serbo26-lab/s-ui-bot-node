@@ -36,6 +36,7 @@ from sui_bot.profiles.repository import ProfileRepository
 from sui_bot.prototype.broadcasts import compose_broadcasts
 from sui_bot.prototype.catalog import CatalogFeature, compose_catalog
 from sui_bot.prototype.copy import Copy
+from sui_bot.prototype.customer_shortcuts import wire_customer_shortcuts
 from sui_bot.prototype.direct_messages import compose_direct_messages
 from sui_bot.prototype.external_sources import compose_sources
 from sui_bot.prototype.handlers import router
@@ -415,6 +416,7 @@ def compose(
         )
 
     profiles.views.source = subscriptions.views.subscriptions
+    wire_customer_shortcuts(accounts, subscriptions)
     subscriptions.guides = faq.guide
     faq.restore_origin = return_from_guide
     register_commerce(navigation, database, settings, panel, catalog, subscriptions)

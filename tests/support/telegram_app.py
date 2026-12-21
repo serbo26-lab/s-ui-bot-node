@@ -154,9 +154,7 @@ class Harness:
             )
         rich = getattr(method, "rich_message", None)
         if rich is not None:
-            return "\n".join(
-                rich_text(block.text) for block in rich.blocks if hasattr(block, "text")
-            )
+            return "\n".join(rich_text(block) for block in rich.blocks)
         return method.text
 
     async def article(self, title, *, parent=0, **kwargs):
@@ -198,6 +196,8 @@ def rich_text(value):
         return value
     if isinstance(value, list):
         return "".join(rich_text(item) for item in value)
+    if hasattr(value, "blocks"):
+        return "\n".join(rich_text(block) for block in value.blocks)
     return rich_text(getattr(value, "text", ""))
 
 

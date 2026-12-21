@@ -163,6 +163,16 @@ class PaymentViews:
         actions["search"] = {}
         rows.append((await controls.button(self.copy, "history.search.title", "search"),))
 
+    async def _staff_scope(self, position: Position, body: RichText) -> RichText:
+        filter_number = position.order_id or position.number
+        scope = "#" + filter_number if filter_number else str(position.owner or "")
+        return await self.copy.fill(
+            "history.scope",
+            body=body,
+            scope=scope,
+            mode=await self.copy.text("history.filter." + position.mode),
+        )
+
     async def directory(self, actor: int, staff: bool, position: Position) -> Screen:
         result = await self.history.page(
             actor,
@@ -174,7 +184,7 @@ class PaymentViews:
             number=position.number,
         )
         rows: list[tuple[ScreenButton, ...]] = []
-        actions: dict[str, dict[str, JsonValue]] = {"refresh": {}}
+        actions: dict[str, dict[str, JsonValue]] = {}
         if staff:
             await self.filters(actions, rows)
         now = datetime.now(UTC)
@@ -201,7 +211,9 @@ class PaymentViews:
         await controls.pages(
             self.copy, position.page, result.count, actions, rows, prefix=HISTORY_PREFIX
         )
-        rows.append((await controls.button(self.copy, "catalog.refresh", "refresh"),))
+        if staff or result.records:
+            actions["refresh"] = {}
+            rows.append((await controls.button(self.copy, "catalog.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=True)
         body = (
             await self.copy.fill(
@@ -211,14 +223,7 @@ class PaymentViews:
             else await self.copy.content.get("history.empty")
         )
         if staff:
-            filter_number = position.order_id or position.number
-            scope = "#" + filter_number if filter_number else str(position.owner or "")
-            body = await self.copy.fill(
-                "history.scope",
-                body=body,
-                scope=scope,
-                mode=await self.copy.text("history.filter." + position.mode),
-            )
+            body = await self._staff_scope(position, body)
         return Screen(
             await self.copy.content.get("admin.payments" if staff else "account.payments"),
             body,
@@ -331,7 +336,7 @@ class PaymentViews:
         actions: dict[str, dict[str, JsonValue]] = {action: {} for action, _ in options}
         if not (confirm or abandon):
             if url:
-                rows.append((ScreenButton(await self.copy.text("checkout.pay"), url=url),))
+                rows.append((await controls.payment_link(self.copy, url),))
             actions["refresh"] = {}
             rows.append((await controls.button(self.copy, "catalog.refresh", "refresh"),))
         await controls.tail(self.copy, rows, back=True)
@@ -487,7 +492,7 @@ class PaymentViews:
             delivered = from_timestamp(notice[1]) if notice[1] else None
             delivery = await self.copy.text("history.notice." + notice[0])
             if delivered is not None:
-                delivery += " · " + await date(delivered)
+                delivery += ", " + await date(delivered)
         reset = await self.copy.text("catalog.period.reset_off")
         if terms.auto_reset:
             reset = (

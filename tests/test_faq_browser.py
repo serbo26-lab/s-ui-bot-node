@@ -111,7 +111,7 @@ async def active_view(browser):
 async def test_empty_faq_uses_sql_copy_without_creating_demo_articles(browser):
     await browser.controller.open(1)
     rich = browser.bot.send_rich_message.await_args.kwargs["rich_message"]
-    assert rich.blocks[0].text == "❓ Помощь и инструкции"
+    assert rich.blocks[0].text.text == "❓ Помощь и инструкции"
     assert rich.blocks[1].text == "Разделы пока не добавлены."
     markup = browser.bot.edit_message_reply_markup.await_args.kwargs["reply_markup"]
     assert [button.text for row in markup.inline_keyboard for button in row] == ["Закрыть"]
@@ -149,7 +149,7 @@ async def test_renamed_or_hidden_targets_are_rechecked_on_click(browser):
     )
     await browser.navigation_controller.callback(chosen)
     payload = browser.bot.edit_message_text.await_args.kwargs["rich_message"]
-    assert payload.blocks[0].text == "Current title"
+    assert payload.blocks[0].text.text == "Current title"
     await browser.controller.open(1)
     chosen = query(browser, "open_" + str(entry.id))
     await browser.views.faq.update(

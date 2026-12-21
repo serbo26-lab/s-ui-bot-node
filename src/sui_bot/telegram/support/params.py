@@ -43,8 +43,10 @@ class DirectoryParams(BaseModel):
 class HistoryParams(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", hide_input_in_errors=True)
     ticket_id: int = Field(strict=True, gt=0, le=9_223_372_036_854_775_807)
+    page: int = Field(default=1, strict=True, ge=1)
     before: int | None = Field(default=None, strict=True, gt=0, le=9_223_372_036_854_775_807)
     revision: int = Field(default=1, strict=True, gt=0)
+    # Old saved navigation states can still contain a manual selection.
     presentation: Literal["native", "ordinary"] = "native"
     directory_token: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-]{24}$", repr=False)
 

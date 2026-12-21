@@ -91,7 +91,7 @@ async def test_ready_review_exposes_reset_interval_only_for_finite_quota(feature
     assert {"save", "reset_off", "reset_days", "enable"} <= set(finite.state.actions)
     assert "100,25 ₽" in finite.body.text
     assert "2 ГБ" in finite.body.text
-    assert "интервал 7 дн." in finite.body.text
+    assert "Сброс трафика: каждые 7 дн." in finite.body.text
     form = await edits.stage(
         form.id, 100, form.revision, 3, lambda values: values.unlimited(), now=NOW
     )

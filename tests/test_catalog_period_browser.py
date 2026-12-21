@@ -63,7 +63,7 @@ async def test_full_finite_period_review_saves_once_and_returns_to_original_list
     assert "save" not in (await app.view()).state.actions
     await field(app, "reset_days", "7")
     await app.click("disable")
-    assert "интервал 7 дн." in app.card_text()
+    assert "Сброс трафика: каждые 7 дн." in app.card_text()
     assert "выключен" in app.card_text()
     assert (await CatalogDrafts(app.database).get(key)).periods == ()
     duplicate, source_message = app.button_data("save"), app.session.card_id
@@ -96,7 +96,7 @@ async def test_invalid_numeric_input_review_return_and_explicit_unlimited(app):
     for text in ("0,01", "0,99"):
         await app.text(text)
         assert (await current_input(app)).awaiting
-        assert "1 рубль" in app.card_text()
+        assert "1 ₽" in app.card_text()
     await app.text("1,005")
     assert (await current_input(app)).awaiting
     assert "значение не подходит" in app.card_text()

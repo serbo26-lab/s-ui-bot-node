@@ -7,6 +7,10 @@ from collections import defaultdict
 from pathlib import Path
 
 BASE = "19656a0a56a4b91ff938f3a0fb4f88747a04a703"
+DISTRIBUTED = (
+    "ebc957c290d068e8beb3bd7bef2686998ab6a689",
+    "02094560a23d50c5ab2cbb826845bdfad968a5fa",
+)
 SOURCE = "resources/prototype.ru.json"
 TARGET = Path("src/sui_bot/content/defaults.v63.json")
 
@@ -15,8 +19,8 @@ def main():
     commits = subprocess.check_output(["git", "rev-list", BASE, "--", SOURCE], text=True)
     bundles = set()
     by_key = defaultdict(set)
-    # Only the distributed post-migration bundle is trusted, not intermediate edits.
-    for commit in [*commits.splitlines(), "ebc957c290d068e8beb3bd7bef2686998ab6a689"]:
+    # Only reviewed post-migration bundles are trusted.
+    for commit in [*commits.splitlines(), *DISTRIBUTED]:
         blob = subprocess.check_output(["git", "show", f"{commit}:{SOURCE}"])
         bundles.add(hashlib.sha256(blob).hexdigest())
         for key, raw in json.loads(blob).items():

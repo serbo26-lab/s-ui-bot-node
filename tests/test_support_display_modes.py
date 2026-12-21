@@ -1,4 +1,4 @@
-"""Explicit ordinary history uses the same durable, scoped publication and return paths."""
+"""Automatic Telegram fallback uses the same durable, scoped publication and return paths."""
 
 import pytest
 from pydantic import ValidationError
@@ -6,6 +6,7 @@ from pydantic import ValidationError
 from sui_bot.content.models import Entity, RichText
 from sui_bot.support.models import Actor, Payload
 from sui_bot.telegram.support.params import HistoryParams
+from tests.support.history_fallback import unsupported_card
 from tests.support.telegram_app import Harness
 from tests.test_support_browser import NOW, open_administrative
 from tests.test_support_browser import browser as browser
@@ -43,7 +44,7 @@ async def settle(app):
 
 
 @pytest.mark.parametrize("administrative", [False, True])
-async def test_switch_uses_complete_ordinary_messages_and_preserves_role_scope(
+async def test_fallback_uses_complete_ordinary_messages_and_preserves_role_scope(
     browser, administrative
 ):
     app, support, receipt = browser
@@ -67,12 +68,13 @@ async def test_switch_uses_complete_ordinary_messages_and_preserves_role_scope(
         )
         await app.text("/support")
     directory = (await app.view()).state.params
-    await app.click("ticket_0")
     before = len(app.session.calls)
-    await app.click("ordinary")
+    with unsupported_card():
+        await app.click("ticket_0")
+    assert not {"ordinary", "native"} & (await app.view()).state.actions.keys()
     calls = app.session.calls[before:]
     assert not has_native(calls)
-    assert (await app.view()).state.params["presentation"] == "ordinary"
+    assert (await app.view()).state.params["presentation"] == "native"
     body = sent_text(calls)
     assert ("Public question" if administrative else "Own public body") in body
     assert ("Private note" in body) is administrative
@@ -95,26 +97,28 @@ async def test_ordinary_paging_latest_restart_and_native_return_keep_source_and_
     await open_administrative(app)
     await app.click("filter_open")
     directory = (await app.view()).state.params
-    await app.click("ticket_0")
-    await app.click("ordinary")
+    with unsupported_card():
+        await app.click("ticket_0")
     await settle(app)
     before = len(app.session.calls)
-    await app.click("older")
+    with unsupported_card():
+        await app.click("older")
     await settle(app)
     assert "Complete message 00" in sent_text(app.session.calls[before:])
     assert "Complete message 14" not in sent_text(app.session.calls[before:])
     restart = Harness(app.bot, app.database, app.settings, app.session)
     restart.updates = app.updates
     before = len(app.session.calls)
-    await restart.click("latest")
+    with unsupported_card():
+        await restart.click("latest")
     await settle(restart)
     assert not has_native(app.session.calls[before:])
     assert "Complete message 14" in sent_text(app.session.calls[before:])
-    assert (await restart.view()).state.params["presentation"] == "ordinary"
+    assert (await restart.view()).state.params["presentation"] == "native"
     footer = app.session.card_id
     stale = restart.button_data("refresh")
     before = len(app.session.calls)
-    await restart.click("native")
+    await restart.click("refresh")
     await settle(restart)
     calls = app.session.calls[before:]
     assert has_native(calls)
@@ -133,20 +137,21 @@ async def test_ordinary_paging_latest_restart_and_native_return_keep_source_and_
     assert (await restart.view()).state.params == directory
 
 
-async def test_reply_and_cancelled_lifecycle_restore_the_selected_ordinary_view(browser):
+async def test_reply_fallback_then_cancelled_lifecycle_retries_card(browser):
     app, support, receipt = browser
     await open_administrative(app)
-    await app.click("ticket_0")
-    await app.click("ordinary")
+    with unsupported_card():
+        await app.click("ticket_0")
     await app.click("reply")
     before = len(app.session.calls)
-    await app.text("New complete public reply")
+    with unsupported_card():
+        await app.text("New complete public reply")
     assert not has_native(app.session.calls[before:])
     assert "New complete public reply" in sent_text(app.session.calls[before:])
-    assert (await app.view()).state.params["presentation"] == "ordinary"
+    assert (await app.view()).state.params["presentation"] == "native"
     await app.click("close_ticket")
     await app.click("back")
-    assert (await app.view()).state.params["presentation"] == "ordinary"
+    assert (await app.view()).state.params["presentation"] == "native"
     assert (await support.get(Actor(1, True), receipt.ticket_id)).status == "answered"
     history = await support.history(Actor(1, True), receipt.ticket_id)
     assert sum(item.body.text == "New complete public reply" for item in history) == 1
@@ -168,9 +173,10 @@ async def test_all_five_media_keep_original_references_captions_and_entities_in_
             source_key="mode-" + kind,
             now=NOW,
         )
-    row = await application.publisher.show(
-        ADMIN, HistoryParams(ticket_id=backend.receipt.ticket_id, presentation="ordinary"), 10
-    )
+    with unsupported_card():
+        row = await application.publisher.show(
+            ADMIN, HistoryParams(ticket_id=backend.receipt.ticket_id), 10
+        )
     for _ in range(5):
         await application.publisher.tick()
         row = await application.publisher.repository.get(row.token)
@@ -192,11 +198,12 @@ async def test_all_five_media_keep_original_references_captions_and_entities_in_
     assert await backend.support.unseen(ADMIN, row.ticket_id) == 0
 
 
-async def test_explicit_ordinary_album_resumes_a_known_prefix_after_restart(application):
+async def test_fallback_album_resumes_a_known_prefix_after_restart(application):
     receipt = await media_ticket(application)
-    row = await application.publisher.show(
-        ADMIN, HistoryParams(ticket_id=receipt.ticket_id, presentation="ordinary"), 10
-    )
+    with unsupported_card():
+        row = await application.publisher.show(
+            ADMIN, HistoryParams(ticket_id=receipt.ticket_id), 10
+        )
     assert row.phase == "fallback"
     assert row.primary_job is None
     initial = application.backend.bot.await_count
@@ -225,9 +232,10 @@ async def test_unknown_ordinary_send_is_not_replayed_as_native_or_another_fallba
         return await backend.transport(method)
 
     backend.bot.side_effect = lost
-    row = await application.publisher.show(
-        ADMIN, HistoryParams(ticket_id=backend.receipt.ticket_id, presentation="ordinary"), 10
-    )
+    with unsupported_card():
+        row = await application.publisher.show(
+            ADMIN, HistoryParams(ticket_id=backend.receipt.ticket_id), 10
+        )
     assert row.phase == "ambiguous"
     before = backend.bot.await_count
     assert (await application.build().resume(row.token)).phase == "ambiguous"

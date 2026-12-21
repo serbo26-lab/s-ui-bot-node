@@ -1,6 +1,7 @@
 """Automatic native edits keep unseen state and select one durable replacement."""
 
 import json
+from contextlib import nullcontext
 
 import aiosqlite
 import pytest
@@ -15,6 +16,7 @@ from sui_bot.support.models import Actor, Payload
 from sui_bot.telegram.support.params import HistoryParams
 from sui_bot.telegram.support.publication.refresh import HistoryRefreshSource, changed
 from sui_bot.telegram.support.publication.refresh_checks import skip
+from tests.support.history_fallback import unsupported_card
 from tests.test_support_notice_resolution import scalar
 from tests.test_support_publication import ADMIN, NOW
 from tests.test_support_publication import publication as publication
@@ -95,7 +97,8 @@ async def test_ordinary_or_unsupported_content_keeps_existing_history_intact(
         ticket_id=backend.receipt.ticket_id,
         presentation="ordinary" if presentation == "ordinary" else "native",
     )
-    await application.publisher.show(ADMIN, params, 10)
+    with unsupported_card() if presentation == "ordinary" else nullcontext():
+        await application.publisher.show(ADMIN, params, 10)
     value = RichText("#synthetic", (Entity("hashtag", 0, 10),))
     await incoming(application, body=value)
     before = backend.bot.await_count

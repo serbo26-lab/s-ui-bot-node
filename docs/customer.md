@@ -33,7 +33,7 @@ Send `/start`. If the keyboard is missing or outdated, finish or cancel any open
 
 ## Try the service
 
-If **Тестовый доступ** is available, open it and check the duration, data allowance and renewal conditions. Opening or refreshing the screen will not start the trial. Choose **Получить тест** once when ready. Open **Мои подписки** and check the trial card. If the bot is checking a request, wait and refresh the existing screen. A missing button can mean trials are disabled, the check could not finish, you already have a record (even expired) or a repeat is unavailable.
+If **Тестовый доступ** is available, open it and check the duration, data allowance and renewal conditions. Opening the screen will not start the trial. Choose **Получить тест** once when ready. Open **Мои подписки** and check the trial card. If the result is pending, wait and select **Проверить результат**. A missing button can mean trials are disabled, the check could not finish, you already have a record (even expired) or a repeat is unavailable.
 
 Test time and traffic do not carry over as a bonus. A purchase can convert your existing trial while it is retained, including after its access has ended. After that window it can create a separate subscription. Read which one is named on the review screen. Keeping the trial card does not extend its working life. After payment, refresh the subscription shown in the order and compare links before removing a saved profile.
 
@@ -42,8 +42,8 @@ Test time and traffic do not carry over as a bonus. A purchase can convert your 
 ## Choose a plan and pay once
 
 1. Open **Купить подписку**, select an offer and compare its locations, IP limit, duration, traffic and reset interval. Choose a period. If a proposed period disappears, reopen the offer.
-2. On the review screen check the plan, customer discount, amount due and whether you will receive a separate subscription. Use **← Назад** to change the selection. **Подтвердить и перейти к оплате** confirms the order.
-3. Choose **Оплатить через Platega** on that order. Check the final amount and any fee on the provider page before paying. Never send a card number, password, one-time code or bank screenshot containing personal details to the bot.
+2. On the review screen check the plan, customer discount, amount due and whether you will receive a separate subscription. Use **← Назад** to change the selection. **Подтвердить заказ** confirms the order.
+3. Choose **Оплатить** on that order. Check the final amount and any fee on the payment page. Never send a card number, password, one-time code or bank screenshot containing personal details to the bot.
 4. Return to the same order and choose **Обновить**. If necessary use `/payment` for the open order or **Мой профиль → Мои платежи** for history. Open the order and choose **Проверить оплату** when offered. Payment can be verified before access is ready. Wait for the service result and check **Мои подписки**.
 
 | Choosing a period | Reviewing the price and discount |
@@ -56,8 +56,8 @@ Test time and traffic do not carry over as a bonus. A purchase can convert your 
 
 ## Connect a device
 
-1. Open **Мои подписки**. Use the arrows if you have several cards. Check the name, status and end date.
-2. For a compatible Happ client choose the HAPP row. For an app accepting the service's Clash/Mihomo YAML use the Clash row. Choose **Копировать** in that row. **Показать HAPP** or **Показать Clash** reveals the full URL when copying directly is unavailable. Copy the complete address.
+1. Open **Мои подписки** to view the first subscription. The heading shows your position when you have more than one subscription. Use **Следующая** and **Предыдущая** to switch in the same message. Check the name, plan, status and expiry before proceeding.
+2. Choose **Подключить VPN**, then **Скопировать для Clash Mi** for Clash/Mihomo YAML or **Скопировать для Happ** for the standard URL. If Telegram cannot provide a copy button, reveal the masked address and copy it in full. An expired or disabled card labels this screen **Ссылки подписки**. Copying an address does not reactivate access.
 3. Obtain the recommended client from a source you trust. Use its subscription import by URL. Import privately, update the profile, select an available connection and allow the operating system's VPN permission only for that trusted app. Check a permitted website. Names and availability of controls depend on the app and version. Consult the service's FAQ for tested combinations.
 4. Refresh the saved subscription **inside the client app** after a change. **Обновить** on the bot card refreshes the information shown there. Reimport a changed link if necessary. Check the selected profile before deleting any old one.
 
@@ -89,7 +89,9 @@ With the corrected service, successful fulfillment of a paid renewal or paid cha
 
 ## Profile, referrals and notices
 
-In **Мой профиль** check your Telegram ID, service date and discount. Open **Приглашения и скидка** for the personal invitation and conditions. Share the invitation, never your subscription. A friend joining and a purchase qualifying for a discount are separate events. Look at the credited count, maximum and current program status. During a pause earlier discounts may or may not apply. Check the price before confirming.
+Open **Мой профиль** to see active plan names and expiry dates. Expand **Платежи, обращения и приглашения** for order, ticket and referral totals. An unavailable panel is reported separately from an empty account. Open the profile from the main menu.
+
+In **Мой профиль** check your Telegram ID, service date and discount. Open **Приглашения** for the personal invitation and conditions. Share the invitation, never your subscription. A friend joining and a purchase qualifying for a discount are separate events. Look at the credited count, maximum and current program status. During a pause earlier discounts may or may not apply. Check the price before confirming.
 
 Under the revised rules a friend counts once after both payment and successful delivery. A trial, free change or manual grant alone does not count. A partial refund leaves credit in place. A full refund removes that purchase from the calculation. Another qualifying purchase can keep the friend credited.
 

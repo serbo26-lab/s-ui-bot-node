@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 import sqlite3
 
 import pytest
@@ -75,6 +76,35 @@ async def test_proven_legacy_upgrade_keeps_native_edits_and_rejects_stale_editor
     assert (await store.snapshot("normal")).revision == 2
 
 
+async def test_pre_interface_bundle_upgrades_ticket_navigation_once(tmp_path, monkeypatch):
+    # The operator may still point the service at the previous distributed file.
+    from hashlib import sha256
+
+    digest = "ce109d175353d11ab305c295bef29cb352fe24a3a7a8e0fa620151527fcc2e1b"
+    history = defaults.history()
+    assert digest in history["$bundles"]
+    key = "support.history.latest"
+    previous = RichText("Последние сообщения")
+    assert defaults.fingerprint(previous) in history[key]
+    db = Database(tmp_path / "interface.sqlite")
+    await migrations.migrate(db)
+    store = ContentRepository(db)
+    custom = RichText("My custom label")
+    await store.seed({key: previous, "menu.profile": RichText("Before")})
+    await store.update("menu.profile", custom, 1)
+    path = tmp_path / "old.json"
+    path.write_text(json.dumps({key: {"text": previous.text}}))
+    sample = sha256(path.read_bytes()).hexdigest()
+    monkeypatch.setitem(history, "$bundles", [*history["$bundles"], sample])
+
+    await defaults.synchronize(db, path)
+    assert await store.get(key) == defaults.stock()[key] != previous
+    assert await store.get("menu.profile") == custom
+    assert await store.get("ux.copy.clash") == defaults.stock()["ux.copy.clash"]
+    repeat = await defaults.synchronize(db, path)
+    assert repeat.counts["added"] == repeat.counts["updated"] == 0
+
+
 async def test_two_upgrades_racing_and_subsequent_identical_manual_edit(registry, monkeypatch):
     store, path = registry
     results = await asyncio.gather(*(defaults.synchronize(store.database, path) for _ in range(2)))
@@ -118,6 +148,30 @@ async def test_unexpected_error_rolls_back_copy_and_stamps_together(registry):
         await store.get("fresh")
     async with store.database.connect() as conn:
         assert not await conn.execute_fetchall("SELECT * FROM content_defaults")
+
+
+def test_stock_numeric_labels_use_consistent_units_and_navigation():
+    expanded = {
+        "день",
+        "дня",
+        "дней",
+        "час",
+        "часа",
+        "часов",
+        "минута",
+        "минуты",
+        "минут",
+        "секунда",
+        "секунды",
+        "секунд",
+        "рубль",
+        "рубля",
+        "рублей",
+    }
+    for key, value in defaults.stock().items():
+        units = re.findall(r"[\d}]\s+(\w+)", value.text)
+        assert expanded.isdisjoint(units), key
+        assert not set("·‹›").intersection(value.text), key
 
 
 def test_known_history_includes_precise_reviewed_resource():
