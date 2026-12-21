@@ -264,6 +264,7 @@
   "faq.edit.input_invalid": {"text": "Проверьте название, текст или ссылку. Название должно занимать одну строку, адрес — быть полным и без пробелов."},
   "menu.proxy": {"text": "✈️ Telegram-прокси"},
   "menu.admin": {"text": "🛠 Администратор"},
+  "menu.placeholder": {"text": "Выберите действие"},
   "menu.prompt": {"text": "Выберите раздел в меню ниже."},
   "button.text_view": {"text": "Текстовая версия"},
   "button.close": {"text": "Закрыть"},

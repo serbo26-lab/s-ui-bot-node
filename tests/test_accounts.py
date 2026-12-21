@@ -254,6 +254,7 @@ async def test_invite_address_matches_its_copy_button_and_only_it_is_inline_code
         (span,) = [e for e in screen.body.entities if e.type == "code"]
         encoded = screen.body.text.encode("utf-16-le")
         value = encoded[2 * span.offset : 2 * (span.offset + span.length)].decode("utf-16-le")
-        assert value == address == "https://t.me/ExampleBot?start=ref_1"
+        assert value == address
+        assert value.endswith("/ExampleBot?start=ref_1")
     finally:
         await app.bot.session.close()

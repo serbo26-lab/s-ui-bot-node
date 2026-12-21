@@ -117,6 +117,10 @@ entities, rendered text, button targets and navigation. Actual Telegram
 clients are still needed to inspect line wrapping, accessibility and
 keyboard presentation on different screen sizes.
 
+The reply keyboard allows manual collapse and stays available after use.
+Its input hint is stored under `menu.placeholder`. Telegram clients choose
+the appearance and position of the keyboard toggle.
+
 Private reply keyboard selections are ordinary messages. After the handler
 returns, the bot tries to delete the incoming message matching a current
 SQL menu caption. Manual entry of exactly the same text is indistinguishable.

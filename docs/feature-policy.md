@@ -72,7 +72,7 @@ both required checks and an OK Sonar quality gate with zero unresolved issues.
 It merged at `1624acb`. Migration 24 has since been deployed with the accepted
 administrative adapter. Applied migrations 1–24 remain immutable.
 
-The following adapter supplies a unified administrative card, persistent keyboard
+The following adapter supplies a unified administrative card, collapsible reply keyboard
 rendering and checks for known root entries. Event and periodic keyboard refresh and deduplicated delivery followed separately. Existing information behavior
 continues to use its original switch. These checks alone did not verify new orders, proxies or trials. Commercial and technical flows also require panel capabilities and order-boundary policy checks.
 

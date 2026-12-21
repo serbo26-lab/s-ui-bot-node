@@ -88,8 +88,9 @@ async def test_start_renders_current_sql_and_menu_only_restores_keyboard(app):
     assert start.text == "Hello Example Bot"
     assert start.entities[0].length == 17
     keyboard = start.reply_markup
-    assert keyboard.is_persistent
+    assert keyboard.is_persistent is False
     assert not keyboard.one_time_keyboard
+    assert keyboard.input_field_placeholder == "Выберите действие"
     await app.text("/menu")
     menu = app.session.calls[-1]
     assert menu.text == (await content.get("menu.prompt")).text
@@ -137,7 +138,7 @@ async def test_commands_cancel_pending_input_without_publishing_it(app, command)
     await app.text("Not published")
     stale, message = app.button_data("save"), app.session.card_id
     await app.text(command)
-    assert app.session.calls[-1].reply_markup.is_persistent
+    assert app.session.calls[-1].reply_markup.is_persistent is False
     assert await edits(app).inputs.current(1, now=NOW) is None
     await app.click("save", data=stale, message_id=message)
     assert await ContentRepository(app.database).snapshot("welcome") == original

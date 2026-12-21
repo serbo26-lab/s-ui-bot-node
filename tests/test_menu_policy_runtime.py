@@ -40,7 +40,7 @@ async def test_trial_is_its_own_first_row_only_when_enabled(app):
     assert len(hidden.keyboard[0]) == 2
     assert hidden.keyboard[0][0].text == "🛍 Купить подписку"
     assert "🎁 Тестовый доступ" not in labels(hidden)
-    assert hidden.is_persistent
+    assert hidden.is_persistent is False
     assert not hidden.one_time_keyboard
 
 
@@ -87,7 +87,8 @@ async def test_hidden_reply_button_is_rejected_and_returns_current_keyboard(app,
     label = (await content.get("menu." + key)).text
     before = len(app.session.calls)
     await app.text(label)
-    response = app.session.calls[-1]
+    response, cleanup = app.session.calls[-2:]
+    assert cleanup.__api_method__ == "deleteMessage"
     assert response.__api_method__ == "sendMessage"
     assert "сейчас выключен" in response.text
     assert label not in labels(response.reply_markup)
@@ -112,7 +113,7 @@ async def test_hidden_root_request_cannot_be_captured_as_new_information_text(ap
     await app.click("edit")
     await configure(app, Feature.FAQ, False)
     await app.text("❓ FAQ")
-    assert "сейчас выключен" in app.session.calls[-1].text
+    assert "сейчас выключен" in app.card_text()
     assert (await ContentRepository(app.database).get("information.body")).text == ""
 
 
@@ -170,7 +171,7 @@ async def test_missing_policy_hides_user_entries_but_keeps_admin_access(app):
     await app.text("/menu")
     assert labels(app.session.calls[-1].reply_markup) == ["🛠 Администратор"]
     await app.text("❓ FAQ")
-    assert "сейчас выключен" in app.session.calls[-1].text
+    assert "сейчас выключен" in app.card_text()
     await app.text("/admin")
     assert (await app.view()).state.route == "admin.home"
 
