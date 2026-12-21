@@ -9,7 +9,7 @@
 <!-- contents -->
 **Contents**
 
-1. [Explicit display choice](#topic-1)
+1. [Automatic fallback](#topic-1)
 1. [Runtime and navigation](#topic-2)
 1. [UI artifact ownership](#topic-3)
 1. [Replacement from another known message](#topic-4)
@@ -18,7 +18,7 @@
 Status: persistence, runtime publication/recovery, owner/admin controllers,
 reply forms, search and confirmed ticket-state controls are merged with their
 required checks. Dedicated API/Desktop and restart acceptance covers those
-flows, display choice, counterpart notices, automatic closure and original-input
+flows, counterpart notices, automatic closure and original-input
 cleanup. The shared local administrative profile entry and exact return are
 verified in PR #36. Those checks did not cover full commercial profile data or migration.
 
@@ -41,32 +41,21 @@ results, not a guessed message ID, authorize footer controls.
 
 <a id="topic-1"></a>
 
-## Explicit display choice
+## Automatic fallback
 
-History controls also offer ordinary messages without requiring a failed native
-API call. This choice uses the same frozen fallback plan, footer binding,
-completion receipts and UI cleanup. It creates no native job. All original text,
-entities, files, captions and chronological paging remain available; the choice
-does not convert media into filenames or shorten messages.
+A customer or operator opens a single card for the requested page. Page 1
+contains the latest visible entries. A page that cannot be encoded as rich
+content goes straight to the ordinary delivery plan. When Telegram explicitly
+rejects the primary card, the existing fallback rules apply. A network timeout
+does not authorize a duplicate delivery. Background refresh never sends
+unsolicited message sequences.
 
-The selected presentation is stored in the navigation context. Older, Latest,
-Refresh, return from a cancelled lifecycle confirmation and the sender's saved
-reply preserve it after application reconstruction. A compact-view action can
-replace a complete ordinary view in its known footer; companion cleanup still
-waits for the replacement's positive display receipt. Existing stored contexts
-default to native presentation. SQL owns both button labels.
-
-An explicit new choice does not recover an unknown send by resending it. The
-stored publication and its uncertainty rules remain authoritative. API and
-Desktop acceptance do not establish mobile rendering compatibility.
-
-Dedicated runtime `6e0aef7` passed the ordinary-view API/Desktop rehearsal with
-existing synthetic media. The ordinary choice survived a real restart, earlier
-and latest paging, and returned to a compact card in its confirmed footer.
-Returning to the exact filtered list cleaned ordinary companions. Owner history
-excluded internal notes. Original history and FAQ rows were unchanged; no panel
-or production resources were changed. Android/iOS rendering and media playback
-were not part of this acceptance.
+The fallback preserves the page order, captions, media references and role
+boundaries. Navigation stays on the confirmed footer. The next explicit page
+request tries a card again. Old navigation records can contain an ordinary
+display preference. They remain readable, but new cards omit the switch and
+ignore the preference. An in-progress delivery resumes its original plan.
+Companion cleanup waits for confirmation of the replacement.
 
 Completion requires the actual current binding and a complete primary or footer
 control job. The application supplies the current actor and role. Exact accessible

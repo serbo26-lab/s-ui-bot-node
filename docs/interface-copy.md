@@ -43,6 +43,32 @@ For transport limits, see [content delivery](content-delivery.md).
    the current list. See [support presentation](support-presentation.md)
    for author privacy and private notes.
 
+Customer screens use a bold paragraph for a stock title. Keep a custom
+title's own entities. Use a single primary action for the next step. Payment
+links use the success style and both connection formats have their own copy
+button when Telegram accepts the full address.
+
+Opening subscriptions displays one card. With several subscriptions the
+heading reports the current position. The navigation buttons target exact
+native client IDs. The controller checks ownership and reloads the selected
+client before every switch. It never uses an index as proof of ownership.
+The connection screen uses masked addresses with entity detection disabled. Ordinary messages
+retain spoilers and disable previews. An address that exceeds the 3,000-unit
+page budget is replaced by a support instruction instead of a partial URL.
+
+The customer profile and the staff profile share the order projection. The
+customer summary contains up to three active subscriptions and the remaining
+count. Order, support and referral totals use a details block with complete
+ordinary text fallback. The profile opens subscriptions in a separate
+owner-bound view. Only operators can open a customer profile from a ticket.
+Customer messages never include staff identities or internal notes.
+
+The SQL defaults synchronizer preserves edited text. Check the new stock
+keys starting with `ux.` and review existing custom templates before deploying.
+A custom template may omit timestamps or keep the previous layout. Test
+narrow screens, copy buttons and the ordinary fallback on actual Telegram
+clients before marking the new layout verified.
+
 <a id="topic-2"></a>
 
 ## Facts that must survive editing

@@ -3468,3 +3468,24 @@ before confirmation and the exact submitted text afterwards.
 **Offline migration rehearsal.** The predecessor check in `tests/stand/upgrade.py` now expects schema 69. The previous expectation of 68 stopped after a successful upgrade. Repeated initialization with an issued trial from 48 and with funded and applied orders from 50 preserved the original business rows, edited and empty texts, and the untouched backup. These synthetic checks do not qualify a live migration.
 
 **SQLite during dispatch.** One authorized message or button action reuses a connection only across sequential calls from the owning task on the same database. Nested checkouts and other tasks open independent connections. Transactions still commit or roll back individually. Intake writers queue before SQLite. Connections close when that action ends, including cancellation.
+
+### Customer navigation and automatic ticket delivery
+
+The interface uses the existing Telegram dispatcher, feature settings and
+native panel reads. Subscription arrows preserve the exact client ID. The
+connection view keeps the two addresses out of navigation state and offers
+an independent copy button for each supported address. The customer profile
+shows active access and expandable order, ticket and referral totals.
+Opening a support ticket exposes the shared customer profile to staff only.
+
+Ticket pages open with the latest entries on page 1. Unsupported content and
+known delivery rejections use the existing automatic fallback. A timeout does
+not authorize another send. Dismissing a card leaves the ticket open. Resolving
+the ticket requires confirmation. Checkout and order history share a payment
+button. The provider and commercial operations are unchanged.
+
+The predecessor resource from `0209456` is part of the stock history.
+The isolated upgrade checks cover the original file, preserved custom rows,
+deletions, empty text and repeat startup. See [stock upgrades](stock-upgrade.md).
+Local dispatcher tests use synthetic requests. Verify actual client rendering,
+keyboard layout and copy actions before extending the stand verdict.

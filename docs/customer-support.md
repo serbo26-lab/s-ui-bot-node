@@ -21,7 +21,7 @@ Send text, a photo, video, document, audio or voice message. For an album use up
 
 ## Read a reply
 
-A notification can open the ticket with **Открыть обращение**. If it does not arrive, use **История обращений**. Search by `#12` for ticket 12 or enter a word from the subject. Clear filters if needed. Use **← Ранее** and **Последние сообщения** to move through history. Choose **По сообщениям** for individual messages or **Одним сообщением** when supported. **Убрать с экрана** hides the view while preserving the conversation.
+A notification can open the ticket with **Открыть обращение**. If it does not arrive, use **История обращений**. Search by `#12` for ticket 12 or enter a word from the subject. Clear filters if needed. Page 1 opens at the latest messages. Read each page from top to bottom. Choose **Раньше** for older messages and **Позже** to return one page. **К последним сообщениям** reloads page 1, including replies received while you were reading. Use **Обновить** on page 1 of an open ticket to check for replies. The bot shows one card per page. When a page cannot be rendered as a card, the bot can deliver its messages and attachments separately. **Закрыть** dismisses the view without changing ticket status.
 
 | Status | Action |
 | --- | --- |
@@ -31,4 +31,4 @@ A notification can open the ticket with **Открыть обращение**. I
 
 ## Close or reopen
 
-When resolved, choose **Закрыть обращение** and confirm. A conversation waiting for you can also close automatically after 48 hours. To continue, open the closed ticket from history, select **Открыть снова** and confirm. You must have no other active ticket. Reopening the same ticket as a customer is limited to once an hour. Follow the displayed retry time. If a button has expired, reopen the current view from [the menu](customer.md).
+When resolved, choose **Завершить обращение** and confirm. A conversation waiting for you can also close automatically after 48 hours. To continue, open the closed ticket from history, select **Открыть снова** and confirm. You must have no other active ticket. Reopening the same ticket as a customer is limited to once an hour. Follow the displayed retry time. If a button has expired, reopen the current view from [the menu](customer.md).

@@ -24,7 +24,7 @@ Support is a responsibility of a configured Telegram administrator. There is no 
 1. Open `/admin` → **Обращения**. Work through **Ждут поддержки**, then check **Ждут клиента** and **Закрытые**. **Все** includes all statuses. Rows show number, identity, subject preview, activity and unread count. Pages contain up to ten rows. Refresh if an expected message is missing.
 2. **Найти** takes 1–128 characters. Use `#12` or `№12` for a ticket only. A bare number can also match a Telegram user ID. Use an exact username with `@`, or words from the subject. Message bodies are outside this search. The status filter still applies. Use **Сбросить поиск** and **Все** if needed.
 3. Check the owner ID before acting. From the shared profile, opening support filters all pages to that owner. Returning restores the source ticket and search. A historical owner can lack a registration date.
-4. Open **Последние сообщения**. Read **← Ранее** when needed. A page starts with up to 12 visible entries and can be shorter for long content. Use **По сообщениям** for the separate Telegram messages or **Одним сообщением** when supported. A failed display is not proof the sender needs to resend.
+4. Open **К последним сообщениям**. Read **‹ Раньше** when needed. A page starts with up to 12 visible entries and can be shorter for long content. If a page cannot be rendered as a card, the bot can send the entries and attachments separately, with the controls below them. A failed display is not proof the sender needs to resend.
 
 <a id="topic-2"></a>
 
@@ -34,7 +34,7 @@ Support is a responsibility of a configured Telegram administrator. There is no 
 | --- | --- | --- |
 | **Ответить** | Customer and staff | A public staff reply starts a 48-hour wait for the customer and queues a notice |
 | **🔒 Заметка** | Staff only | Text only, even on a closed ticket. No customer notice, public activity change or new deadline |
-| **Убрать с экрана** | Your chat view | Hides the presentation. History and ticket status remain |
+| **Закрыть** | Your chat view | Hides the presentation. History and ticket status remain |
 
 Check the ticket number and active prompt **before typing**. For a public reply wait for **Ваш ответ увидит клиент**. For private work require **Только для команды** or the private note prompt. Cancel the previous input before switching. In your own customer ticket a public reply counts as the customer's message.
 
@@ -54,7 +54,7 @@ For example, “Refresh the profile in the app and tell us the time and exact er
 
 A customer response returns the ticket to **Ждут поддержки** and cancels the 48-hour wait. A public staff answer starts a fresh wait. Eligible conversations close automatically after the deadline when the worker runs. An owner notice and a system record are created. Notes and views leave that clock alone.
 
-Use **Закрыть обращение → Подтвердить** after resolution. Read the latest messages if the ticket changed. **Открыть снова** requires a closed ticket and no other active ticket for the owner. Staff are exempt from the customer's hourly reopen cooldown. A new customer ticket has its own one-hour creation limit. Do not close an unrelated active ticket to bypass a restriction.
+Use **Завершить обращение → Подтвердить** after resolution. Read the latest messages if the ticket changed. **Открыть снова** requires a closed ticket and no other active ticket for the owner. Staff are exempt from the customer's hourly reopen cooldown. A new customer ticket has its own one-hour creation limit. Do not close an unrelated active ticket to bypass a restriction.
 
 | Problem | Safe action |
 | --- | --- |
