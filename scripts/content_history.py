@@ -8,6 +8,7 @@ from pathlib import Path
 
 BASE = "19656a0a56a4b91ff938f3a0fb4f88747a04a703"
 DISTRIBUTED = (
+    "c74980718a9a52ca4da8bff1b0bb79a5aeab617a",
     "ebc957c290d068e8beb3bd7bef2686998ab6a689",
     "02094560a23d50c5ab2cbb826845bdfad968a5fa",
     "761b27ca35ec35f13a6d306e385557d23bd70ad2",

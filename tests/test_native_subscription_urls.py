@@ -83,8 +83,7 @@ async def test_connection_has_two_independent_native_copy_buttons_and_masked_url
     bot, _, _ = app
     await open_card(bot)
     identifier = bot.session.card_id
-    assert BASE not in bot.card_text()
-    await bot.click("connect")
+    assert "connect" not in (await bot.view()).state.actions
     view = await bot.view()
     markup = next(
         method.reply_markup
@@ -122,8 +121,8 @@ async def test_connection_has_two_independent_native_copy_buttons_and_masked_url
     spans = [item for item in details.blocks[0].text if getattr(item, "type", None) == "code"]
     assert [item.text for item in spans] == copies
     assert '"type":"spoiler"' not in rich.model_dump_json()
-    await bot.click("overview")
-    assert BASE not in bot.card_text()
+    await bot.click("refresh")
+    assert BASE in bot.card_text()
     assert bot.session.card_id == identifier
 
 
@@ -139,13 +138,10 @@ def test_previous_subscription_views_load_without_republishing_reveal_flags():
 async def test_arrows_never_reuse_previous_subscription_links(app):
     bot, _, _ = app
     await open_card(bot)
-    await bot.click("connect")
-    await bot.click("overview")
     await bot.click("next")
-    assert BASE not in bot.card_text()
+    assert BASE in bot.card_text()
     view = await bot.view()
-    assert not view.state.params["connection"]
-    await bot.click("connect")
+    assert "connection" not in view.state.params
     assert "Exact%20name%2011?format=clash" in bot.card_text()
     assert "Exact%20name%2010" not in bot.card_text()
 
@@ -166,25 +162,21 @@ async def test_current_owner_change_during_url_read_cannot_publish_copy_or_plain
 async def test_restart_reopen_links_uses_current_native_name_and_context(app):
     bot, server, panel = app
     await open_card(bot)
-    await bot.click("connect")
     restored = Harness(bot.bot, bot.database, bot.settings, bot.session, panel=panel)
     restored.updates = bot.updates
     server.cards[10]["name"] = "Renamed current native name"
-    assert "refresh" not in (await restored.view()).state.actions
-    await restored.click("overview")
-    await restored.click("connect")
+    assert "refresh" in (await restored.view()).state.actions
+    await restored.click("refresh")
     assert "Renamed%20current%20native%20name?format=clash" in restored.card_text()
     assert "Exact%20name%2010" not in restored.card_text()
-    assert (await restored.view()).state.params["connection"]
+    assert "connection" not in (await restored.view()).state.params
 
 
 async def test_url_failure_never_offers_a_cached_copy_and_retry_recovers(app):
     bot, server, _ = app
     await open_card(bot)
-    await bot.click("connect")
-    await bot.click("overview")
     server.failed = True
-    await bot.click("connect")
+    await bot.click("refresh")
     assert BASE not in bot.card_text()
     assert set((await bot.view()).state.actions) == {"refresh"}
     server.failed = False
@@ -196,7 +188,6 @@ async def test_long_link_is_never_truncated_or_put_into_an_unsupported_copy_butt
     bot, server, _ = app
     server.cards[10]["name"] = "long-name-" + "x" * 260
     await open_card(bot)
-    await bot.click("connect")
     assert "Для длинной ссылки" in bot.card_text()
     markup = next(
         method.reply_markup
@@ -212,9 +203,9 @@ async def test_foreign_actor_cannot_reveal_or_refresh_another_actors_card(app):
     bot, server, _ = app
     await open_card(bot)
     calls = len(server.calls)
-    await bot.click("connect", actor=User(id=2, is_bot=False, first_name="Foreign"))
+    await bot.click("next", actor=User(id=2, is_bot=False, first_name="Foreign"))
     assert len(server.calls) == calls
-    assert BASE not in bot.card_text()
+    assert "Exact%20name%2011" not in bot.card_text()
 
 
 def test_shared_native_copy_primitive_has_exact_utf16_limit_and_one_target():
@@ -248,7 +239,6 @@ async def test_two_large_addresses_are_never_cut_between_pages(app):
     name = "a" * 1650
     server.cards[10]["name"] = name
     await open_card(bot)
-    await bot.click("connect")
     assert BASE + name + "?format=clash" in bot.card_text()
     assert bot.card_text().count(BASE) == 1
     await bot.click("text_next")
@@ -260,6 +250,5 @@ async def test_address_larger_than_one_page_is_not_published_as_a_fragment(app):
     bot, server, _ = app
     server.cards[10]["name"] = "a" * 3010
     await open_card(bot)
-    await bot.click("connect")
     assert "Адрес слишком длинный" in bot.card_text()
     assert BASE not in bot.card_text()

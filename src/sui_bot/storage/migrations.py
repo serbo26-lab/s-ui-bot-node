@@ -252,6 +252,16 @@ MIGRATIONS = (
     ),
     Migration(68, RECHECKS),
     Migration(69, REFERRAL_RECEIPTS),
+    Migration(
+        70,
+        (
+            """CREATE TABLE subscription_notes(
+        panel TEXT NOT NULL, owner INTEGER NOT NULL, client INTEGER NOT NULL,
+        note TEXT NOT NULL CHECK(length(note) BETWEEN 1 AND 100),
+        PRIMARY KEY(panel,owner,client)
+    ) STRICT""",
+        ),
+    ),
 )
 
 

@@ -134,6 +134,8 @@ from sui_bot.telegram.screens import ScreenPublisher
 from sui_bot.telegram.serialization import ActorIntake
 from sui_bot.telegram.subscriptions.commerce import OPTIONS, VERIFY, AccessController
 from sui_bot.telegram.subscriptions.controller import SubscriptionController
+from sui_bot.telegram.subscriptions.editor import NoteEditor
+from sui_bot.telegram.subscriptions.notes import NOTE as SUB_NOTE
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionParams
 from sui_bot.telegram.subscriptions.router import router as subscriptions_router
 from sui_bot.telegram.support.feature import SupportFeature
@@ -583,7 +585,10 @@ def compose(
         USER_DIRECTORY, users.browser.act, requires_admin=True, input_actions=frozenset({"search"})
     )
     navigation.register(USER_SEARCH, users.search.cancel, requires_admin=True, preserves_input=True)
-    navigation.register(SUBSCRIPTIONS, subscriptions.act)
+    notes = NoteEditor(subscriptions, inputs)
+    subscriptions.note = notes.act
+    navigation.register(SUB_NOTE, notes.act, input_actions={"delete_note"})
+    navigation.register(SUBSCRIPTIONS, subscriptions.act, input_actions={"note"})
     navigation.register(TRIAL, trials.act)
     register_trial_settings(navigation, trial_settings)
     register_reminders(navigation, reminders)
@@ -675,6 +680,7 @@ def compose(
             inputs,
             settings.allows_customer,
             {
+                SUB_NOTE: notes.capture,
                 FEATURE: admin.capture,
                 BROADCAST_INPUT: broadcasts.controller.capture,
                 SUPPORT_INPUT: support.forms.capture,

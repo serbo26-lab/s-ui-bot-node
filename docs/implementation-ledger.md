@@ -3497,7 +3497,9 @@ the next write. Removed copy stays in the SQL inventory for audit purposes.
 ### Reply keyboard and address copying
 
 Private menu selection cleanup runs after dispatch. The subscription and
-invitation views share inline address formatting. The connection screen uses
+invitation views share inline address formatting. The subscription card uses
 the same details control as the profile. Tests cover SQL labels, deletion
 failures, address boundaries, copy buttons and ordinary fallback. Check
 clipboard behavior separately on desktop and mobile clients.
+
+Migration 70 stores private notes only in the bot database by panel key, owner and client ID. The editor rechecks ownership before writing. Card links and native copy buttons share the same fresh client snapshot. Old connection callbacks reopen the card. Opening the details block and copying are local Telegram actions without bot callbacks.
