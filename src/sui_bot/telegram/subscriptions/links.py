@@ -10,10 +10,10 @@ PREFIX = "access.links."
 PAGE_UNITS = 3000
 
 
-async def pages(copy: SqlCopy, urls: SubscriptionURLs | None) -> tuple[RichText, ...]:
+async def pages(copy: SqlCopy, urls: SubscriptionURLs | None) -> list[RichText]:
     """Keep the app label and its entire address on the same page."""
     if urls is None:
-        return (await copy.content.get("access.links.unavailable"),)
+        return [await copy.content.get("access.links.unavailable")]
     fields: dict[str, RichText] = {}
     for kind in ("clash", "happ"):
         url = getattr(urls, kind)
@@ -30,8 +30,8 @@ async def pages(copy: SqlCopy, urls: SubscriptionURLs | None) -> tuple[RichText,
     )
     combined = await copy.fill("access.links.body", **fields)
     if utf16_length(combined.text) <= PAGE_UNITS:
-        return (combined,)
-    return (fields["clash"], fields["happ"])
+        return [combined]
+    return [fields["clash"], fields["happ"]]
 
 
 async def controls(

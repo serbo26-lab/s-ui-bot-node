@@ -103,12 +103,16 @@ def document_text_body(first: RichText, second: RichText) -> RichText:
     return RichText(first.text + separator + second.text, first.entities + moved)
 
 
+def mask_links(body: RichText, details: Details | None) -> bool:
+    return isinstance(details, LinkDetails) or any(e.type == "spoiler" for e in body.entities)
+
+
 def native_document(
     title: RichText, body: RichText, details: Details | None = None
 ) -> InputRichMessage | None:
     if utf16_length(document_text(title, with_details(body, details)).text) > 4096:
         return None
-    spoilers = isinstance(details, LinkDetails) or any(e.type == "spoiler" for e in body.entities)
+    spoilers = mask_links(body, details)
     if not details and not spoilers and (title.entities or body.entities):
         return None
     result: list[InputRichBlockUnion] = []
