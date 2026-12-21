@@ -113,12 +113,15 @@ async def test_connection_has_two_independent_native_copy_buttons_and_masked_url
             for b in row
         )
     method = bot.session.contents[identifier]
-    if getattr(method, "rich_message", None):
-        assert method.rich_message.skip_entity_detection
-        assert method.rich_message.model_dump_json().count('"type":"spoiler"') == 2
-    else:
-        assert sum(e.type == "spoiler" for e in method.entities) == 2
-        assert method.link_preview_options.is_disabled
+    rich = method.rich_message
+    assert rich.skip_entity_detection
+    details = rich.blocks[-1]
+    assert details.type == "details"
+    assert details.summary == "Ссылки для подключения"
+    assert BASE not in str(rich.blocks[:-1])
+    spans = [item for item in details.blocks[0].text if getattr(item, "type", None) == "code"]
+    assert [item.text for item in spans] == copies
+    assert '"type":"spoiler"' not in rich.model_dump_json()
     await bot.click("overview")
     assert BASE not in bot.card_text()
     assert bot.session.card_id == identifier

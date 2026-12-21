@@ -17,6 +17,7 @@ from sui_bot.telegram import controls
 from sui_bot.telegram.accounts.dashboard import access_summary
 from sui_bot.telegram.content import document_text_body
 from sui_bot.telegram.copy import SqlCopy
+from sui_bot.telegram.links import copyable_address
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.users.models import Customer
 
@@ -147,7 +148,7 @@ async def profile(
             discount=percent(value.discount),
             invited=str(value.invited),
             qualified=str(value.qualified),
-            link=link or unknown,
+            link=copyable_address(link) if link else unknown,
             people=await invited_names(copy, people, page),
             **await conditions(copy, value.policy),
         )

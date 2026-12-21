@@ -237,3 +237,23 @@ async def test_invites_paginate_late_registrations_without_losing_the_profile(tm
         assert (await app.view()).state.route == ACCOUNT
     finally:
         await app.bot.session.close()
+
+
+async def test_invite_address_matches_its_copy_button_and_only_it_is_inline_code(tmp_path):
+    from sui_bot.content.repository import ContentRepository
+    from sui_bot.telegram.accounts.profile import profile
+    from sui_bot.telegram.copy import SqlCopy
+
+    app = await create_harness(tmp_path)
+    try:
+        await app.text("/start")
+        screen = await profile(
+            SqlCopy(ContentRepository(app.database)), 1, "ExampleBot", detail=True
+        )
+        (address,) = [b.copy_text for row in screen.buttons for b in row if b.copy_text]
+        (span,) = [e for e in screen.body.entities if e.type == "code"]
+        encoded = screen.body.text.encode("utf-16-le")
+        value = encoded[2 * span.offset : 2 * (span.offset + span.length)].decode("utf-16-le")
+        assert value == address == "https://t.me/ExampleBot?start=ref_1"
+    finally:
+        await app.bot.session.close()

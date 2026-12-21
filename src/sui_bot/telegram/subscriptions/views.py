@@ -14,6 +14,7 @@ from sui_bot.orders.access.terms import renewable
 from sui_bot.subscriptions.catalog import CatalogChanged, CustomerSubscriptions, SubscriptionCard
 from sui_bot.subscriptions.reading import SubscriptionUnavailable
 from sui_bot.telegram import controls
+from sui_bot.telegram.content import LinkDetails
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.telegram.subscriptions import links, values
@@ -99,7 +100,7 @@ class SubscriptionViews:
                 offer=await self.copy.text("access.trial_label")
                 if card.is_trial
                 else card.offer_title,
-                links=await links.body(self.copy, card.urls),
+                links="",  # Older customized introductions may still contain {links}.
                 notice=await self.copy.content.get("access.commercial_actions"),
             )
         client = card.access.client
@@ -165,12 +166,18 @@ class SubscriptionViews:
 
     async def card(self, card: SubscriptionCard, params: SubscriptionParams) -> Screen:
         body = await self.body(card, params)
-        parts = links.pages(body) if params.connection else split(body, 3000) or (RichText(""),)
+        parts = (
+            await links.pages(self.copy, card.urls)
+            if params.connection
+            else split(body, 3000) or (RichText(""),)
+        )
+        details = None
         page = min(params.text_page, len(parts) - 1)
         actions: dict[str, dict[str, JsonValue]] = {}
         rows: list[tuple[ScreenButton, ...]] = []
         await controls.text_pages(self.copy, page, len(parts), actions, rows, prefix="catalog")
         if params.connection:
+            details = LinkDetails(await self.copy.content.get("ux.connect.details"), parts[page])
             await links.controls(self.copy, card.urls, rows)
             await self.guides(params, actions, rows)
             actions["overview"] = {"connection": False, "text_page": 0, "instructions_page": 0}
@@ -181,7 +188,7 @@ class SubscriptionViews:
         await controls.tail(self.copy, rows, back=False)
         return Screen(
             title,
-            parts[page],
+            body if params.connection else parts[page],
             ViewState(
                 route=SUBSCRIPTIONS,
                 params=SubscriptionParams(
@@ -193,6 +200,7 @@ class SubscriptionViews:
                 actions=actions,
             ),
             tuple(rows),
+            details=details,
         )
 
     async def overview(

@@ -1,5 +1,8 @@
 """Shared, lossless delivery of SQL content and structured plain documents."""
 
+from dataclasses import replace
+from typing import NamedTuple
+
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.methods import SendMessage
@@ -24,6 +27,14 @@ from sui_bot.content.models import Entity, RichText, utf16_length
 from sui_bot.content.splitting import split
 from sui_bot.telegram.confirmations import require_message
 from sui_bot.telegram.native_text import blocks, inline
+
+
+class LinkDetails(NamedTuple):
+    """Collapsed addresses in rich cards, masked addresses in ordinary messages."""
+
+    summary: RichText
+    addresses: RichText
+
 
 Details = tuple[RichText, RichText]
 
@@ -76,7 +87,13 @@ def document_text(title: RichText, body: RichText) -> RichText:
 def with_details(body: RichText, details: Details | None) -> RichText:
     if not details:
         return body
-    return document_text_body(body, document_text(*details))
+    summary, more = details
+    if isinstance(details, LinkDetails):
+        more = RichText(
+            more.text,
+            tuple(replace(e, type="spoiler") if e.type == "code" else e for e in more.entities),
+        )
+    return document_text_body(body, document_text(summary, more))
 
 
 def document_text_body(first: RichText, second: RichText) -> RichText:
@@ -91,7 +108,7 @@ def native_document(
 ) -> InputRichMessage | None:
     if utf16_length(document_text(title, with_details(body, details)).text) > 4096:
         return None
-    spoilers = any(e.type == "spoiler" for e in body.entities)
+    spoilers = isinstance(details, LinkDetails) or any(e.type == "spoiler" for e in body.entities)
     if not details and not spoilers and (title.entities or body.entities):
         return None
     result: list[InputRichBlockUnion] = []
