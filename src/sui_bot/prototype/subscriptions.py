@@ -35,5 +35,8 @@ def compose_subscriptions(
         else None
     )
     return SubscriptionController(
-        SubscriptionViews(SqlCopy(content), reads), publisher, locks, allowed
+        SubscriptionViews(SqlCopy(content), reads, panel.settings.key if panel else ""),
+        publisher,
+        locks,
+        allowed,
     )

@@ -52,7 +52,7 @@ Opening subscriptions displays one card. With several subscriptions the
 heading reports the current position. The navigation buttons target exact
 native client IDs. The controller checks ownership and reloads the selected
 client before every switch. It never uses an index as proof of ownership.
-The connection screen places complete inline code spans inside a collapsed
+The subscription card places complete inline code spans inside a collapsed
 details block with automatic entity detection disabled. The invitation screen
 uses a regular code entity for the referral address. Ordinary VPN messages
 retain spoilers and disable previews. An address that exceeds the 3,000-unit
@@ -125,3 +125,5 @@ Private reply keyboard selections are ordinary messages. After the handler
 returns, the bot tries to delete the incoming message matching a current
 SQL menu caption. Manual entry of exactly the same text is indistinguishable.
 A deletion error does not retry the action or invalidate the new card.
+
+Migration 70 stores private notes only in the bot database by panel key, owner and client ID. The editor rechecks ownership before writing. Card links and native copy buttons share the same fresh client snapshot. Old connection callbacks reopen the card. Opening the details block and copying are local Telegram actions without bot callbacks.

@@ -25,6 +25,7 @@ class SubscriptionController:
         self.views, self.publisher, self.locks, self.allowed = views, publisher, locks, allowed
         self.guides: ActionHandler | None = None
         self.commerce: ActionHandler | None = None
+        self.note: ActionHandler | None = None
 
     async def show(
         self, actor_id: int, params: SubscriptionParams, message_id: int | None = None
@@ -59,6 +60,8 @@ class SubscriptionController:
             or not self.allowed(view.actor_id)
         ):
             raise NavigationUnavailable()
+        if action.name == "note" and self.note:
+            return await self.note(action, data, message_id)
         if action.name.startswith("guide_") and self.guides:
             return await self.guides(action, data, message_id)
         if action.name in {"renew", "change", "buy"} and self.commerce is not None:
@@ -81,8 +84,6 @@ class SubscriptionController:
             "clash",
         }:
             params = SubscriptionParams.model_validate({**view.state.params, **action.params})
-            if action.name in {"happ", "clash"}:
-                params = params.model_copy(update={"connection": True, "text_page": 0})
             await self.show(view.actor_id, params, message_id)
         else:
             raise NavigationUnavailable()

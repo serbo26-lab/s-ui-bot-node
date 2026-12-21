@@ -121,3 +121,5 @@ Support history and adaptive quantities are **Connected**. Test an older
 page, a subsequent answer, a private note, hidden UI, closure, mixed traffic
 units and the last minute of access. The dispatcher fixtures alone do not
 establish Telegram client acceptance or change an earlier stand verdict.
+
+Migration 70 stores private notes only in the bot database by panel key, owner and client ID. The editor rechecks ownership before writing. Card links and native copy buttons share the same fresh client snapshot. Old connection callbacks reopen the card. Opening the details block and copying are local Telegram actions without bot callbacks.

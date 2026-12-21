@@ -94,7 +94,7 @@ async def test_first_card_and_arrows_handle_seven_accesses_in_the_same_message(a
     assert "🟢 Активна" in bot.card_text()
     assert "Трафик: безлимит" in bot.card_text()
     assert "Лимит IP: нет данных" in bot.card_text()
-    assert set((await bot.view()).state.actions) == {"refresh", "next", "connect"}
+    assert set((await bot.view()).state.actions) == {"refresh", "next", "note"}
     await bot.click("next")
     assert bot.session.card_id == first
     assert "2 из 7" in bot.card_text()
@@ -110,7 +110,7 @@ async def test_one_manual_subscription_has_no_arrows_and_no_payment_history_gate
     await open_card(bot)
     assert "1 из 1" not in bot.card_text()
     assert "Exact name 10" in bot.card_text()
-    assert set((await bot.view()).state.actions) == {"refresh", "connect"}
+    assert set((await bot.view()).state.actions) == {"refresh", "note"}
 
 
 def ip_status(identifier, *, enabled=True, row=None):
@@ -258,8 +258,8 @@ async def test_full_unicode_name_and_native_sql_entities_survive_text_pagination
     await copy.update("access.body", RichText("{name}", (Entity("bold", 0, 6),)), 1)
     await open_card(bot)
     first = bot.session.contents[bot.session.card_id]
-    assert any(entity.type == "bold" for entity in first.entities)
-    before = first.text.split("\n\n", 1)[1]
+    assert "bold" in first.rich_message.model_dump_json()
+    before = bot.card_text().split("\n",1)[1].split("\nАдрес")[0]
     assert len(bot.button_data("text_next").encode()) <= 64
     await bot.click("text_next")
     after = bot.session.contents[bot.session.card_id].text.split("\n\n", 1)[1]
@@ -331,7 +331,6 @@ async def test_contextual_help_returns_to_the_same_card_and_respects_withdrawal(
     await instructions.replace(bot.database, (article.id,), await bot.faq.current_revision())
     await open_card(bot)
     await bot.click("next")
-    await bot.click("connect")
     before = await bot.view()
     await bot.click("guide_0")
     assert "Instructions" in bot.card_text()
@@ -341,8 +340,7 @@ async def test_contextual_help_returns_to_the_same_card_and_respects_withdrawal(
     await instructions.replace(bot.database, (), await bot.faq.current_revision())
     await bot.click("guide_0")
     assert (await bot.view()).state.route == SUBSCRIPTIONS
-    await bot.click("overview")
-    await bot.click("connect")
+    await bot.click("refresh")
     assert "guide_0" not in (await bot.view()).state.actions
     async with (
         bot.database.connect() as conn,
@@ -433,12 +431,6 @@ async def test_two_subscriptions_do_not_show_a_single_page_counter(app):
     assert "2 из 2" in bot.card_text()
     assert "next" not in (await bot.view()).state.actions
     assert "Exact name 11" in bot.card_text()
-    assert any(
-        "Ссылки подписки" in button.text
-        for row in bot.session.markup.inline_keyboard
-        for button in row
-    )
-    await bot.click("connect")
     assert "Подписка неактивна" in bot.card_text()
     assert "Exact%20name%2011" in bot.card_text()
 
