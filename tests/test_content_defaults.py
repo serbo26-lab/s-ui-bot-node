@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 import sqlite3
 
 import pytest
@@ -147,6 +148,30 @@ async def test_unexpected_error_rolls_back_copy_and_stamps_together(registry):
         await store.get("fresh")
     async with store.database.connect() as conn:
         assert not await conn.execute_fetchall("SELECT * FROM content_defaults")
+
+
+def test_stock_numeric_labels_use_consistent_units_and_navigation():
+    expanded = {
+        "день",
+        "дня",
+        "дней",
+        "час",
+        "часа",
+        "часов",
+        "минута",
+        "минуты",
+        "минут",
+        "секунда",
+        "секунды",
+        "секунд",
+        "рубль",
+        "рубля",
+        "рублей",
+    }
+    for key, value in defaults.stock().items():
+        units = re.findall(r"[\d}]\s+(\w+)", value.text)
+        assert expanded.isdisjoint(units), key
+        assert not set("·‹›").intersection(value.text), key
 
 
 def test_known_history_includes_precise_reviewed_resource():

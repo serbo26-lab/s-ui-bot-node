@@ -96,7 +96,7 @@ async def test_invalid_numeric_input_review_return_and_explicit_unlimited(app):
     for text in ("0,01", "0,99"):
         await app.text(text)
         assert (await current_input(app)).awaiting
-        assert "1 рубль" in app.card_text()
+        assert "1 ₽" in app.card_text()
     await app.text("1,005")
     assert (await current_input(app)).awaiting
     assert "значение не подходит" in app.card_text()

@@ -14,5 +14,5 @@ class SubscriptionParams(Params):
     instructions_page: int = Field(default=0, strict=True, ge=0)
     connection: bool = Field(default=False, strict=True)
     # Accept durable views published before the connection screen was introduced.
-    show_happ: bool = Field(default=False, strict=True)
-    show_clash: bool = Field(default=False, strict=True)
+    show_happ: bool = Field(default=False, strict=True, exclude=True)
+    show_clash: bool = Field(default=False, strict=True, exclude=True)

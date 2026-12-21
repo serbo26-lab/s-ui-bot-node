@@ -356,7 +356,7 @@ async def test_staff_profile_pages_native_cards_without_revealing_links(app):
     await bot.text("/admin")
     await bot.click("users")
     await bot.click("user_0")
-    assert "Платные 7" in bot.card_text()
+    assert "Платные: 7" in bot.card_text()
     assert bot.card_text().count("Exact name") == 3
     assert "Exact name 16" in bot.card_text()
     assert "https://" not in bot.card_text()
@@ -368,7 +368,7 @@ async def test_staff_profile_pages_native_cards_without_revealing_links(app):
     server.failed = True
     await bot.click("refresh")
     assert "Подписки не проверены" in bot.card_text()
-    assert "Платные 0" not in bot.card_text()
+    assert "Платные: 0" not in bot.card_text()
     assert "Exact name" not in bot.card_text()
 
 
@@ -429,7 +429,7 @@ async def test_two_subscriptions_do_not_show_a_single_page_counter(app):
     assert "1 из 2" in bot.card_text()
     await bot.click("next")
     assert "Срок истёк" in bot.card_text()
-    assert "Осталось: 0 дней" in bot.card_text()
+    assert "Осталось: 0 дн." in bot.card_text()
     assert "2 из 2" in bot.card_text()
     assert "next" not in (await bot.view()).state.actions
     assert "Exact name 11" in bot.card_text()

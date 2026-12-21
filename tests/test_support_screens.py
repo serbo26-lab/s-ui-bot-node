@@ -304,7 +304,7 @@ async def test_auto_close_system_message_resolves_sql_copy_without_mutating_the_
     await views.support.reply(ADMIN, receipt.ticket_id, BODY, source_key="admin", now=NOW)
     await views.support.auto_close(now=NOW + timedelta(hours=48))
     value = await screen(views, receipt)
-    assert "За 48 часов после ответа поддержки" in value.entries[-1].body.text
+    assert "За 48 ч. после ответа поддержки" in value.entries[-1].body.text
     assert value.entries[-1].source.body.text == "support.event.auto_closed"
     assert "Событие" in value.entries[-1].heading.text
     assert value.controls.state.params["revision"] == 3

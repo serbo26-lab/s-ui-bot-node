@@ -106,7 +106,7 @@ class SubscriptionViews:
         expiry, remaining = await values.expiry_fields(self.copy, client, card.observed_at)
         state = values.status_key(client, card.observed_at)
         if state == "expired":
-            remaining = await self.copy.text("ux.remaining.expired")
+            remaining = (await self.copy.fill("access.days", days="0")).text
         ip_limit, active_ips = await values.ip_fields(self.copy, card.client_ip)
         return await with_sizes(
             self.copy,

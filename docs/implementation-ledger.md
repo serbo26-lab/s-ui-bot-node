@@ -3489,3 +3489,7 @@ The isolated upgrade checks cover the original file, preserved custom rows,
 deletions, empty text and repeat startup. See [stock upgrades](stock-upgrade.md).
 Local dispatcher tests use synthetic requests. Verify actual client rendering,
 keyboard layout and copy actions before extending the stand verdict.
+
+Numeric durations use дн., ч., мин. and сек. Prices use ₽. The navigation
+model accepts reveal flags from stored subscription cards and omits them on
+the next write. Removed copy stays in the SQL inventory for audit purposes.

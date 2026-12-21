@@ -10,6 +10,7 @@ from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.client import NativePanelClient
 from sui_bot.integrations.panel.native.subscriptions import SubscriptionURLs, subscription_base
 from sui_bot.telegram.screens import ScreenButton
+from sui_bot.telegram.subscriptions.params import SubscriptionParams
 from tests.native_panel_fixtures import envelope
 from tests.native_panel_fixtures import native_settings as native_settings
 from tests.support.telegram_app import Harness
@@ -123,7 +124,16 @@ async def test_connection_has_two_independent_native_copy_buttons_and_masked_url
     assert bot.session.card_id == identifier
 
 
-async def test_arrows_hide_both_reveals_and_never_reuse_previous_subscription_links(app):
+def test_previous_subscription_views_load_without_republishing_reveal_flags():
+    state = SubscriptionParams.model_validate(
+        {"client_id": 10, "show_happ": True, "show_clash": True}
+    )
+    assert state.model_dump() == SubscriptionParams(client_id=10).model_dump()
+    assert "show_happ" not in state.model_dump()
+    assert "show_clash" not in state.model_dump()
+
+
+async def test_arrows_never_reuse_previous_subscription_links(app):
     bot, _, _ = app
     await open_card(bot)
     await bot.click("connect")
@@ -131,8 +141,7 @@ async def test_arrows_hide_both_reveals_and_never_reuse_previous_subscription_li
     await bot.click("next")
     assert BASE not in bot.card_text()
     view = await bot.view()
-    assert not view.state.params["show_happ"]
-    assert not view.state.params["show_clash"]
+    assert not view.state.params["connection"]
     await bot.click("connect")
     assert "Exact%20name%2011?format=clash" in bot.card_text()
     assert "Exact%20name%2010" not in bot.card_text()

@@ -128,7 +128,7 @@ before saving. Verify the unit suffix for each customized numeric label.
 
 The exact resource distributed at `0209456` is recognized even if the
 configured file still points to this release. The synchronizer adds missing
-`ux.*` keys and updates only proven defaults. Four retired support labels may
+`ux.*` keys and updates only proven defaults. Retired support and subscription labels may
 remain in the unmanaged inventory. The UI no longer reads them. Do not remove
 rows during the upgrade. Check the report for custom checkout labels, ticket
 headings and connection instructions. A customized file retains priority
