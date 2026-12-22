@@ -72,9 +72,13 @@ class Database:
         opening = asyncio.create_task(open_connection(self.path))
         try:
             connection = await asyncio.shield(opening)
-        except asyncio.CancelledError:
-            connection = await opening
-            await close_connection(connection)
+        except asyncio.CancelledError as cancelled:
+            try:
+                connection = await opening
+                await close_connection(connection)
+            except Exception as error:
+                # A failed open or cleanup must not turn shutdown into a retry.
+                raise cancelled from error
             raise
         try:
             connection.row_factory = aiosqlite.Row
@@ -116,6 +120,9 @@ async def close_connection(connection: aiosqlite.Connection) -> None:
     closing = asyncio.create_task(connection.close())
     try:
         await asyncio.shield(closing)
-    except asyncio.CancelledError:
-        await closing
+    except asyncio.CancelledError as cancelled:
+        try:
+            await closing
+        except Exception as error:
+            raise cancelled from error
         raise

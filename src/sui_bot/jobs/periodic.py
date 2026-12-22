@@ -49,4 +49,8 @@ class PeriodicWorker:
                     type(error).__name__,
                     extra={"service_code": "worker_cycle"},
                 )
+            # A cycle can replace cancellation with a cleanup error or return normally.
+            task = asyncio.current_task()
+            if task is not None and task.cancelling():
+                return
             await asyncio.sleep(self.interval)

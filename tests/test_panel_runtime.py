@@ -94,7 +94,7 @@ async def test_panel_resource_lifetime_is_owned_by_runtime(tmp_path, monkeypatch
             expected_bot_id=123456789,
             token=lambda: SecretStr("fixture"),
         ),
-        database=Path("unused.sqlite"),
+        database=tmp_path / "unused.sqlite",
         timezone=DEFAULT_TIMEZONE,
         panel=panel_settings,
         payments=None,
