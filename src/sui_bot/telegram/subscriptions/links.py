@@ -40,14 +40,23 @@ async def controls(
     copy: SqlCopy,
     urls: SubscriptionURLs | None,
     rows: list[tuple[ScreenButton, ...]],
+    *,
+    allow_import: bool,
 ) -> None:
     if urls is None:
         return
     for kind, url in (("clash", urls.clash), ("happ", urls.happ)):
-        if can_copy(url):
-            rows.append(
-                (ScreenButton(await copy.text("ux.copy." + kind), copy_text=url, style="primary"),)
+        page = urls.import_page(kind) if allow_import else None
+        buttons = []
+        if page:
+            buttons.append(
+                ScreenButton(await copy.text("ux.import." + kind), url=page, style="primary")
             )
+        if can_copy(url):
+            label = "ux.import.copy" if page else "ux.copy." + kind
+            buttons.append(ScreenButton(await copy.text(label), copy_text=url))
+        if buttons:
+            rows.append(tuple(buttons))
 
 
 def layout(

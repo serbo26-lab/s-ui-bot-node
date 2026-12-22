@@ -10,7 +10,7 @@ from sui_bot.identifiers import positive
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.client_ip import ClientIP
 from sui_bot.integrations.panel.native.models import NativeClient, NativeClientSummary
-from sui_bot.integrations.panel.native.subscriptions import SubscriptionURLs
+from sui_bot.integrations.panel.native.subscriptions import SubscriptionContext, SubscriptionURLs
 from sui_bot.subscriptions.reading import NativeSubscriptions, PaidAccess, PaidSubscriptions
 
 
@@ -19,7 +19,7 @@ class PlanReader(Protocol):
 
 
 class URLReader(Protocol):
-    async def subscription_base(self) -> str: ...
+    async def subscription_context(self) -> SubscriptionContext: ...
 
 
 class CatalogChanged(RuntimeError):
@@ -132,12 +132,12 @@ class CustomerSubscriptions:
             identifier = identifiers[0]
         is_trial = identifier in trial_clients
         before = listed.get(identifier) if identifier is not None else None
-        base = None
+        context = None
         if self.urls is not None and before is not None:
             # Missing URL context must not hide otherwise readable access.
             # No old URL or native copy control is retained as a fallback.
             with suppress(PanelError):
-                base = await self.urls.subscription_base()
+                context = await self.urls.subscription_context()
         observed_ip = await self.observed_ip(before)
         selected = await self.selected(actor_id, identifier, set(trial_clients), service)
         if await self.plans.read() != plans:
@@ -150,9 +150,11 @@ class CustomerSubscriptions:
             raise CatalogChanged()
         index = identifiers.index(selected.client.id)
         urls = None
-        if base is not None:
+        if context is not None:
             with suppress(PanelError):
-                urls = SubscriptionURLs.from_native(base, selected.client.name)
+                urls = SubscriptionURLs.from_native(
+                    context.base, selected.client.name, context.formats
+                )
         return SubscriptionCard(
             selected,
             offer_title(plans, selected),

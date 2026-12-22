@@ -160,7 +160,7 @@ async def test_real_native_contract(local_panel):
         assert policy is not None
         assert not policy.enabled
         assert policy.active_count is None
-        assert await panel.subscription_base() == base
+        assert (await panel.subscription_context()).base == base
         target = NewClient(
             name="sub_" + secrets.token_hex(16),
             desc="TGID=102 PLAN=example",
@@ -492,7 +492,7 @@ async def test_migration_and_native_identity_unchanged(tmp_path, local_panel, mo
         assert client.name == "example"
         assert client.id == 1
         assert await panel.clients() == initial
-        links = SubscriptionURLs.from_native(await panel.subscription_base(), client.name)
+        links = SubscriptionURLs.from_native((await panel.subscription_context()).base, client.name)
         assert links == SubscriptionURLs.from_native(base, "example")
         async with httpx.AsyncClient(verify=trust, trust_env=False) as http:
             assert (await http.get(links.happ)).status_code == 200

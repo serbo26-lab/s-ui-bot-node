@@ -3503,3 +3503,11 @@ failures, address boundaries, copy buttons and ordinary fallback. Check
 clipboard behavior separately on desktop and mobile clients.
 
 Migration 70 stores private notes only in the bot database by panel key, owner and client ID. The editor rechecks ownership before writing. Card links and native copy buttons share the same fresh client snapshot. Old connection callbacks reopen the card. Opening the details block and copying are local Telegram actions without bot callbacks.
+
+## F14 — subscription import
+
+Deploy a panel supporting `format=import-clash` and `format=import-happ` first. The card derives both URL buttons from the selected owner-checked client without persisting addresses in navigation. HTTP, expired and disabled subscriptions retain manual copy. SQL content supplies the button labels. Device acceptance remains pending.
+
+Each open or refresh reads `subImportFormats` from the same `/load` response as the subscription base. Older panels and absent, empty or malformed capabilities retain manual copy only. Existing Telegram messages change on card refresh.
+
+F14 uses current up and down counters for both the card status and import availability. A positive volume is exhausted at equality. Expiry takes precedence. A disabled client without quotaPaused evidence stays disabled. Rendering does not change the client or order terms.

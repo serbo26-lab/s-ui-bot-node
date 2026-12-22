@@ -33,7 +33,7 @@ async def test_existing_load_supplies_final_uri_without_calling_subscription_or_
         return httpx.Response(200, json=envelope({"subURI": BASE, "tls": "ignored secret"}))
 
     async with NativePanelClient(native_settings, transport=httpx.MockTransport(handle)) as panel:
-        assert await panel.subscription_base() == BASE
+        assert (await panel.subscription_context()).base == BASE
     assert len(calls) == 1
 
 
@@ -106,11 +106,13 @@ async def test_connection_has_two_independent_native_copy_buttons_and_masked_url
     assert all(url in bot.card_text() for url in copies)
     for name, url in zip(("Clash Mi", "Happ"), copies, strict=True):
         assert f"\n{name}\n{url}" in bot.card_text()
-        assert any(
-            b.text == f"Скопировать для {name}" and b.copy_text and b.copy_text.text == url
-            for row in markup.inline_keyboard
-            for b in row
+        launch, copy = next(
+            row for row in markup.inline_keyboard if row[0].text == f"Добавить в {name}"
         )
+        assert launch.url == url.replace("?format=", "?format=import-")
+        assert copy.text == "Скопировать"
+        assert copy.copy_text is not None
+        assert copy.copy_text.text == url
     method = bot.session.contents[identifier]
     rich = method.rich_message
     assert rich.skip_entity_detection
@@ -252,3 +254,69 @@ async def test_address_larger_than_one_page_is_not_published_as_a_fragment(app):
     await open_card(bot)
     assert "Адрес слишком длинный" in bot.card_text()
     assert BASE not in bot.card_text()
+
+
+def test_import_pages_only_for_supported_native_https_urls():
+    formats = frozenset({"clash", "happ"})
+    assert (
+        SubscriptionURLs.from_native("http://example.test/", "one", formats).import_page("happ")
+        is None
+    )
+    assert SubscriptionURLs.from_native(BASE, "one").import_page("other") is None
+    assert SubscriptionURLs.from_native(BASE, "a" * 2048, formats).import_page("clash") is None
+
+
+async def test_disabled_copy_stays_available_without_import(app):
+    bot, server, _ = app
+    server.cards[10]["enable"] = False
+    await open_card(bot)
+    buttons = [b for row in bot.session.markup.inline_keyboard for b in row]
+    assert not any(b.url for b in buttons)
+    assert sum(bool(b.copy_text) for b in buttons) == 2
+
+
+@pytest.mark.parametrize(
+    ("extra", "kinds"),
+    [
+        ({}, []),
+        ({"subImportFormats": []}, []),
+        ({"subImportFormats": "clash"}, []),
+        ({"subImportFormats": ["happ", False]}, []),
+        ({"subImportFormats": ["happ", "future"]}, ["happ"]),
+        ({"subImportFormats": ["clash"]}, ["clash"]),
+    ],
+)
+async def test_import_controls_follow_current_panel_capabilities(app, extra, kinds):
+    bot, server, _ = app
+    await open_card(bot)
+    server.on_base = lambda: httpx.Response(200, json=envelope({"subURI": BASE, **extra}))
+    await bot.click("refresh")
+    buttons = [b for row in bot.session.markup.inline_keyboard for b in row]
+    assert [b.url for b in buttons if b.url] == [
+        BASE + "Exact%20name%2010?format=import-" + kind for kind in kinds
+    ]
+    assert [b.copy_text.text for b in buttons if b.copy_text] == [
+        BASE + "Exact%20name%2010?format=" + kind for kind in ("clash", "happ")
+    ]
+
+
+async def test_quota_boundary_blocks_import_until_capacity_returns(app):
+    bot, server, _ = app
+    card = server.cards[10]
+    card.update(volume=100, up=40, down=59)
+    await open_card(bot)
+    initial = [b.url for row in bot.session.markup.inline_keyboard for b in row if b.url]
+    assert len(initial) == 2
+    for used in (60, 61):
+        card["down"] = used
+        await bot.click("refresh")
+        assert "🟠 Трафик исчерпан" in bot.card_text()
+        assert "🟢 Активна" not in bot.card_text()
+        buttons = [b for row in bot.session.markup.inline_keyboard for b in row]
+        assert not any(b.url for b in buttons)
+        assert sum(bool(b.copy_text) for b in buttons) == 2
+    card["volume"] = 102
+    await bot.click("refresh")
+    assert "🟢 Активна" in bot.card_text()
+    assert [b.url for row in bot.session.markup.inline_keyboard for b in row if b.url] == initial
+    assert all(call.method == "GET" for call in server.calls)

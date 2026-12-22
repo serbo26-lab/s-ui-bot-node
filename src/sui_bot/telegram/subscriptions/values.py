@@ -26,6 +26,11 @@ async def ip_fields(copy: SqlCopy, observation: ClientIP | None) -> tuple[str, s
 def status_key(client: NativeClientSummary, observed: datetime) -> str:
     if client.expiry > 0 and client.expiry <= int(observed.timestamp()):
         return "expired"
+    # The panel refuses imports at the last byte, even before its pause job runs.
+    # An unconfirmed disable may be manual and must remain visible as such.
+    exhausted = client.volume > 0 and client.up + client.down >= client.volume
+    if exhausted and (client.enable or (isinstance(client, NativeClient) and client.quota_paused)):
+        return "exhausted"
     if not client.enable:
         return "disabled"
     if (isinstance(client, NativeClient) and client.delay_start) or client.expiry < 0:

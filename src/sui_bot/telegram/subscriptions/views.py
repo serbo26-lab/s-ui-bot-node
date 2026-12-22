@@ -95,10 +95,9 @@ class SubscriptionViews:
         if arrows:
             rows.append(tuple(arrows))
 
-    async def body(self, card: SubscriptionCard) -> RichText:
+    async def body(self, card: SubscriptionCard, state: str) -> RichText:
         client = card.access.client
         expiry, remaining = await values.expiry_fields(self.copy, client, card.observed_at)
-        state = values.status_key(client, card.observed_at)
         if state == "expired":
             remaining = (await self.copy.fill("access.days", days="0")).text
         ip_limit, active_ips = await values.ip_fields(self.copy, card.client_ip)
@@ -161,14 +160,13 @@ class SubscriptionViews:
         self, actor_id: int, card: SubscriptionCard, params: SubscriptionParams
     ) -> Screen:
         client_id = card.access.client.id
-        body = await self.body(card)
+        state = values.status_key(card.access.client, card.observed_at)
+        allow_import = state in {"active", "waiting"}
+        body = await self.body(card, state)
         note = await self.notes.read(actor_id, client_id)
         if note:
             body = document_text_body(body, await self.copy.fill("access.note.line", note=note))
-        if card.urls and values.status_key(card.access.client, card.observed_at) in {
-            "disabled",
-            "expired",
-        }:
+        if card.urls and not allow_import:
             body = document_text_body(body, await self.copy.content.get("access.note.inactive"))
         bodies = split(body, 3000) or (RichText(""),)
         addresses = await links.pages(self.copy, card.urls) if card.urls else ()
@@ -179,7 +177,7 @@ class SubscriptionViews:
         actions: dict[str, dict[str, JsonValue]] = {}
         rows: list[tuple[ScreenButton, ...]] = []
         await controls.text_pages(self.copy, page, len(pages), actions, rows, prefix="catalog")
-        title = await self.overview(card, actions, rows)
+        title = await self.overview(card, actions, rows, allow_import=allow_import)
         await self.guides(params, actions, rows)
         await controls.tail(self.copy, rows, back=False)
         return Screen(
@@ -203,6 +201,8 @@ class SubscriptionViews:
         card: SubscriptionCard,
         actions: dict[str, dict[str, JsonValue]],
         rows: list[tuple[ScreenButton, ...]],
+        *,
+        allow_import: bool,
     ) -> RichText:
         if card.total > 1:
             arrows = []
@@ -215,7 +215,7 @@ class SubscriptionViews:
                     }
                     arrows.append(await controls.button(self.copy, "access." + name, name))
             rows.append(tuple(arrows))
-        await links.controls(self.copy, card.urls, rows)
+        await links.controls(self.copy, card.urls, rows, allow_import=allow_import)
         if self.commerce:
             await self.commercial_buttons(card, actions, rows)
         actions["refresh"] = {}

@@ -57,7 +57,7 @@ Test time and traffic do not carry over as a bonus. A purchase can convert your 
 ## Connect a device
 
 1. Open **Мои подписки** to view the first subscription. The heading shows your position when you have more than one subscription. Use **Следующая** and **Предыдущая** to switch in the same message. Check the name, plan, status and expiry before proceeding.
-2. Select the subscription with the arrows. Expand **Ссылки для подключения** or use a copy button for Clash Mi or Happ. Choose **Заметка** to add a private label, replace it by sending a new line or delete it. Enter up to 100 characters within ten minutes.
+2. Select the subscription with the arrows. Tap **Добавить в Clash Mi** or **Добавить в Happ** and confirm the import. If the browser blocks the launch, retry from the import page or copy the address. Expand **Ссылки для подключения** or use a copy button for Clash Mi or Happ. Choose **Заметка** to add a private label, replace it by sending a new line or delete it. Enter up to 100 characters within ten minutes.
 3. Obtain the recommended client from a source you trust. Use its subscription import by URL. Import privately, update the profile, select an available connection and allow the operating system's VPN permission only for that trusted app. Check a permitted website. Names and availability of controls depend on the app and version. Consult the service's FAQ for tested combinations.
 4. Refresh the saved subscription **inside the client app** after a change. **Обновить** on the bot card refreshes the information shown there. Reimport a changed link if necessary. Check the selected profile before deleting any old one.
 
@@ -70,6 +70,8 @@ Test time and traffic do not carry over as a bonus. A purchase can convert your 
 ## Read limits and use several devices
 
 Check current usage against the allowance. For example, 3 GiB used out of 10 GiB leaves 7 GiB for this cycle. The lifetime total can be larger. A scheduled reset concerns the current allowance. It does not extend the end date. Unlimited traffic still has any applicable time and IP limits.
+
+When the card shows **Трафик исчерпан**, the import buttons disappear. Copying an address does not restore access. After a traffic reset or quota increase, tap **Обновить**. Import buttons return when the subscription is usable again and the panel offers the selected app.
 
 Use only your own authorized devices. The IP limit concerns active source addresses. Several devices on one network may share an address, while a switch between Wi-Fi and mobile data can temporarily show two. Stop traffic on the old connection, wait for the service's activity window and try again. Unknown means the count could not be established. If the service provides numbered WARP tunnels, use a different number on each device. **Telegram-прокси** entries, when available, apply to Telegram only.
 
