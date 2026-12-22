@@ -55,10 +55,8 @@ async def copy(tmp_path):
         (-1, True, "waiting"),
     ],
 )
-def test_expiry_takes_priority_over_enable_and_volume_is_not_an_access_status(
-    expiry, enabled, status
-):
-    client = NativeClient.model_validate(detail(expiry=expiry, enable=enabled, volume=1, up=100))
+def test_expiry_and_enable_precedence_with_unlimited_traffic(expiry, enabled, status):
+    client = NativeClient.model_validate(detail(expiry=expiry, enable=enabled, volume=0, up=100))
     assert status_key(client, NOW) == status
 
 
@@ -205,3 +203,22 @@ async def test_custom_commercial_label_preserves_numeric_gib_and_one_suffix(copy
     assert (await with_sizes(copy, "trial.quota", {"value": value})).text == "1,004 ГБ"
     await copy.content.update("trial.quota", RichText("{value} GiB"), 1)
     assert (await with_sizes(copy, "trial.quota", {"value": value})).text == "1,004 GiB"
+
+
+@pytest.mark.parametrize(
+    "changes,expected",
+    [
+        ({"down": 59}, "active"),
+        ({}, "exhausted"),
+        ({"down": 61}, "exhausted"),
+        ({"expiry": SECONDS}, "expired"),
+        ({"delayStart": True}, "exhausted"),
+        ({"enable": False}, "disabled"),
+        ({"enable": False, "quota_paused": True}, "exhausted"),
+        ({"enable": False, "quota_paused": True, "volume": 101}, "disabled"),
+        ({"up": 0, "down": 0, "totalUp": 200, "totalDown": 500}, "active"),
+    ],
+)
+def test_current_quota_status(changes, expected):
+    client = NativeClient.model_validate(detail(volume=100, up=40, down=60) | changes)
+    assert status_key(client, NOW) == expected

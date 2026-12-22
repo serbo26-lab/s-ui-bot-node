@@ -298,3 +298,25 @@ async def test_import_controls_follow_current_panel_capabilities(app, extra, kin
     assert [b.copy_text.text for b in buttons if b.copy_text] == [
         BASE + "Exact%20name%2010?format=" + kind for kind in ("clash", "happ")
     ]
+
+
+async def test_quota_boundary_blocks_import_until_capacity_returns(app):
+    bot, server, _ = app
+    card = server.cards[10]
+    card.update(volume=100, up=40, down=59)
+    await open_card(bot)
+    initial = [b.url for row in bot.session.markup.inline_keyboard for b in row if b.url]
+    assert len(initial) == 2
+    for used in (60, 61):
+        card["down"] = used
+        await bot.click("refresh")
+        assert "🟠 Трафик исчерпан" in bot.card_text()
+        assert "🟢 Активна" not in bot.card_text()
+        buttons = [b for row in bot.session.markup.inline_keyboard for b in row]
+        assert not any(b.url for b in buttons)
+        assert sum(bool(b.copy_text) for b in buttons) == 2
+    card["volume"] = 102
+    await bot.click("refresh")
+    assert "🟢 Активна" in bot.card_text()
+    assert [b.url for row in bot.session.markup.inline_keyboard for b in row if b.url] == initial
+    assert all(call.method == "GET" for call in server.calls)

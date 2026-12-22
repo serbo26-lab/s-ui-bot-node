@@ -71,6 +71,8 @@ Test time and traffic do not carry over as a bonus. A purchase can convert your 
 
 Check current usage against the allowance. For example, 3 GiB used out of 10 GiB leaves 7 GiB for this cycle. The lifetime total can be larger. A scheduled reset concerns the current allowance. It does not extend the end date. Unlimited traffic still has any applicable time and IP limits.
 
+When the card shows **Трафик исчерпан**, the import buttons disappear. Copying an address does not restore access. After a traffic reset or quota increase, tap **Обновить**. Import buttons return when the subscription is usable again and the panel offers the selected app.
+
 Use only your own authorized devices. The IP limit concerns active source addresses. Several devices on one network may share an address, while a switch between Wi-Fi and mobile data can temporarily show two. Stop traffic on the old connection, wait for the service's activity window and try again. Unknown means the count could not be established. If the service provides numbered WARP tunnels, use a different number on each device. **Telegram-прокси** entries, when available, apply to Telegram only.
 
 <a id="topic-6"></a>

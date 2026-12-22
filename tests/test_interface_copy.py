@@ -4,6 +4,8 @@ from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from uuid import UUID
 
+import pytest
+
 from sui_bot.content.defaults import stock
 from sui_bot.content.models import Entity, RichText, utf16_length
 from sui_bot.content.rendering import VARIABLE, render
@@ -62,7 +64,10 @@ def test_long_welcome_survives_native_message_boundaries():
     assert sum(e.length for part in chunks for e in part.entities) == content.entities[0].length
 
 
-async def test_remaining_time_and_renewal_are_distinct_after_catalog_shrinks(tmp_path):
+@pytest.mark.parametrize("volume,used", [(1000, 12), (500, 500), (1000, 1000)])
+async def test_remaining_time_and_renewal_are_distinct_after_catalog_shrinks(
+    tmp_path, volume, used
+):
     panel = Panel()
     expiry = int(datetime.now(UTC).timestamp()) + 86400
     panel.cards = [
@@ -70,7 +75,9 @@ async def test_remaining_time_and_renewal_are_distinct_after_catalog_shrinks(tmp
             desc="TGID=1 PLAN=example",
             expiry=expiry,
             nextReset=expiry,
-            volume=1000,
+            volume=volume,
+            up=used,
+            down=0,
             remark="",
             inbounds=[],
         )
@@ -88,6 +95,8 @@ async def test_remaining_time_and_renewal_are_distinct_after_catalog_shrinks(tmp
         )
         await app.text("/subscriptions")
         message = app.session.card_id
+        if used == volume:
+            assert "Трафик исчерпан" in app.card_text()
         await app.click("change")
         await app.click("next")
         assert (await app.view()).state.params["page"] == 1
@@ -109,6 +118,11 @@ async def test_remaining_time_and_renewal_are_distinct_after_catalog_shrinks(tmp
         await app.click("back")
         await app.click("renew")
         await app.click("select_0")
+        if used == 1000:
+            # The offer keeps the current cycle and cannot restore any capacity.
+            assert (await app.view()).state.route == OPTIONS
+            assert not creator.calls
+            return
         assert app.card_text().count("Synthetic example") == 1
         assert "Оплаченные дни добавятся" in app.card_text()
         assert "комиссия" in app.card_text()

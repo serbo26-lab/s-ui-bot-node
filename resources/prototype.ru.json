@@ -673,6 +673,7 @@
   "access.unavailable": {"text": "Не удалось получить актуальные данные подписки. Нажмите «Обновить» чуть позже."},
   "access.status.active": {"text": "🟢 Активна"},
   "access.status.expired": {"text": "🔴 Срок истёк"},
+  "access.status.exhausted": {"text": "🟠 Трафик исчерпан"},
   "access.status.disabled": {"text": "⚪ Отключена"},
   "access.status.waiting": {"text": "⏳ До первого подключения"},
   "access.waiting_start": {"text": "После первого подключения"},
