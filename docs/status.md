@@ -6,6 +6,11 @@
 [Overview](../README.md) · [All guides](index.md)
 <!-- /navigation -->
 
+When shutdown races with SQLite connection setup or teardown, cancellation
+takes precedence over the SQLite exception. The original error remains available
+as the exception cause. A cancelled periodic worker does not schedule another
+cycle even if its callback handles cancellation internally.
+
 <!-- contents -->
 **Contents**
 

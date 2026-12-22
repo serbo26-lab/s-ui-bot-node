@@ -66,3 +66,45 @@ async def test_cancellation_of_an_active_transaction_rolls_back_before_close(tmp
         connection.execute("SELECT COUNT(*) FROM retained") as cursor,
     ):
         assert (await cursor.fetchone())[0] == 0
+
+
+@pytest.mark.parametrize("stage", ["open", "cleanup", "close"])
+async def test_sqlite_failure_does_not_replace_cancellation(tmp_path, monkeypatch, stage):
+    from unittest.mock import AsyncMock
+
+    from sui_bot.storage import database
+
+    entered, release = asyncio.Event(), asyncio.Event()
+    error = sqlite3.OperationalError("unavailable")
+    connection = AsyncMock()
+
+    async def opening(path):
+        entered.set()
+        await release.wait()
+        if stage == "open":
+            raise error
+        return connection
+
+    async def closing():
+        entered.set()
+        await release.wait()
+        raise error
+
+    connection.close.side_effect = closing
+    monkeypatch.setattr(database, "open_connection", opening)
+
+    async def run():
+        if stage == "close":
+            await database.close_connection(connection)
+        else:
+            async with Database(tmp_path / "example.sqlite").connect():
+                pytest.fail("cancelled connection must not be used")
+
+    task = asyncio.create_task(run())
+    await asyncio.wait_for(entered.wait(), timeout=3)
+    task.cancel()
+    release.set()
+    with pytest.raises(asyncio.CancelledError) as caught:
+        await task
+    assert caught.value.__cause__ is error
+    assert connection.close.await_count == int(stage != "open")
