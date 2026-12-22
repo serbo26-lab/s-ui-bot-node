@@ -3467,7 +3467,7 @@ before confirmation and the exact submitted text afterwards.
 
 **Offline migration rehearsal.** The predecessor check in `tests/stand/upgrade.py` now expects schema 69. The previous expectation of 68 stopped after a successful upgrade. Repeated initialization with an issued trial from 48 and with funded and applied orders from 50 preserved the original business rows, edited and empty texts, and the untouched backup. These synthetic checks do not qualify a live migration.
 
-**SQLite during dispatch.** One authorized message or button action reuses a connection only across sequential calls from the owning task on the same database. Nested checkouts and other tasks open independent connections. Transactions still commit or roll back individually. Intake writers queue before SQLite. Connections close when that action ends, including cancellation.
+**SQLite during dispatch.** One authorized message or button action reuses a connection only across sequential calls from the owning task on the same database. Nested checkouts and other tasks open independent connections. Transactions still commit or roll back individually. Dispatcher and background transactions on the same `Database` instance share a FIFO queue. Reads bypass it. A writer that waits longer than `busy_timeout_ms` in the queue gets `TimeoutError` before starting SQL. SQLite applies its own busy timeout to `BEGIN IMMEDIATE` for contention with other instances or processes. Connections close when that action ends, including cancellation.
 
 ### Customer navigation and automatic ticket delivery
 

@@ -2,7 +2,7 @@
 
 import asyncio
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager, nullcontext
+from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -85,11 +85,20 @@ class Database:
             await close_connection(connection)
 
     @asynccontextmanager
+    async def _write_slot(self) -> AsyncIterator[None]:
+        # Bound only the queue wait, never cancel a transaction already in progress.
+        async with asyncio.timeout(self.busy_timeout_ms / 1000):
+            await self._writer.acquire()
+        try:
+            yield
+        finally:
+            self._writer.release()
+
+    @asynccontextmanager
     async def transaction(self) -> AsyncIterator[aiosqlite.Connection]:
-        # Queue intake writers before SQLite. Other processes still synchronize
-        # through BEGIN IMMEDIATE. Reads and external calls do not hold this gate.
-        gate = self._writer if self._available() else nullcontext()
-        async with gate, self.connect() as connection:
+        # Workers and dispatch share one queue even when they use separate connections.
+        # BEGIN IMMEDIATE still arbitrates with other databases and processes.
+        async with self._write_slot(), self.connect() as connection:
             await connection.execute("BEGIN IMMEDIATE")
             try:
                 yield connection

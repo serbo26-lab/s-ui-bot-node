@@ -72,10 +72,12 @@ async def test_timed_out_begin_cannot_poison_the_next_checkout(tmp_path):
     db = Database(tmp_path / "test.sqlite", busy_timeout_ms=3000)
     started = asyncio.Event()
     release = asyncio.Event()
+    observed = asyncio.Event()
     loop = asyncio.get_running_loop()
 
     async def writer():
-        async with db.transaction() as conn:
+        # Bypass the local queue so cancellation still interrupts a real SQLite wait.
+        async with Database(db.path).transaction() as conn:
             await conn.execute("CREATE TABLE sample (n INTEGER)")
             started.set()
             await release.wait()
@@ -97,6 +99,7 @@ async def test_timed_out_begin_cannot_poison_the_next_checkout(tmp_path):
 
             def cancel():
                 if not timeout.expired():
+                    observed.set()
                     timeout.reschedule(loop.time())
                     loop.call_later(0.1, release.set)
 
@@ -107,6 +110,62 @@ async def test_timed_out_begin_cannot_poison_the_next_checkout(tmp_path):
         finally:
             release.set()
             await owner
+        assert observed.is_set()
         async with db.transaction() as again:
             assert again is conn
             await again.execute("INSERT INTO sample VALUES (1)")
+
+
+async def test_worker_and_dispatch_share_fifo_but_reads_remain_independent(tmp_path):
+    db = Database(tmp_path / "fifo.sqlite")
+    worker_ready = asyncio.Event()
+    action_ready = asyncio.Event()
+
+    async def write(n, ready):
+        ready.set()
+        async with db.transaction() as conn:
+            await conn.execute("INSERT INTO sample VALUES (?)", (n,))
+
+    async def dispatch():
+        async with db.action():
+            await write(2, action_ready)
+
+    async with db.transaction() as conn:
+        await conn.execute("CREATE TABLE sample (n INTEGER)")
+    async with (
+        asyncio.timeout(5),
+        asyncio.TaskGroup() as tasks,
+        db.action(),
+        db.transaction() as owner,
+    ):
+        await owner.execute("INSERT INTO sample VALUES (0)")
+        tasks.create_task(write(1, worker_ready))
+        await worker_ready.wait()
+        tasks.create_task(dispatch())
+        await action_ready.wait()
+        async with db.connect() as reader:
+            assert not await reader.execute_fetchall("SELECT n FROM sample")
+    async with db.connect() as reader:
+        rows = await reader.execute_fetchall("SELECT n FROM sample ORDER BY rowid")
+        assert [row[0] for row in rows] == [0, 1, 2]
+
+
+async def test_action_times_out_before_begin_while_worker_owns_the_queue(tmp_path):
+    db = Database(tmp_path / "timeout.sqlite", busy_timeout_ms=50)
+    statements = []
+
+    async def waiting_action():
+        async with db.action():
+            async with db.connect() as conn:
+                await conn.set_trace_callback(statements.append)
+            async with db.transaction():
+                pytest.fail("A queued action must wait for the active worker")
+
+    async with db.transaction() as owner:
+        waiting = asyncio.create_task(waiting_action())
+        with pytest.raises(TimeoutError):
+            await waiting
+        assert "BEGIN IMMEDIATE" not in statements
+        await owner.execute("CREATE TABLE sample (n INTEGER)")
+    async with db.transaction() as conn:
+        await conn.execute("INSERT INTO sample VALUES (1)")
