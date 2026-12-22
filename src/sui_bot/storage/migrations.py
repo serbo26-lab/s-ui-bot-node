@@ -36,6 +36,7 @@ from sui_bot.orders.application.schema import SCHEMA as ACCESS_APPLICATION_SCHEM
 from sui_bot.orders.application.settlement_schema import SCHEMA as SERVICE_SCHEMA
 from sui_bot.orders.checkout.review_schema import SCHEMA as PURCHASE_REVIEW_SCHEMA
 from sui_bot.orders.closure.provider_schema import SCHEMA as PROVIDER_CLOSURE_SCHEMA
+from sui_bot.orders.closure.release import SCHEMA as RELEASE_INVOICES
 from sui_bot.orders.closure.requested import SCHEMA as INVOICE_DISMISSALS
 from sui_bot.orders.closure.schema import SCHEMA as ORDER_CLOSURE_SCHEMA
 from sui_bot.orders.closure.staff import SCHEMA as STAFF_CLOSE
@@ -262,6 +263,7 @@ MIGRATIONS = (
     ) STRICT""",
         ),
     ),
+    Migration(71, RELEASE_INVOICES),
 )
 
 

@@ -1,4 +1,4 @@
-"""A local dismissal leaves the provider reference and financial hold intact."""
+"""Release the local hold and retain the reference for late settlement."""
 
 from datetime import datetime
 
@@ -22,6 +22,11 @@ SCHEMA = (
 
 
 async def dismiss(connection: aiosqlite.Connection, order: Order, now: datetime) -> None:
+    from sui_bot.payments.reading.store import read
+
+    current = await read(connection, order)
+    if current.dismissed or current.settlement_review or current.adjustment:
+        raise OrderClosureUnsafe()
     async with connection.execute(
         "INSERT INTO invoice_dismissals(order_id,requested_at) "
         "SELECT r.order_id,? FROM payment_references r "
@@ -35,3 +40,7 @@ async def dismiss(connection: aiosqlite.Connection, order: Order, now: datetime)
     ) as cur:
         if await cur.fetchone() is None:
             raise OrderClosureUnsafe()
+    await connection.execute(
+        "DELETE FROM commercial_order_holds WHERE order_id=? AND customer_ref=?",
+        (order.id, order.customer_ref),
+    )

@@ -30,6 +30,7 @@ def eligible(value: FinancialOrder) -> bool:
         isinstance(terms, NativeOrderSnapshot)
         and (terms.kind == OrderKind.PURCHASE or value.reviewed_change)
         and terms.charge.amount_minor > 0
+        and not value.dismissed
         and value.receipt is None
         and value.adjustment is None
         and not value.settlement_review

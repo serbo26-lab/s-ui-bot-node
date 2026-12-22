@@ -135,27 +135,47 @@ async def test_changed_price_requires_review_and_does_not_send_an_invoice(custom
     assert await services.payments.active(1) is None
 
 
-async def test_close_issued_invoice_from_history_keeps_the_provider_hold(customer_checkout):
-    from sui_bot.telegram.accounts.history import CUSTOMER_ABANDON, ENTRY
+@pytest.mark.parametrize("staff", [False, True])
+async def test_close_issued_invoice_releases_hold_and_removes_payment_card(
+    customer_checkout, staff, monkeypatch
+):
+    from aiogram.exceptions import TelegramBadRequest
+
+    from sui_bot.telegram.accounts.history import ABANDON, CUSTOMER_ABANDON, ENTRY, STAFF_ENTRY
 
     app, services, creation, _, _, _ = customer_checkout
     await app.click("confirm")
-    await app.text("/profile")
+    old_message = app.session.card_id
+    if staff:
+        original = app.session.make_request
+
+        async def reject_delete(bot, method, timeout=None):
+            if method.__api_method__ == "deleteMessage" and method.message_id == old_message:
+                raise TelegramBadRequest(method=method, message="Cannot delete this message")
+            return await original(bot, method, timeout)
+
+        monkeypatch.setattr(app.session, "make_request", reject_delete)
+    issued = await services.payments.active(1)
+    await app.text("/admin" if staff else "/profile")
     await app.click("payments")
     await app.click("order_0")
     await app.click("abandon")
-    assert (await app.view()).state.route == CUSTOMER_ABANDON
-    assert "платёжная система не подтвердит отмену" in app.card_text(focused=True)
+    assert (await app.view()).state.route == (ABANDON if staff else CUSTOMER_ABANDON)
+    assert "Новый счёт можно оформить сразу" in app.card_text(focused=True)
     await app.click("save")
-    assert (await app.view()).state.route == ENTRY
-    value = await services.payments.active(1)
-    assert value is not None
-    assert value.dismissed
-    assert value.held
+    assert (await app.view()).state.route == (STAFF_ENTRY if staff else ENTRY)
+    assert await services.payments.active(1) is None
+    value = await services.payments.read(1, issued.order.id)
+    assert value.dismissed and not value.held
     assert value.closure is None
-    assert value.reference is not None
+    assert value.reference == issued.reference
     assert len(creation.calls) == 1
     assert all(button.url is None for row in app.session.markup.inline_keyboard for button in row)
+    expected = "editMessageReplyMarkup" if staff else "deleteMessage"
+    assert any(
+        call.__api_method__ == expected and call.message_id == old_message
+        for call in app.session.calls
+    )
 
 
 async def test_unknown_provider_creation_never_reoffers_invoice_or_resends(customer_checkout):
