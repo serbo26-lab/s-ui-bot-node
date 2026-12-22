@@ -522,3 +522,29 @@ async def test_interrupted_staging_does_not_publish_or_replay_offline_work(tmp_p
             await stage(tmp_path, source, digest, target)
         assert not target.exists()
     assert (await stage(tmp_path, source, digest, target))["trial_grants"] == 0
+
+
+async def test_imported_delivery_marks_span_batches_and_only_renewed_client_returns(tmp_path):
+    payload = package()
+    mark = payload["reminder_marks"][0]
+    clients = range(1, 131)
+    payload["reminder_marks"] = [
+        dict(mark, client=i, result="delivered" if i % 2 else "uncertain") for i in clients
+    ]
+    source, digest = export(tmp_path, payload)
+    path = tmp_path / "reminders.sqlite"
+    await stage(tmp_path, source, digest, path)
+
+    async def pending(renewed):
+        targets = tuple(
+            Target(
+                "primary", i, 101, Kind.PAID, "Renamed", "Other", mark["expiry"] + (i == renewed)
+            )
+            for i in clients
+        )
+        observed = Observation(NOW, targets, frozenset({101}))
+        panel = SimpleNamespace(observe=AsyncMock(return_value=observed))
+        return (await ReminderQueue(panel, Database(path)).read(Policy(), now=NOW)).rows
+
+    assert not await pending(None)
+    assert [row.target.client_id for row in await pending(130)] == [130]

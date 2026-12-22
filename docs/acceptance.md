@@ -6,6 +6,13 @@
 [Overview](../README.md) · [All guides](index.md)
 <!-- /navigation -->
 
+The pull request suite exercises ten synthetic customers sharing one SQLite
+ledger across purchase, renewal and plan change. Each phase restores a backup
+after the first worker pass and replays pending work. Additional cases cover
+fee discrepancies, quota suspension during checkout and reminder suppression
+across a batch boundary. These tests use in-process substitutes for the panel
+and payment provider. They do not establish live deployment readiness.
+
 <!-- contents -->
 **Contents**
 
