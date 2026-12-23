@@ -73,7 +73,7 @@ class ExistingEdit(NativeValue):
             "nextReset": self.next_reset,
         }
 
-    def wire(self, card: EditableTrial) -> dict[str, object]:
+    def validate_source(self, card: EditableTrial) -> None:
         if (
             card.id != self.client_id
             or (self.pause_version is not None and card.pause_version != self.pause_version)
@@ -86,6 +86,9 @@ class ExistingEdit(NativeValue):
             or card.total_down != self.total_down
         ):
             raise PanelError("client_identity_conflict")
+
+    def wire(self, card: EditableTrial) -> dict[str, object]:
+        self.validate_source(card)
         # A zero pair means reset. Never invent a positive counter to select preserve.
         if not self.reset and not can_preserve(card):
             raise PanelError("native_preservation_unavailable")

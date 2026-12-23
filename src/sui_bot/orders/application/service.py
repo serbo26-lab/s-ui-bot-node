@@ -93,6 +93,13 @@ def check_separate_purchase(
         raise ApplicationUnavailable()
 
 
+def conversion_for(original: NativeClient | None) -> TrialConversion | None:
+    try:
+        return TrialConversion.observe(original) if original else None
+    except ValidationError:
+        raise ApplicationUnavailable() from None
+
+
 class PaidPurchase:
     def __init__(
         self,
@@ -128,10 +135,7 @@ class PaidPurchase:
 
         name = selected.snapshot.target.client_name or "sub_" + secrets.token_hex(16)
         original = await self.check_destination(selected, name)
-        try:
-            conversion = TrialConversion.observe(original) if original else None
-        except ValidationError:
-            raise ApplicationUnavailable() from None
+        conversion = conversion_for(original)
         async with self.database.transaction() as connection:
             saved = await store.read(connection, order.id)
             send = saved is None

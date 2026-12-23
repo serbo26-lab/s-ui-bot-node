@@ -2,6 +2,7 @@
 
 import sqlite3
 from contextlib import closing
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -22,6 +23,8 @@ from tests.test_purchase_checkout import checkout as checkout
 def schema68(monkeypatch):
     with monkeypatch.context() as old:
         old.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:68])
+        # Reproduce issuance before templates existed, only while building the v68 fixture.
+        old.setattr("sui_bot.remarks.desired", AsyncMock(return_value=None))
         yield old
 
 

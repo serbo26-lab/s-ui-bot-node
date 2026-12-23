@@ -68,9 +68,10 @@ async def test_paid_labels_and_manual_overrides(issuance):
     plan = await updates.review(label)
     assert len(plan.cards) == 1
     card["remark"] = "Manual"
-    assert (await updates.review(label)).skipped == 1
+    changed = await updates.review(label)
+    assert changed.skipped == 1
     with pytest.raises(PanelError):
-        await updates.apply(label, await updates.review(label), plan.signature)
+        await updates.apply(label, changed, plan.signature)
     assert await updates.apply(label, plan, plan.signature) == 0
     assert card["remark"] == "Manual"
     card["remark"] = "Family"

@@ -144,11 +144,14 @@ class Editor:
                 return await self.copy.text("remark.failed")
         else:
             if action.name == "clear":
-                async with self.db.transaction() as conn:
-                    if not await remarks.save(conn, label, ""):
-                        raise NavigationUnavailable()
+                await self.clear(label)
             await self.show(origin, message_id, await self.current(origin))
         return None
+
+    async def clear(self, label: remarks.Label) -> None:
+        async with self.db.transaction() as conn:
+            if not await remarks.save(conn, label, ""):
+                raise NavigationUnavailable()
 
     async def batch(
         self, action: ResolvedAction, origin: View, message: int, label: remarks.Label
@@ -176,7 +179,9 @@ class Editor:
     async def prompt(self, origin: View, message: int, label: remarks.Label, update: int) -> None:
         now = datetime.now(UTC)
 
-        async def start(_: aiosqlite.Connection) -> Target[None]:
+        async def start(conn: aiosqlite.Connection) -> Target[None]:
+            if await remarks.read(conn, label.scope) != label:
+                raise NavigationUnavailable()
             return Target(
                 f"{origin.token}:{label.revision}", True, now + timedelta(minutes=10), None
             )
