@@ -16,7 +16,7 @@ from sui_bot.integrations.panel.native.models import (
 
 
 class EditableTrial(NativeClient):
-    inbounds: list[ClientID]
+    inbounds: list[ClientID] = Field(...)
     remark: str = Field(repr=False)
 
 
@@ -76,9 +76,9 @@ def edit_wire(card: EditableTrial, target: NewClient) -> dict[str, object]:
     # manual node assignments and the IP override when their fields are omitted.
     # Zero counters intentionally start a new paid period through the native reset.
     return {
-        **target.model_dump(by_alias=True),
+        **target.model_dump(by_alias=True, exclude={"local_ids"}),
         "id": card.id,
-        "inbounds": card.inbounds,
+        **target.local_fields(card.inbounds),
         "remark": card.remark if target.remark is None else target.remark,
         "enable": True,
         "delayStart": False,

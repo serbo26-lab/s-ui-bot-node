@@ -4,7 +4,9 @@ import logging
 from collections.abc import Callable
 from datetime import UTC, datetime
 
-from sui_bot import remarks
+import aiosqlite
+
+from sui_bot import local_access, remarks
 from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.catalog.group_facts import verified_group
 from sui_bot.integrations.panel.errors import PanelError
@@ -22,6 +24,23 @@ from sui_bot.payments.refunds import blocks_service
 from sui_bot.storage.database import Database
 
 LOGGER = logging.getLogger(__name__)
+PLAN_PREFIX = "plan:"
+
+
+async def change_listeners(
+    conn: aiosqlite.Connection,
+    panel: str,
+    source: str,
+    ids: list[int] | None,
+    card: NativeClient,
+    edit: ExistingEdit,
+) -> ExistingEdit:
+    if ids is None:
+        previous = await local_access.read(conn, panel, PLAN_PREFIX + source)
+        if not previous.revision:
+            return edit
+        ids = []
+    return edit.model_copy(update={"local_ids": ids, "previous_ids": card.inbounds})
 
 
 def expired_change(review: Review, now: datetime) -> bool:
@@ -123,7 +142,9 @@ class AccessWorker(PeriodicWorker):
                 return await store.read(conn, order.id)
         async with self.db.connect() as conn:
             current = await bound(conn, review.choice.offer, self.key)
-        group = await verified_group(self.panel, self.key, current)
+        group = await verified_group(
+            self.panel, self.key, current, self.db, PLAN_PREFIX + review.choice.offer
+        )
         if not group.ready:
             raise ApplicationUnavailable()
         card = await self.panel.client(review.choice.client_id)
@@ -147,13 +168,16 @@ class AccessWorker(PeriodicWorker):
             )
             if review.snapshot.kind == OrderKind.CHANGE:
                 label = await remarks.desired(
-                    conn, "plan:" + review.choice.offer, card.name, self.key, card
+                    conn, PLAN_PREFIX + review.choice.offer, card.name, self.key, card
                 )
                 edit = edit.model_copy(
                     update={
                         "remark": label,
                         "previous_remark": card.remark if label is not None else None,
                     }
+                )
+                edit = await change_listeners(
+                    conn, self.key, review.source_key, group.local_ids, card, edit
                 )
             await store.claim(conn, order, actor, self.key, edit, conversion=None, at=now)
             await conn.execute(

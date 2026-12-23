@@ -58,7 +58,13 @@ class OfferPreviews:
         if binding is None or binding.panel_key != self.panel_key:
             return None
         try:
-            return await verified_group(self.reader, self.panel_key, binding.group_name)
+            return await verified_group(
+                self.reader,
+                self.panel_key,
+                binding.group_name,
+                self.database,
+                "plan:" + binding.offer_key,
+            )
         except PanelError, GroupUnavailable, ValidationError:
             return None
 

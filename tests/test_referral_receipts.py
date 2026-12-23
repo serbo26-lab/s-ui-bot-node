@@ -25,6 +25,7 @@ def schema68(monkeypatch):
         old.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:68])
         # Reproduce issuance before templates existed, only while building the v68 fixture.
         old.setattr("sui_bot.remarks.desired", AsyncMock(return_value=None))
+        old.setattr("sui_bot.local_access.resolve", AsyncMock(return_value=None))
         yield old
 
 

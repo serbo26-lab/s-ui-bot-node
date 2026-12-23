@@ -2,13 +2,20 @@
 
 from pydantic import ConfigDict, Field, model_validator
 
-from sui_bot.integrations.panel.native.models import Counter, Int64, NativeClient, NativeValue
+from sui_bot.integrations.panel.native.models import (
+    ClientID,
+    Counter,
+    Int64,
+    NativeClient,
+    NativeValue,
+)
 
 
 class NewClient(NativeValue):
     model_config = ConfigDict(extra="forbid")
     # This request creates a client; it must never be used for a partial edit.
     name: str = Field(pattern=r"^sub_[0-9a-f]{32}$", repr=False)
+    local_ids: list[ClientID] | None = Field(default=None, exclude_if=lambda v: v is None)
     remark: str | None = Field(default=None, repr=False, exclude_if=lambda v: v is None)
     desc: str = Field(min_length=1, repr=False)
     group: str = Field(min_length=1, repr=False)
@@ -27,12 +34,17 @@ class NewClient(NativeValue):
             raise ValueError("Disabled automatic reset has no schedule")
         return self
 
+    def local_fields(self, previous: list[int]) -> dict[str, object]:
+        if self.local_ids is None:
+            return {"inbounds": previous}
+        return {"inbounds": self.local_ids, "ensureLocalCredentials": True}
+
     def wire(self) -> dict[str, object]:
         return {
-            **self.model_dump(by_alias=True),
+            **self.model_dump(by_alias=True, exclude={"local_ids"}),
             "enable": True,
             "delayStart": False,
-            "inbounds": [],
+            **self.local_fields([]),
             "config": {},
             "links": [],
             "up": 0,
@@ -47,6 +59,7 @@ def matches_created(value: NativeClient, target: NewClient) -> bool:
     # an operation receipt and are never reset by reconciliation.
     return (
         value.name == target.name
+        and (target.local_ids is None or sorted(value.inbounds) == target.local_ids)
         and value.desc == target.desc
         and value.group == target.group
         and value.expiry == target.expiry

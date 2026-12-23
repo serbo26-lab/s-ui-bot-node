@@ -134,7 +134,7 @@ class PaidPurchase:
             return await self.recover(order, existing)
 
         name = selected.snapshot.target.client_name or "sub_" + secrets.token_hex(16)
-        original = await self.check_destination(selected, name)
+        original, ids = await self.check_destination(selected, name)
         conversion = conversion_for(original)
         async with self.database.transaction() as connection:
             saved = await store.read(connection, order.id)
@@ -155,7 +155,9 @@ class PaidPurchase:
                     order,
                     selected.actor_id,
                     self.panel_key,
-                    new_client(selected, name, now).model_copy(update={"remark": label}),
+                    new_client(selected, name, now).model_copy(
+                        update={"remark": label, "local_ids": ids}
+                    ),
                     conversion=conversion,
                     at=now,
                 )
@@ -173,14 +175,26 @@ class PaidPurchase:
                 saved = await store.require(connection, order.id)
         return await self.recover(order, saved)
 
-    async def check_destination(self, selected: PurchaseSource, name: str) -> NativeClient | None:
-        group = await verified_group(self.panel, self.panel_key, selected.binding.group_name)
+    async def check_destination(
+        self, selected: PurchaseSource, name: str
+    ) -> tuple[NativeClient | None, list[int] | None]:
+        group = await verified_group(
+            self.panel,
+            self.panel_key,
+            selected.binding.group_name,
+            self.database,
+            "plan:" + selected.binding.offer_key,
+        )
         if not group.ready:
             raise ApplicationUnavailable()
         if selected.snapshot.target.client_id is not None:
-            return await self.conversion_source(selected)
+            original = await self.conversion_source(selected)
+            ids = group.local_ids
+            if ids is None and selected.last_trial and selected.last_trial.target.local_ids:
+                ids = []
+            return original, ids
         check_separate_purchase(selected, name, await observe_clients(self.panel))
-        return None
+        return None, group.local_ids
 
     async def conversion_source(self, selected: PurchaseSource) -> NativeClient:
         target, grant = selected.snapshot.target, selected.last_trial

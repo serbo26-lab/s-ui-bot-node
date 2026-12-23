@@ -100,7 +100,9 @@ class Maintenance(PeriodicWorker):
                 (self.key,),
             ) as cur:
                 previous = {row[0]: row[1] for row in await cur.fetchall()}
-        group = await verified_group(self.panel, self.key, selected.binding.group_name)
+        group = await verified_group(
+            self.panel, self.key, selected.binding.group_name, self.db, "trial"
+        )
         if not group.ready:
             raise TrialUnavailable()
         clients = {card.id: card for card in await observe_clients(self.panel)}
@@ -231,7 +233,9 @@ class Maintenance(PeriodicWorker):
             async with self.db.connect() as conn:
                 selected = await basis.select(conn, self.key, inherited=True)
                 name = selected.binding.group_name
-        group = await verified_group(self.panel, self.key, name)
+        group = await verified_group(
+            self.panel, self.key, name, self.db, "trial" if selected else "plan:" + row["offer_key"]
+        )
         if not group.ready or (row["group_hash"] and group.fingerprint() != row["group_hash"]):
             raise GroupUnavailable()
         return name, selected

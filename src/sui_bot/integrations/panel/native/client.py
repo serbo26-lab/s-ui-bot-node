@@ -8,6 +8,7 @@ import httpx
 from pydantic import Field, TypeAdapter, ValidationError
 
 from sui_bot.integrations.panel.errors import PanelCommandOutcomeUnknown, PanelError
+from sui_bot.integrations.panel.native import listeners
 from sui_bot.integrations.panel.native.changes import ExistingEdit
 from sui_bot.integrations.panel.native.client_ip import MAX_QUERY_ID, ClientIP, ClientIPStatuses
 from sui_bot.integrations.panel.native.codec import envelope
@@ -270,6 +271,9 @@ class NativePanelClient:
         if len(value.clients) != 1 or value.clients[0].client_id != identifier:
             raise PanelError("client_identity_conflict", status=200)
         return value.effective(value.clients[0])
+
+    async def listeners(self) -> listeners.Inventory:
+        return listeners.parse(await self._get("inbounds", {}))
 
     async def group_names(self) -> tuple[str, ...]:
         try:

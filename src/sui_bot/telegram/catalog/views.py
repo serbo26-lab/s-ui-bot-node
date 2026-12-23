@@ -105,6 +105,8 @@ class CatalogViews:
         else:
             actions["transfer"] = {}
             rows.append((await self.button("transfer.open", "transfer"),))
+        actions["locals"] = {}
+        rows.append((await self.button("local.title", "locals"),))
         actions["remark"] = {}
         rows.append((await self.button("remark.title", "remark"),))
         rows.append((await self.button("catalog.period.menu", "periods"),))
