@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 
 from pydantic import Field, JsonValue
 
+from sui_bot.content.models import RichText
 from sui_bot.faq import instructions
 from sui_bot.faq.models import FaqConflict, FaqInvalid, FaqUnavailable
 from sui_bot.faq.routes import FaqRoutes
@@ -27,6 +28,13 @@ class Selection(Params):
     directory: bool = False
     preview: bool = False
     page: int = Field(default=0, ge=0, strict=True)
+
+    def changed(self, pages: instructions.Pages) -> bool:
+        if self.directory:
+            return False
+        if self.route:
+            return next(iter(self.ids), None) != pages.bindings[self.route]
+        return self.ids != pages.selected
 
     def toggle(self, key: int) -> Selection:
         picked = tuple(i for i in self.ids if i != key)
@@ -108,7 +116,7 @@ class Instructions(AdminScreens):
             state = Selection(revision=pages.revision, ids=pages.selected)
         elif pages.revision != state.revision:
             raise FaqConflict()
-        elif action.name == "save" and state.preview:
+        elif action.name == "save" and (state.preview or state.changed(pages)):
             await self.save(state)
             pages = await instructions.snapshot(self.db)
             state = Selection(
@@ -165,15 +173,21 @@ class Instructions(AdminScreens):
             result.append((title, {"id": key}))
         return result
 
+    async def description(self, state: Selection, dirty: bool) -> RichText:
+        if state.directory:
+            return await self.copy.content.get("guide.routes")
+        if state.route:
+            return await self.copy.fill("guide.route", route=state.route)
+        if dirty:
+            return await self.copy.content.get("guide.pending" if state.ids else "guide.removing")
+        return await self.copy.content.get("guide.help")
+
     async def frame(self, pages: instructions.Pages, state: Selection) -> Screen:
         actions: dict[str, dict[str, JsonValue]] = {}
         rows: list[tuple[ScreenButton, ...]] = []
         title = await self.copy.content.get("admin.instructions")
-        body = await self.copy.content.get("guide.help")
-        if state.directory:
-            body = await self.copy.content.get("guide.routes")
-        elif state.route:
-            body = await self.copy.fill("guide.route", route=state.route)
+        dirty = state.changed(pages)
+        body = await self.description(state, dirty)
         items = await self.choices(pages, state)
         page = min(state.page, max(0, (len(items) - 1) // 8))
         if state.preview:
@@ -190,9 +204,26 @@ class Instructions(AdminScreens):
         await controls.pages(
             self.copy, page, (len(items) + 7) // 8, actions, rows, prefix="reminders."
         )
-        if state.preview:
-            actions.update(save={}, edit={"preview": False, "page": 0})
+        await self.selection_controls(state, dirty, actions, rows)
+        return Screen(
+            title,
+            body,
+            ViewState(route=ROUTE, params=state.model_dump(mode="json"), actions=actions),
+            tuple(rows),
+        )
+
+    async def selection_controls(
+        self,
+        state: Selection,
+        dirty: bool,
+        actions: dict[str, dict[str, JsonValue]],
+        rows: list[tuple[ScreenButton, ...]],
+    ) -> None:
+        if state.preview or dirty:
+            actions["save"] = {}
             rows.append((await controls.button(self.copy, "faq.edit.save", "save"),))
+        if state.preview:
+            actions["edit"] = {"preview": False, "page": 0}
             rows.append((await controls.button(self.copy, "guide.edit", "edit"),))
         elif not state.directory:
             actions.update(clear={"ids": [], "page": 0}, preview={"preview": True, "page": 0})
@@ -202,15 +233,10 @@ class Instructions(AdminScreens):
                     await controls.button(self.copy, "guide.check", "preview"),
                 )
             )
-            if not state.route:
+            if not state.route and not dirty:
                 actions["bindings"] = {"directory": True, "page": 0}
                 rows.append((await controls.button(self.copy, "guide.routes", "bindings"),))
         actions["refresh"] = {}
-        rows.append((await controls.button(self.copy, "guide.retry", "refresh"),))
+        refresh_key = "guide.discard" if dirty else "guide.retry"
+        rows.append((await controls.button(self.copy, refresh_key, "refresh"),))
         await controls.tail(self.copy, rows, back=True, back_key="faq.edit.cancel")
-        return Screen(
-            title,
-            body,
-            ViewState(route=ROUTE, params=state.model_dump(mode="json"), actions=actions),
-            tuple(rows),
-        )

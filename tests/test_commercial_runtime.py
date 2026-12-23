@@ -132,14 +132,8 @@ async def test_real_admission_observes_absence_and_single_creation(checkout):
     assert len(panel.writes) == 1
 
 
-@pytest.mark.parametrize("late_payment", [False, True])
-async def test_retained_card_conversion_and_changed_owner(checkout, late_payment):
-    from tests.test_customer_checkout import Creator
-    from tests.test_review_boundaries import issue
-
-    panel, application, trials = runtime(checkout)
-    before = await proposal(checkout)
-    grant = await trials.issue(100)
+def enable_conversion(panel, grant):
+    from unittest.mock import AsyncMock
 
     async def convert(expected, target):
         source = panel.cards[0]
@@ -156,7 +150,19 @@ async def test_retained_card_conversion_and_changed_owner(checkout, late_payment
             }
         )
 
-    panel.convert_trial = convert
+    panel.convert_trial = AsyncMock(side_effect=convert)
+
+
+@pytest.mark.parametrize("late_payment", [False, True])
+async def test_retained_card_conversion_and_changed_owner(checkout, late_payment):
+    from tests.test_customer_checkout import Creator
+    from tests.test_review_boundaries import issue
+
+    panel, application, trials = runtime(checkout)
+    before = await proposal(checkout)
+    grant = await trials.issue(100)
+
+    enable_conversion(panel, grant)
     if late_payment:
         panel.cards[0]["expiry"] = int(checkout.clock.now.timestamp()) - 10 * 86400 + 1
     with pytest.raises(PurchaseUnavailable):

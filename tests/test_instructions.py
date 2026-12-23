@@ -44,6 +44,22 @@ async def test_selector_approval_reorder_restart_clear_and_cancel(admin):
     assert "interface" in (await admin.view()).state.actions
 
 
+@pytest.mark.parametrize("remove", ["clear", "choose_0"])
+async def test_remove_last_shortcut_directly_without_deleting_the_article(admin, remove):
+    page = await article(admin, "Guide")
+    await open_list(admin)
+    await admin.click("choose_0")
+    await admin.click("save")
+    await admin.click(remove)
+    assert "Инструкции не выбраны" in admin.card_text(focused=True)
+    assert await instructions.published(admin.database) == {page.id: "Guide"}
+    await admin.click("save")
+    await admin.click("refresh")
+    assert "save" not in (await admin.view()).state.actions
+    assert await instructions.published(admin.database) == {}
+    assert (await instructions.snapshot(admin.database)).titles == {page.id: "Guide"}
+
+
 async def test_routes_confirmation_rename_ancestor_and_deletion(admin):
     parent = await article(admin, "Parent")
     child = await article(admin, "Child", parent.id)

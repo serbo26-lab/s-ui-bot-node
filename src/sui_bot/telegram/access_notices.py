@@ -10,6 +10,7 @@ from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from sui_bot.jobs.periodic import PeriodicWorker
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
+from sui_bot.telegram.catalog.checkout_views import applied_copy_key
 from sui_bot.telegram.content import text_methods
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.delivery.models import Job
@@ -54,7 +55,7 @@ class AccessNotices(PeriodicWorker):
         async with (
             self.db.connect() as conn,
             conn.execute(
-                "SELECT n.order_id,c.telegram_id,j.id FROM delivery_notices n "
+                "SELECT n.order_id,c.telegram_id,j.id,o.kind FROM delivery_notices n "
                 "JOIN commercial_orders o ON o.id=n.order_id "
                 "JOIN customers c ON c.customer_ref=o.customer_ref "
                 "LEFT JOIN telegram_delivery_jobs j ON j.scope=? AND j.reference=n.order_id "
@@ -63,12 +64,12 @@ class AccessNotices(PeriodicWorker):
             ) as cursor,
         ):
             rows = tuple(await cursor.fetchall())
-        for order, actor, job in rows:
+        for order, actor, job, kind in rows:
             self.after = order
             if not self.allowed(actor):
                 continue
             if job is None:
-                job = await self.plan(order, actor)
+                job = await self.plan(order, actor, kind)
             result = await self.runner.next(job)
             state = {"done": "sent", "failed": "uncertain", "ambiguous": "uncertain"}.get(
                 result.phase, "claimed"
@@ -83,13 +84,13 @@ class AccessNotices(PeriodicWorker):
         if len(rows) < 8:
             self.after = ""
 
-    async def plan(self, order: str, actor: int) -> str:
+    async def plan(self, order: str, actor: int, kind: str) -> str:
         button = InlineKeyboardButton(
             text=await self.copy.text("menu.subscriptions"), callback_data=OPEN
         )
         methods = text_methods(
             actor,
-            await self.copy.content.get("checkout.status.applied"),
+            await self.copy.content.get(applied_copy_key(kind)),
             reply_markup=InlineKeyboardMarkup(inline_keyboard=[[button]]),
         )
         job = await self.repository.enqueue(SCOPE, order, actor, [*methods], now=datetime.now(UTC))

@@ -261,7 +261,7 @@ TEMPLATES = MappingProxyType(
                     group="results",
                     limit=450,
                 )
-                for suffix in ("change_expired", "free_expired", "dismissed")
+                for suffix in ("change_expired", "free_expired", "dismissed", "renewed", "changed")
             ),
         )
     }

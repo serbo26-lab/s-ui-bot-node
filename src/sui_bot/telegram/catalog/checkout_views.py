@@ -58,6 +58,21 @@ def payment_url(value: FinancialOrder, now: datetime) -> str | None:
     return invoice.checkout_url.get_secret_value()
 
 
+def applied_copy_key(kind: str) -> str:
+    return {
+        "renew": "checkout.status.renewed",
+        "change": "checkout.status.changed",
+        "purchase": "checkout.status.applied",
+    }[kind]
+
+
+def status_copy_key(value: FinancialOrder, url: str | None) -> str:
+    status = status_key(value, url)
+    if status == "applied":
+        return applied_copy_key(value.order.snapshot.kind)
+    return "checkout.status." + status
+
+
 def status_key(value: FinancialOrder, url: str | None) -> str:
     if value.refunded_before_service:
         return "refunded_before_service"
@@ -160,7 +175,7 @@ class CheckoutViews:
                 title=snapshot.metadata.title,
                 days=str(snapshot.terms.days),
                 charge=decimal_ratio(snapshot.charge.amount_minor, 100, 2),
-                status=await self.copy.content.get("checkout.status." + status_key(value, url)),
+                status=await self.copy.content.get(status_copy_key(value, url)),
             ),
             ViewState(
                 route=PAYMENT,
