@@ -57,3 +57,8 @@
   prepare implementation steps without code edits. Check CI at a natural pause;
   do not idle-poll every few seconds. Keep later changes separate when returning
   to a failed check.
+
+- Include an automated regression test for each reproducible defect. Use
+  synthetic fixtures generated in the test suite. Never derive fixtures from
+  production or staging records, including redacted exports. Keep acceptance
+  regressions offline and runnable in the existing pull request checks.
