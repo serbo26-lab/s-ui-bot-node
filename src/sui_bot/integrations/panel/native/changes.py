@@ -89,8 +89,7 @@ class ExistingEdit(NativeValue):
         ):
             raise PanelError("client_identity_conflict")
 
-    def wire(self, card: EditableTrial) -> dict[str, object]:
-        self.validate_source(card)
+    def validate_traffic_and_listeners(self, card: EditableTrial) -> None:
         if self.local_ids is not None and card.inbounds != self.previous_ids:
             raise PanelError("client_identity_conflict")
         # A zero pair means reset. Never invent a positive counter to select preserve.
@@ -103,6 +102,10 @@ class ExistingEdit(NativeValue):
             and card.up + card.down >= self.volume
         ):
             raise PanelError("client_identity_conflict")
+
+    def wire(self, card: EditableTrial) -> dict[str, object]:
+        self.validate_source(card)
+        self.validate_traffic_and_listeners(card)
         fields = self.fields()
         if self.scheduled_reset is not None:
             if card.next_reset != self.scheduled_reset or card.usage_cycle_open:
