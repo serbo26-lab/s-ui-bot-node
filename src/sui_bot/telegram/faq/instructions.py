@@ -204,6 +204,21 @@ class Instructions(AdminScreens):
         await controls.pages(
             self.copy, page, (len(items) + 7) // 8, actions, rows, prefix="reminders."
         )
+        await self.selection_controls(state, dirty, actions, rows)
+        return Screen(
+            title,
+            body,
+            ViewState(route=ROUTE, params=state.model_dump(mode="json"), actions=actions),
+            tuple(rows),
+        )
+
+    async def selection_controls(
+        self,
+        state: Selection,
+        dirty: bool,
+        actions: dict[str, dict[str, JsonValue]],
+        rows: list[tuple[ScreenButton, ...]],
+    ) -> None:
         if state.preview or dirty:
             actions["save"] = {}
             rows.append((await controls.button(self.copy, "faq.edit.save", "save"),))
@@ -225,9 +240,3 @@ class Instructions(AdminScreens):
         refresh_key = "guide.discard" if dirty else "guide.retry"
         rows.append((await controls.button(self.copy, refresh_key, "refresh"),))
         await controls.tail(self.copy, rows, back=True, back_key="faq.edit.cancel")
-        return Screen(
-            title,
-            body,
-            ViewState(route=ROUTE, params=state.model_dump(mode="json"), actions=actions),
-            tuple(rows),
-        )
