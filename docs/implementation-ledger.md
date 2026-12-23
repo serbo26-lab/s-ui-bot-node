@@ -11,7 +11,7 @@
 <summary>Contents</summary>
 
 1. [Customer restrictions during checkout](#topic-1)
-1. [HOTFIX166 payment attempt evidence](#topic-2)
+1. [Legacy payment attempt evidence](#topic-2)
 1. [Current roles, startup and integration evidence](#topic-3)
 1. [CI wheel for the tested source tree](#topic-4)
 1. [Atomic verification of a staged candidate](#topic-5)
@@ -159,7 +159,7 @@ native access.
 
 <a id="topic-2"></a>
 
-## HOTFIX166 payment attempt evidence
+## Legacy payment attempt evidence
 
 The adapter now carries payment method labels on their original events.
 Focused extraction and stage tests preserve distinct attempts, reject stale
@@ -241,7 +241,7 @@ Existing migrations 1–62 stay byte-for-byte unchanged in their SQL.
 
 ## Fresh payment evidence in reviewed exports
 
-The HOTFIX166 adapter reconstructs the live source snapshot before applying
+The legacy import adapter reconstructs the live source snapshot before applying
 reviewed terms. Obsolete cancellations and contradictory proof now stop
 extraction. The 38 focused source and migration cases passed, including a late
 verification, a changed application and an unsupported refund. These synthetic
@@ -282,7 +282,7 @@ visual acceptance remain separate.
 
 ## Historical payment units
 
-HOTFIX166 overrides now share currency and provider validation with direct
+Legacy import overrides now share currency and provider validation with direct
 extraction. Duplicate reviews, changed discount splits and mismatched Stars
 counts block export. The 36 synthetic source and migration cases passed.
 Real source-copy comparison and approval remain pending.
@@ -3137,7 +3137,7 @@ an explicit decision. No business service uses direct panel storage.
 - Added a normalized business-v1 offline rehearsal, exclusive staging,
   cross-record checks, immutable evidence, restart and runtime exclusion (58).
   Six real local native scenarios and nineteen focused import tests passed.
-  HOTFIX166 extraction and working historical projections remain open.
+  Legacy data extraction and working historical projections remain open.
 
 - Linked commercial reminder actions to the shared catalog and renewal
   review. The reminder, subscription and lifecycle regression slice passed
@@ -3333,7 +3333,7 @@ archives and the explicit import activation record. Existing migrations retain
 their checksums. Historical payments, events and monetary projections are
 visible through the ordinary directory and shared profile.
 
-The HOTFIX166 adapter reads a detached source and a reviewed settings map.
+The legacy import adapter reads a detached source and a reviewed settings map.
 It preserves FAQ hierarchy, native Telegram entities and ordered albums.
 Financial overrides must retain source ownership, amount and transaction.
 Unresolved imported obligations block activation until source reconciliation.

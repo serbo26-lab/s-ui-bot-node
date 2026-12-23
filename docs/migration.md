@@ -1,10 +1,12 @@
-# Migration requirements
+# Optional legacy data import
 
 [English](migration.md) | [Русский](migration.ru.md)
 
 <!-- navigation -->
 [Overview](../README.md) · [All guides](index.md)
 <!-- /navigation -->
+
+Use this guide only to import historical records from HOTFIX166. Skip it for fresh installations, routine bot database upgrades and connections to existing S-UI installations without a bot archive.
 
 > **Start with a [restorable backup](operations.md).** Use new private copies for every rehearsal. Keep intake, callbacks, payment workers and scheduled jobs off. This procedure grants no production authorization. A real HOTFIX166 archive still requires independent acceptance.
 
@@ -318,3 +320,5 @@ observations can escape detection. Keep writes paused and rerun after edits. The
 second read costs one additional native request per eligible card. The native comparison has a 300-second timeout. If inspection fails, verify that
 the isolated copies are stable before rerunning. The output contains aggregate
 counts and unapproved source identifiers. It never authorizes cutover.
+
+Reference source HOTFIX166 `bot.py` (SHA-256) `3bd4e82e4e8bc915f8f0fa41e6e84ef4228c0c3884e6e12977f26b2557bca855`.

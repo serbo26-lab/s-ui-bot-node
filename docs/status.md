@@ -8,7 +8,7 @@
 
 ## Migration at schema 73
 
-The [HOTFIX166 procedure](migration.md#local-inbounds-in-hotfix166) restores
+The [optional import procedure](migration.md) restores
 per-offer and trial listener policies. Offline coverage includes local-only
 and mixed groups, node-only trials and activation refusal after listener drift.
 The cutover still requires a fresh isolated comparison using the target panel

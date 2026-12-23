@@ -32,19 +32,13 @@ PR #36; that check did not cover commercial fields or migration. See
 
 ## Source and compatibility
 
-The legacy support initializer and posting helpers in `hotfix166/bot.py`
-(lines 6444-6514 and 6646-6728), together with the focused support audit 27,
-were inspected for this feature. Actual source confirms `open/admin`,
+Support tickets use `open/admin`,
 `answered/user` and `closed/closed` state pairs, ticket TGID ownership,
 separate internal notes and stored Telegram attachment references. The agreed
 requirements retain one active ticket, hourly creation/user-reopen limits,
 explicit reopening and the same supported media. They add automatic closure
 after 48 hours waiting for a user following a public administrator reply.
 Private Telegram topics and quick-response templates are excluded.
-
-Inspected source SHA-256:
-`3bd4e82e4e8bc915f8f0fa41e6e84ef4228c0c3884e6e12977f26b2557bca855`.
-The legacy file and production data were not modified.
 
 Migration 6 adds support tables to the new bot database. Ticket and message
 field names retain their legacy meanings: IDs, owner TGID, username snapshot,
