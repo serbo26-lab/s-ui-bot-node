@@ -32,6 +32,7 @@ closed_at,last_user_reopen_at);
 CREATE TABLE support_messages(id,ticket_id,sender_user_id,sender_role,message_text,content_type,
 file_id,file_name,mime_type,created_at,is_note);
 CREATE TABLE app_settings(key,value);
+CREATE TABLE tariff_overrides(key, main_inbounds_enabled, sui_inbounds);
 CREATE TABLE user_faq_sections(id,parent_id,sort_order,title,body,body_entities_json,url,enabled,
 created_at,updated_at);
 CREATE TABLE user_faq_routes(route_key,section_id);

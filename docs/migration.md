@@ -63,6 +63,49 @@ been performed by the architecture-only review.
 3. Independently compare `sha256sum legacy.sqlite reviewed-settings.json` with the signed-off archive record. Set `SOURCE_DIGEST` and `MAPPING_DIGEST` to the two verified 64-character lowercase hex strings. After export verify `sha256sum export.json` against the reported digest and use that value as `DIGEST`. Do the same for `approval.json` and `APPROVAL_DIGEST` only after review. Keep all files private.
 4. Proceed in this order — export, inspect the exchange, stage twice, compare the isolated panel, review differences and decide on activation. Each altered source or mapping needs a new package and directory. Retain the old candidate for comparison.
 
+## Local inbounds in HOTFIX166
+
+Before export, add the relevant fields below to the reviewed business-v1
+mapping. Use the effective IDs from the old configuration's
+`sui.default_inbounds` and the matching entries from the isolated panel's
+inbounds response. Copy only ID, type, tag and enabled status. Keep panel
+credentials, client lists and protocol configurations out of the package.
+
+```json
+{
+  "default_inbounds": [8],
+  "local_inventory": [
+    {"id": 7, "type": "vless", "tag": "example-a", "enable": true},
+    {"id": 8, "type": "hysteria2", "tag": "example-b", "enable": true}
+  ]
+}
+```
+
+For each mapped tariff, the exporter matches one `tariff_overrides.key` by
+offer key, server-qualified marker or alias. A disabled `main_inbounds_enabled`
+produces an explicit empty list even if old IDs remain. An enabled tariff
+uses `sui_inbounds` or the reviewed default. For the trial policy the source
+fields are `app_settings.trial_double_vpn_enabled` and `trial_sui_inbounds`.
+Old trial grants remain excluded. If there is no matching row, review the
+mapping explicitly, especially for configuration-only tariffs. Supply sorted,
+unique IDs as `plans[].group.local_ids` and top-level `trial_inbounds` where
+needed. Omission preserves an unset policy. An explicit empty list means
+node-only access. Conflicting selections, missing required defaults or
+unavailable inventory entries stop export.
+
+For a local-only group retain its actual `node_ids: []` and `compatible: false`
+from the panel projection. The local selection supplies readiness. A mixed
+group still requires every selected listener to match. Compare the counts
+for `local_selections` (including explicit empty policies) and
+`selected_listeners` (individual assignments) after staging.
+
+Run `inspect-native` against the isolated panel with local credential support
+(s-ui-node #76). It checks listener IDs, types, tags and availability, and
+checks the enabled trial against its own selection and current basis group.
+Changed or unusable assignments block approval. Correct the mapping or panel
+inventory and rebuild the candidate and review evidence. The import only
+configures future issuance in the bot database. It never rewrites panel clients.
+
 ## Offline rehearsal and source extraction
 
 Use the bot CLI in an isolated private directory. The only supported input is

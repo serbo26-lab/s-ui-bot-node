@@ -18,6 +18,7 @@ from sui_bot.migration.hotfix166_people import (
     restriction_history,
 )
 from sui_bot.migration.hotfix166_resources import marks, proxies, reminder_archive, sources
+from sui_bot.migration.local_inbounds import selections
 
 SOURCE_TABLES = frozenset(
     {
@@ -28,6 +29,7 @@ SOURCE_TABLES = frozenset(
         "support_tickets",
         "support_messages",
         "app_settings",
+        "tariff_overrides",
         "user_faq_sections",
         "user_faq_routes",
         "reminder_deliveries_v2",
@@ -86,7 +88,7 @@ def extract(path: Path, source_digest: str, settings: Package) -> Package:
 
 
 def convert(db: sqlite3.Connection, settings: Package) -> dict[str, object]:
-    result = settings.model_dump()
+    result = selections(db, settings).model_dump()
     aliases = {alias: plan.key for plan in settings.plans for alias in plan.aliases}
     aliases.update({plan.key: plan.key for plan in settings.plans})
     orders = records(db, settings.orders, aliases)

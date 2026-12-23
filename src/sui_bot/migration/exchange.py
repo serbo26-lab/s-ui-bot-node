@@ -17,6 +17,7 @@ from sui_bot.identifiers import Positive
 from sui_bot.information.models import LinkValue, Visibility
 from sui_bot.integrations.panel.models import Reference
 from sui_bot.integrations.panel.native.groups import NativeGroupFacts
+from sui_bot.integrations.panel.native.listeners import Listener
 from sui_bot.orders.models import Charge, OrderKind, RequestKey
 from sui_bot.referrals.service import Mode
 from sui_bot.reminders.models import Policy, Stage
@@ -272,6 +273,9 @@ class Package(Value):
     customers: tuple[Person, ...]
     restrictions: tuple[Restriction, ...]
     plans: tuple[Plan, ...]
+    local_inventory: tuple[Listener, ...] = ()
+    default_inbounds: tuple[Positive, ...] = ()
+    trial_inbounds: tuple[Positive, ...] | None = None
     orders: tuple[HistoricalOrder, ...]
     referral_policy: ReferralPolicy
     bindings: tuple[Binding, ...]

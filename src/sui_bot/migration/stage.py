@@ -9,7 +9,7 @@ from pathlib import Path
 
 import aiosqlite
 
-from sui_bot.migration import business, content
+from sui_bot.migration import business, content, local_inbounds
 from sui_bot.migration.exchange import Package, load
 from sui_bot.storage.database import Database
 from sui_bot.storage.migrations import MIGRATIONS, migrate
@@ -30,6 +30,7 @@ async def populate(db: Database, data: Package, digest: str) -> dict[str, int]:
     async with db.transaction() as conn:
         await business.people(conn, data)
         await business.catalog(conn, data)
+        await local_inbounds.restore(conn, data)
         await business.finances(conn, data)
         await business.reminders(conn, data)
         await content.interface(conn, data)
@@ -42,6 +43,8 @@ async def populate(db: Database, data: Package, digest: str) -> dict[str, int]:
             "catalog_offers",
             "catalog_plan_markers",
             "catalog_periods",
+            "local_selections",
+            "selected_listeners",
             "historical_orders",
             "historical_reminder_marks",
             "historical_reminder_events",
