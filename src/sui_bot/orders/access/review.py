@@ -233,7 +233,7 @@ class AccessReviews:
         async with self.db.connect() as conn:
             group = await bound(conn, choice.offer, self.key)
         return await self.panel.client(choice.client_id), await verified_group(
-            self.panel, self.key, group
+            self.panel, self.key, group, self.db, "plan:" + choice.offer
         )
 
     def require(self, view: View) -> None:

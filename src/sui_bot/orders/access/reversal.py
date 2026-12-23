@@ -35,7 +35,11 @@ class Proof:
 
 def inverse(proof: Proof, current: NativeClient) -> ExistingEdit:
     applied, prior = proof.applied, proof.prior
-    if fingerprint(current) != fingerprint(applied) or not can_preserve(current):
+    if (
+        current.inbounds != applied.inbounds
+        or fingerprint(current) != fingerprint(applied)
+        or not can_preserve(current)
+    ):
         raise ApplicationUnavailable()
     if (
         current.up < applied.up
@@ -57,6 +61,8 @@ def inverse(proof: Proof, current: NativeClient) -> ExistingEdit:
     else:
         raise ApplicationUnavailable()
     return ExistingEdit(
+        local_ids=sorted(desired.inbounds) if desired.inbounds != current.inbounds else None,
+        previous_ids=current.inbounds,
         client_id=current.id,
         created_at=current.created_at,
         before=fingerprint(current),
@@ -192,7 +198,8 @@ class Corrections(PeriodicWorker):
             if not proof:
                 raise ApplicationUnavailable()
             group = await permitted(conn, proof, self.key)
-        if not (await verified_group(self.panel, self.key, group)).ready:
+            plan = await owner(conn, proof.actor, proof.prior or proof.applied)
+        if not (await verified_group(self.panel, self.key, group, self.db, "plan:" + plan)).ready:
             raise ApplicationUnavailable()
         target = inverse(proof, await self.panel.client(proof.applied.id))
         async with self.db.transaction() as conn:

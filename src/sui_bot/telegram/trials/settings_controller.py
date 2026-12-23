@@ -35,6 +35,7 @@ class TrialSettingsController(AdminScreens):
         basis: TrialBasisViews,
     ) -> None:
         super().__init__(publisher, administrator)
+        self.open_locals: Callable[[ResolvedAction, int], Awaitable[str | None]] | None = None
         self.open_label: Callable[[ResolvedAction, int], Awaitable[str | None]] | None = None
         self.views, self.edits, self.copy = views, views.edits, views.copy
         self.restore_origin, self.open_text = restore_origin, open_text
@@ -111,6 +112,8 @@ class TrialSettingsController(AdminScreens):
         self.require(action.view)
         try:
             if action.view.state.route == SETTINGS:
+                if action.name == "locals" and self.open_locals:
+                    return await self.open_locals(action, message_id)
                 if action.name == "remark" and self.open_label:
                     return await self.open_label(action, message_id)
                 await self._settings(action, data, message_id)

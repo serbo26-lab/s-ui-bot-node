@@ -78,7 +78,7 @@ class Transfers:
     async def inventory(
         self, key: str, revision: int, name: str
     ) -> tuple[Plan, NativeGroupFacts, dict[int, str], dict[str, str]]:
-        group = await verified_group(self.panel, self.key, name)
+        group = await verified_group(self.panel, self.key, name, self.db, "plan:" + key)
         if not group.ready:
             raise GroupUnavailable()
         async with self.db.connect() as conn:

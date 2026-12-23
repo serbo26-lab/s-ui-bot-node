@@ -41,7 +41,9 @@ async def interrupted(conn: aiosqlite.Connection, key: str, index: int) -> aiosq
     return row
 
 
-async def observed_revision(panel: NativePanelClient, row: aiosqlite.Row) -> str:
+async def observed_revision(
+    panel: NativePanelClient, row: aiosqlite.Row, db: Database | None = None
+) -> str:
     edit = ExistingEdit.model_validate_json(row["target"])
     if (
         edit.reset
@@ -50,7 +52,9 @@ async def observed_revision(panel: NativePanelClient, row: aiosqlite.Row) -> str
         or edit.group != row["new_group"]
     ):
         raise GroupChanged()
-    facts = await verified_group(panel, panel.settings.key, edit.group)
+    facts = await verified_group(
+        panel, panel.settings.key, edit.group, db, "plan:" + row["offer_key"]
+    )
     if not facts.ready or facts.fingerprint() != row["group_hash"]:
         raise GroupChanged()
     pin = await panel.client_for_save(edit.client_id)
@@ -74,7 +78,7 @@ async def reconcile(
     async with db.connect() as conn:
         await conn.execute("BEGIN")
         row = await interrupted(conn, key, index)
-    revision = await observed_revision(panel, row)
+    revision = await observed_revision(panel, row, db)
     file = db.path.stat()
     identity = [file.st_dev, file.st_ino, key, panel.settings.api_url, index, list(row), revision]
     digest = hashlib.sha256(json.dumps(identity).encode()).hexdigest()

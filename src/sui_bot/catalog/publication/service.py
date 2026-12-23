@@ -47,7 +47,13 @@ class CatalogVisibility:
         if selected == SaleState.PUBLISHED:
             if binding is None or binding.panel_key != self.panel_key:
                 raise GroupUnavailable()
-            group = await verified_group(self.reader, self.panel_key, binding.group_name)
+            group = await verified_group(
+                self.reader,
+                self.panel_key,
+                binding.group_name,
+                self.database,
+                "plan:" + binding.offer_key,
+            )
             if not group.ready:
                 raise GroupUnavailable()
         proposal = VisibilityProposal(
@@ -71,7 +77,13 @@ class CatalogVisibility:
             binding = proposal.binding
             if binding is None or binding.panel_key != self.panel_key:
                 raise GroupUnavailable()
-            current = await verified_group(self.reader, self.panel_key, binding.group_name)
+            current = await verified_group(
+                self.reader,
+                self.panel_key,
+                binding.group_name,
+                self.database,
+                "plan:" + binding.offer_key,
+            )
             if current != proposal.group:
                 raise GroupChanged()
             # A retained proposal may predate the readiness check at preview.

@@ -55,7 +55,9 @@ class TrialBasisViews:
                 config = await store.settings(connection)
                 selected = await basis.select(connection, self.panel_key)
             source = store.source_json(config, selected)
-            group = await verified_group(self.panel, self.panel_key, selected.binding.group_name)
+            group = await verified_group(
+                self.panel, self.panel_key, selected.binding.group_name, self.database, "trial"
+            )
             async with self.database.connect() as connection:
                 await connection.execute("BEGIN")
                 refreshed = await store.settings(connection)

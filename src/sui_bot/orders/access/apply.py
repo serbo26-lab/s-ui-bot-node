@@ -4,7 +4,7 @@ import logging
 from collections.abc import Callable
 from datetime import UTC, datetime
 
-from sui_bot import remarks
+from sui_bot import local_access, remarks
 from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.catalog.group_facts import verified_group
 from sui_bot.integrations.panel.errors import PanelError
@@ -123,7 +123,9 @@ class AccessWorker(PeriodicWorker):
                 return await store.read(conn, order.id)
         async with self.db.connect() as conn:
             current = await bound(conn, review.choice.offer, self.key)
-        group = await verified_group(self.panel, self.key, current)
+        group = await verified_group(
+            self.panel, self.key, current, self.db, "plan:" + review.choice.offer
+        )
         if not group.ready:
             raise ApplicationUnavailable()
         card = await self.panel.client(review.choice.client_id)
@@ -155,6 +157,16 @@ class AccessWorker(PeriodicWorker):
                         "previous_remark": card.remark if label is not None else None,
                     }
                 )
+                ids = group.local_ids
+                if (
+                    ids is None
+                    and (
+                        await local_access.read(conn, self.key, "plan:" + review.source_key)
+                    ).revision
+                ):
+                    ids = []
+                if ids is not None:
+                    edit = edit.model_copy(update={"local_ids": ids, "previous_ids": card.inbounds})
             await store.claim(conn, order, actor, self.key, edit, conversion=None, at=now)
             await conn.execute(
                 "INSERT INTO service_before VALUES(?,?)",

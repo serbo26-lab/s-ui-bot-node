@@ -61,7 +61,13 @@ class PurchaseCheckout:
     ) -> tuple[NativeGroupFacts, RetainedTrial | None, Charge, TrialWindow | None]:
         if selected.binding.panel_key != self.panel_key:
             raise PurchaseUnavailable()
-        group = await verified_group(self.reader, self.panel_key, selected.binding.group_name)
+        group = await verified_group(
+            self.reader,
+            self.panel_key,
+            selected.binding.group_name,
+            self.database,
+            "plan:" + selected.binding.offer_key,
+        )
         if not group.ready:
             raise PurchaseUnavailable()
         trial, expired = await remote.retained_trial(

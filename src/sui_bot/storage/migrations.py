@@ -3,7 +3,7 @@
 import hashlib
 from dataclasses import dataclass
 
-from sui_bot import remarks
+from sui_bot import local_access, remarks
 from sui_bot.broadcasts.schema import SCHEMA as BROADCAST_SCHEMA
 from sui_bot.catalog.binding.native_schema import SCHEMA as CATALOG_NATIVE_BINDING_SCHEMA
 from sui_bot.catalog.binding.schema import SCHEMA as CATALOG_BINDING_SCHEMA
@@ -266,6 +266,7 @@ MIGRATIONS = (
     ),
     Migration(71, RELEASE_INVOICES),
     Migration(72, remarks.SCHEMA),
+    Migration(73, local_access.SCHEMA),
 )
 
 

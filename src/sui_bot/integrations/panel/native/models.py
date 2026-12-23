@@ -37,6 +37,7 @@ class NativeClientSummary(NativeValue):
 
 
 class NativeClient(NativeClientSummary):
+    inbounds: list[ClientID] = Field(default_factory=list, repr=False)
     remark: str = Field(default="", exclude=True, repr=False)
     delay_start: bool = Field(alias="delayStart")
     auto_reset: bool = Field(alias="autoReset")

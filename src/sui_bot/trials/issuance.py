@@ -164,12 +164,11 @@ class TrialIssuance:
                 to_timestamp(now),
             )
 
-    async def require_group(self, name: str) -> None:
-        group = await verified_group(self.panel, self.panel_key, name)
-        # Native generation is implemented for whole-node/group assignment.
-        # Do not fabricate VPN credentials for an empty or local-only group.
+    async def require_group(self, name: str) -> list[int] | None:
+        group = await verified_group(self.panel, self.panel_key, name, self.database, "trial")
         if not group.ready:
             raise TrialUnavailable()
+        return group.local_ids
 
     async def issue(self, telegram_id: int) -> Grant:
         grant = await self.prepare(telegram_id)
@@ -199,7 +198,7 @@ class TrialIssuance:
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
             config, selected = await store.source(connection, self.panel_key)
-        await self.require_group(selected.binding.group_name)
+        ids = await self.require_group(selected.binding.group_name)
         selected_source = store.source_json(config, selected)
         now = self.clock()
         target = grant.target
@@ -223,7 +222,7 @@ class TrialIssuance:
             ):
                 raise TrialUnavailable()
             label = await remarks.desired(connection, "trial", target.name, self.panel_key)
-            target = target.model_copy(update={"remark": label})
+            target = target.model_copy(update={"remark": label, "local_ids": ids})
             refreshed = await store.refresh_reserved(connection, grant, target, selected_source)
             if refreshed is None or not await store.claim(connection, refreshed):
                 return None

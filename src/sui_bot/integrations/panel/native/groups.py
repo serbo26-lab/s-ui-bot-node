@@ -72,10 +72,11 @@ class NativeGroupFacts(NativeValue):
     node_ids: tuple[ClientID, ...]
     ip_limit: GroupIP
     compatible: bool = True
+    local_ids: list[ClientID] | None = Field(default=None, exclude_if=lambda v: v is None)
 
     @property
     def ready(self) -> bool:
-        return bool(self.node_ids) and self.compatible
+        return bool(self.local_ids) or (bool(self.node_ids) and self.compatible)
 
     @model_validator(mode="after")
     def canonical_membership(self) -> NativeGroupFacts:

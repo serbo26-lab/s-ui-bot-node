@@ -17,7 +17,7 @@ from sui_bot.integrations.panel.native.trial_conversion import EditableTrial
 
 def fingerprint(card: NativeClient) -> str:
     stable = NativeClient.model_validate(card).model_dump_json(
-        exclude={"up", "down", "total_up", "total_down", "online_at"}
+        exclude={"inbounds", "up", "down", "total_up", "total_down", "online_at"}
     )
     return hashlib.sha256(stable.encode()).hexdigest()
 
@@ -36,6 +36,8 @@ class ExistingEdit(NativeValue):
     client_id: ClientID
     name: str = Field(repr=False, min_length=1)
     created_at: Counter
+    previous_ids: list[ClientID] | None = Field(default=None, exclude_if=lambda v: v is None)
+    local_ids: list[ClientID] | None = Field(default=None, exclude_if=lambda v: v is None)
     remark: str | None = Field(default=None, repr=False, exclude_if=lambda v: v is None)
     previous_remark: str | None = Field(default=None, repr=False, exclude_if=lambda v: v is None)
     before: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -89,6 +91,8 @@ class ExistingEdit(NativeValue):
 
     def wire(self, card: EditableTrial) -> dict[str, object]:
         self.validate_source(card)
+        if self.local_ids is not None and card.inbounds != self.previous_ids:
+            raise PanelError("client_identity_conflict")
         # A zero pair means reset. Never invent a positive counter to select preserve.
         if not self.reset and not can_preserve(card):
             raise PanelError("native_preservation_unavailable")
@@ -112,7 +116,8 @@ class ExistingEdit(NativeValue):
             **fields,
             "preserveTraffic": not self.reset,
             "id": card.id,
-            "inbounds": card.inbounds,
+            "inbounds": card.inbounds if self.local_ids is None else self.local_ids,
+            **({"ensureLocalCredentials": True} if self.local_ids is not None else {}),
             "remark": card.remark if self.remark is None else self.remark,
             "up": 0 if self.reset else card.up,
             "down": 0 if self.reset else card.down,
@@ -120,6 +125,8 @@ class ExistingEdit(NativeValue):
 
     def applied(self, card: NativeClient) -> bool:
         if card.id != self.client_id or card.created_at != self.created_at:
+            return False
+        if self.local_ids is not None and sorted(card.inbounds) != self.local_ids:
             return False
         observed = card.model_dump(by_alias=True)
         if any(observed[key] != value for key, value in self.fields().items()):
