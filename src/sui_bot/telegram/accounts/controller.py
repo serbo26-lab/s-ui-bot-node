@@ -23,7 +23,6 @@ from sui_bot.orders.application.manual import ManualFulfillment, eligible
 from sui_bot.orders.application.models import ApplicationUnavailable
 from sui_bot.orders.application.service import PaidPurchase
 from sui_bot.orders.checkout.models import PurchaseUnavailable
-from sui_bot.orders.checkout.payment import can_request
 from sui_bot.orders.closure.models import OrderClosureUnsafe
 from sui_bot.orders.closure.service import LocalOrderClosure
 from sui_bot.orders.closure.staff import close
@@ -52,9 +51,10 @@ from sui_bot.telegram.accounts.history import (
     PaymentViews,
     Position,
     Selected,
-    customer_can_close,
+    can_close_invoice,
     retryable,
 )
+from sui_bot.telegram.accounts.invoice_cards import retire_invoice_cards
 from sui_bot.telegram.accounts.profile import ACCOUNT, INVITES, profile
 from sui_bot.telegram.actors import private_actor
 from sui_bot.telegram.admin.home import HOME, home_screen
@@ -326,11 +326,12 @@ class Accounts:
         ):
             key = Selected.model_validate(view.state.params).order_id
             item = await self.views.history.selected(view.actor_id, key, staff=False)
-            if not customer_can_close(item.value):
+            if not can_close_invoice(item.value):
                 raise NavigationUnavailable()
             await LocalOrderClosure(self.views.history.db).close_invoice(
                 view.actor_id, key, now=datetime.now(UTC)
             )
+            await retire_invoice_cards(self.publisher, item)
             return
         if (
             view.state.route == ABANDON
@@ -340,7 +341,7 @@ class Accounts:
         ):
             key = Selected.model_validate(view.state.params).order_id
             item = await self.views.history.selected(view.actor_id, key, staff=True)
-            if not can_request(item.value):
+            if not can_close_invoice(item.value):
                 raise NavigationUnavailable()
             await close(
                 self.views.history.db,
@@ -350,6 +351,7 @@ class Accounts:
                 item.value.order.customer_ref,
                 datetime.now(UTC),
             )
+            await retire_invoice_cards(self.publisher, item)
             return
         if (
             self.manual is None
@@ -435,7 +437,7 @@ class Accounts:
     async def staff_screen(self, name: str, item: Record) -> Screen:
         if name == "manual" and self.manual and eligible(item.value):
             return await self.views.record(item, True, confirm=True)
-        if name == "abandon" and can_request(item.value):
+        if name == "abandon" and can_close_invoice(item.value):
             return await self.views.record(item, True, abandon=True)
         if name in ("events", "details"):
             return await self.views.more(item, 0 if name == "events" else None)
@@ -492,7 +494,7 @@ class Accounts:
             return
         if staff and name in {"manual", "abandon", "events", "details"}:
             screen, parent = await self.staff_screen(name, item), view.token
-        elif view.state.route == ENTRY and name == "abandon" and customer_can_close(item.value):
+        elif view.state.route == ENTRY and name == "abandon" and can_close_invoice(item.value):
             screen, parent = await self.views.record(item, False, abandon=True), view.token
         elif staff and name == "retry":
             screen, parent = await self.retry_screen(item, view)

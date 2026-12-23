@@ -11,6 +11,10 @@ takes precedence over the SQLite exception. The original error remains available
 as the exception cause. A cancelled periodic worker does not schedule another
 cycle even if its callback handles cancellation internally.
 
+Migration 71 lets customers and administrators release an unpaid invoice
+immediately. See [local closure](local-order-closure.md) for the distinction
+between a local decision and a terminal provider response.
+
 <!-- contents -->
 **Contents**
 

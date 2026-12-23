@@ -6,7 +6,9 @@ from datetime import datetime
 from sui_bot.orders import store
 from sui_bot.orders.closure.models import OrderClosureUnsafe
 from sui_bot.orders.closure.provider_schema import SCHEMA as PRIOR
+from sui_bot.orders.closure.requested import dismiss
 from sui_bot.orders.closure.store import abandon
+from sui_bot.payments import store as payments
 from sui_bot.storage.database import Database
 from sui_bot.storage.timestamps import to_timestamp
 
@@ -44,11 +46,16 @@ async def close(
             raise OrderClosureUnsafe()
         order = await store.get(conn, key, customer)
         async with conn.execute(
-            "SELECT 1 FROM commercial_order_closures WHERE order_id=?", (key,)
+            "SELECT 1 FROM commercial_order_closures WHERE order_id=? UNION ALL "
+            "SELECT 1 FROM invoice_dismissals WHERE order_id=?",
+            (key, key),
         ) as cur:
             if await cur.fetchone():
                 raise OrderClosureUnsafe()
         await conn.execute(
             "INSERT INTO staff_abandonment VALUES(?,?,?)", (key, actor, to_timestamp(now))
         )
-        await abandon(conn, order, actor, now)
+        if await payments.reference(conn, key, customer) is not None:
+            await dismiss(conn, order, now)
+        else:
+            await abandon(conn, order, actor, now)

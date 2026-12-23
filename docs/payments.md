@@ -108,7 +108,7 @@ sequenceDiagram
 | Situation | What to do and expect |
 | --- | --- |
 | Proven unsent, positive order still holding its place | Use **Закрыть счёт → Подтвердить закрытие** only after review. Local closure releases just its hold when creation was never claimed and no reference exists. |
-| Issued bill dismissed by the customer | Its link disappears in the bot. This neither cancels the payment at Platega nor releases the hold. A closed message is also insufficient. |
+| Customer or administrator closes an issued unpaid invoice | Confirm **Закрыть счёт** to release this reservation immediately. A replacement can be issued. The provider may still accept the old URL. Never pay both. Keep reconciling the old reference. |
 | Link expired, `FAILED`, `EXPIRED` or timeout | Keep the order and investigate. The advisory deadline cannot prove non-payment. An independent current `CANCELED` without verified money, contradictory totals, unresolved dispute or newer signal can close the unpaid order. A staff negative lookup alone is insufficient. |
 | Late `CONFIRMED` after cancellation | Keep both facts. Verified money creates one obligation on the original order. Check a replacement independently. A second paid renewal must satisfy [strict sequencing rules](settlement-and-renewal.md). Never discard a receipt. |
 | Remaining term ended before dispatch of a change | The free change closes without editing access. A paid change remains under review for a verified refund. Never extend the original term by guessing. |

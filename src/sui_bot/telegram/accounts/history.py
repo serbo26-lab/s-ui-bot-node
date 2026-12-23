@@ -97,7 +97,7 @@ def rub(minor: int) -> str:
     return decimal_ratio(minor, 100, 2)
 
 
-def customer_can_close(value: FinancialOrder) -> bool:
+def can_close_invoice(value: FinancialOrder) -> bool:
     return can_request(value) or bool(
         value.reference
         and value.held
@@ -305,7 +305,7 @@ class PaymentViews:
             options.append(("retry", "history.readback" if value.application else "history.retry"))
         if value.knowledge == "outcome_unknown" and self.recovery:
             options.append(("recover", "recovery.search.title"))
-        if can_request(value):
+        if can_close_invoice(value):
             options.append(("abandon", "history.abandon"))
         return options
 
@@ -317,7 +317,7 @@ class PaymentViews:
         if confirm:
             return [("save", "history.save")]
         options = self.staff_actions(value) if staff else []
-        if not staff and customer_can_close(value):
+        if not staff and can_close_invoice(value):
             options.append(("abandon", "history.abandon"))
         if value.reference:
             options.append(("check", "history.check"))
@@ -342,6 +342,7 @@ class PaymentViews:
         await controls.tail(self.copy, rows, back=True)
         detail = await self.order_detail(item, staff, url)
         if abandon and value.reference is not None:
+            title = "history.customer_abandon_confirm"
             detail = await self.copy.fill("history.close_issued", body=detail)
         if staff:
             detail = await self.staff_detail(item, detail)

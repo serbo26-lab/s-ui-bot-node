@@ -31,7 +31,18 @@ ownership. Unknown actors and another owner's orders are equally unavailable.
 
 The integrated staff action uses the selected order, a separate confirmation
 and fresh administrator authorization. Migration 57 records the acting staff
-member. It enables no timed abandonment. The separate customer path uses `close_invoice`. An unsent invoice may close under the same proof checks. With a provider reference, dismissal only hides the link and retains the hold for [reconciliation](paid-order-lifecycle.md).
+member. It enables no timed abandonment. The separate customer path uses `close_invoice`. An unsent invoice may close under the same proof checks. With a provider reference, either actor can explicitly close an unpaid invoice.
+Migration 71 releases that order's hold and removes it from unpaid admission
+checks. Existing unpaid dismissals are released during upgrade, except where
+settlement or service evidence requires review. The provider reference remains
+available for [reconciliation](paid-order-lifecycle.md). A late receipt restores
+the original service obligation without consuming a replacement hold.
+
+After commit, Telegram cleanup targets only active private checkout and payment
+detail cards belonging to the owner and order. The bot tries to delete each card,
+then remove the keyboard when deletion is rejected. Expired contexts, copied
+links and messages outside Telegram's control may remain. An ordinary screen
+close never dismisses an invoice.
 The owner-only primitive above is distinct from this audited staff path.
 
 <a id="topic-2"></a>

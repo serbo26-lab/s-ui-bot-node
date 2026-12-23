@@ -15,7 +15,7 @@ from sui_bot.payments.reconciliation.repository import ReconciliationWork
 from sui_bot.payments.reconciliation.service import ProviderReconciler
 from sui_bot.payments.recovery.service import PaymentRecovery
 from sui_bot.storage.database import Database
-from sui_bot.telegram.accounts.history import customer_can_close, retryable
+from sui_bot.telegram.accounts.history import can_close_invoice, retryable
 from sui_bot.telegram.catalog.checkout_views import payment_url, status_key
 from tests.test_catalog_publication import catalog as catalog
 from tests.test_native_paid_application import order_for, service_for
@@ -128,7 +128,7 @@ async def test_unsettled_adjustment_survives_cancellation_and_late_receipt(check
     assert current.held
     assert not current.closure
     assert not eligible(current)
-    assert not customer_can_close(current)
+    assert not can_close_invoice(current)
     history = History(checkout.database, lambda actor: actor == 200)
     assert (await history.page(200, staff=True, mode=Mode.PROBLEMS)).count == 1
     assert (await history.page(200, staff=True, mode=Mode.PROBLEMS, owner=101)).count == 0
