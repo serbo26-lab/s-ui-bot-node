@@ -45,7 +45,7 @@ class FreshInvoice(Creator):
         return invoice.model_copy(update={"transaction_id": uuid4()})
 
 
-async def issue(checkout, order, creator=None):
+async def issue(checkout, order, creator=None, *, actor=100):
     db = checkout.database
     creator = creator or FreshInvoice()
 
@@ -60,7 +60,7 @@ async def issue(checkout, order, creator=None):
         lambda txn: None,
         clock=clock,
     )
-    saved = await payments.issue(100, order.id, "Synthetic")
+    saved = await payments.issue(actor, order.id, "Synthetic")
     assert len(creator.calls) == 1
     assert saved.reference is not None
     return saved

@@ -6,6 +6,18 @@
 [Overview](../README.md) · [All guides](index.md)
 <!-- /navigation -->
 
+The pull request suite exercises ten synthetic customers sharing one SQLite
+ledger across purchase, renewal and plan change. Each phase restores a backup
+after the first worker pass and replays pending work. Additional cases cover
+fee discrepancies, quota suspension during checkout and reminder suppression
+across a batch boundary. These tests use in-process substitutes for the panel
+and payment provider. They do not establish live deployment readiness.
+
+The offline checkout test sends invoice creation and status requests through
+the production HTTP adapter with an in-memory transport. With and without a
+customer fee, a pending response and a timeout grant no access. Two confirmed
+responses produce one panel write and preserve the price and fee separately.
+
 <!-- contents -->
 **Contents**
 

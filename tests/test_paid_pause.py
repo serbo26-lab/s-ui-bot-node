@@ -153,3 +153,28 @@ async def test_staff_retry_displays_separate_confirmation_and_back_preserves_hol
         assert not (await state(ctx, inv)).held
     finally:
         await app.bot.session.close()
+
+
+async def test_finite_renewal_restores_quota_pause_once_and_keeps_usage(issuance):
+    ctx = issuance
+    service, _, _, review = await selection(
+        ctx, "renew", acknowledged=True, group="Synthetic group"
+    )
+    async with ctx.database.transaction() as conn:
+        await conn.execute("UPDATE catalog_periods SET reset_days=NULL,auto_reset=0")
+    card = ctx.panel.cards[0]
+    card.update(autoReset=False, resetDays=0, nextReset=0, enable=True, up=400, down=590)
+    original = card["expiry"]
+    inv = await invoice(ctx, service, review.choice)
+    card.update(
+        enable=False, down=600, pause_version="1", save_revision="b" * 64, quota_paused=True
+    )
+    await reconcile(ctx, inv)
+    for _ in range(2):
+        assert (await worker(ctx).apply(inv.order.id)).phase == "applied"
+    after = ctx.panel.cards[0]
+    assert len(ctx.panel.writes) == 1
+    assert after["enable"]
+    assert after["volume"] == 2000
+    assert (after["up"], after["down"]) == (400, 600)
+    assert after["expiry"] == original + 30 * 86400

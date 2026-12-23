@@ -54,6 +54,20 @@ async def state(context, invoice):
 @pytest.mark.parametrize(
     "status,changes",
     [
+        *[
+            (
+                "CONFIRMED",
+                {
+                    "paymentDetails": {"currency": "RUB", "amount": total},
+                    "paidAmount": total,
+                    "pendingAmount": 0,
+                    "refundedAmount": 0,
+                    "comission": fee,
+                    "comissionType": 0,
+                },
+            )
+            for total, fee in [(89, 0), (101, 0), (102, 11)]
+        ],
         ("CONFIRMED", {"paidAmount": 0, "pendingAmount": 90}),
         ("CONFIRMED", {"paidAmount": 1}),
         ("CONFIRMED", {"paidAmount": 90, "pendingAmount": 1}),
