@@ -81,10 +81,13 @@ async def test_receipt_wins_against_stale_confirmation(issuance):
     first, _, _ = await pair(ctx)
     ctx.clock.now += timedelta(minutes=5)
     await reconcile(ctx, first)
+    closure = LocalOrderClosure(ctx.database)
     with pytest.raises(OrderClosureUnsafe):
-        await LocalOrderClosure(ctx.database).close_invoice(100, first.order.id, now=ctx.clock.now)
+        await closure.close_invoice(100, first.order.id, now=ctx.clock.now)
     saved = await state(ctx, first)
-    assert saved.receipt and saved.held and not saved.dismissed
+    assert saved.receipt
+    assert saved.held
+    assert not saved.dismissed
 
 
 async def test_upgrade_releases_old_unpaid_dismissal(issuance):

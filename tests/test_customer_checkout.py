@@ -166,7 +166,8 @@ async def test_close_issued_invoice_releases_hold_and_removes_payment_card(
     assert (await app.view()).state.route == (STAFF_ENTRY if staff else ENTRY)
     assert await services.payments.active(1) is None
     value = await services.payments.read(1, issued.order.id)
-    assert value.dismissed and not value.held
+    assert value.dismissed
+    assert not value.held
     assert value.closure is None
     assert value.reference == issued.reference
     assert len(creation.calls) == 1
