@@ -3,6 +3,7 @@
 import asyncio
 from datetime import timedelta
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 from uuid import UUID, uuid4
 
 import aiosqlite
@@ -177,6 +178,8 @@ async def test_nonfinal_adjustments_keep_the_hold(checkout, status, amount):
 async def test_upgrade_v60_backfills_unsent_full_refund_without_provider(tmp_path, monkeypatch):
     with monkeypatch.context() as patch:
         patch.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:60])
+        # v60 issued node-only orders before listener settings existed.
+        patch.setattr("sui_bot.local_access.resolve", AsyncMock(return_value=None))
         previous = await catalog.__wrapped__(tmp_path)
         env = await checkout.__wrapped__(previous)
         order = await order_for(env)
