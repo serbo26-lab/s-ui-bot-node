@@ -70,6 +70,7 @@ from sui_bot.support.forms.store import FEATURE as SUPPORT_INPUT
 from sui_bot.support.forms.store import cancel_context as cancel_support
 from sui_bot.support.models import Actor
 from sui_bot.support.repository import SupportRepository
+from sui_bot.telegram import remark_editor
 from sui_bot.telegram.access_notices import AccessNotices
 from sui_bot.telegram.accounts import controller as account_ui
 from sui_bot.telegram.accounts.history import RECOVER, STAFF_ARCHIVE, STAFF_ENTRY
@@ -585,6 +586,12 @@ def compose(
         USER_DIRECTORY, users.browser.act, requires_admin=True, input_actions=frozenset({"search"})
     )
     navigation.register(USER_SEARCH, users.search.cancel, requires_admin=True, preserves_input=True)
+    labels = remark_editor.Editor(catalog.browser, trial_settings, inputs, locks, panel)
+    catalog.browser.offer_actions["remark"] = labels.open
+    trial_settings.open_label = labels.open
+    navigation.register(
+        remark_editor.ROUTE, labels.act, requires_admin=True, input_actions={"edit"}
+    )
     notes = NoteEditor(subscriptions, inputs)
     subscriptions.note = notes.act
     navigation.register(SUB_NOTE, notes.act, input_actions={"delete_note"})
@@ -681,6 +688,7 @@ def compose(
             settings.allows_customer,
             {
                 SUB_NOTE: notes.capture,
+                remark_editor.ROUTE: labels.capture,
                 FEATURE: admin.capture,
                 BROADCAST_INPUT: broadcasts.controller.capture,
                 SUPPORT_INPUT: support.forms.capture,

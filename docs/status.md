@@ -6,6 +6,30 @@
 [Overview](../README.md) · [All guides](index.md)
 <!-- /navigation -->
 
+## Subscription names in client apps
+
+Migration 72 adds templates and verified label receipts to the bot database only.
+Open a tariff or the trial settings and select **🏷 Название подписки**.
+Enter a single line (up to 100 characters), for example `Team VPN — {tariff} {suffix}`.
+The preview uses a sample identifier. The actual suffix is four uppercase hex
+characters derived from the technical name, not a unique identifier. The expanded
+label is limited to 256 characters. S-UI controls any additional prefix via
+`subRemarkPrefix`. Apps may cache names or retain a user's local override.
+
+New access uses the template at issuance. Renewal keeps the current name.
+Conversion and plan changes use the destination template, clearing a previous
+bot label if the destination has no template. Nonempty manual labels survive.
+Label mismatch alone does not trigger another paid operation. Ownership is
+recorded only on exact readback. No technical name, URL or key is rotated.
+
+Saving or clearing a template does not update existing clients. With conditional
+writes enabled, review the counts and confirm a separate update. The bot checks
+the selected group and paid markers or the current trial grant, skips unresolved
+operations and rechecks the reviewed set. A changed set needs a new review.
+Individual saves preserve traffic and are verified separately. After interruption,
+review again. Unknown nonempty labels are left untouched, including writes that
+could not be confirmed. Stand acceptance of this editor is pending.
+
 Subscription FAQ selections are drafts until saved. Removing the last shortcut
 leaves its FAQ article intact. Save directly or review the draft first. Reloading
 the saved selection discards local changes. Existing FAQ revision checks apply

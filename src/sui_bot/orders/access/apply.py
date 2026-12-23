@@ -4,6 +4,7 @@ import logging
 from collections.abc import Callable
 from datetime import UTC, datetime
 
+from sui_bot import remarks
 from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.catalog.group_facts import verified_group
 from sui_bot.integrations.panel.errors import PanelError
@@ -144,6 +145,16 @@ class AccessWorker(PeriodicWorker):
             edit = await reviewed_edit(
                 conn, review, order, card, group.name, int(now.timestamp()), resume
             )
+            if review.snapshot.kind == OrderKind.CHANGE:
+                label = await remarks.desired(
+                    conn, "plan:" + review.choice.offer, card.name, self.key, card
+                )
+                edit = edit.model_copy(
+                    update={
+                        "remark": label,
+                        "previous_remark": card.remark if label is not None else None,
+                    }
+                )
             await store.claim(conn, order, actor, self.key, edit, conversion=None, at=now)
             await conn.execute(
                 "INSERT INTO service_before VALUES(?,?)",

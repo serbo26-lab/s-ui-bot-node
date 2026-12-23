@@ -36,6 +36,8 @@ class ExistingEdit(NativeValue):
     client_id: ClientID
     name: str = Field(repr=False, min_length=1)
     created_at: Counter
+    remark: str | None = Field(default=None, repr=False, exclude_if=lambda v: v is None)
+    previous_remark: str | None = Field(default=None, repr=False, exclude_if=lambda v: v is None)
     before: str = Field(pattern=r"^[a-f0-9]{64}$")
     group: str = Field(min_length=1)
     desc: str = Field(repr=False)
@@ -76,6 +78,7 @@ class ExistingEdit(NativeValue):
             card.id != self.client_id
             or (self.pause_version is not None and card.pause_version != self.pause_version)
             or (self.resume is not None and card.save_revision != self.resume.revision)
+            or (self.remark is not None and self.previous_remark != card.remark)
             or fingerprint(card) != self.before
             or card.up < self.up
             or card.down < self.down
@@ -107,7 +110,7 @@ class ExistingEdit(NativeValue):
             "preserveTraffic": not self.reset,
             "id": card.id,
             "inbounds": card.inbounds,
-            "remark": card.remark,
+            "remark": card.remark if self.remark is None else self.remark,
             "up": 0 if self.reset else card.up,
             "down": 0 if self.reset else card.down,
         }

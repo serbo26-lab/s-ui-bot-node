@@ -37,6 +37,7 @@ class NativeClientSummary(NativeValue):
 
 
 class NativeClient(NativeClientSummary):
+    remark: str = Field(default="", exclude=True, repr=False)
     delay_start: bool = Field(alias="delayStart")
     auto_reset: bool = Field(alias="autoReset")
     reset_days: Counter = Field(alias="resetDays")
