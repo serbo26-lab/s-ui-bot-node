@@ -4,6 +4,8 @@ from datetime import timedelta
 
 import pytest
 
+from sui_bot.content.models import RichText
+from sui_bot.content.repository import ContentRepository
 from sui_bot.integrations.panel.native.subscriptions import SubscriptionURLs
 from sui_bot.orders.application.service import PaidPurchase
 from sui_bot.orders.application.worker import PaidPurchaseWorker
@@ -12,6 +14,7 @@ from sui_bot.storage.database import Database
 from sui_bot.trials.reading import TrialReads
 from tests.test_catalog_publication import catalog as catalog
 from tests.test_commercial_runtime import enable_conversion, runtime
+from tests.test_profile_labels import put
 from tests.test_purchase_checkout import checkout as checkout
 from tests.test_purchase_checkout import proposal
 from tests.test_review_boundaries import issue
@@ -62,7 +65,13 @@ async def test_unexplained_excess_never_converts_the_trial(checkout):
 
 @pytest.mark.parametrize("fee", [0, 4.25])
 async def test_trial_payment_preserves_identity_and_both_links_after_restart(checkout, fee):
+    if fee:
+        await ContentRepository(checkout.database).seed({"remark.trial": RichText(text="Preview")})
+        await put(checkout.database, "trial", "Try {tariff}")
+        await put(checkout.database, "plan:example", "Paid")
     panel, service, before, original, order, invoice = await trial_invoice(checkout)
+    if fee:
+        assert before.remark == "Try Preview"
     await reconcile(checkout, invoice, "PENDING")
     assert await panel.client(before.id) == before
     panel.convert_trial.assert_not_awaited()
@@ -86,6 +95,8 @@ async def test_trial_payment_preserves_identity_and_both_links_after_restart(che
     assert applied.phase == "applied"
     assert applied.client_id == before.id
     after = await panel.client(before.id)
+    if fee:
+        assert after.remark == "Paid"
     assert after.enable
     assert after.group == "Exact group"
     assert after.expiry > before.expiry

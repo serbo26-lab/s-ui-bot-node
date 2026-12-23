@@ -7,6 +7,7 @@ from typing import Protocol
 
 from pydantic import ValidationError
 
+from sui_bot import remarks
 from sui_bot.catalog.binding.models import GroupReader
 from sui_bot.catalog.group_facts import REFERENCE, verified_group
 from sui_bot.integrations.panel.errors import PanelError
@@ -92,6 +93,13 @@ def check_separate_purchase(
         raise ApplicationUnavailable()
 
 
+def conversion_for(original: NativeClient | None) -> TrialConversion | None:
+    try:
+        return TrialConversion.observe(original) if original else None
+    except ValidationError:
+        raise ApplicationUnavailable() from None
+
+
 class PaidPurchase:
     def __init__(
         self,
@@ -126,7 +134,8 @@ class PaidPurchase:
             return await self.recover(order, existing)
 
         name = selected.snapshot.target.client_name or "sub_" + secrets.token_hex(16)
-        conversion = await self.check_destination(selected, name)
+        original = await self.check_destination(selected, name)
+        conversion = conversion_for(original)
         async with self.database.transaction() as connection:
             saved = await store.read(connection, order.id)
             send = saved is None
@@ -134,12 +143,19 @@ class PaidPurchase:
                 if await source.purchase(connection, order, self.panel_key) != selected:
                     raise ApplicationUnavailable()
                 now = self.clock()
+                label = await remarks.desired(
+                    connection,
+                    "plan:" + selected.snapshot.offer_key,
+                    name,
+                    self.panel_key,
+                    original,
+                )
                 saved = await store.claim(
                     connection,
                     order,
                     selected.actor_id,
                     self.panel_key,
-                    new_client(selected, name, now),
+                    new_client(selected, name, now).model_copy(update={"remark": label}),
                     conversion=conversion,
                     at=now,
                 )
@@ -157,9 +173,7 @@ class PaidPurchase:
                 saved = await store.require(connection, order.id)
         return await self.recover(order, saved)
 
-    async def check_destination(
-        self, selected: PurchaseSource, name: str
-    ) -> TrialConversion | None:
+    async def check_destination(self, selected: PurchaseSource, name: str) -> NativeClient | None:
         group = await verified_group(self.panel, self.panel_key, selected.binding.group_name)
         if not group.ready:
             raise ApplicationUnavailable()
@@ -168,7 +182,7 @@ class PaidPurchase:
         check_separate_purchase(selected, name, await observe_clients(self.panel))
         return None
 
-    async def conversion_source(self, selected: PurchaseSource) -> TrialConversion:
+    async def conversion_source(self, selected: PurchaseSource) -> NativeClient:
         target, grant = selected.snapshot.target, selected.last_trial
         if grant is None or target.client_id is None or grant.client_id != target.client_id:
             raise ApplicationUnavailable()
@@ -179,10 +193,7 @@ class PaidPurchase:
             or trial_fingerprint(card) != target.client_fingerprint
         ):
             raise ApplicationUnavailable()
-        try:
-            return TrialConversion.observe(card)
-        except ValidationError:
-            raise ApplicationUnavailable() from None
+        return card
 
     async def recover(self, order: Order, saved: Application) -> Application:
         if saved.panel_key != self.panel_key:

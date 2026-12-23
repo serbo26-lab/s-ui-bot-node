@@ -129,12 +129,12 @@ class NativePanelClient:
         target = NewClient.model_validate(value)
         if self.settings.conditional_client_writes:
             guarded = await self.client_for_save(expected.client_id)
-            if not expected.is_source(guarded.client, target.name):
+            if not expected.can_convert(guarded.client, target):
                 raise PanelError("client_identity_conflict")
             await self.save_current(guarded, "editbulk", [edit_wire(guarded.client, target)])
             return
         card = await self._client(expected.client_id, EDITABLE_TRIALS)
-        if not expected.is_source(card, target.name):
+        if not expected.can_convert(card, target):
             raise PanelError("client_identity_conflict")
         await self._save_client("editbulk", [edit_wire(card, target)])
 

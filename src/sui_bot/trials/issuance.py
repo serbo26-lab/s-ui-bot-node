@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from typing import Protocol
 from uuid import uuid4
 
+from sui_bot import remarks
 from sui_bot.catalog.binding.models import GroupReader, GroupUnavailable
 from sui_bot.catalog.group_facts import REFERENCE, verified_group
 from sui_bot.catalog.models import CatalogUnavailable
@@ -221,6 +222,8 @@ class TrialIssuance:
                 excluding=grant.id,
             ):
                 raise TrialUnavailable()
+            label = await remarks.desired(connection, "trial", target.name, self.panel_key)
+            target = target.model_copy(update={"remark": label})
             refreshed = await store.refresh_reserved(connection, grant, target, selected_source)
             if refreshed is None or not await store.claim(connection, refreshed):
                 return None
@@ -262,6 +265,8 @@ class TrialIssuance:
         async with self.database.transaction() as connection:
             self.authorize(telegram_id)
             await store.result(connection, grant, confirmed, at=self.clock())
+            if confirmed:
+                await remarks.remember(connection, self.panel_key, confirmed, grant.target.remark)
             result = await store.latest(connection, telegram_id, self.panel_key)
         if result is None:
             raise TrialUnavailable()

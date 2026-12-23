@@ -36,6 +36,8 @@ class TrialSettingsViews:
         current = await self.edits.current()
         actions: dict[str, dict[str, JsonValue]] = {"refresh": {}, "description": {}, "preview": {}}
         rows: list[tuple[ScreenButton, ...]] = []
+        actions["remark"] = {}
+        rows.append((await controls.button(self.copy, "remark.title", "remark"),))
         labels: dict[str, str] = {}
         for selected in SettingField:
             name = selected.value

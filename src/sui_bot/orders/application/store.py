@@ -5,6 +5,7 @@ from datetime import datetime
 import aiosqlite
 from pydantic import TypeAdapter
 
+from sui_bot import remarks
 from sui_bot.integrations.panel.native.changes import ExistingEdit
 from sui_bot.integrations.panel.native.creation import NewClient
 from sui_bot.integrations.panel.native.models import NativeClient
@@ -104,6 +105,8 @@ async def result(
             "observed_at=MAX(claimed_at,?) WHERE order_id=? AND phase!='applied'",
             (card.id, to_timestamp(at), order.id),
         )
+        saved = await require(connection, order.id)
+        await remarks.remember(connection, saved.panel_key, card, saved.target.remark)
         await connection.execute(
             "INSERT INTO service_after(order_id,card) VALUES(?,?) ON CONFLICT(order_id) DO NOTHING",
             (order.id, NativeClient.model_validate(card).model_dump_json(by_alias=True)),

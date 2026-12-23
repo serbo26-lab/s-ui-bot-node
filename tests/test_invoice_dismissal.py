@@ -94,7 +94,7 @@ async def test_upgrade_releases_old_unpaid_dismissal(issuance):
     ctx = issuance
     first, service, choice = await pair(ctx)
     async with ctx.database.transaction() as conn:
-        await conn.execute("DELETE FROM schema_migrations WHERE version=71")
+        await conn.execute("DELETE FROM schema_migrations WHERE version>=71")
         await conn.execute("INSERT INTO invoice_dismissals VALUES(?,1)", (first.order.id,))
     await migrations.migrate(ctx.database)
     assert not (await state(ctx, first)).held

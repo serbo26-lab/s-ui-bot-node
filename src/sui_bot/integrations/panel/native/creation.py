@@ -9,6 +9,7 @@ class NewClient(NativeValue):
     model_config = ConfigDict(extra="forbid")
     # This request creates a client; it must never be used for a partial edit.
     name: str = Field(pattern=r"^sub_[0-9a-f]{32}$", repr=False)
+    remark: str | None = Field(default=None, repr=False, exclude_if=lambda v: v is None)
     desc: str = Field(min_length=1, repr=False)
     group: str = Field(min_length=1, repr=False)
     expiry: Int64 = Field(gt=0)

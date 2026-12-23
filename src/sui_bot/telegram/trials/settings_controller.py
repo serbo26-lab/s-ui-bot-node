@@ -35,6 +35,7 @@ class TrialSettingsController(AdminScreens):
         basis: TrialBasisViews,
     ) -> None:
         super().__init__(publisher, administrator)
+        self.open_label: Callable[[ResolvedAction, int], Awaitable[str | None]] | None = None
         self.views, self.edits, self.copy = views, views.edits, views.copy
         self.restore_origin, self.open_text = restore_origin, open_text
         self.basis = basis
@@ -110,6 +111,8 @@ class TrialSettingsController(AdminScreens):
         self.require(action.view)
         try:
             if action.view.state.route == SETTINGS:
+                if action.name == "remark" and self.open_label:
+                    return await self.open_label(action, message_id)
                 await self._settings(action, data, message_id)
             elif action.view.state.route == PREVIEW:
                 await self._preview(action, data, message_id)
