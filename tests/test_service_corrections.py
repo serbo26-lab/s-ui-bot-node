@@ -171,7 +171,7 @@ async def test_refund_suppresses_prepared_access_notice_after_restart(checkout, 
     app = await create_harness(tmp_path)
     try:
         notices = AccessNotices(app.bot, db, SqlCopy(content), lambda actor: True)
-        job_id = await notices.plan(order.id, 100)
+        job_id = await notices.plan(order.id, 100, order.snapshot.kind)
         job = await notices.repository.get(job_id)
         assert await notices.eligible(job)
         assert not await notices.eligible(replace(job, recipient_id=101))

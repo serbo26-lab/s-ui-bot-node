@@ -65,15 +65,22 @@ class PublicProxies:
         if not current.rights_available:
             notice_key = "proxy.public.unreliable"
         notice = await self.copy.content.get(notice_key)
-        return Screen(
-            await self.copy.content.get(MENU_COPY),
+        body = (
             await self.copy.fill(
                 "proxy.public.body",
                 description=parts[text_page],
                 status=notice,
                 page=str(page + 1),
                 pages=str(count),
-            ),
+            )
+            if current.entries
+            else await self.copy.fill(
+                "proxy.public.no_entries", description=parts[text_page], status=notice
+            )
+        )
+        return Screen(
+            await self.copy.content.get(MENU_COPY),
+            body,
             ViewState(route=PUBLIC, params={"page": page, "text_page": text_page}, actions=actions),
             tuple(rows),
         )

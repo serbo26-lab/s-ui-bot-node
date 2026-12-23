@@ -21,7 +21,7 @@ from sui_bot.payments.recovery.models import RecoveryObservation
 from sui_bot.quantities import decimal_ratio
 from sui_bot.storage.timestamps import from_timestamp
 from sui_bot.telegram import controls
-from sui_bot.telegram.catalog.checkout_views import payment_url, status_key
+from sui_bot.telegram.catalog.checkout_views import payment_url, status_copy_key, status_key
 from sui_bot.telegram.catalog.period_values import quota_label
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.form_params import Params
@@ -319,7 +319,9 @@ class PaymentViews:
         options = self.staff_actions(value) if staff else []
         if not staff and can_close_invoice(value):
             options.append(("abandon", "history.abandon"))
-        if value.reference:
+        if value.reference and (
+            staff or not value.application or value.application.phase != "applied"
+        ):
             options.append(("check", "history.check"))
         return options
 
@@ -384,7 +386,7 @@ class PaymentViews:
             else missing
         )
         manual = await self.copy.format_time(value.manual_at, DATE) if value.manual_at else missing
-        status = await self.copy.content.get("checkout.status." + status_key(value, url))
+        status = await self.copy.content.get(status_copy_key(value, url))
         if not staff:
             applied = value.application.observed_at if value.application else None
             return await self.copy.fill(

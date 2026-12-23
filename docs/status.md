@@ -6,6 +6,17 @@
 [Overview](../README.md) · [All guides](index.md)
 <!-- /navigation -->
 
+Subscription FAQ selections are drafts until saved. Removing the last shortcut
+leaves its FAQ article intact. Save directly or review the draft first. Reloading
+the saved selection discards local changes. Existing FAQ revision checks apply
+to both save paths.
+
+Completed purchases, renewals and plan changes share operation-specific text
+between the order detail and delivery notification. Staff retain payment
+verification on completed orders. Empty proxy lists omit page numbers.
+These presentation changes use SQL content synchronization and need no schema
+or panel changes.
+
 When shutdown races with SQLite connection setup or teardown, cancellation
 takes precedence over the SQLite exception. The original error remains available
 as the exception cause. A cancelled periodic worker does not schedule another

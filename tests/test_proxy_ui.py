@@ -159,6 +159,7 @@ async def test_individual_modes_disable_and_global_menu_switch_share_current_vis
     await app.text("/proxy")
     assert not urls(app)
     assert "нет доступных" in app.card_text(focused=True)
+    assert "Страница 1 из 1" not in app.card_text(focused=True)
 
 
 async def test_failed_native_rights_reveal_only_public_urls_and_keep_native_description(app):
