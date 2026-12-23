@@ -174,6 +174,7 @@ async def test_finite_renewal_restores_quota_pause_once_and_keeps_usage(issuance
         assert (await worker(ctx).apply(inv.order.id)).phase == "applied"
     after = ctx.panel.cards[0]
     assert len(ctx.panel.writes) == 1
-    assert after["enable"] and after["volume"] == 2000
+    assert after["enable"]
+    assert after["volume"] == 2000
     assert (after["up"], after["down"]) == (400, 600)
     assert after["expiry"] == original + 30 * 86400
