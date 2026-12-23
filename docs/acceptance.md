@@ -18,6 +18,12 @@ the production HTTP adapter with an in-memory transport. With and without a
 customer fee, a pending response and a timeout grant no access. Two confirmed
 responses produce one panel write and preserve the price and fee separately.
 
+The retained-trial regression issues a trial twice for the same owner, checks
+that a pending or mismatched payment leaves it intact, and converts it with
+and without a customer fee. Reopening SQLite and replaying fulfillment must
+preserve the client ID, owner, expiry and both subscription URLs. This test
+checks URL identity only. Fetching profiles requires a panel with active nodes.
+
 <!-- contents -->
 **Contents**
 
