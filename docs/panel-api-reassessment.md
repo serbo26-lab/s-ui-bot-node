@@ -63,8 +63,6 @@ earlier `5aceb1610d0f6bca046bdb979c07fdcb5b5ff604` reference. PRs were inspected
 against their actual stacked bases, rather than treating an ancestor's changes
 as new changes in every PR.
 
-The legacy reference is HOTFIX166 `bot.py`, SHA-256
-`3bd4e82e4e8bc915f8f0fa41e6e84ef4228c0c3884e6e12977f26b2557bca855`.
 The approved functional notes use existing `TGID`, `PLAN`, `PERIOD`,
 `PERIOD_DAYS` and `TEST` metadata and preserve existing client ID, Name and URLs.
 The actual source, not a proposed binding model, determines what evidence is

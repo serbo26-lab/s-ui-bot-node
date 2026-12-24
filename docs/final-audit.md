@@ -157,7 +157,7 @@ additional evidence for repeated actions, cancellation and authorization.
    amounts are required. The cumulative refund field needs merchant confirmation.
    Partial and disputed amounts cannot trigger destructive corrections.
    An unproved or superseded contribution requires a human decision.
-5. **F32.** The actual HOTFIX166 source and a verified source export were
+5. **F32.** The original source database and a verified source export were
    unavailable. The normalized exchange is a rehearsal format. Source-specific
    extraction, legacy evidence mapping, working historical payment projections,
    in-flight transactions, media portability and authorized cutover are open.

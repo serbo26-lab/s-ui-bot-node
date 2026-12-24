@@ -3,12 +3,17 @@
 from dataclasses import dataclass
 from typing import Protocol
 
-from sui_bot.catalog.binding.models import GroupReader
+from sui_bot import local_access
+from sui_bot.catalog.binding.models import GroupReader, GroupUnavailable
 from sui_bot.catalog.group_facts import verified_group
 from sui_bot.catalog.markers.repository import CatalogMarkers
 from sui_bot.external_sources.impact import InspectionInventory
+from sui_bot.features.models import Feature
+from sui_bot.features.repository import FeatureRepository
 from sui_bot.storage.database import Database
 from sui_bot.subscriptions.reading import NativeSubscriptions, observe_clients, recognize_paid
+from sui_bot.trials import basis
+from sui_bot.trials.models import TrialUnavailable
 
 
 class Reader(GroupReader, NativeSubscriptions, Protocol):
@@ -24,6 +29,22 @@ class Result:
     wrong_group: int
     changed_groups: int
     unready: int
+
+
+async def trial_unready(db: Database, panel: Reader, panel_key: str) -> bool:
+    async with db.connect() as conn:
+        policy = await local_access.read(conn, panel_key, "trial")
+    try:
+        if not (await FeatureRepository(db).get()).enabled(Feature.TRIAL):
+            if policy.revision:
+                await local_access.resolve(db, panel, panel_key, "trial")
+            return False
+        async with db.connect() as conn:
+            selected = await basis.select(conn, panel_key)
+        group = await verified_group(panel, panel_key, selected.binding.group_name, db, "trial")
+        return not group.ready
+    except GroupUnavailable, TrialUnavailable:
+        return True
 
 
 async def audit(
@@ -43,9 +64,14 @@ async def audit(
     if any(row[1] != panel_key for row in rows):
         raise ValueError("Panel context mismatch")
     groups = {row[0]: row[2] for row in rows}
-    changed = unready = 0
-    for _, _, name, before in rows:
-        group = await verified_group(panel, panel_key, name)
+    changed = 0
+    unready = int(await trial_unready(db, panel, panel_key))
+    for offer, _, name, before in rows:
+        try:
+            group = await verified_group(panel, panel_key, name, db, "plan:" + offer)
+        except GroupUnavailable:
+            unready += 1
+            continue
         changed += int(before != group.fingerprint())
         unready += int(not group.ready)
     clients = await observe_clients(panel)

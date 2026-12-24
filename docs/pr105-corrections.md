@@ -48,7 +48,7 @@ remains separate from these code changes.
 | C04 | Fifteen history rows include a reference, operation and state. Customer details omit provider internals. Preview compares purchased and resulting quota. |
 | C05 | Trial cards and reminders use a neutral SQL-backed trial label. |
 | C06 | A validated IANA timezone is shared by presenters. Logs retain an allowlisted operation code and component. |
-| C07 | Read-only HOTFIX166 extraction, combined historical reads, payment events, ordered albums, reminder archives and explicit offline activation are implemented. Actual-copy acceptance remains deferred. |
+| C07 | Read-only legacy data extraction, combined historical reads, payment events, ordered albums, reminder archives and explicit offline activation are implemented. Actual-copy acceptance remains deferred. |
 | C08 | Conditional native save API proposed in a separate panel branch. The bot can use it for zero-counter preservation, trial pruning and source reconciliation. Default configuration retains the existing API. |
 | C09 | Test-only repository facades moved to test support. |
 

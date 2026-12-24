@@ -20,6 +20,7 @@
 1. [API and integrations](#topic-9)
 1. [Development](#topic-10)
 1. [History and technical material](#topic-11)
+1. [Optional legacy data import](#topic-12)
 <!-- /contents -->
 
 Start with the guide for your role. Telegram button names follow the shipped Russian interface. Technical records describe specific implementation and verification points. For a new installation use the current installation guides.
@@ -78,7 +79,6 @@ Start with the guide for your role. Telegram button names follow the shipped Rus
 
 - [Back up, transfer, update, roll back and retire](operations.md)
 - [Preserve edited, empty and deleted texts](stock-upgrade.md)
-- [Review HOTFIX166 input and activation conditions](migration.md)
 - [Interpret administrative reports](monitoring.md)
 
 <a id="topic-8"></a>
@@ -194,3 +194,9 @@ Start with the guide for your role. Telegram button names follow the shipped Rus
 - [Historical command adapter](panel-commands.md)
 - [Rejected panel proposal](history/panel-contract-rejected-proposal.md)
 - [Earlier implementation status](history/status-before-release.md)
+
+<a id="topic-12"></a>
+
+## Optional legacy data import
+
+Skip [importing historical bot records](migration.md) for fresh installations and routine upgrades.

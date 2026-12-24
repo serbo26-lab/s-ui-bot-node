@@ -211,7 +211,7 @@ test -z "$violations" || exit 1
 
 > **A database rollback can lose payments and replay messages.** Stop the candidate and preserve its entire state first. Reconcile all events since the snapshot with the provider and panel. Unknown dispatches require investigation. Do not resubmit a renewal, refund or broadcast on the basis of missing local history.
 
-Restore the previous application, interpreter, lock, seed, TOML, unit and verified database together. Repeat the checks above. Use [payment recovery](payment-recovery.md) for missing evidence and [HOTFIX166](migration.md) only for a separately reviewed historical transfer.
+Restore the previous application, interpreter, lock, seed, TOML, unit and verified database together. Repeat the checks above. Use [payment recovery](payment-recovery.md) for missing evidence and [the optional import guide](migration.md) only for a separately reviewed historical transfer.
 
 For retirement, take and test a final backup, resolve financial obligations, redirect or retire callbacks and run `systemctl disable --now sui-bot`. Verify no poller remains. Quarantine the unit outside systemd search paths, reload systemd and retain application data under the agreed retention policy. Revoke dedicated credentials only when no successor needs them. Removing this bot does not cancel panel clients or provider transactions. Retain the service account until ownership of all retained files is resolved.
 

@@ -6,6 +6,14 @@
 [Overview](../README.md) · [All guides](index.md)
 <!-- /navigation -->
 
+## Migration at schema 73
+
+The [optional import procedure](migration.md) restores
+per-offer and trial listener policies. Offline coverage includes local-only
+and mixed groups, node-only trials and activation refusal after listener drift.
+The cutover still requires a fresh isolated comparison using the target panel
+and the current source archive. Older stand results do not cover this import.
+
 ## Local panel inbounds
 
 Migration 73 stores listener IDs, types and tags per panel and offer, with a

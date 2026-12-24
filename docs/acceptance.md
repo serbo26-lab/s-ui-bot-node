@@ -91,7 +91,7 @@ completed functions. Evidence applies only to the boundary stated in each row.
 | F29 | Telegram proxy catalog | Connected | Full CI/Sonar and combined actual metadata/paid-public/pagination/shared-switch/restart/native-error acceptance passed; genuine-new-trial rights and final deletion through Telegram remain unaccepted; no installers |
 | F30 | External subscription sources | Connected | Catalog, assignment, refresh and optional conditional native application/removal are wired. The paired local harness checks manual rows, revocation and stale revisions. Dedicated stand acceptance remains outstanding. |
 | F31 | Administrative monitoring | Connected | Assembled CI/Sonar and actual admin periods, refresh, return and restart passed. Entry, application and adjustment projections are connected. Verify them with ordinary users on the current stand |
-| F32 | Legacy import and cutover rehearsal | Code implemented | Read-only HOTFIX166 extraction, working historical projections, albums, reminder archive and explicit offline activation are implemented. Actual-copy reconciliation and cutover acceptance are deferred. |
+| F32 | Legacy import and cutover rehearsal | Code implemented | Read-only legacy data extraction, working historical projections, albums, reminder archive and explicit offline activation are implemented. Actual-copy reconciliation and cutover acceptance are deferred. |
 
 The table follows implementation across the candidate branches. Earlier stand
 results describe the recorded runs on those branches. Recheck the combined
