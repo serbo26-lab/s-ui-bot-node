@@ -18,6 +18,7 @@ class Card:
 
 @dataclass(frozen=True)
 class Observation:
+    cards: tuple[Card, ...]
     active: tuple[Card, ...]
     plans: tuple[str, ...]
 
@@ -37,6 +38,7 @@ async def observe(source: CustomerSubscriptions, actor: int, now: datetime) -> O
         raise CatalogChanged()
     cards.sort(key=lambda c: (c.client.created_at, c.client.id), reverse=True)
     return Observation(
+        tuple(cards),
         tuple(c for c in cards if enabled_access(c.client, now)),
         tuple(dict.fromkeys(c.plan for c in cards))[:5],
     )

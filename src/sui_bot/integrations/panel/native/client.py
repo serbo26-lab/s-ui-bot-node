@@ -27,7 +27,7 @@ from sui_bot.integrations.panel.native.models import (
     NativeValue,
 )
 from sui_bot.integrations.panel.native.settings import NativePanelSettings
-from sui_bot.integrations.panel.native.subscriptions import SubscriptionContext
+from sui_bot.integrations.panel.native.subscriptions import ShadowrocketLinks, SubscriptionContext
 from sui_bot.integrations.panel.native.trial_conversion import (
     EditableTrial,
     TrialConversion,
@@ -194,6 +194,12 @@ class NativePanelClient:
         # Native load already computes GetFinalSubURI. Its other fields are
         # discarded; no settings, credentials or subscription body are copied.
         return SubscriptionContext.from_load(await self._get("load", {}))
+
+    async def shadowrocket_links(self, client_id: int, name: str) -> ShadowrocketLinks | None:
+        identifier = IDENTIFIER.validate_python(client_id)
+        return ShadowrocketLinks.from_response(
+            await self._get("shadowrocket/links", {"id": identifier}), name
+        )
 
     async def linked_client(self, client_id: int) -> LinkedClient:
         """Read link rows only for a controlled inventory. Do not retain native config."""

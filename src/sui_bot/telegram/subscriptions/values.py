@@ -10,17 +10,33 @@ from sui_bot.telegram.reminders.rendering import remaining
 from sui_bot.telegram.traffic import finite_traffic
 
 UNKNOWN = "access.unknown"
+DATE_FORMAT = "access.date_format"
 
 
 async def ip_fields(copy: SqlCopy, observation: ClientIP | None) -> tuple[str, str]:
     unknown = await copy.text(UNKNOWN)
-    if observation is None:
+    if observation is None or observation.limit is None:
         return unknown, unknown
     if not observation.enabled:
         return await copy.text("access.ip.disabled"), unknown
     limit = str(observation.limit) if observation.limit else await copy.text("access.ip.unlimited")
     count = str(observation.active_count) if observation.active_count is not None else unknown
     return limit, count
+
+
+async def observed_time(copy: SqlCopy, value: int | None) -> str:
+    if value is None:
+        return await copy.text(UNKNOWN)
+    if value == 0:
+        return await copy.text("access.time.none")
+    try:
+        return await copy.format_time(datetime.fromtimestamp(value, UTC), DATE_FORMAT)
+    except ValueError, OverflowError, OSError:
+        return await copy.text(UNKNOWN)
+
+
+async def last_exceeded(copy: SqlCopy, observation: ClientIP | None) -> str:
+    return await observed_time(copy, observation.last_exceeded_at if observation else None)
 
 
 def status_key(client: NativeClientSummary, observed: datetime) -> str:
@@ -55,7 +71,7 @@ async def expiry_fields(
         unknown = await copy.text(UNKNOWN)
         return unknown, unknown
     return (
-        await copy.format_time(expiry, "access.date_format"),
+        await copy.format_time(expiry, DATE_FORMAT),
         await remaining(copy, client.expiry, observed),
     )
 
@@ -84,7 +100,7 @@ async def reset_policy(copy: SqlCopy, client: NativeClient) -> RichText:
         except ValueError, OverflowError, OSError:
             pass
         else:
-            next_reset = await copy.format_time(value, "access.date_format")
+            next_reset = await copy.format_time(value, DATE_FORMAT)
     if client.reset_days <= 0:
         return await copy.fill("access.reset.unknown", interval=unknown, next_reset=next_reset)
     return await copy.fill(

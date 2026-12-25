@@ -17,10 +17,17 @@
 The native panel already exposes `GetFinalSubURI` in the `subURI` field returned
 by `GET apiv2/load`. Use that published value, its exact native client Name and
 the existing subscription route. Do not infer the domain from the API host or
-copy subscription host settings into a parallel bot configuration. No new panel
-method or schema change is needed.
+copy subscription host settings into a parallel bot configuration. No new endpoint is needed for the existing formats.
 
-Only HAPP (`format=happ`) and Clash (`format=clash`) are offered. The panel
+HAPP (`format=happ`) and Clash Mi (`format=clash`) are enabled by default.
+The administrator can independently hide each format (including its copy and
+import controls). Sing-box / JSON (`format=json`), plain and future
+Shadowrocket start disabled. Only supported panel formats can be displayed.
+Shadowrocket uses the exact addresses returned by `GET apiv2/shadowrocket/links?id=…`:
+server YAML, optional signed rules and optional installation page. Never construct the
+rules URL. The full load reports `subDeliveryFormats` and `subImportFormats` independently.
+If the link endpoint is unsupported, invalid or unavailable, hide Shadowrocket controls
+without affecting the existing formats. The panel
 continues rendering all protocols, credentials, subscription bodies and client
 compatibility. The bot does not fetch or parse the subscription body. The
 published base must be an absolute HTTP/HTTPS URI ending in a slash, without
@@ -33,7 +40,9 @@ not rename the client or guess a replacement for an unaddressable native route.
 
 The owner-scoped reader lists current native clients, reads the published URL
 context only for an owned listed target, then re-reads the exact full client.
-The existing final TGID/PLAN and catalog checks apply after the URL read. The basic paid path uses three bounded native GETs for list, URL and detail. IP observation and trial checks can add requests. The bot does not persist or cache customer URLs. Unrelated native load fields, including configuration and TLS,
+The existing final TGID/PLAN and catalog checks apply after the URL read. The basic paid path uses three bounded native GETs for list, URL and detail. IP observation and trial checks can add requests. When Shadowrocket is advertised,
+one additional read obtains the selected client’s links before the final ownership
+check. Discard those links on identity changes. The bot does not persist or cache customer URLs. Unrelated native load fields, including configuration and TLS,
 are discarded after the bounded response is projected.
 
 A missing/invalid URL context leaves access facts readable, with an explicit

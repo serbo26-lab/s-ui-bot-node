@@ -47,6 +47,7 @@ class NativeClient(NativeClientSummary):
     total_down: Counter = Field(alias="totalDown")
     # Observation only, like counters. It must not change earlier order fingerprints.
     usage_cycle_open: bool = Field(default=False, alias="usageCycleOpen", exclude=True)
+    subscription_fetches: dict[str, Counter] | None = Field(default=None, exclude=True)
     guarded_write: bool = Field(default=False, exclude=True)
     # Conditional read metadata. Keep it out of existing order fingerprints.
     pause_version: str | None = Field(default=None, exclude=True)

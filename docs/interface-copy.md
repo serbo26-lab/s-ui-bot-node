@@ -59,7 +59,7 @@ retain spoilers and disable previews. An address that exceeds the 3,000-unit
 page budget is replaced by a support instruction instead of a partial URL.
 
 The customer profile and the staff profile share the order projection. The
-customer summary contains up to three active subscriptions and the remaining
+customer summary contains up to three managed subscriptions per page (active totals are kept separately) and the remaining
 count. Order, support and referral totals use a details block with complete
 ordinary text fallback. The profile opens subscriptions in a separate
 owner-bound view. Only operators can open a customer profile from a ticket.

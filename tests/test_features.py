@@ -29,7 +29,7 @@ async def repository(tmp_path):
     return FeatureRepository(database)
 
 
-async def test_defaults_have_eight_ordered_roots_two_actions_and_no_admin_switch(repository):
+async def test_defaults_have_eight_ordered_roots_and_explicit_format_defaults(repository):
     current = await repository.get()
     assert current.revision == PolicyRevision(local=1, information=1)
     assert [item.value for item in MENU_FEATURES] == [
@@ -43,8 +43,10 @@ async def test_defaults_have_eight_ordered_roots_two_actions_and_no_admin_switch
         "information",
     ]
     assert set(current.flags) == set(Feature)
-    assert all(value for key, value in current.flags.items() if key != Feature.INFORMATION)
-    assert not current.enabled(Feature.INFORMATION)
+    disabled = {Feature.INFORMATION, Feature.SUB_SHADOWROCKET, Feature.SUB_JSON, Feature.SUB_PLAIN}
+    assert {key for key, value in current.flags.items() if not value} == disabled
+    assert current.enabled(Feature.SUB_HAPP)
+    assert current.enabled(Feature.SUB_CLASH)
     with pytest.raises(ValueError):
         Feature("admin")
     with pytest.raises(TypeError):
@@ -221,3 +223,36 @@ async def test_receipt_failure_rolls_back_both_shared_information_and_unified_re
         await failing_transaction()
     assert await repository.get() == before
     assert not (await InformationRepository(repository.database).get()).visibility.enabled
+
+
+async def test_format_policy_upgrade_preserves_old_controls_and_never_guesses_current_rows(
+    tmp_path, monkeypatch
+):
+    from sui_bot.features.models import SUBSCRIPTION_DEFAULTS
+    from sui_bot.storage import migrations
+
+    database = Database(tmp_path / "legacy-policy.sqlite")
+    with monkeypatch.context() as legacy:
+        legacy.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:-1])
+        await migrate(database)
+        policy = FeatureRepository(database)
+        current = await policy.get()
+        saved = await policy.configure(Feature.RENEW, False, expected_revision=current.revision)
+        with pytest.raises(FeatureUnavailable):
+            await policy.configure(Feature.SUB_HAPP, False, expected_revision=saved.revision)
+        assert await policy.get() == saved
+
+    await migrate(database)
+    assert await policy.get() == saved
+    configured = await policy.configure(Feature.SUB_HAPP, False, expected_revision=saved.revision)
+    # A replay on a restored schema must not replace an explicit setting.
+    async with database.transaction() as connection:
+        await connection.execute("DELETE FROM schema_migrations WHERE version=74")
+    await migrate(database)
+    assert await policy.get() == configured
+    async with database.transaction() as connection:
+        await connection.executemany(
+            "DELETE FROM feature_flags WHERE key=?", [(key.value,) for key in SUBSCRIPTION_DEFAULTS]
+        )
+    with pytest.raises(FeatureUnavailable):
+        await policy.get()

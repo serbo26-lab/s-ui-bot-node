@@ -6,12 +6,14 @@ import aiosqlite
 
 from sui_bot.features.models import (
     STORED_FEATURES,
+    SUBSCRIPTION_DEFAULTS,
     Feature,
     FeatureConflict,
     FeatureSnapshot,
     FeatureUnavailable,
     PolicyRevision,
 )
+from sui_bot.features.schema import SUBSCRIPTION_FORMAT_SCHEMA_VERSION
 from sui_bot.identifiers import SQLITE_INTEGER_MAX
 from sui_bot.information import store as information
 from sui_bot.information.models import InformationConflict, InformationUnavailable
@@ -22,8 +24,9 @@ async def snapshot(connection: aiosqlite.Connection) -> FeatureSnapshot:
         local = await cur.fetchone()
     async with connection.execute("SELECT key,enabled FROM feature_flags") as cur:
         flags = {Feature(row["key"]): bool(row["enabled"]) for row in await cur.fetchall()}
-    if local is None or set(flags) != set(STORED_FEATURES):
+    if local is None:
         raise FeatureUnavailable()
+    await complete_legacy_flags(connection, flags)
     try:
         shared = await information.settings(connection)
     except InformationUnavailable:
@@ -33,6 +36,25 @@ async def snapshot(connection: aiosqlite.Connection) -> FeatureSnapshot:
         PolicyRevision(local=local["revision"], information=shared.revision),
         MappingProxyType(flags),
     )
+
+
+async def complete_legacy_flags(
+    connection: aiosqlite.Connection, flags: dict[Feature, bool]
+) -> None:
+    expected = set(STORED_FEATURES)
+    if set(flags) == expected:
+        return
+    if set(flags) != expected - SUBSCRIPTION_DEFAULTS.keys():
+        raise FeatureUnavailable()
+    # Older, valid schemas have no format flags. A current but incomplete
+    # policy must still fail closed rather than silently restore defaults.
+    async with connection.execute(
+        "SELECT 1 FROM schema_migrations WHERE version>=?",
+        (SUBSCRIPTION_FORMAT_SCHEMA_VERSION,),
+    ) as cursor:
+        if await cursor.fetchone() is not None:
+            raise FeatureUnavailable()
+    flags.update(SUBSCRIPTION_DEFAULTS)
 
 
 async def configure(
@@ -61,9 +83,11 @@ async def configure(
         except InformationConflict:
             raise FeatureConflict() from None
     else:
-        await connection.execute(
+        async with connection.execute(
             "UPDATE feature_flags SET enabled=? WHERE key=?", (enabled, selected.value)
-        )
+        ) as cursor:
+            if cursor.rowcount != 1:
+                raise FeatureUnavailable()
         if selected == Feature.PROXY:
             # The proxy section uses this same switch, not a second visibility flag.
             async with connection.execute(
