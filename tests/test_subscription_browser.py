@@ -503,10 +503,14 @@ async def test_staff_cards_show_own_ip_and_online_facts_for_inactive_subscriptio
         "%d.%m.%Y %H:%M"
     )
     assert "Платные: 1" in body  # Active count, while both managed subscriptions are listed.
-    assert "Exact name 11" in body and "Exact name 10" in body
+    assert "Exact name 11" in body
+    assert "Exact name 10" in body
     assert f"Последний онлайн: {shown}" in body
     assert f"Последнее превышение лимита IP: {shown}" in body
-    assert "Последний онлайн: —" in body and "Последнее превышение лимита IP: —" in body
-    assert "Лимит IP: 4" in body and "Лимит IP: 2" in body
-    assert "Активных IP: 0" in body and "Активных IP: 1" in body
+    assert "Последний онлайн: —" in body
+    assert "Последнее превышение лимита IP: —" in body
+    assert "Лимит IP: 4" in body
+    assert "Лимит IP: 2" in body
+    assert "Активных IP: 0" in body
+    assert "Активных IP: 1" in body
     assert "https://" not in body
