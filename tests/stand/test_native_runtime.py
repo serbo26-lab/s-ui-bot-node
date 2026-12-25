@@ -380,6 +380,19 @@ async def test_real_renew_manual_paid_card_preserves_link_and_counters(tmp_path,
             assert response.status_code == 200
             assert LINK in response.text or LINK.encode() in base64.b64decode(response.content)
 
+        # The request is an observation, not a commercial mutation. Preserve
+        # its timestamp through the correction while verifying every other field.
+        observed = await panel.client(1)
+        if observed.subscription_fetches is not None:
+            assert observed.subscription_fetches["happ"] > 0
+            assert {
+                key: value for key, value in observed.subscription_fetches.items() if key != "happ"
+            } == {
+                key: value
+                for key, value in (after.subscription_fetches or {}).items()
+                if key != "happ"
+            }
+
         from sui_bot.orders.access.reversal import Corrections
         from tests.test_service_corrections import refund, state
 
@@ -388,7 +401,8 @@ async def test_real_renew_manual_paid_card_preserves_link_and_counters(tmp_path,
             await Corrections(db, panel, settings.key).scan()
         assert await state(db, order) == "corrected"
         restored = await panel.client(1)
-        assert_saved(restored, before, after)
+        expected = before.model_copy(update={"subscription_fetches": observed.subscription_fetches})
+        assert_saved(restored, expected, after)
         async with httpx.AsyncClient(verify=trust, trust_env=False) as http:
             response = await http.get(SubscriptionURLs.from_native(base, restored.name).happ)
             assert response.status_code == 200
