@@ -1,6 +1,7 @@
 """Composed Telegram cards use native GETs, real SQL, current ownership and bounded state."""
 
 from datetime import timedelta
+from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
@@ -269,7 +270,7 @@ async def test_full_unicode_name_and_native_sql_entities_survive_text_pagination
     assert len(bot.button_data("text_next").encode()) <= 64
     await bot.click("text_next")
     after = bot.session.contents[bot.session.card_id].text.split("\n\n", 1)[1]
-    assert before + after == name
+    assert before + after == name + "\n\nПоследнее превышение лимита IP: нет данных"
     assert "name" not in (await bot.view()).state.params
 
 
@@ -450,3 +451,62 @@ async def test_account_keeps_customer_facts_when_panel_cannot_respond(app):
     assert "В сервисе с" in bot.card_text()
     await bot.click("payments")
     assert "Заказов пока нет" in bot.card_text()
+
+
+async def test_customer_last_excess_is_per_subscription_even_when_control_is_disabled(app):
+    bot, server, _ = app
+    occurred = int(NOW.timestamp()) - 3600
+    shown = (NOW.astimezone(ZoneInfo("Europe/Moscow")) - timedelta(hours=1)).strftime(
+        "%d.%m.%Y %H:%M"
+    )
+    server.ip_response = lambda identifier: ip_status(
+        identifier,
+        enabled=False,
+        row={
+            "client_created_at": server.cards[identifier]["createdAt"],
+            "last_exceeded_at": occurred if identifier == 10 else 0,
+        },
+    )
+    await open_card(bot)
+    assert f"Последнее превышение лимита IP: {shown}" in bot.card_text()
+    await bot.click("next")
+    assert "Последнее превышение лимита IP: —" in bot.card_text()
+    server.ip_response = lambda identifier: ip_status(
+        identifier, row={"client_created_at": 999, "last_exceeded_at": occurred}
+    )
+    await bot.click("refresh")
+    assert "Последнее превышение лимита IP: нет данных" in bot.card_text()
+    assert "Лимит IP: нет данных" in bot.card_text()
+
+
+async def test_staff_cards_show_own_ip_and_online_facts_for_inactive_subscription(app):
+    bot, server, _ = app
+    server.cards = {key: server.cards[key] for key in (10, 11)}
+    occurred = int(NOW.timestamp()) - 3600
+    server.cards[11]["expiry"] = int(NOW.timestamp()) - 60
+    server.cards[11]["onlineAt"] = occurred
+    server.cards[10]["onlineAt"] = 0
+    server.ip_response = lambda identifier: ip_status(
+        identifier,
+        row={
+            "client_created_at": server.cards[identifier]["createdAt"],
+            "last_exceeded_at": occurred if identifier == 11 else 0,
+            "limit": 4 if identifier == 11 else 2,
+            "active_count": 0 if identifier == 11 else 1,
+        },
+    )
+    await bot.text("/admin")
+    await bot.click("users")
+    await bot.click("user_0")
+    body = bot.card_text()
+    shown = (NOW.astimezone(ZoneInfo("Europe/Moscow")) - timedelta(hours=1)).strftime(
+        "%d.%m.%Y %H:%M"
+    )
+    assert "Платные: 1" in body  # Active count, while both managed subscriptions are listed.
+    assert "Exact name 11" in body and "Exact name 10" in body
+    assert f"Последний онлайн: {shown}" in body
+    assert f"Последнее превышение лимита IP: {shown}" in body
+    assert "Последний онлайн: —" in body and "Последнее превышение лимита IP: —" in body
+    assert "Лимит IP: 4" in body and "Лимит IP: 2" in body
+    assert "Активных IP: 0" in body and "Активных IP: 1" in body
+    assert "https://" not in body

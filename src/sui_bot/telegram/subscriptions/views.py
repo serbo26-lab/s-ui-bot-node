@@ -101,7 +101,7 @@ class SubscriptionViews:
         if state == "expired":
             remaining = (await self.copy.fill("access.days", days="0")).text
         ip_limit, active_ips = await values.ip_fields(self.copy, card.client_ip)
-        return await with_sizes(
+        body = await with_sizes(
             self.copy,
             "access.body",
             {"lifetime": values.lifetime_bytes(client)},
@@ -119,6 +119,13 @@ class SubscriptionViews:
             active_ips=active_ips,
             pending=await self.copy.content.get(
                 "access.links.copy_empty" if card.urls else "access.links.unavailable"
+            ),
+        )
+        return document_text_body(
+            body,
+            await self.copy.fill(
+                "access.ip.last_exceeded",
+                date=await values.last_exceeded(self.copy, card.client_ip),
             ),
         )
 

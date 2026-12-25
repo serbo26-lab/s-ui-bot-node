@@ -73,7 +73,7 @@ Check current usage against the allowance. For example, 3 GiB used out of 10 GiB
 
 When the card shows **Трафик исчерпан**, the import buttons disappear. Copying an address does not restore access. After a traffic reset or quota increase, tap **Обновить**. Import buttons return when the subscription is usable again and the panel offers the selected app.
 
-Use only your own authorized devices. The IP limit concerns active source addresses. Several devices on one network may share an address, while a switch between Wi-Fi and mobile data can temporarily show two. Stop traffic on the old connection, wait for the service's activity window and try again. Unknown means the count could not be established. If the service provides numbered WARP tunnels, use a different number on each device. **Telegram-прокси** entries, when available, apply to Telegram only.
+Use only your own authorized devices. The IP limit concerns active source addresses. Several devices on one network may share an address, while a switch between Wi-Fi and mobile data can temporarily show two. Stop traffic on the old connection, wait for the service's activity window and try again. Unknown means the count could not be established. The last confirmed IP-limit excess is shown in the subscription card; a dash means no recorded confirmed episode and unknown means the panel does not provide the fact. No automatic excess message is sent. If the service provides numbered WARP tunnels, use a different number on each device. **Telegram-прокси** entries, when available, apply to Telegram only.
 
 <a id="topic-6"></a>
 

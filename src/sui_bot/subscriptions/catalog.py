@@ -50,7 +50,16 @@ def ip_identity(client: NativeClientSummary) -> tuple[int, str, str, str]:
 def matching_ip(
     before: NativeClientSummary | None, after: NativeClient, observation: ClientIP | None
 ) -> ClientIP | None:
-    if observation is None or before is None or ip_identity(before) != ip_identity(after):
+    if (
+        observation is None
+        or before is None
+        or before.id != after.id
+        or ip_identity(before) != ip_identity(after)
+        or (
+            observation.client_created_at is not None
+            and observation.client_created_at != after.created_at
+        )
+    ):
         return None
     return observation
 

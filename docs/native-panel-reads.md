@@ -45,7 +45,7 @@ The following native reads serve recognition and catalog selection. The same ada
 | `clients()` | `GET /clients` | Immutable reduced native client projections |
 | `client(id)` | `GET /clients?id=…` | One exact full-card projection |
 | `client_for_save(id)` | `GET /clientForSave?id=…` | Current card and opaque revision for protected writes |
-| `client_ip(id)` | `GET /antiabuse/clients?ids=…` | Individual IP observation when available |
+| `client_ip(id)` | `GET /antiabuse/clients?ids=…` | Individual IP observation and last confirmed excess when available |
 | `linked_client(id)` | `GET /clients?id=…` | Link-aware projection for source reconciliation |
 | `subscription_context()` | `GET /load` | Published base URI and optional `subImportFormats` |
 | `group_names()` | `GET /antiabuse/groups` | Exact existing group names |
@@ -146,3 +146,15 @@ strict mypy passed the two changed source files and their Ruff checks passed.
 No native schema, worker, token scope, client metadata or enforcement behavior
 changed. Catalog form storage, runtime/configuration and Telegram selection now
 use these native observations; live test-host conformance remains required.
+
+
+The optional native IP status fields `client_created_at` and `last_exceeded_at`
+are interpreted only as panel facts. Zero is no recorded confirmed excess; a
+missing or null value on an older or unavailable panel is unknown. The customer
+card and the staff card compare the identity from the list, IP observation and
+exact detail before displaying telemetry. The staff profile shows managed
+subscriptions, including inactive ones, with active subscription totals
+unchanged, effective IP policy, observed active IP count, latest confirmed
+excess and the existing native `onlineAt`. History can still be read when
+enforcement is disabled. There is no bot-side observation, stored IP history,
+periodic polling or automatic excess notification.

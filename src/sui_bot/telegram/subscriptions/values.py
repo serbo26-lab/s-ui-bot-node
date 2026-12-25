@@ -14,13 +14,28 @@ UNKNOWN = "access.unknown"
 
 async def ip_fields(copy: SqlCopy, observation: ClientIP | None) -> tuple[str, str]:
     unknown = await copy.text(UNKNOWN)
-    if observation is None:
+    if observation is None or observation.limit is None:
         return unknown, unknown
     if not observation.enabled:
         return await copy.text("access.ip.disabled"), unknown
     limit = str(observation.limit) if observation.limit else await copy.text("access.ip.unlimited")
     count = str(observation.active_count) if observation.active_count is not None else unknown
     return limit, count
+
+
+async def observed_time(copy: SqlCopy, value: int | None) -> str:
+    if value is None:
+        return await copy.text(UNKNOWN)
+    if value == 0:
+        return await copy.text("access.time.none")
+    try:
+        return await copy.format_time(datetime.fromtimestamp(value, UTC), "access.date_format")
+    except ValueError, OverflowError, OSError:
+        return await copy.text(UNKNOWN)
+
+
+async def last_exceeded(copy: SqlCopy, observation: ClientIP | None) -> str:
+    return await observed_time(copy, observation.last_exceeded_at if observation else None)
 
 
 def status_key(client: NativeClientSummary, observed: datetime) -> str:
