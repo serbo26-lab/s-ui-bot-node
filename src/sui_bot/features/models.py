@@ -41,6 +41,15 @@ SUBSCRIPTION_FEATURES: Mapping[str, Feature] = {
 }
 
 
+SUBSCRIPTION_DEFAULTS: Mapping[Feature, bool] = {
+    Feature.SUB_HAPP: True,
+    Feature.SUB_CLASH: True,
+    Feature.SUB_SHADOWROCKET: False,
+    Feature.SUB_JSON: False,
+    Feature.SUB_PLAIN: False,
+}
+
+
 class FeatureConflict(RuntimeError):
     def __init__(self) -> None:
         super().__init__("Feature settings changed; review the current configuration")

@@ -21,7 +21,7 @@ from sui_bot.faq.editing.schema import SCHEMA as FAQ_EDIT_SCHEMA
 from sui_bot.faq.instructions import SCHEMA as INSTRUCTIONS
 from sui_bot.faq.schema import SCHEMA as FAQ_SCHEMA
 from sui_bot.features.schema import SCHEMA as FEATURE_SCHEMA
-from sui_bot.features.schema import SUBSCRIPTION_FORMAT_SCHEMA
+from sui_bot.features.schema import SUBSCRIPTION_FORMAT_SCHEMA, SUBSCRIPTION_FORMAT_SCHEMA_VERSION
 from sui_bot.information.editing.schema import SCHEMA as INFORMATION_EDIT_SCHEMA
 from sui_bot.information.schema import SCHEMA as INFORMATION_SCHEMA
 from sui_bot.interaction.schema import SCHEMA as INPUT_SCHEMA
@@ -268,7 +268,7 @@ MIGRATIONS = (
     Migration(71, RELEASE_INVOICES),
     Migration(72, remarks.SCHEMA),
     Migration(73, local_access.SCHEMA),
-    Migration(74, SUBSCRIPTION_FORMAT_SCHEMA),
+    Migration(SUBSCRIPTION_FORMAT_SCHEMA_VERSION, SUBSCRIPTION_FORMAT_SCHEMA),
 )
 
 

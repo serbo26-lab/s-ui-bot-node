@@ -19,6 +19,7 @@ SCHEMA = (
 
 # Do not modify the historical migration. The existing policy and its revision
 # survive; only the known action-only format keys are extended.
+SUBSCRIPTION_FORMAT_SCHEMA_VERSION = 74
 SUBSCRIPTION_FORMAT_SCHEMA = (
     "ALTER TABLE feature_flags RENAME TO feature_flags_previous",
     """CREATE TABLE feature_flags (
@@ -29,6 +30,6 @@ SUBSCRIPTION_FORMAT_SCHEMA = (
     ) STRICT""",
     "INSERT INTO feature_flags(key,enabled) SELECT key,enabled FROM feature_flags_previous",
     "DROP TABLE feature_flags_previous",
-    "INSERT INTO feature_flags(key,enabled) VALUES "
+    "INSERT OR IGNORE INTO feature_flags(key,enabled) VALUES "
     "('sub_happ',1),('sub_clash',1),('sub_shadowrocket',0),('sub_json',0),('sub_plain',0)",
 )
