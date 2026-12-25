@@ -36,7 +36,8 @@
 | `client_for_save(id)` | `GET /clientForSave?id=…` | Актуальная карточка и непрозрачная ревизия для защищённой записи |
 | `client_ip(id)` | `GET /antiabuse/clients?ids=…` | Доступное наблюдение за IP конкретного клиента |
 | `linked_client(id)` | `GET /clients?id=…` | Представление со ссылками для сверки источников |
-| `subscription_context()` | `GET /load` | Опубликованный базовый URI и необязательный список `subImportFormats` |
+| `subscription_context()` | `GET /load` | Опубликованный базовый URI, необязательные `subDeliveryFormats` и `subImportFormats` |
+| `shadowrocket_links(id, name)` | `GET /shadowrocket/links?id=…` | Доступные адреса клиента от панели, включая подписанные правила |
 | `group_names()` | `GET /antiabuse/groups` | Точные имена существующих групп |
 | `group_facts(name)` | Имена групп, `GET /nodes`, `GET /antiabuse/settings` | Текущие назначения нод и отображаемая политика IP группы или политика по умолчанию |
 

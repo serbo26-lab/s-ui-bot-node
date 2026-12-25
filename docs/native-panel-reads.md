@@ -47,7 +47,8 @@ The following native reads serve recognition and catalog selection. The same ada
 | `client_for_save(id)` | `GET /clientForSave?id=…` | Current card and opaque revision for protected writes |
 | `client_ip(id)` | `GET /antiabuse/clients?ids=…` | Individual IP observation and last confirmed excess when available |
 | `linked_client(id)` | `GET /clients?id=…` | Link-aware projection for source reconciliation |
-| `subscription_context()` | `GET /load` | Published base URI and optional `subImportFormats` |
+| `subscription_context()` | `GET /load` | Published base URI, optional `subDeliveryFormats` and `subImportFormats` |
+| `shadowrocket_links(id, name)` | `GET /shadowrocket/links?id=…` | Available server-issued links for that client, including signed rules |
 | `group_names()` | `GET /antiabuse/groups` | Exact existing group names |
 | `group_facts(name)` | Existing group names, `GET /nodes`, `GET /antiabuse/settings` | Current configured node membership and displayed native group/default IP policy |
 

@@ -36,6 +36,7 @@ class AccessServer:
         self.calls, self.failed = [], False
         self.ip_response = None
         self.on_base = None
+        self.on_shadowrocket = None
 
     def __call__(self, request):
         self.calls.append(request)
@@ -49,6 +50,12 @@ class AccessServer:
             return httpx.Response(200, json=envelope(self.ip_response(identifier)))
         if self.failed:
             return httpx.Response(503)
+        if request.url.path.endswith("/apiv2/shadowrocket/links"):
+            identifier = int(request.url.params["id"])
+            assert identifier in self.cards
+            if self.on_shadowrocket is None:
+                return httpx.Response(404)
+            return self.on_shadowrocket(identifier)
         if request.url.path.endswith("/apiv2/load"):
             if self.on_base is not None:
                 reply = self.on_base()

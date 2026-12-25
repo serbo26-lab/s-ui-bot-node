@@ -10,7 +10,11 @@ from sui_bot.identifiers import positive
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.client_ip import ClientIP
 from sui_bot.integrations.panel.native.models import NativeClient, NativeClientSummary
-from sui_bot.integrations.panel.native.subscriptions import SubscriptionContext, SubscriptionURLs
+from sui_bot.integrations.panel.native.subscriptions import (
+    ShadowrocketLinks,
+    SubscriptionContext,
+    SubscriptionURLs,
+)
 from sui_bot.subscriptions.reading import NativeSubscriptions, PaidAccess, PaidSubscriptions
 
 
@@ -20,6 +24,8 @@ class PlanReader(Protocol):
 
 class URLReader(Protocol):
     async def subscription_context(self) -> SubscriptionContext: ...
+
+    async def shadowrocket_links(self, client_id: int, name: str) -> ShadowrocketLinks | None: ...
 
 
 class CatalogChanged(RuntimeError):
@@ -142,11 +148,15 @@ class CustomerSubscriptions:
         is_trial = identifier in trial_clients
         before = listed.get(identifier) if identifier is not None else None
         context = None
+        shadowrocket = None
         if self.urls is not None and before is not None:
             # Missing URL context must not hide otherwise readable access.
             # No old URL or native copy control is retained as a fallback.
             with suppress(PanelError):
                 context = await self.urls.subscription_context()
+            if context is not None and "shadowrocket" in context.delivery_formats:
+                with suppress(PanelError):
+                    shadowrocket = await self.urls.shadowrocket_links(before.id, before.name)
         observed_ip = await self.observed_ip(before)
         selected = await self.selected(actor_id, identifier, set(trial_clients), service)
         if await self.plans.read() != plans:
@@ -162,7 +172,13 @@ class CustomerSubscriptions:
         if context is not None:
             with suppress(PanelError):
                 urls = SubscriptionURLs.from_native(
-                    context.base, selected.client.name, context.formats, context.delivery_formats
+                    context.base,
+                    selected.client.name,
+                    context.formats,
+                    context.delivery_formats,
+                    shadowrocket
+                    if before is not None and ip_identity(before) == ip_identity(selected.client)
+                    else None,
                 )
         return SubscriptionCard(
             selected,

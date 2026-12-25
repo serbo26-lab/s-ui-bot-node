@@ -8,7 +8,12 @@ from aiogram.types import User
 
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.client import NativePanelClient
-from sui_bot.integrations.panel.native.subscriptions import SubscriptionURLs, subscription_base
+from sui_bot.integrations.panel.native.subscriptions import (
+    ShadowrocketLinks,
+    SubscriptionContext,
+    SubscriptionURLs,
+    subscription_base,
+)
 from sui_bot.telegram.screens import ScreenButton
 from sui_bot.telegram.subscriptions.params import SubscriptionParams
 from tests.native_panel_fixtures import envelope
@@ -354,14 +359,53 @@ async def test_format_policy_hides_every_control_and_requires_panel_support(app)
             }
         ),
     )
-    await bot.click("refresh")
     root = BASE + "Exact%20name%2010"
+    signed = BASE + "10.synthetic-signature/shadowrocket.conf"
+    # A legacy panel that advertises the format but lacks the endpoint
+    # must not cause the bot to invent a secret URL.
+    await bot.click("refresh")
+    assert "Shadowrocket" not in bot.card_text()
+    assert all("shadowrocket" not in value for group in controls() for value in group)
+
+    server.on_shadowrocket = lambda identifier: httpx.Response(
+        200,
+        json=envelope(
+            {
+                "servers": root + "?format=shadowrocket",
+                "rules": signed,
+                "install": root + "/shadowrocket/install",
+            }
+        ),
+    )
+    await bot.click("refresh")
     launches, copies = controls()
-    assert root + "?format=import-shadowrocket" in launches
+    assert root + "/shadowrocket/install" in launches
     assert root + "?format=shadowrocket" in copies
-    assert root + "/shadowrocket.conf" in copies
+    assert signed in copies
+    assert root + "/shadowrocket.conf" not in copies
     assert root + "?format=json" not in copies
     assert "Happ" not in bot.card_text()
+
+    # Import and publication are separate. Missing rules must not remove YAML.
+    server.on_base = lambda: httpx.Response(
+        200,
+        json=envelope(
+            {
+                "subURI": BASE,
+                "subDeliveryFormats": ["plain", "happ", "clash", "json", "shadowrocket"],
+                "subImportFormats": [],
+            }
+        ),
+    )
+    server.on_shadowrocket = lambda identifier: httpx.Response(
+        200, json=envelope({"servers": root + "?format=shadowrocket"})
+    )
+    await bot.click("refresh")
+    launches, copies = controls()
+    assert not launches
+    assert root + "?format=shadowrocket" in copies
+    assert signed not in copies
+    assert root + "?format=clash" in copies
 
     await toggle(Feature.SUB_JSON, True)
     await bot.click("refresh")
@@ -372,3 +416,77 @@ async def test_format_policy_hides_every_control_and_requires_panel_support(app)
     await bot.click("refresh")
     assert controls() == ([], [])
     assert BASE not in bot.card_text()
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        {"servers": "https://sub.example.test/access/Other?format=shadowrocket"},
+        {
+            "servers": BASE + "one?format=shadowrocket",
+            "rules": "https://other.test/x/shadowrocket.conf",
+        },
+        {
+            "servers": BASE + "one?format=shadowrocket",
+            "rules": BASE + "one/shadowrocket.conf?bad=1",
+        },
+        {
+            "servers": BASE + "one?format=shadowrocket",
+            "install": BASE + "other/shadowrocket/install",
+        },
+        {"servers": "https://secret@sub.example.test/access/one?format=shadowrocket"},
+    ],
+)
+def test_shadowrocket_links_reject_wrong_client_or_invalid_addresses(value):
+    with pytest.raises(PanelError):
+        ShadowrocketLinks.from_response(value, "one")
+
+
+def test_shadowrocket_availability_does_not_override_explicit_delivery_formats():
+    context = SubscriptionContext.from_load(
+        {
+            "subURI": BASE,
+            "subDeliveryFormats": ["clash", "happ"],
+            "subImportFormats": ["clash", "shadowrocket"],
+        }
+    )
+    assert "shadowrocket" not in context.delivery_formats
+    assert ShadowrocketLinks.from_response({"problem": "disabled"}, "one") is None
+
+
+async def test_shadowrocket_signed_links_never_survive_owner_change_during_lookup(app):
+    bot, server, _ = app
+    from sui_bot.features.models import Feature
+    from sui_bot.features.repository import FeatureRepository
+
+    policy = FeatureRepository(bot.database)
+    current = await policy.get()
+    await policy.configure(Feature.SUB_SHADOWROCKET, True, expected_revision=current.revision)
+    server.on_base = lambda: httpx.Response(
+        200,
+        json=envelope(
+            {
+                "subURI": BASE,
+                "subDeliveryFormats": ["clash", "happ", "shadowrocket"],
+                "subImportFormats": ["clash", "happ", "shadowrocket"],
+            }
+        ),
+    )
+
+    def owner_changed(identifier):
+        server.cards[identifier]["desc"] = "TGID=200 PLAN=sample"
+        return httpx.Response(
+            200,
+            json=envelope(
+                {
+                    "servers": BASE + "Exact%20name%2010?format=shadowrocket",
+                    "rules": BASE + "10.synthetic-signature/shadowrocket.conf",
+                }
+            ),
+        )
+
+    server.on_shadowrocket = owner_changed
+    await open_card(bot)
+    assert "Не удалось получить актуальные данные" in bot.card_text()
+    assert BASE not in bot.card_text()
+    assert set((await bot.view()).state.actions) == {"refresh"}
