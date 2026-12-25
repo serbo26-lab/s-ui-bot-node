@@ -90,6 +90,23 @@ class SubscriptionCard:
     urls: SubscriptionURLs | None = field(default=None, repr=False)
 
 
+def project_urls(
+    context: SubscriptionContext | None,
+    shadowrocket: ShadowrocketLinks | None,
+    before: NativeClientSummary | None,
+    after: NativeClient,
+) -> SubscriptionURLs | None:
+    if context is None:
+        return None
+    if before is None or ip_identity(before) != ip_identity(after):
+        shadowrocket = None
+    with suppress(PanelError):
+        return SubscriptionURLs.from_native(
+            context.base, after.name, context.formats, context.delivery_formats, shadowrocket
+        )
+    return None
+
+
 class CustomerSubscriptions:
     def __init__(
         self,
@@ -112,6 +129,23 @@ class CustomerSubscriptions:
         except PanelError:
             # Optional observations do not make an otherwise readable card disappear.
             return None
+
+    async def observed_urls(
+        self, client: NativeClientSummary | None
+    ) -> tuple[SubscriptionContext | None, ShadowrocketLinks | None]:
+        # Missing URL context must not hide otherwise readable access.
+        # No old URL or native copy control is retained as a fallback.
+        if self.urls is None or client is None:
+            return None, None
+        try:
+            context = await self.urls.subscription_context()
+        except PanelError:
+            return None, None
+        shadowrocket = None
+        if "shadowrocket" in context.delivery_formats:
+            with suppress(PanelError):
+                shadowrocket = await self.urls.shadowrocket_links(client.id, client.name)
+        return context, shadowrocket
 
     async def selected(
         self,
@@ -147,16 +181,7 @@ class CustomerSubscriptions:
             identifier = identifiers[0]
         is_trial = identifier in trial_clients
         before = listed.get(identifier) if identifier is not None else None
-        context = None
-        shadowrocket = None
-        if self.urls is not None and before is not None:
-            # Missing URL context must not hide otherwise readable access.
-            # No old URL or native copy control is retained as a fallback.
-            with suppress(PanelError):
-                context = await self.urls.subscription_context()
-            if context is not None and "shadowrocket" in context.delivery_formats:
-                with suppress(PanelError):
-                    shadowrocket = await self.urls.shadowrocket_links(before.id, before.name)
+        context, shadowrocket = await self.observed_urls(before)
         observed_ip = await self.observed_ip(before)
         selected = await self.selected(actor_id, identifier, set(trial_clients), service)
         if await self.plans.read() != plans:
@@ -168,18 +193,7 @@ class CustomerSubscriptions:
         if selected.client.id not in identifiers:
             raise CatalogChanged()
         index = identifiers.index(selected.client.id)
-        urls = None
-        if context is not None:
-            with suppress(PanelError):
-                urls = SubscriptionURLs.from_native(
-                    context.base,
-                    selected.client.name,
-                    context.formats,
-                    context.delivery_formats,
-                    shadowrocket
-                    if before is not None and ip_identity(before) == ip_identity(selected.client)
-                    else None,
-                )
+        urls = project_urls(context, shadowrocket, before, selected.client)
         return SubscriptionCard(
             selected,
             offer_title(plans, selected),
