@@ -5,7 +5,7 @@ from pydantic import JsonValue
 from sui_bot.content.models import RichText
 from sui_bot.content.splitting import split
 from sui_bot.faq.instructions import published
-from sui_bot.features.models import Feature
+from sui_bot.features.models import SUBSCRIPTION_FEATURES, Feature, FeatureUnavailable
 from sui_bot.features.repository import FeatureRepository
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.navigation.models import ViewState
@@ -163,6 +163,15 @@ class SubscriptionViews:
         if offers:
             rows.append(tuple(offers))
 
+    async def enabled_formats(self) -> frozenset[str]:
+        try:
+            flags = await FeatureRepository(self.copy.content.database).get()
+        except FeatureUnavailable:
+            return frozenset()
+        return frozenset(
+            kind for kind, feature in SUBSCRIPTION_FEATURES.items() if flags.enabled(feature)
+        )
+
     async def card(
         self, actor_id: int, card: SubscriptionCard, params: SubscriptionParams
     ) -> Screen:
@@ -176,7 +185,8 @@ class SubscriptionViews:
         if card.urls and not allow_import:
             body = document_text_body(body, await self.copy.content.get("access.note.inactive"))
         bodies = split(body, 3000) or (RichText(""),)
-        addresses = await links.pages(self.copy, card.urls) if card.urls else ()
+        enabled = await self.enabled_formats()
+        addresses = await links.pages(self.copy, card.urls, enabled) if card.urls else ()
         summary = await self.copy.content.get("ux.connect.details")
         pages = links.layout(bodies, addresses, summary)
         page = min(params.text_page, len(pages) - 1)
@@ -184,7 +194,7 @@ class SubscriptionViews:
         actions: dict[str, dict[str, JsonValue]] = {}
         rows: list[tuple[ScreenButton, ...]] = []
         await controls.text_pages(self.copy, page, len(pages), actions, rows, prefix="catalog")
-        title = await self.overview(card, actions, rows, allow_import=allow_import)
+        title = await self.overview(card, actions, rows, allow_import=allow_import, enabled=enabled)
         await self.guides(params, actions, rows)
         await controls.tail(self.copy, rows, back=False)
         return Screen(
@@ -210,6 +220,7 @@ class SubscriptionViews:
         rows: list[tuple[ScreenButton, ...]],
         *,
         allow_import: bool,
+        enabled: frozenset[str],
     ) -> RichText:
         if card.total > 1:
             arrows = []
@@ -222,7 +233,7 @@ class SubscriptionViews:
                     }
                     arrows.append(await controls.button(self.copy, "access." + name, name))
             rows.append(tuple(arrows))
-        await links.controls(self.copy, card.urls, rows, allow_import=allow_import)
+        await links.controls(self.copy, card.urls, rows, allow_import=allow_import, enabled=enabled)
         if self.commerce:
             await self.commercial_buttons(card, actions, rows)
         actions["refresh"] = {}

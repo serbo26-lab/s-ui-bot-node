@@ -17,10 +17,14 @@
 The native panel already exposes `GetFinalSubURI` in the `subURI` field returned
 by `GET apiv2/load`. Use that published value, its exact native client Name and
 the existing subscription route. Do not infer the domain from the API host or
-copy subscription host settings into a parallel bot configuration. No new panel
-method or schema change is needed.
+copy subscription host settings into a parallel bot configuration. No new endpoint is needed.
 
-Only HAPP (`format=happ`) and Clash (`format=clash`) are offered. The panel
+HAPP (`format=happ`) and Clash Mi (`format=clash`) are enabled by default.
+The administrator can independently hide each format (including its copy and
+import controls). Sing-box / JSON (`format=json`), plain and future
+Shadowrocket start disabled. Only supported panel formats can be displayed.
+Shadowrocket uses separate configuration and rules addresses; its import page
+is offered only when the panel advertises that capability. The panel
 continues rendering all protocols, credentials, subscription bodies and client
 compatibility. The bot does not fetch or parse the subscription body. The
 published base must be an absolute HTTP/HTTPS URI ending in a slash, without

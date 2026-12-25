@@ -162,7 +162,7 @@ class CustomerSubscriptions:
         if context is not None:
             with suppress(PanelError):
                 urls = SubscriptionURLs.from_native(
-                    context.base, selected.client.name, context.formats
+                    context.base, selected.client.name, context.formats, context.delivery_formats
                 )
         return SubscriptionCard(
             selected,

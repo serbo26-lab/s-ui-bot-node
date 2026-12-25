@@ -514,3 +514,21 @@ async def test_staff_cards_show_own_ip_and_online_facts_for_inactive_subscriptio
     assert "Активных IP: 0" in body
     assert "Активных IP: 1" in body
     assert "https://" not in body
+
+
+async def test_staff_latest_deliveries_are_per_subscription_and_never_guess(app):
+    bot, server, _ = app
+    server.cards = {key: server.cards[key] for key in (10, 11)}
+    timestamp = int(NOW.timestamp()) - 3600
+    server.cards[10]["subscription_fetches"] = {"clash": timestamp, "happ": 0}
+    await bot.text("/admin")
+    await bot.click("users")
+    await bot.click("user_0")
+    body = bot.card_text()
+    shown = (NOW.astimezone(ZoneInfo("Europe/Moscow")) - timedelta(hours=1)).strftime(
+        "%d.%m.%Y %H:%M"
+    )
+    assert f"Clash Mi: {shown}" in body
+    assert "Happ: никогда" in body
+    assert "Последние выдачи подписок: нет данных" in body
+    assert "https://" not in body

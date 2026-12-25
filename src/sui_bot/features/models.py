@@ -20,11 +20,25 @@ class Feature(StrEnum):
     INFORMATION = "information"
     RENEW = "renew"
     CHANGE = "change"
+    SUB_HAPP = "sub_happ"
+    SUB_CLASH = "sub_clash"
+    SUB_SHADOWROCKET = "sub_shadowrocket"
+    SUB_JSON = "sub_json"
+    SUB_PLAIN = "sub_plain"
 
 
 MENU_FEATURES = tuple(Feature)[:8]
 ENTRY_ONLY = frozenset({Feature.SUBSCRIPTIONS, Feature.PROFILE, Feature.SUPPORT, Feature.FAQ})
 STORED_FEATURES = tuple(item for item in Feature if item != Feature.INFORMATION)
+
+
+SUBSCRIPTION_FEATURES: Mapping[str, Feature] = {
+    "clash": Feature.SUB_CLASH,
+    "happ": Feature.SUB_HAPP,
+    "shadowrocket": Feature.SUB_SHADOWROCKET,
+    "json": Feature.SUB_JSON,
+    "plain": Feature.SUB_PLAIN,
+}
 
 
 class FeatureConflict(RuntimeError):

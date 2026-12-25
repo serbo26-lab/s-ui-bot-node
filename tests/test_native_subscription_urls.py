@@ -320,3 +320,55 @@ async def test_quota_boundary_blocks_import_until_capacity_returns(app):
     assert "🟢 Активна" in bot.card_text()
     assert [b.url for row in bot.session.markup.inline_keyboard for b in row if b.url] == initial
     assert all(call.method == "GET" for call in server.calls)
+
+
+async def test_format_policy_hides_every_control_and_requires_panel_support(app):
+    from sui_bot.features.models import Feature
+    from sui_bot.features.repository import FeatureRepository
+
+    bot, server, _ = app
+    policy = FeatureRepository(bot.database)
+
+    async def toggle(feature, enabled):
+        current = await policy.get()
+        await policy.configure(feature, enabled, expected_revision=current.revision)
+
+    def controls():
+        buttons = [b for row in bot.session.markup.inline_keyboard for b in row]
+        return [b.url for b in buttons if b.url], [b.copy_text.text for b in buttons if b.copy_text]
+
+    await toggle(Feature.SUB_HAPP, False)
+    await toggle(Feature.SUB_SHADOWROCKET, True)
+    await open_card(bot)
+    assert "Happ" not in bot.card_text()
+    assert "Shadowrocket" not in bot.card_text()
+    assert all("happ" not in value for group in controls() for value in group)
+
+    server.on_base = lambda: httpx.Response(
+        200,
+        json=envelope(
+            {
+                "subURI": BASE,
+                "subDeliveryFormats": ["plain", "happ", "clash", "json", "shadowrocket"],
+                "subImportFormats": ["happ", "clash", "shadowrocket"],
+            }
+        ),
+    )
+    await bot.click("refresh")
+    root = BASE + "Exact%20name%2010"
+    launches, copies = controls()
+    assert root + "?format=import-shadowrocket" in launches
+    assert root + "?format=shadowrocket" in copies
+    assert root + "/shadowrocket.conf" in copies
+    assert root + "?format=json" not in copies
+    assert "Happ" not in bot.card_text()
+
+    await toggle(Feature.SUB_JSON, True)
+    await bot.click("refresh")
+    assert root + "?format=json" in controls()[1]
+
+    for feature in (Feature.SUB_CLASH, Feature.SUB_SHADOWROCKET, Feature.SUB_JSON):
+        await toggle(feature, False)
+    await bot.click("refresh")
+    assert controls() == ([], [])
+    assert BASE not in bot.card_text()

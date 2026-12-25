@@ -158,3 +158,9 @@ unchanged, effective IP policy, observed active IP count, latest confirmed
 excess and the existing native `onlineAt`. History can still be read when
 enforcement is disabled. There is no bot-side observation, stored IP history,
 periodic polling or automatic excess notification.
+
+Full client detail may include `subscription_fetches`: last successful native
+configuration GET in Unix seconds for each supported format. It is not proof
+of app installation or traffic. Zero means no fetch recorded since tracking
+started; absence means unavailable. The staff card reads this from the same
+verified client detail; no background reads or per-format bot logs.

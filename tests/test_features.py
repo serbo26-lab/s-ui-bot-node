@@ -29,7 +29,7 @@ async def repository(tmp_path):
     return FeatureRepository(database)
 
 
-async def test_defaults_have_eight_ordered_roots_two_actions_and_no_admin_switch(repository):
+async def test_defaults_have_eight_ordered_roots_and_explicit_format_defaults(repository):
     current = await repository.get()
     assert current.revision == PolicyRevision(local=1, information=1)
     assert [item.value for item in MENU_FEATURES] == [
@@ -43,8 +43,10 @@ async def test_defaults_have_eight_ordered_roots_two_actions_and_no_admin_switch
         "information",
     ]
     assert set(current.flags) == set(Feature)
-    assert all(value for key, value in current.flags.items() if key != Feature.INFORMATION)
-    assert not current.enabled(Feature.INFORMATION)
+    disabled = {Feature.INFORMATION, Feature.SUB_SHADOWROCKET, Feature.SUB_JSON, Feature.SUB_PLAIN}
+    assert {key for key, value in current.flags.items() if not value} == disabled
+    assert current.enabled(Feature.SUB_HAPP)
+    assert current.enabled(Feature.SUB_CLASH)
     with pytest.raises(ValueError):
         Feature("admin")
     with pytest.raises(TypeError):

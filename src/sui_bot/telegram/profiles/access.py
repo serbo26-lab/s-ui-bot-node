@@ -8,8 +8,15 @@ from sui_bot.catalog.models import CatalogUnavailable
 from sui_bot.content.models import RichText
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.client_ip import ClientIP
+from sui_bot.integrations.panel.native.models import NativeClient
+from sui_bot.integrations.panel.native.subscriptions import FORMAT_ORDER
 from sui_bot.profiles.access import Card, observe
-from sui_bot.subscriptions.catalog import CatalogChanged, CustomerSubscriptions, matching_ip
+from sui_bot.subscriptions.catalog import (
+    CatalogChanged,
+    CustomerSubscriptions,
+    ip_identity,
+    matching_ip,
+)
 from sui_bot.subscriptions.reading import SubscriptionUnavailable
 from sui_bot.telegram import controls
 from sui_bot.telegram.copy import SqlCopy
@@ -18,15 +25,42 @@ from sui_bot.telegram.subscriptions import values
 from sui_bot.trials.models import TrialUnavailable
 
 
-async def observed_ip(source: CustomerSubscriptions, card: Card) -> ClientIP | None:
+async def observed_details(
+    source: CustomerSubscriptions, card: Card
+) -> tuple[ClientIP | None, NativeClient | None]:
     observed = await source.observed_ip(card.client)
-    if observed is None:
-        return None
     try:
         current = await source.panel.client(card.client.id)
     except PanelError:
-        return None
-    return matching_ip(card.client, current, observed)
+        return None, None
+    if current.id != card.client.id or ip_identity(current) != ip_identity(card.client):
+        return None, None
+    return matching_ip(card.client, current, observed), current
+
+
+async def last_deliveries(copy: SqlCopy, client: NativeClient | None) -> str:
+    history = None if client is None else client.subscription_fetches
+    if history is None:
+        return await copy.text("staff.fetch.unknown")
+    lines = []
+    for kind in FORMAT_ORDER:
+        if kind not in history:
+            continue
+        stamp = history[kind]
+        shown = (
+            await values.observed_time(copy, stamp)
+            if stamp
+            else await copy.text("staff.fetch.never")
+        )
+        line = await copy.fill(
+            "staff.fetch.row", format=await copy.text("staff.fetch." + kind), date=shown
+        )
+        lines.append(line.text)
+    return (
+        await copy.fill(
+            "staff.fetch.body", formats="\n".join(lines) or await copy.text("staff.fetch.unknown")
+        )
+    ).text
 
 
 async def line(copy: SqlCopy, source: CustomerSubscriptions, card: Card, now: datetime) -> str:
@@ -45,7 +79,7 @@ async def line(copy: SqlCopy, source: CustomerSubscriptions, card: Card, now: da
     body = await copy.fill(
         "staff.card", kind=kind, name=card.client.name, offer=card.plan, expiry=expiry
     )
-    observation = await observed_ip(source, card)
+    observation, current = await observed_details(source, card)
     limit, active = await values.ip_fields(copy, observation)
     telemetry = await copy.fill(
         "staff.card.telemetry",
@@ -55,7 +89,7 @@ async def line(copy: SqlCopy, source: CustomerSubscriptions, card: Card, now: da
         last_exceeded=await values.last_exceeded(copy, observation),
         last_online=await values.observed_time(copy, card.client.online_at),
     )
-    return body.text + "\n" + telemetry.text
+    return body.text + "\n" + telemetry.text + "\n" + await last_deliveries(copy, current)
 
 
 async def access(
