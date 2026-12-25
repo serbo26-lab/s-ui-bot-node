@@ -52,14 +52,18 @@ async def enable_shadowrocket(panel, http, base):
     current = await panel.subscription_context()
     assert current.delivery_formats == HISTORY_FORMATS
     sr = await panel.shadowrocket_links(1, "example")
-    assert sr and sr.rules and sr.install
+    assert sr is not None
+    assert sr.rules
+    assert sr.install
     assert await panel.shadowrocket_links(2, "paused") is None
     assert (await http.head(sr.servers)).status_code == 200
     rules = await http.get(sr.rules)
-    assert rules.status_code == 200 and sr.rules in rules.text
+    assert rules.status_code == 200
+    assert sr.rules in rules.text
     assert "fixture.invalid/template" not in rules.text
     install = await http.get(sr.install)
-    assert install.status_code == 200 and "Shadowrocket" in install.text
+    assert install.status_code == 200
+    assert "Shadowrocket" in install.text
     assert (await history(panel))["shadowrocket"] == 0
     urls = SubscriptionURLs.from_native(
         base, "example", current.formats, current.delivery_formats, sr
@@ -71,7 +75,8 @@ async def enable_shadowrocket(panel, http, base):
     ]
     assert urls.import_page("shadowrocket") == sr.install
     response = await http.get(sr.servers)
-    assert response.status_code == 200 and "proxies:" in response.text
+    assert response.status_code == 200
+    assert "proxies:" in response.text
     assert (await history(panel))["shadowrocket"] > 0
     forged = sr.rules.replace("/shadowrocket.conf", "x/shadowrocket.conf")
     assert (await http.get(forged)).status_code == 400
@@ -82,8 +87,12 @@ async def disable_independent_controls(panel, http, sr):
     await settings_patch(panel, subImportEnabled="false")
     current = await panel.subscription_context()
     off = await panel.shadowrocket_links(1, "example")
-    assert off and off.servers == sr.servers and off.rules == sr.rules and off.install is None
-    assert "shadowrocket" in current.delivery_formats and not current.formats
+    assert off is not None
+    assert off.servers == sr.servers
+    assert off.rules == sr.rules
+    assert off.install is None
+    assert "shadowrocket" in current.delivery_formats
+    assert not current.formats
     assert (await http.get(off.servers)).status_code == 200
     assert (await http.get(off.rules)).status_code == 200
     assert (await http.get(sr.install)).status_code == 400
@@ -111,7 +120,8 @@ async def test_real_native_format_switches_and_observation(local_panel):
         assert not any((await history(panel)).values())
         baseline = await legacy_bodies(http, legacy)
         observed = await history(panel)
-        assert all(observed[kind] > 0 for kind in FORMATS) and observed["shadowrocket"] == 0
+        assert all(observed[kind] > 0 for kind in FORMATS)
+        assert observed["shadowrocket"] == 0
         urls, sr = await enable_shadowrocket(panel, http, base)
         assert await legacy_bodies(http, urls) == baseline
         await disable_independent_controls(panel, http, sr)
@@ -131,7 +141,8 @@ async def test_real_native_ip_excess_identity_and_history(local_panel, tmp_path)
         card = await panel.client(1)
         current = await panel.client_ip(1)
         assert current is not None
-        assert current.client_created_at == card.created_at and current.last_exceeded_at == 0
+        assert current.client_created_at == card.created_at
+        assert current.last_exceeded_at == 0
         assert await panel.client_ip(999999) is None
         at = int(time.time()) - 10
         # Seed the durable result of an already-confirmed episode. Underlying
@@ -143,10 +154,12 @@ async def test_real_native_ip_excess_identity_and_history(local_panel, tmp_path)
                 (1, card.created_at, at),
             )
         observed = await panel.client_ip(1)
-        assert observed is not None and observed.last_exceeded_at == at
+        assert observed is not None
+        assert observed.last_exceeded_at == at
         # An old identity at the same numeric client ID cannot leak into the new card.
         with sqlite3.connect(tmp_path / "s-ui.db") as db:
             db.execute("UPDATE ip_control_excess SET created_at=created_at+1 WHERE client_id=1")
         stale = await panel.client_ip(1)
         assert stale is not None
-        assert stale.client_created_at == card.created_at and stale.last_exceeded_at == 0
+        assert stale.client_created_at == card.created_at
+        assert stale.last_exceeded_at == 0
