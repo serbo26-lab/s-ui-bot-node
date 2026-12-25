@@ -93,11 +93,14 @@ async def controls(
             buttons.append(ScreenButton(await copy.text(label), copy_text=url))
         if buttons:
             rows.append(tuple(buttons))
-        rules = urls.rule_address(kind)
-        if rules and can_copy(rules):
-            rows.append(
-                (ScreenButton(await copy.text("ux.copy.shadowrocket.rules"), copy_text=rules),)
-            )
+        await rules_control(copy, urls.rule_address(kind), rows)
+
+
+async def rules_control(
+    copy: SqlCopy, rules: str | None, rows: list[tuple[ScreenButton, ...]]
+) -> None:
+    if rules and can_copy(rules):
+        rows.append((ScreenButton(await copy.text("ux.copy.shadowrocket.rules"), copy_text=rules),))
 
 
 def layout(
