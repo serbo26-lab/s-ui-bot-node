@@ -51,6 +51,7 @@
     "8d1ba32f61af7328faa768b695e854246b2679adbb4d3c9a7e9f2c8ba627daf1",
     "96ec40f1356cf54a94a55906e13929e4b7e3bf5de9c56ec0fac530d6acf9f7c9",
     "9812a11f662a3f110bf4ffe6617a70902062d7d6450e9c03966a5719457f07a6",
+    "9c6742e3c9d5e437579484c087bec8e85b4e1c33c24a3fd2c65527a6502da5cd",
     "a4fe621d111f953a303e49d07546ec533d0a90f6149966ddf29f9461afb94435",
     "a61c9426028996ed60562b0f049740de78a158a1adeb554b3e91ad358d6d8401",
     "a9adf75737b3df5bb430772cfd3b37f8bb6bfd0e4824d0d6feffe33918f3b84d",
@@ -2494,6 +2495,30 @@
   "navigation.unavailable": [
     "5dd5716584028831ed9c7bff82a66b42f210bc93d2c5a57cbbf7dc240bde8dbf",
     "fc97361e7d5c31910423e46b5953ff37833c4b5968982102ec61daf3e1a76265"
+  ],
+  "payment.notice": [
+    "6fb61b0169e0aa258fb92b3a306c53c0d1591e3acb146d323690b05d33111bb7"
+  ],
+  "payment.notice.applied": [
+    "8ed6f6b49518bdbb1a956ebeb3b71d8563f41da1850dc07d59c8ddd34432966a"
+  ],
+  "payment.notice.correction": [
+    "e76e9c095a36263350c3a7bc9b706c0a2b2eb780f73fc0c87cf9c0f7b7adc1e0"
+  ],
+  "payment.notice.delayed": [
+    "af3d44e684dc9b98b7553d85b206be9323f477d067659f3cd8207a7a776ad90a"
+  ],
+  "payment.notice.expired": [
+    "8a82a07f42d62c6556b5ab83739abc095329e7a3476ce94e3ed8512f26911a7f"
+  ],
+  "payment.notice.open": [
+    "93757592903e68263b29f71435ff697fde2256fef6fe314c2f388533907eda66"
+  ],
+  "payment.notice.rejected": [
+    "742c3d7052f7d84295b29b774cbf6e8b78d80acdec9a1a4a69b734af5f6cbd1b"
+  ],
+  "payment.notice.verification": [
+    "cd7410d4072c25bb79b1fd5928b1a9b27d2885b2c9064d89583f1330b99e7835"
   ],
   "prototype.notice": [
     "9d9dffae3e54040fc3705958d234856082b9ac3ac9a4b8b6d9c6be13ae498fca"
