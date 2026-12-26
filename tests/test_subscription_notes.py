@@ -44,7 +44,8 @@ async def test_identical_short_labels_do_not_mix_up_addresses_or_notes(app):
         base = "https://sub.example.test/access/" + names[key] + "?format="
         assert [b.copy_text.text for b in buttons if b.copy_text] == [base + "clash", base + "happ"]
         assert [b.url for b in buttons if b.url] == [base + "import-clash", base + "import-happ"]
-        assert base + "clash" in body and base + "happ" in body
+        assert base + "clash" in body
+        assert base + "happ" in body
         assert names[11 if key == 10 else 10] not in body
 
 
