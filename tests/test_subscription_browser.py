@@ -1,6 +1,7 @@
 """Composed Telegram cards use native GETs, real SQL, current ownership and bounded state."""
 
 from datetime import timedelta
+from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -118,13 +119,26 @@ async def test_first_card_and_arrows_handle_seven_accesses_in_the_same_message(a
     assert all(call.method == "GET" for call in server.calls)
 
 
-async def test_one_manual_subscription_has_no_arrows_and_no_payment_history_gate(app):
+@pytest.mark.parametrize(
+    "name,label",
+    [
+        ("Exact name 10", "Exact name 10"),
+        ("Archived-plan-existing-client-1234", "Archived…1234"),
+        ("Квартира для родителей 2026", "Квартира…2026"),
+    ],
+)
+async def test_one_manual_subscription_has_no_arrows_and_no_payment_history_gate(app, name, label):
     bot, server, _ = app
-    server.cards = {10: server.cards[10] | {"desc": "TGID=1 PLAN=sample MANUAL=1"}}
+    server.cards = {10: server.cards[10] | {"name": name, "desc": "TGID=1 PLAN=sample MANUAL=1"}}
     await open_card(bot)
     assert "1 из 1" not in bot.card_text()
-    assert "Exact name 10" in bot.card_text()
+    assert label in bot.card_text().splitlines()
+    assert f"/access/{quote(name, safe='')}?format=clash" in bot.card_text()
     assert set((await bot.view()).state.actions) == {"refresh", "note"}
+    await bot.text("/profile")
+    assert label in bot.card_text().splitlines()
+    assert server.cards[10]["name"] == name
+    assert all(call.method == "GET" for call in server.calls)
 
 
 def ip_status(identifier, *, enabled=True, row=None):
