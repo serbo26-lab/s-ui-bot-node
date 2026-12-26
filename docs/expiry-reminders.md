@@ -195,6 +195,10 @@ The queue is computed now, not a calendar of future jobs. Rows retain full names
 and sort by expiry, full name, client ID and owner. Pagination belongs to the
 shared presentation layer and is not implemented by truncating source names.
 
+The customer reminder and its preview render `{subscription_name}` with the same
+short label as the subscription card. Staff queue and history rows keep the full
+name for lookup.
+
 <a id="topic-7"></a>
 
 ## Delivery identity

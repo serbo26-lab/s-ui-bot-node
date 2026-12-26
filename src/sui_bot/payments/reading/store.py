@@ -11,6 +11,7 @@ from sui_bot.payments import store as payments
 from sui_bot.payments.issuance import store as issuance
 from sui_bot.payments.models import PaymentReference, matches_reference
 from sui_bot.payments.obligations import store as obligations
+from sui_bot.payments.problems import CONFLICT
 from sui_bot.payments.reading.models import FinancialOrder
 from sui_bot.payments.reconciliation import observations
 from sui_bot.payments.reconciliation.models import ReadAttempt
@@ -91,13 +92,14 @@ async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder
         "SELECT EXISTS(SELECT 1 FROM access_decisions WHERE order_id=?),"
         "EXISTS(SELECT 1 FROM refunded_before_service WHERE order_id=?),"
         "EXISTS(SELECT 1 FROM expired_access_changes WHERE order_id=?),"
-        "EXISTS(SELECT 1 FROM invoice_dismissals WHERE order_id=?)",
-        (order.id,) * 4,
+        "EXISTS(SELECT 1 FROM invoice_dismissals WHERE order_id=?),"
+        f"{CONFLICT} FROM commercial_orders o WHERE o.id=?",
+        (order.id,) * 5,
     ) as cursor:
         row = await cursor.fetchone()
         if row is None:
             raise StoredDataError("Missing order disposition")
-        reviewed, refunded, expired, dismissed = map(bool, row)
+        reviewed, refunded, expired, dismissed, conflict = map(bool, row)
     adjustment = await refunds.latest(connection, order.id)
     return FinancialOrder(
         order,
@@ -118,4 +120,5 @@ async def read(connection: aiosqlite.Connection, order: Order) -> FinancialOrder
         expired,
         dismissed,
         await refunds.review_required(connection, order.id, adjustment),
+        conflict,
     )

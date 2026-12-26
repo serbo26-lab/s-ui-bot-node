@@ -14,6 +14,8 @@ from sui_bot.orders.access.reversal import Corrections
 from sui_bot.orders.admission import require_clear
 from sui_bot.orders.application.edits import Operation, Outcome, recorded
 from sui_bot.orders.application.store import pending_for_actor
+from sui_bot.payments.problems import statuses
+from sui_bot.payments.reading.history import History, Mode
 from sui_bot.payments.reading.repository import FinancialOrders
 from sui_bot.payments.reading.timeline import events
 from sui_bot.storage.database import Database
@@ -106,6 +108,10 @@ async def test_rejected_inverse_does_not_certify_an_operator_change(issuance):
     for _ in range(2):
         await Corrections(Database(db.path), panel, "primary").scan()
     assert await state(db, order) == "review"
+    assert (await statuses(db, NOW))[order.id].reason == "correction"
+    history = History(db, lambda actor: actor == 1)
+    page = await history.page(1, staff=True, mode=Mode.PROBLEMS)
+    assert [r.value.order.id for r in page.records] == [order.id]
     async with db.connect() as conn:
         assert await recorded(conn, Operation.APPLICATION, order.id) == Outcome.ACKNOWLEDGED
         assert await recorded(conn, Operation.CORRECTION, order.id) == Outcome.REJECTED
@@ -165,3 +171,40 @@ async def test_full_refund_while_command_fails_before_service(issuance, native_s
     await Corrections(Database(db.path), panel, "primary").scan()
     assert panel.cards[0] == snapshot
     assert not panel.writes
+
+
+async def test_transient_preflight_recovers_before_single_conditional_post(
+    issuance, native_settings
+):
+    panel = issuance.panel
+    order = await paid(issuance, "renew")
+    methods = []
+
+    async def transport(request):
+        methods.append(request.method)
+        if len(methods) == 1:
+            return httpx.Response(503)
+        if request.method == "GET":
+            return httpx.Response(
+                200,
+                json=envelope(
+                    {"client": panel.cards[0], "revision": "a" * 64, "pauseVersion": "0"}
+                ),
+            )
+        panel.cards[0].update(panel.writes[0].wire(EditableTrial.model_validate(panel.cards[0])))
+        return httpx.Response(200, json=envelope(True))
+
+    settings = native_settings.model_copy(update={"conditional_client_writes": True})
+    async with NativePanelClient(settings, transport=httpx.MockTransport(transport)) as native:
+
+        async def submit(edit):
+            panel.writes.append(edit)
+            await native.edit_access(edit)
+
+        panel.edit_access = submit
+        worker = AccessWorker(issuance.database, panel, "primary", lambda: NOW)
+        await worker.scan()
+        await worker.scan()
+    assert methods == ["GET", "GET", "POST"]
+    saved = await FinancialOrders(issuance.database).get(order.id, order.customer_ref)
+    assert saved.application.phase == "applied"

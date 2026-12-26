@@ -32,6 +32,7 @@ from sui_bot.telegram.form_params import Params
 from sui_bot.telegram.reminders.sending import NOTICE
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.telegram.subscriptions.controller import SubscriptionController
+from sui_bot.telegram.subscriptions.labels import subscription_label
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionParams
 
 HISTORY_PREFIX = "history."
@@ -185,7 +186,7 @@ class AccessController:
                 ),
                 source=plan.source_title,
                 target=value.metadata.title,
-                name=value.target.client_name or "",
+                name=subscription_label(value.target.client_name or ""),
                 duration=await self.copy.content.get("access.period." + mode),
                 days=terms["days"],
                 quota=terms["quota"],

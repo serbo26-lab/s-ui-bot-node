@@ -149,6 +149,29 @@ SQL
 
 ## Rehearse upgrades and recovery
 
+When matching a customer report to S-UI, open the staff profile to check the
+full subscription name. Several subscriptions can share a shortened label.
+Refreshing the customer card updates the display without rotating its links.
+
+**Payment supervision.** In the administrator payment directory use
+`Нужна проверка` to inspect unmatched amounts and identity checks, unfulfilled
+payments and failed access corrections. Open the original order from the
+private alert and inspect its evidence before taking action. Never extend a
+subscription manually just because the panel reply was lost.
+
+The bot alerts current administrators on verification conflicts, rejected
+paid changes, expired paid upgrade quotes and refund corrections under review.
+Other unfulfilled receipts have a five-minute grace period. A continuing
+problem gets a reminder after six hours. A previously notified administrator
+receives a recovery message once both payment and access are confirmed.
+Unpaid pending invoices and imported history do not trigger these alerts.
+Check the directory directly if Telegram delivery fails.
+
+During rehearsal, delay the first successful panel read after a save.
+Restart the workers and verify one panel mutation, one fulfilled order and
+one customer receipt. Also exercise a rejected mutation and a mismatched
+amount. Neither may silently become a successful delivery.
+
 1. Block outbound access on a separate machine with matching OS libraries. Compare `SHA256SUMS` with the independent record. As root inspect the archive and copy only trusted inputs to a new empty private workspace owned by `sui-bot`. Set `work` to that absolute path. As that user run the following. Inspect archive entries and reject unexpected paths or links before extraction. No poller runs during rehearsal.
 
 ```bash

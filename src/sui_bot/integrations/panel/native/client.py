@@ -116,10 +116,21 @@ class NativePanelClient:
         checked = NewClient.model_validate(value)
         await self._save_client("new", checked.wire())
 
+    async def _before_edit(self, client_id: int) -> ClientForSave:
+        # Only the preflight GET can be repeated here. The guarded POST and
+        # validation of the refreshed identity must remain outside this retry.
+        try:
+            return await self.client_for_save(client_id)
+        except PanelError as error:
+            if not error.retryable or error.status == 429:
+                raise
+            await asyncio.sleep(1)
+            return await self.client_for_save(client_id)
+
     async def edit_access(self, target: ExistingEdit) -> None:
         edit = ExistingEdit.model_validate(target)
         if self.settings.conditional_client_writes:
-            guarded = await self.client_for_save(edit.client_id)
+            guarded = await self._before_edit(edit.client_id)
             await self.save_current(guarded, "editbulk", [edit.wire(guarded.client)])
             return
         current = await self._client(edit.client_id, EDITABLE_TRIALS)
@@ -129,7 +140,7 @@ class NativePanelClient:
         expected = TrialConversion.model_validate(before)
         target = NewClient.model_validate(value)
         if self.settings.conditional_client_writes:
-            guarded = await self.client_for_save(expected.client_id)
+            guarded = await self._before_edit(expected.client_id)
             if not expected.can_convert(guarded.client, target):
                 raise PanelError("client_identity_conflict")
             await self.save_current(guarded, "editbulk", [edit_wire(guarded.client, target)])

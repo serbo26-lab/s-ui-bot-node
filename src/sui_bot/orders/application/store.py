@@ -16,6 +16,19 @@ from sui_bot.orders.models import Order
 from sui_bot.payments.refunds import blocks_service
 from sui_bot.storage.timestamps import from_timestamp, to_timestamp
 
+# Both workers re-enter their existing readback path for a delayed panel result.
+# Keep the review branch aligned with Application.can_readback. Only a new
+# purchase with a private random name can recover without a command receipt.
+PENDING_APPLICATION = """(
+    a.order_id IS NULL OR a.phase='claimed' OR (
+        a.phase='needs_review' AND COALESCE(
+            (SELECT n.outcome IN ('acknowledged','unknown')
+             FROM native_edit_receipts n WHERE n.application=a.order_id),
+            o.kind='purchase' AND a.conversion_json IS NULL
+        )
+    )
+)"""
+
 TARGET = TypeAdapter(NewClient | ExistingEdit)
 
 

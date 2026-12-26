@@ -45,6 +45,7 @@ class FinancialOrder:
     expired_change: bool = False
     dismissed: bool = False
     settlement_review: bool = False
+    verification_conflict: bool = False
 
     @property
     def knowledge(self) -> PaymentKnowledge:

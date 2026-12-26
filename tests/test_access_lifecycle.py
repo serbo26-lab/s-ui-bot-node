@@ -13,6 +13,7 @@ from sui_bot.orders.access.review import AccessReviews, Choice
 from sui_bot.orders.access.terms import DAY, renewable, schedule
 from sui_bot.orders.application.models import ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.models import OrderKind
+from sui_bot.payments.problems import statuses
 from sui_bot.payments.reading.history import History, Mode
 from sui_bot.payments.reading.repository import FinancialOrders
 from sui_bot.telegram.accounts.history import retryable
@@ -216,6 +217,11 @@ async def test_active_change_at_expiry_keeps_money_and_never_resends(issuance, p
         await AccessWorker(issuance.database, issuance.panel, "primary", clock).scan()
     value = await FinancialOrders(issuance.database).get(order.id, order.customer_ref)
     assert value.expired_change
+    exceptions = await statuses(issuance.database, clock())
+    if price > 10000:
+        assert exceptions[order.id].reason == "expired"
+    else:
+        assert not exceptions
     assert value.application is None
     assert value.held == bool(value.receipt) == (price > 10000)
     history = History(issuance.database, lambda actor: actor == 200)
@@ -249,6 +255,7 @@ async def test_selected_card_to_order_with_replay_and_back(tmp_path, kind, hidde
     panel = Panel()
     panel.cards = [
         detail(
+            name="sub_1234" + "c" * 24 + "9876",
             desc="TGID=1 PLAN=example",
             expiry=int(datetime.now(UTC).timestamp()) + DAY,
             nextReset=int(datetime.now(UTC).timestamp()) + DAY,
@@ -276,13 +283,17 @@ async def test_selected_card_to_order_with_replay_and_back(tmp_path, kind, hidde
         assert (await app.view()).state.route == OPTIONS
         await app.click("select_0")
         assert (await app.view()).state.route == VERIFY
+        assert "sub_1234…9876" in app.card_text()
+        assert panel.cards[0]["name"] not in app.card_text()
         await app.click("back")
         await app.click("select_0")
         data = app.button_data("confirm")
         await app.click("confirm")
         await app.click("confirm", data=data)
         assert len(fake.calls) == (1 if kind == "renew" else 0)
-        assert (await services.payments.active(1)).order.snapshot.kind == kind
+        snapshot = (await services.payments.active(1)).order.snapshot
+        assert snapshot.kind == kind
+        assert snapshot.target.client_name == panel.cards[0]["name"]
         await app.click("back")
         assert (await app.view()).state.route == OPTIONS
         await app.click("back")

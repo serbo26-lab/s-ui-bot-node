@@ -100,19 +100,21 @@ async def test_all_previews_are_readonly_and_use_the_same_real_renderer(renderer
     assert [call.__api_method__ for call in app.session.calls] == ["getMe"]
 
 
-async def test_actual_item_preserves_full_name_entities_and_observed_remaining(renderer):
+async def test_actual_item_preserves_identity_and_formats_short_label_and_remaining(renderer):
     service, _ = renderer
-    name = "🦉 " + "Full example " * 20
+    name = "🦉 sample" + "Full example " * 20 + "last"
+    label = "🦉 sample…last"
     row = QueueItem(
         target(name=name, tariff="Example plan", expiry=int(NOW.timestamp()) + 61), Stage.FOURTH
     )
     variable = "{subscription_name}"
     text = RichText(variable + " · {remaining}", (Entity("bold", 0, utf16_length(variable)),))
     rendered = await service.render(text, row, now=NOW)
-    assert rendered.text == name + " · 1 мин."
-    assert rendered.entities == (Entity("bold", 0, utf16_length(name)),)
+    assert row.target.name == name
+    assert rendered.text == label + " · 1 мин."
+    assert rendered.entities == (Entity("bold", 0, utf16_length(label)),)
     later = await service.render(text, row, now=NOW + timedelta(seconds=2))
-    assert later.text == name + " · 59 сек."
+    assert later.text == label + " · 59 сек."
 
 
 async def test_verified_bot_name_cannot_be_overridden_by_additional_values(renderer):

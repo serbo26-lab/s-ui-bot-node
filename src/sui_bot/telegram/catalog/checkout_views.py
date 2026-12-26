@@ -18,6 +18,7 @@ from sui_bot.telegram.catalog.period_values import period_fields
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.form_params import Params
 from sui_bot.telegram.screens import Screen, ScreenButton
+from sui_bot.telegram.subscriptions.labels import subscription_label
 
 REVIEW = "customer.checkout.review"
 PAYMENT = "customer.checkout.order"
@@ -36,6 +37,7 @@ def payment_url(value: FinancialOrder, now: datetime) -> str | None:
     if (
         value.adjustment is not None
         or value.settlement_review
+        or value.verification_conflict
         or value.dismissed
         or value.manual_at is not None
         or value.closure is not None
@@ -81,14 +83,16 @@ def status_key(value: FinancialOrder, url: str | None) -> str:
     if value.expired_change:
         return "change_expired" if value.order.snapshot.charge.amount_minor else "free_expired"
     if value.application is not None:
-        if value.application.phase == ApplicationPhase.APPLIED and value.settlement_review:
+        if value.application.phase == ApplicationPhase.APPLIED and (
+            value.settlement_review or value.verification_conflict
+        ):
             return "applied_review"
         phase = {ApplicationPhase.APPLIED: "applied", ApplicationPhase.NEEDS_REVIEW: "review"}.get(
             value.application.phase
         )
         if phase is not None:
             return phase
-    if value.settlement_review:
+    if value.settlement_review or value.verification_conflict:
         return "review"
     return payment_status(value, url)
 
@@ -120,7 +124,9 @@ class CheckoutViews:
         charge = proposal.charge
         limit = proposal.group.ip_limit.limit
         access = (
-            await self.copy.fill("checkout.convert_trial", name=proposal.trial.client_name)
+            await self.copy.fill(
+                "checkout.convert_trial", name=subscription_label(proposal.trial.client_name)
+            )
             if proposal.trial is not None
             else await self.copy.content.get("checkout.new_access")
         )

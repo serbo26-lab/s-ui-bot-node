@@ -123,6 +123,7 @@ from sui_bot.telegram.monitoring.tracking import EntryObservations
 from sui_bot.telegram.monitoring.views import ROUTE as MONITORING_ROUTE
 from sui_bot.telegram.navigation import NavigationController
 from sui_bot.telegram.navigation import router as navigation_router
+from sui_bot.telegram.payment_notices import PaymentNotices
 from sui_bot.telegram.profiles.controller import ProfileController
 from sui_bot.telegram.profiles.views import PROFILE, ProfileViews
 from sui_bot.telegram.proxies.public import router as proxies_router
@@ -547,6 +548,9 @@ def compose(
     alerts = RefundNotices(bot, database, SqlCopy(copy.repository), settings.administrators)
     dispatcher.startup.register(alerts.start)
     dispatcher.shutdown.register(alerts.stop)
+    attention = PaymentNotices(bot, database, SqlCopy(copy.repository), settings.administrators)
+    dispatcher.startup.register(attention.start)
+    dispatcher.shutdown.register(attention.stop)
     if panel is not None:
         corrections = Corrections(database, panel, panel.settings.key)
         dispatcher.startup.register(corrections.start)
