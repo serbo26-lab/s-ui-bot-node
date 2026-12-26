@@ -18,6 +18,7 @@ from sui_bot.telegram.catalog.period_values import period_fields
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.form_params import Params
 from sui_bot.telegram.screens import Screen, ScreenButton
+from sui_bot.telegram.subscriptions.labels import subscription_label
 
 REVIEW = "customer.checkout.review"
 PAYMENT = "customer.checkout.order"
@@ -123,7 +124,9 @@ class CheckoutViews:
         charge = proposal.charge
         limit = proposal.group.ip_limit.limit
         access = (
-            await self.copy.fill("checkout.convert_trial", name=proposal.trial.client_name)
+            await self.copy.fill(
+                "checkout.convert_trial", name=subscription_label(proposal.trial.client_name)
+            )
             if proposal.trial is not None
             else await self.copy.content.get("checkout.new_access")
         )

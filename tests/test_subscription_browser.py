@@ -264,20 +264,24 @@ async def test_foreign_actor_and_lost_test_permission_issue_no_native_requests(a
     assert len(server.calls) == before
 
 
-async def test_full_unicode_name_and_native_sql_entities_survive_text_pagination(app):
+async def test_unicode_label_and_native_sql_entities_survive_text_pagination(app):
     bot, server, _ = app
-    name = "Exact Ω 🌐 " + "name" * 800
+    name = "Exact 🌐Ω" + "name" * 800
+    padding = "text" * 800
     server.cards = {10: server.cards[10] | {"name": name}}
     copy = ContentRepository(bot.database)
-    await copy.update("access.body", RichText("{name}", (Entity("bold", 0, 6),)), 1)
+    await copy.update("access.body", RichText("{name}" + padding, (Entity("bold", 0, 6),)), 1)
     await open_card(bot)
     first = bot.session.contents[bot.session.card_id]
     assert "bold" in first.rich_message.model_dump_json()
     before = bot.card_text().split("\n", 1)[1].split("\nАдрес")[0]
     assert len(bot.button_data("text_next").encode()) <= 64
     await bot.click("text_next")
-    after = bot.session.contents[bot.session.card_id].text.split("\n\n", 1)[1]
-    assert before + after == name + "\n\nПоследнее превышение лимита IP: нет данных"
+    after = bot.card_text().split("\n", 1)[1]
+    assert (
+        before + after
+        == "Exact 🌐Ω…name" + padding + "\n\nПоследнее превышение лимита IP: нет данных"
+    )
     assert "name" not in (await bot.view()).state.params
 
 

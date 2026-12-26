@@ -42,6 +42,11 @@ The panel owns technical clients, generated credentials, subscription content,
 access profiles, groups, nodes, certificates, quotas, expiry enforcement, IP
 limits and technical reconciliation.
 
+Customer-facing Telegram views share `subscription_label`. It preserves names
+through 24 characters and shows the first eight and last four of longer names
+around an ellipsis. The label can collide. Selection and notes use the verified
+client identity. URLs, orders, panel writes and staff records use the full name.
+
 The bot uses existing native client operations after independently verifying
 payment and current subscription ownership. Money and applied access are
 separate facts. Timeout or notification failure does not undo a successful

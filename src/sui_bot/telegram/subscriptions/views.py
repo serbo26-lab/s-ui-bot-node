@@ -18,6 +18,7 @@ from sui_bot.telegram.content import document_text_body
 from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.screens import Screen, ScreenButton
 from sui_bot.telegram.subscriptions import links, values
+from sui_bot.telegram.subscriptions.labels import subscription_label
 from sui_bot.telegram.subscriptions.notes import Notes
 from sui_bot.telegram.subscriptions.params import SUBSCRIPTIONS, SubscriptionParams
 from sui_bot.telegram.traffic import with_sizes
@@ -106,7 +107,7 @@ class SubscriptionViews:
             self.copy,
             "access.body",
             {"lifetime": values.lifetime_bytes(client)},
-            name=client.name,
+            name=subscription_label(client.name),
             offer=await self.copy.text("access.trial_label") if card.is_trial else card.offer_title,
             status=await self.copy.text("access.status." + state),
             expiry=expiry,

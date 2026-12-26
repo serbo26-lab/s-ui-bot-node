@@ -142,4 +142,4 @@ establish Telegram client acceptance or change an earlier stand verdict.
 
 Migration 70 stores private notes only in the bot database by panel key, owner and client ID. The editor rechecks ownership before writing. Card links and native copy buttons share the same fresh client snapshot. Old connection callbacks reopen the card. Opening the details block and copying are local Telegram actions without bot callbacks.
 
-F14 — verify both import buttons across two subscriptions after forward and backward navigation. Compare the imported URL with the copy from the same row. Check cancellation, missing apps and retry.
+F14 — verify both import buttons across two subscriptions after forward and backward navigation. Include two long names with identical displayed prefixes and suffixes. Compare each imported and copied URL to the full name of the selected client. Check note isolation, cancellation, missing apps and retry.

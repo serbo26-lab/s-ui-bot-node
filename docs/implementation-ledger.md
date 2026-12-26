@@ -3521,3 +3521,10 @@ F14 uses current up and down counters for both the card status and import availa
 ## Schema 74 and subscription cards
 
 Customer and staff cards share the confirmed quota pause status. Fetch observations are validated separately from access. Format selection controls panel requests, availability notices and copy or import buttons. [Loopback panel checks](cloud-acceptance.md) run in CI.
+
+## Customer subscription labels
+
+Cards, profiles, trial conversion, renewal, plan changes and reminders now share
+one display formatter. Offline tests exercise two matching labels with distinct
+copy and import URLs, private notes, formatted Unicode text and full order
+targets. No schema or configuration change is required.

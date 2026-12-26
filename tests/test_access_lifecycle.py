@@ -255,6 +255,7 @@ async def test_selected_card_to_order_with_replay_and_back(tmp_path, kind, hidde
     panel = Panel()
     panel.cards = [
         detail(
+            name="sub_1234" + "c" * 24 + "9876",
             desc="TGID=1 PLAN=example",
             expiry=int(datetime.now(UTC).timestamp()) + DAY,
             nextReset=int(datetime.now(UTC).timestamp()) + DAY,
@@ -282,13 +283,17 @@ async def test_selected_card_to_order_with_replay_and_back(tmp_path, kind, hidde
         assert (await app.view()).state.route == OPTIONS
         await app.click("select_0")
         assert (await app.view()).state.route == VERIFY
+        assert "sub_1234…9876" in app.card_text()
+        assert panel.cards[0]["name"] not in app.card_text()
         await app.click("back")
         await app.click("select_0")
         data = app.button_data("confirm")
         await app.click("confirm")
         await app.click("confirm", data=data)
         assert len(fake.calls) == (1 if kind == "renew" else 0)
-        assert (await services.payments.active(1)).order.snapshot.kind == kind
+        snapshot = (await services.payments.active(1)).order.snapshot
+        assert snapshot.kind == kind
+        assert snapshot.target.client_name == panel.cards[0]["name"]
         await app.click("back")
         assert (await app.view()).state.route == OPTIONS
         await app.click("back")

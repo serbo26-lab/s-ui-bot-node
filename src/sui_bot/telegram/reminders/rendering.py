@@ -12,6 +12,7 @@ from sui_bot.reminders.settings import ReminderSettings, SettingsUnavailable
 from sui_bot.reminders.templates import NoticeTemplate, notice_template
 from sui_bot.storage.timestamps import to_timestamp
 from sui_bot.telegram.copy import SqlCopy
+from sui_bot.telegram.subscriptions.labels import subscription_label
 from sui_bot.telegram.templates import PreviewUnavailable, bot_template
 
 
@@ -58,7 +59,7 @@ class ReminderRenderer:
             self.bot,
             value,
             values={
-                "subscription_name": item.target.name,
+                "subscription_name": subscription_label(item.target.name),
                 "tariff": await self.copy.text("access.trial_label")
                 if item.target.kind == Kind.TRIAL
                 else item.target.tariff,

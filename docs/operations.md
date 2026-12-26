@@ -149,6 +149,10 @@ SQL
 
 ## Rehearse upgrades and recovery
 
+When matching a customer report to S-UI, open the staff profile to check the
+full subscription name. Several subscriptions can share a shortened label.
+Refreshing the customer card updates the display without rotating its links.
+
 **Payment supervision.** In the administrator payment directory use
 `Нужна проверка` to inspect unmatched amounts and identity checks, unfulfilled
 payments and failed access corrections. Open the original order from the

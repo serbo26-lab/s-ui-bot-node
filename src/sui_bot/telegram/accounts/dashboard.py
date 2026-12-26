@@ -10,7 +10,7 @@ from sui_bot.subscriptions.catalog import CatalogChanged, CustomerSubscriptions
 from sui_bot.subscriptions.reading import SubscriptionUnavailable
 from sui_bot.telegram.content import document_text_body
 from sui_bot.telegram.copy import SqlCopy
-from sui_bot.telegram.subscriptions.labels import compact
+from sui_bot.telegram.subscriptions.labels import compact, subscription_label
 from sui_bot.telegram.subscriptions.values import expiry_fields
 from sui_bot.trials.models import TrialUnavailable
 
@@ -39,7 +39,7 @@ async def access_summary(
         label = await copy.text("access.trial_label") if item.trial else item.plan
         line = await copy.fill(
             "ux.account.line",
-            name=compact(item.client.name, 48),
+            name=subscription_label(item.client.name),
             offer=compact(label, 38),
             term=expiry,
         )

@@ -1,5 +1,6 @@
 """Selected addresses and personal annotations use the same verified owner."""
 
+from sui_bot.telegram.subscriptions.labels import subscription_label
 from tests.native_panel_fixtures import native_settings as native_settings
 from tests.test_subscription_browser import app as app
 from tests.test_subscription_browser import open_card
@@ -17,6 +18,34 @@ def check_card(bot, client, note):
         assert url.endswith(f"Exact%20name%20{client}?format={kind}")
         assert url in bot.card_text()
     assert note in bot.card_text()
+
+
+def test_label_boundary_keeps_short_names_exact():
+    short = "a" * 24
+    assert subscription_label(short) == short
+    assert subscription_label(short + "z") == "aaaaaaaa…aaaz"
+
+
+async def test_identical_short_labels_do_not_mix_up_addresses_or_notes(app):
+    bot, server, _ = app
+    names = {key: "sub_abcd" + digit * 24 + "ef01" for key, digit in [(10, "1"), (11, "2")]}
+    for key, name in names.items():
+        server.cards[key]["name"] = name
+    await open_card(bot)
+    await bot.click("note")
+    await bot.text("Personal")
+    for action, key in [("refresh", 10), ("next", 11), ("previous", 10)]:
+        await bot.click(action)
+        body = bot.card_text()
+        assert "sub_abcd…ef01" in body
+        assert ("Personal" in body) == (key == 10)
+        assert (await bot.view()).state.params["client_id"] == key
+        buttons = [b for row in bot.session.markup.inline_keyboard for b in row]
+        base = "https://sub.example.test/access/" + names[key] + "?format="
+        assert [b.copy_text.text for b in buttons if b.copy_text] == [base + "clash", base + "happ"]
+        assert [b.url for b in buttons if b.url] == [base + "import-clash", base + "import-happ"]
+        assert base + "clash" in body and base + "happ" in body
+        assert names[11 if key == 10 else 10] not in body
 
 
 async def test_independent_notes_and_addresses(app):
