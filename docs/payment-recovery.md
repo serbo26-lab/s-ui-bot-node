@@ -65,6 +65,14 @@ No account credentials, raw provider body or checkout URL is stored in this tabl
 
 ## Lost responses
 
+A verification error has no trusted order identifier in the provider
+observation. The staff review filter joins the stored merchant and transaction
+reference to the latest decisive read. A transport error alone cannot create
+or clear a mismatch. A successful correlated read clears the conflict.
+Only verified financial evidence or an explicit existing authorization can
+fund fulfillment. Scheduled readback checks never submit another panel write
+for an existing claim.
+
 Provider GET does not promise the original checkout URL. Recovery therefore does
 not fabricate a `CreatedInvoice`, rewrite the creation phase or return a guessed
 link. An original requested/unknown attempt remains historical evidence of the

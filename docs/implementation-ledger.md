@@ -140,6 +140,12 @@
 
 ## Customer restrictions during checkout
 
+**Payment incident follow-up.** The bot now retries delayed observations,
+flags verification conflicts in the payment directory and delivers private
+staff alerts. Synthetic tests cover restarts, failed preflight reads, wrong
+recipients, expired changes, recovered purchases and delayed native edits.
+See [payment supervision](operations.md#rehearse-upgrades-and-recovery).
+
 **Late renewals.** The [renewal worker](settlement-and-renewal.md) now checks the full sequence of intervening paid renewals. Tests cover three receipts in different orders, replay, a stale observation, changed lifetime usage and an earlier dispute.
 
 **Paid edits during suspension.** [Existing access](existing-access.md) checks the pause version and supports a separate administrator decision before the first command. Tests in `tests/test_paid_pause.py` and `tests/stand/test_renewal_settlement.py` cover stale approvals, replay and the legacy API boundary. No live Telegram sign-off.

@@ -306,6 +306,19 @@ edit remains unsuitable for this operation. See [the boundary](external-sources.
 
 ## Native command evidence
 
+The purchase and existing-access workers also select review rows with a
+positive acknowledgment or an unknown write outcome. They verify the saved
+target through the existing readback path. A fresh purchase can also match
+its private generated name after an interrupted claim. An existing card or
+trial requires transport evidence. A rejection is final for that command.
+A transient guarded preflight GET gets one retry before issuing the write.
+
+The payment attention worker reads current financial evidence every 30
+seconds. Its only writes use the existing private delivery journal. Each
+notification is scoped to the order, administrator, reason and occurrence.
+The button verifies the administrator, private chat and delivered message
+before opening the normal staff order view. There are no schema changes.
+
 A single bot-side receipt records the response to each claimed commercial
 application, correction or maintenance edit. The service stores no native
 payload in the receipt. An acknowledgment, a lost response and rejection

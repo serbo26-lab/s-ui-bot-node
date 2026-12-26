@@ -13,6 +13,7 @@ from sui_bot.orders.access.review import AccessReviews, Choice
 from sui_bot.orders.access.terms import DAY, renewable, schedule
 from sui_bot.orders.application.models import ApplicationPhase, ApplicationUnavailable
 from sui_bot.orders.models import OrderKind
+from sui_bot.payments.problems import statuses
 from sui_bot.payments.reading.history import History, Mode
 from sui_bot.payments.reading.repository import FinancialOrders
 from sui_bot.telegram.accounts.history import retryable
@@ -216,6 +217,11 @@ async def test_active_change_at_expiry_keeps_money_and_never_resends(issuance, p
         await AccessWorker(issuance.database, issuance.panel, "primary", clock).scan()
     value = await FinancialOrders(issuance.database).get(order.id, order.customer_ref)
     assert value.expired_change
+    exceptions = await statuses(issuance.database, clock())
+    if price > 10000:
+        assert exceptions[order.id].reason == "expired"
+    else:
+        assert not exceptions
     assert value.application is None
     assert value.held == bool(value.receipt) == (price > 10000)
     history = History(issuance.database, lambda actor: actor == 200)

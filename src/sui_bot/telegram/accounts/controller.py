@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 from aiogram import F, Router
 from aiogram.filters import BaseFilter, Command
-from aiogram.types import Message
+from aiogram.types import CallbackQuery, Message
 
 from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.config import TelegramSettings
@@ -65,6 +65,7 @@ from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.form_input import TextFormRuntime
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.navigation import ActionHandler, NavigationController
+from sui_bot.telegram.payment_notices import OPEN, SCOPE
 from sui_bot.telegram.profiles.controller import ProfileController
 from sui_bot.telegram.profiles.views import PROFILE, ProfileParams
 from sui_bot.telegram.screens import Screen, ScreenPublisher
@@ -207,6 +208,39 @@ class Accounts:
             requires_admin=view.requires_admin,
             administrator=self.settings.is_administrator(view.actor_id),
         )
+
+    async def from_notice(self, query: CallbackQuery) -> None:
+        await query.answer()
+        actor = private_actor(query)
+        if not actor or not self.settings.is_administrator(actor.id):
+            return
+        if not isinstance(query.message, Message) or not query.data:
+            return
+        key = query.data.removeprefix(OPEN)
+        message = query.message.message_id
+        async with self.locks.hold(actor.id):
+            async with self.copy.content.database.connect() as conn:
+                sent = await conn.execute_fetchall(
+                    "SELECT 1 FROM telegram_delivery_jobs j JOIN telegram_delivery_steps s "
+                    "ON s.job_id=j.id WHERE j.scope=? AND j.recipient_id=? "
+                    "AND substr(j.reference,1,32)=? AND s.result_message_id=? AND s.phase='done'",
+                    (SCOPE, actor.id, key, message),
+                )
+            if not sent:
+                return
+            item = await self.views.history.selected(actor.id, key, staff=True)
+            now = datetime.now(UTC)
+            home = await self.publisher.prepare(
+                actor.id,
+                await home_screen(self.copy.content),
+                now=now,
+                requires_admin=True,
+                administrator=True,
+            )
+            await self.publisher.navigation.bind(
+                home.token, actor.id, actor.id, message, now=now, administrator=True
+            )
+            await self.present(home, await self.views.record(item, True), home.token, message)
 
     async def from_admin(self, action: ResolvedAction, _data: str, message_id: int) -> str | None:
         view = action.view
@@ -543,6 +577,7 @@ def register(accounts: Accounts, navigation: NavigationController) -> Router:
     )
     navigation.register(SEARCH, accounts.search.cancel, requires_admin=True, preserves_input=True)
     router = Router(name="accounts")
+    router.callback_query.register(accounts.from_notice, F.data.startswith(OPEN))
     router.message.filter(F.chat.type == "private")
     for guard in (Command("profile"), AccountLabel(accounts.copy)):
         router.message.register(accounts.open, guard, flags={"monitoring_event": Event.PROFILE})
