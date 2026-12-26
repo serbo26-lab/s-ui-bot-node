@@ -13,6 +13,55 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  native-subscriptions:
+    name: Native S-UI subscription regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out the reviewed panel API
+        uses: actions/checkout@v7
+        with:
+          repository: serbo26-lab/s-ui-node
+          ref: 192146fd9cc039de198c68e5fb9cf7b5a7f49592
+          path: panel-backend
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: panel-backend/go.mod
+          cache-dependency-path: panel-backend/go.sum
+      - name: Build the loopback test panel with SQLite
+        working-directory: panel-backend
+        env:
+          CGO_ENABLED: '1'
+        run: |
+          set -eu
+          . ./build-tags.sh
+          # The web router requires a template even for API-only scenarios.
+          mkdir -p web/html
+          printf '%s\n' '<!doctype html><title>Local API fixture</title>' > web/html/index.html
+          go build -mod=readonly -tags "$(tags_for test)" -ldflags "$(ldflags_for test)" -o "$RUNNER_TEMP/sui" main.go
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.14'
+          enable-cache: true
+      - name: Check both native profiles on disposable data
+        env:
+          SUI_TEST_BINARY: ${{ runner.temp }}/sui
+          SUI_TEST_CONDITIONAL: '1'
+        run: |
+          set -eu
+          test -x "$SUI_TEST_BINARY"
+          uv sync --frozen --extra dev
+          uv run --no-sync pytest -v --tb=short \
+            tests/stand/test_native_observations.py \
+            tests/stand/test_native_runtime.py::test_real_renew_manual_paid_card_preserves_link_and_counters
+
   quality:
     name: Python quality
     runs-on: ubuntu-latest

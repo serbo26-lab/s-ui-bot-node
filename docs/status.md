@@ -6,6 +6,10 @@
 [Overview](../README.md) · [All guides](index.md)
 <!-- /navigation -->
 
+## Current schema 74
+
+The upgrade preserves menu settings and adds five [subscription format switches](subscription-links.md). Happ and Clash Mi start enabled. Visibility changes leave panel access intact.
+
 ## Migration at schema 73
 
 The [optional import procedure](migration.md) restores

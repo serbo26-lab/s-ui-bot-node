@@ -165,3 +165,5 @@ configuration GET in Unix seconds for each supported format. It is not proof
 of app installation or traffic. Zero means no fetch recorded since tracking
 started; absence means unavailable. The staff card reads this from the same
 verified client detail; no background reads or per-format bot logs.
+
+Staff status uses the identity-checked detail. Only a confirmed quotaPaused flag distinguishes a quota pause from an unexplained disable at the traffic limit. Invalid fetch dates are omitted per format. Missing or unusable history displays as unavailable. Zero means no recorded fetch since tracking began. Required access fields retain strict validation.
