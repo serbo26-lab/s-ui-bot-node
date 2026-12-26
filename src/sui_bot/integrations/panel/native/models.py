@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, OnErrorOmit, field_validator
 
 Int64 = Annotated[int, Field(strict=True, ge=-(2**63), le=2**63 - 1)]
 Counter = Annotated[int, Field(strict=True, ge=0, le=2**63 - 1)]
@@ -47,9 +47,15 @@ class NativeClient(NativeClientSummary):
     total_down: Counter = Field(alias="totalDown")
     # Observation only, like counters. It must not change earlier order fingerprints.
     usage_cycle_open: bool = Field(default=False, alias="usageCycleOpen", exclude=True)
-    subscription_fetches: dict[str, Counter] | None = Field(default=None, exclude=True)
+    subscription_fetches: dict[str, OnErrorOmit[Counter]] | None = Field(default=None, exclude=True)
     guarded_write: bool = Field(default=False, exclude=True)
     # Conditional read metadata. Keep it out of existing order fingerprints.
     pause_version: str | None = Field(default=None, exclude=True)
     quota_paused: bool = Field(default=False, exclude=True)
     save_revision: str | None = Field(default=None, exclude=True, repr=False)
+
+    @field_validator("subscription_fetches", mode="before")
+    @classmethod
+    def optional_fetches(cls, value: object) -> object:
+        """Ignore malformed telemetry without relaxing validation of access or ownership."""
+        return value if isinstance(value, dict) else None

@@ -11,6 +11,7 @@ from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.client_ip import ClientIP
 from sui_bot.integrations.panel.native.models import NativeClient, NativeClientSummary
 from sui_bot.integrations.panel.native.subscriptions import (
+    DEFAULT_VISIBLE,
     ShadowrocketLinks,
     SubscriptionContext,
     SubscriptionURLs,
@@ -131,18 +132,18 @@ class CustomerSubscriptions:
             return None
 
     async def observed_urls(
-        self, client: NativeClientSummary | None
+        self, client: NativeClientSummary | None, formats: frozenset[str]
     ) -> tuple[SubscriptionContext | None, ShadowrocketLinks | None]:
         # Missing URL context must not hide otherwise readable access.
         # No old URL or native copy control is retained as a fallback.
-        if self.urls is None or client is None:
+        if not formats or self.urls is None or client is None:
             return None, None
         try:
             context = await self.urls.subscription_context()
         except PanelError:
             return None, None
         shadowrocket = None
-        if "shadowrocket" in context.delivery_formats:
+        if "shadowrocket" in formats and "shadowrocket" in context.delivery_formats:
             with suppress(PanelError):
                 shadowrocket = await self.urls.shadowrocket_links(client.id, client.name)
         return context, shadowrocket
@@ -160,7 +161,13 @@ class CustomerSubscriptions:
             return await self.trials.get(actor_id, identifier)
         return await paid.get(actor_id, identifier)
 
-    async def read(self, actor_id: int, client_id: int | None = None) -> SubscriptionCard | None:
+    async def read(
+        self,
+        actor_id: int,
+        client_id: int | None = None,
+        *,
+        formats: frozenset[str] = DEFAULT_VISIBLE,
+    ) -> SubscriptionCard | None:
         positive(actor_id)
         if client_id is not None:
             positive(client_id)
@@ -181,7 +188,7 @@ class CustomerSubscriptions:
             identifier = identifiers[0]
         is_trial = identifier in trial_clients
         before = listed.get(identifier) if identifier is not None else None
-        context, shadowrocket = await self.observed_urls(before)
+        context, shadowrocket = await self.observed_urls(before, formats)
         observed_ip = await self.observed_ip(before)
         selected = await self.selected(actor_id, identifier, set(trial_clients), service)
         if await self.plans.read() != plans:

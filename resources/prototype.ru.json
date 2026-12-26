@@ -1364,7 +1364,7 @@
   "staff.fetch.body": {"text": "Последние выдачи подписок:\n{formats}"},
   "staff.fetch.row": {"text": "{format}: {date}"},
   "staff.fetch.unknown": {"text": "Последние выдачи подписок: нет данных"},
-  "staff.fetch.never": {"text": "никогда"},
+  "staff.fetch.never": {"text": "не зафиксировано"},
   "staff.fetch.happ": {"text": "Happ"},
   "staff.fetch.clash": {"text": "Clash Mi"},
   "staff.fetch.shadowrocket": {"text": "Shadowrocket"},

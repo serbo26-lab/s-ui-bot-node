@@ -21,7 +21,7 @@ copy subscription host settings into a parallel bot configuration. No new endpoi
 
 HAPP (`format=happ`) and Clash Mi (`format=clash`) are enabled by default.
 The administrator can independently hide each format (including its copy and
-import controls). Sing-box / JSON (`format=json`), plain and future
+import controls). Sing-box / JSON (`format=json`), plain and
 Shadowrocket start disabled. Only supported panel formats can be displayed.
 Shadowrocket uses the exact addresses returned by `GET apiv2/shadowrocket/links?id=…`:
 server YAML, optional signed rules and optional installation page. Never construct the
@@ -40,7 +40,7 @@ not rename the client or guess a replacement for an unaddressable native route.
 
 The owner-scoped reader lists current native clients, reads the published URL
 context only for an owned listed target, then re-reads the exact full client.
-The existing final TGID/PLAN and catalog checks apply after the URL read. The basic paid path uses three bounded native GETs for list, URL and detail. IP observation and trial checks can add requests. When Shadowrocket is advertised,
+The existing final TGID/PLAN and catalog checks apply after the URL read. The basic paid path uses three bounded native GETs for list, URL and detail. IP observation and trial checks can add requests. When Shadowrocket is both selected and advertised,
 one additional read obtains the selected client’s links before the final ownership
 check. Discard those links on identity changes. The bot does not persist or cache customer URLs. Unrelated native load fields, including configuration and TLS,
 are discarded after the bounded response is projected.

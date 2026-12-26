@@ -3511,3 +3511,7 @@ Deploy a panel supporting `format=import-clash` and `format=import-happ` first. 
 Each open or refresh reads `subImportFormats` from the same `/load` response as the subscription base. Older panels and absent, empty or malformed capabilities retain manual copy only. Existing Telegram messages change on card refresh.
 
 F14 uses current up and down counters for both the card status and import availability. A positive volume is exhausted at equality. Expiry takes precedence. A disabled client without quotaPaused evidence stays disabled. Rendering does not change the client or order terms.
+
+## Schema 74 and subscription cards
+
+Customer and staff cards share the confirmed quota pause status. Fetch observations are validated separately from access. Format selection controls panel requests, availability notices and copy or import buttons. [Loopback panel checks](cloud-acceptance.md) run in CI.

@@ -22,6 +22,8 @@
 
 The integrated pair is listed in the [installation guide](install.md). The historical baseline through the retention observations below describes a previous review. Use the [current panel contract](panel-contract.md) for conditional deletion and link changes.
 
+The Native S-UI subscription regressions job runs on pull requests and pushes to main. It builds the pinned backend with SQLite and a minimal HTML entry point for router startup. Six tests exercise format delivery, IP history and renewal with refund across both API profiles using loopback HTTPS and disposable databases. The panel frontend requires separate acceptance.
+
 <a id="topic-1"></a>
 
 ## Original and conditional panel profiles
