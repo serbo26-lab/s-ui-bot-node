@@ -75,9 +75,10 @@ class AccessWorker(PeriodicWorker):
             self.db.connect() as conn,
             conn.execute(
                 "SELECT d.order_id FROM access_decisions d "
+                "JOIN commercial_orders o ON o.id=d.order_id "
                 "JOIN service_authorizations s ON s.order_id=d.order_id "
                 "LEFT JOIN commercial_access_applications a ON a.order_id=d.order_id "
-                "WHERE d.order_id>? AND (a.phase='claimed' OR a.phase IS NULL) "
+                f"WHERE d.order_id>? AND {store.PENDING_APPLICATION} "
                 "AND NOT EXISTS (SELECT 1 FROM expired_access_changes e "
                 "WHERE e.order_id=d.order_id) "
                 "ORDER BY d.order_id LIMIT 8",

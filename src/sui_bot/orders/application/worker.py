@@ -7,6 +7,7 @@ from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.jobs.periodic import PeriodicWorker
 from sui_bot.orders.application.models import ApplicationUnavailable
 from sui_bot.orders.application.service import PaidPurchase
+from sui_bot.orders.application.store import PENDING_APPLICATION
 
 LOGGER = logging.getLogger(__name__)
 BATCH_SIZE = 8
@@ -28,7 +29,7 @@ class PaidPurchaseWorker(PeriodicWorker):
                 "WHERE p.order_id>? AND o.kind='purchase' "
                 "AND json_extract(o.snapshot_json,'$.schema_version')=2 "
                 "AND json_extract(o.snapshot_json,'$.target.panel_key')=? "
-                "AND (a.order_id IS NULL OR a.phase='claimed') "
+                f"AND {PENDING_APPLICATION} "
                 "ORDER BY p.order_id LIMIT ?",
                 (self.after, self.application.panel_key, BATCH_SIZE),
             ) as cursor,

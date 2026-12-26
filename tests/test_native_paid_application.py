@@ -138,8 +138,9 @@ async def test_existing_trial_target_stays_funded_without_an_unrequested_new_car
     assert panel.writes == []
 
 
-@pytest.mark.parametrize("rejected", [False, True])
-async def test_retained_trial_conversion_distinguishes_conflict_from_lost_reply(checkout, rejected):
+@pytest.mark.parametrize("outcome", ["lost_reply", "delayed", "rejected"])
+async def test_retained_trial_conversion_distinguishes_conflict_from_lost_reply(checkout, outcome):
+    rejected = outcome == "rejected"
     panel, application = service_for(checkout)
     issuance = TrialIssuance(
         checkout.database,
@@ -173,6 +174,8 @@ async def test_retained_trial_conversion_distinguishes_conflict_from_lost_reply(
             | target.model_dump(by_alias=True)
             | {"enable": True, "up": 0, "down": 0, "totalUp": 115, "totalDown": 440}
         )
+        if outcome == "delayed":
+            panel.failure = PanelError("transport_error")
         if rejected:
             raise PanelError("client_identity_conflict", status=412)
         raise PanelCommandOutcomeUnknown()
@@ -180,6 +183,14 @@ async def test_retained_trial_conversion_distinguishes_conflict_from_lost_reply(
     panel.convert_trial = convert
     checkout.clock.now += timedelta(hours=4)
     applied = await application.run(order.id, order.customer_ref)
+    if outcome == "delayed":
+        assert applied.phase == ApplicationPhase.NEEDS_REVIEW
+        panel.failure = None
+        restarted = PaidPurchase(Database(checkout.database.path), panel, "panel-one")
+        await PaidPurchaseWorker(restarted).apply_pending()
+        applied = (
+            await FinancialOrders(checkout.database).get(order.id, order.customer_ref)
+        ).application
     if rejected:
         assert applied.phase == ApplicationPhase.NEEDS_REVIEW
         assert applied.edit_outcome == "rejected"
@@ -269,7 +280,9 @@ async def test_crash_after_claim_never_repeats_native_create_and_can_recover_exa
     async with checkout.database.connect() as conn:
         assert (await summary(conn, 200)).qualified == 0
     restarted_panel.cards = [detail(id=20, **needs_review.target.wire())]
-    assert (await restarted.run(order.id, order.customer_ref)).phase == ApplicationPhase.APPLIED
+    await PaidPurchaseWorker(restarted).apply_pending()
+    recovered = await FinancialOrders(checkout.database).get(order.id, order.customer_ref)
+    assert recovered.application.phase == ApplicationPhase.APPLIED
     async with checkout.database.connect() as conn:
         assert (await summary(conn, 200)).qualified == 1
     assert restarted_panel.writes == []
