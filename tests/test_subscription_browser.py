@@ -536,6 +536,6 @@ async def test_staff_latest_deliveries_are_per_subscription_and_never_guess(app)
         "%d.%m.%Y %H:%M"
     )
     assert f"Clash Mi: {shown}" in body
-    assert "Happ: никогда" in body
+    assert "Happ: не зафиксировано" in body
     assert "Последние выдачи подписок: нет данных" in body
     assert "https://" not in body

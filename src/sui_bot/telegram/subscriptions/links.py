@@ -31,7 +31,7 @@ async def pages(
 ) -> list[RichText]:
     """Only show enabled, available formats; retain the whole address per page."""
     if urls is None:
-        return [await copy.content.get("access.links.unavailable")]
+        return []
     entries = display_entries(urls, enabled)
     if not entries:
         return []

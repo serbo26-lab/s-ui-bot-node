@@ -38,7 +38,7 @@ class SubscriptionViews:
         if self.subscriptions is None:
             return None
         try:
-            return await self.subscriptions.read(actor_id, client)
+            return await self.subscriptions.read(actor_id, client, formats=frozenset())
         except PanelError, SubscriptionUnavailable, CatalogChanged, TrialUnavailable:
             return None
 
@@ -46,12 +46,13 @@ class SubscriptionViews:
         if self.subscriptions is None:
             return await self.notice(params, "access.unavailable")
         try:
-            card = await self.subscriptions.read(actor_id, params.client_id)
+            enabled = await self.enabled_formats()
+            card = await self.subscriptions.read(actor_id, params.client_id, formats=enabled)
         except PanelError, SubscriptionUnavailable, CatalogChanged, TrialUnavailable:
             return await self.notice(params, "access.unavailable")
         if card is None:
             return await self.notice(params, NO_ACCESS)
-        return await self.card(actor_id, card, params)
+        return await self.card(actor_id, card, params, enabled)
 
     async def notice(self, params: SubscriptionParams, key: str) -> Screen:
         rows: list[tuple[ScreenButton, ...]] = [
@@ -95,7 +96,7 @@ class SubscriptionViews:
         if arrows:
             rows.append(tuple(arrows))
 
-    async def body(self, card: SubscriptionCard, state: str) -> RichText:
+    async def body(self, card: SubscriptionCard, state: str, *, unavailable: bool) -> RichText:
         client = card.access.client
         expiry, remaining = await values.expiry_fields(self.copy, client, card.observed_at)
         if state == "expired":
@@ -118,7 +119,7 @@ class SubscriptionViews:
             ip_limit=ip_limit,
             active_ips=active_ips,
             pending=await self.copy.content.get(
-                "access.links.copy_empty" if card.urls else "access.links.unavailable"
+                "access.links.unavailable" if unavailable else "access.links.copy_empty"
             ),
         )
         return document_text_body(
@@ -173,20 +174,23 @@ class SubscriptionViews:
         )
 
     async def card(
-        self, actor_id: int, card: SubscriptionCard, params: SubscriptionParams
+        self,
+        actor_id: int,
+        card: SubscriptionCard,
+        params: SubscriptionParams,
+        enabled: frozenset[str],
     ) -> Screen:
         client_id = card.access.client.id
         state = values.status_key(card.access.client, card.observed_at)
         allow_import = state in {"active", "waiting"}
-        body = await self.body(card, state)
+        addresses = await links.pages(self.copy, card.urls, enabled)
+        body = await self.body(card, state, unavailable=bool(enabled) and not addresses)
         note = await self.notes.read(actor_id, client_id)
         if note:
             body = document_text_body(body, await self.copy.fill("access.note.line", note=note))
-        if card.urls and not allow_import:
+        if addresses and not allow_import:
             body = document_text_body(body, await self.copy.content.get("access.note.inactive"))
         bodies = split(body, 3000) or (RichText(""),)
-        enabled = await self.enabled_formats()
-        addresses = await links.pages(self.copy, card.urls, enabled) if card.urls else ()
         summary = await self.copy.content.get("ux.connect.details")
         pages = links.layout(bodies, addresses, summary)
         page = min(params.text_page, len(pages) - 1)

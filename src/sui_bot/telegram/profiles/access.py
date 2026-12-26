@@ -40,7 +40,7 @@ async def observed_details(
 
 async def last_deliveries(copy: SqlCopy, client: NativeClient | None) -> str:
     history = None if client is None else client.subscription_fetches
-    if history is None:
+    if not history:
         return await copy.text("staff.fetch.unknown")
     lines = []
     for kind in FORMAT_ORDER:
@@ -56,38 +56,38 @@ async def last_deliveries(copy: SqlCopy, client: NativeClient | None) -> str:
             "staff.fetch.row", format=await copy.text("staff.fetch." + kind), date=shown
         )
         lines.append(line.text)
-    return (
-        await copy.fill(
-            "staff.fetch.body", formats="\n".join(lines) or await copy.text("staff.fetch.unknown")
-        )
-    ).text
+    if not lines:
+        return await copy.text("staff.fetch.unknown")
+    return (await copy.fill("staff.fetch.body", formats="\n".join(lines))).text
 
 
 async def line(copy: SqlCopy, source: CustomerSubscriptions, card: Card, now: datetime) -> str:
-    if card.client.expiry < 0:
+    observation, current = await observed_details(source, card)
+    # Only the identity-checked detail can confirm why S-UI paused access.
+    client = current or card.client
+    if client.expiry < 0:
         expiry = await copy.text("access.waiting_start")
-    elif not card.client.expiry:
+    elif not client.expiry:
         expiry = await copy.text("access.no_expiry")
     else:
         try:
             expiry = await copy.format_time(
-                datetime.fromtimestamp(card.client.expiry, UTC), "access.date_format"
+                datetime.fromtimestamp(client.expiry, UTC), "access.date_format"
             )
         except ValueError, OverflowError, OSError:
             expiry = await copy.text("access.unknown")
     kind = await copy.text("staff.trial" if card.trial else "staff.paid")
     body = await copy.fill(
-        "staff.card", kind=kind, name=card.client.name, offer=card.plan, expiry=expiry
+        "staff.card", kind=kind, name=client.name, offer=card.plan, expiry=expiry
     )
-    observation, current = await observed_details(source, card)
     limit, active = await values.ip_fields(copy, observation)
     telemetry = await copy.fill(
         "staff.card.telemetry",
-        status=await copy.text("access.status." + values.status_key(card.client, now)),
+        status=await copy.text("access.status." + values.status_key(client, now)),
         ip_limit=limit,
         active_ips=active,
         last_exceeded=await values.last_exceeded(copy, observation),
-        last_online=await values.observed_time(copy, card.client.online_at),
+        last_online=await values.observed_time(copy, client.online_at),
     )
     return body.text + "\n" + telemetry.text + "\n" + await last_deliveries(copy, current)
 
