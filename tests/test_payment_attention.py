@@ -77,7 +77,8 @@ async def test_delayed_purchase_recovery_after_restart_without_second_create(che
         await worker.apply_pending()
         await deliver(301 + 6 * 3600)
     saved = await FinancialOrders(db).get(order.id, order.customer_ref)
-    assert saved.application.phase == "applied" and not saved.held
+    assert saved.application.phase == "applied"
+    assert not saved.held
     assert len(panel.writes) == 1
     assert len(messages(admin)) == 6
     assert "выдача доступа подтверждены" in messages(admin)[-1].text

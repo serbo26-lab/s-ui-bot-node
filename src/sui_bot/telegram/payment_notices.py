@@ -65,6 +65,15 @@ def due(status: Status, last: Previous | None, now: datetime) -> bool:
     return True
 
 
+def batch(current: dict[str, Status], history: dict[str, Previous], now: datetime) -> list[Status]:
+    ready = [s for s in current.values() if due(s, history.get(s.order), now)]
+    # Send new incidents first, then earlier reminders before later ones.
+    ready.sort(
+        key=lambda s: (s.order in history, history[s.order].at if s.order in history else now)
+    )
+    return ready[:8]
+
+
 class PaymentNotices(PeriodicWorker):
     def __init__(
         self,
@@ -94,19 +103,14 @@ class PaymentNotices(PeriodicWorker):
         now = self.clock()
         histories = {actor: await previous(self.db, actor) for actor in self.administrators}
         watch = tuple(
-            {
-                key
-                for history in histories.values()
-                for key, last in history.items()
-                if last.reason != "applied" or last.pending
-            }
+            key
+            for history in histories.values()
+            for key, last in history.items()
+            if last.reason != "applied" or last.pending
         )
         current = await statuses(self.db, now, watch=watch)
         for actor, history in histories.items():
-            ready = [s for s in current.values() if due(s, history.get(s.order), now)]
-            # New incidents precede retries when the panel is offline for many customers.
-            ready.sort(key=lambda s: s.order in history)
-            for status in ready[:8]:
+            for status in batch(current, history, now):
                 await self.notify(actor, status, history.get(status.order), now)
 
     async def notify(
