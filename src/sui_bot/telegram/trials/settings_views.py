@@ -37,7 +37,9 @@ class TrialSettingsViews:
         actions: dict[str, dict[str, JsonValue]] = {"refresh": {}, "description": {}, "preview": {}}
         rows: list[tuple[ScreenButton, ...]] = []
         actions["locals"] = {}
+        actions["warp"] = {}
         rows.append((await controls.button(self.copy, "local.title", "locals"),))
+        rows.append((await controls.button(self.copy, "warp.title", "warp"),))
         actions["remark"] = {}
         rows.append((await controls.button(self.copy, "remark.title", "remark"),))
         labels: dict[str, str] = {}
