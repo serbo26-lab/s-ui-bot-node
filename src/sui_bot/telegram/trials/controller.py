@@ -16,7 +16,7 @@ from sui_bot.telegram.screens import Screen, ScreenPublisher
 from sui_bot.telegram.subscriptions.controller import SubscriptionController
 from sui_bot.telegram.subscriptions.params import SubscriptionParams
 from sui_bot.telegram.trials.views import TRIAL, TrialParams, TrialViews
-from sui_bot.trials.issuance import TrialIssuance
+from sui_bot.trials.issuance import TrialIssuance, TrialMenuPage
 from sui_bot.trials.models import Phase, TrialUnavailable
 
 ERRORS = (TrialUnavailable, PanelError, GroupUnavailable, CatalogUnavailable, FeatureUnavailable)
@@ -35,8 +35,8 @@ class TrialController:
         self.views, self.service, self.publisher = views, service, publisher
         self.subscriptions, self.locks, self.allowed = subscriptions, locks, allowed
 
-    async def available(self, telegram_id: int) -> bool:
-        return self.service is not None and await self.service.available(telegram_id)
+    async def available(self, telegram_id: int, page: TrialMenuPage | None = None) -> bool:
+        return self.service is not None and await self.service.available(telegram_id, page)
 
     async def show(
         self, telegram_id: int, message_id: int | None = None, *, text_page: int = 0

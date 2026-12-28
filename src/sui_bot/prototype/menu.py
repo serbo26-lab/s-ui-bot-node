@@ -1,6 +1,5 @@
 """Menu assembly owns policy, rendering, administrative routes and root guards."""
 
-from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
 from sui_bot.config import TelegramSettings
@@ -12,7 +11,7 @@ from sui_bot.telegram.copy import SqlCopy
 from sui_bot.telegram.locks import ActorLocks
 from sui_bot.telegram.menu.admin import MENU_CONFIRM, MENU_SETTINGS, MenuAdmin
 from sui_bot.telegram.menu.guard import MenuEntryGuard
-from sui_bot.telegram.menu.keyboard import MenuKeyboard
+from sui_bot.telegram.menu.keyboard import MenuKeyboard, TrialAvailability
 from sui_bot.telegram.menu.middleware import MenuRefreshMiddleware
 from sui_bot.telegram.menu.refresh import MenuRefresh
 from sui_bot.telegram.menu.worker import MenuRefreshWorker
@@ -40,7 +39,7 @@ def compose_menu(
     settings: TelegramSettings,
     locks: ActorLocks,
     inputs: InputCoordinator,
-    trial_available: Callable[[int], Awaitable[bool]] | None = None,
+    trial_available: TrialAvailability | None = None,
 ) -> MenuFeature:
     content = ContentRepository(database)
     policy = FeatureRepository(database)

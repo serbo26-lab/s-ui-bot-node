@@ -242,17 +242,26 @@ async def test_worker_starts_only_on_lifecycle_and_shutdown_cancels_the_single_t
 
 async def test_bounded_scan_wraps_through_existing_customers_without_giving_them_test_access(menu):
     customers = CustomerRepository(menu.runtime.database)
+    markup = await menu.refresh.keyboard.build(1)
     for actor in range(1, 19):
         await customers.observe(
             TelegramIdentity(telegram_id=actor, username=None, first_name="Test"), NOW
         )
+        await menu.refresh.receipts.prepare(
+            actor,
+            markup,
+            [SendMessage(chat_id=actor, text="Older", reply_markup=markup)],
+            reason=Reason.PERIODIC,
+            now=NOW,
+        )
+    await configure(menu, Feature.PROXY, False)
     await menu.worker.cycle()
     assert menu.worker.position == 16
     assert len(sent(menu.runtime)) == 1
     await menu.worker.cycle()
     assert menu.worker.position == 0
     assert len(sent(menu.runtime)) == 1
-    assert await menu.refresh.receipts.pending(2) is None
+    assert (await menu.refresh.receipts.pending(2)).phase == "ready"
 
 
 async def test_network_uncertainty_is_retained_and_not_repeated_by_worker(menu, monkeypatch):
@@ -303,3 +312,51 @@ async def test_due_retry_excludes_obsolete_jobs_and_future_rate_limits_before_ba
 async def test_invalid_retry_batch_size_is_rejected(menu, limit):
     with pytest.raises(ValueError, match="retry batch"):
         await menu.refresh.receipts.due(now=NOW, limit=limit)
+
+
+async def test_restart_and_idle_ticks_do_not_poll_trial_or_walk_customers(menu):
+    await menu.runtime.text("/menu")
+    keyboard = menu.refresh.keyboard
+    keyboard.trial_available = AsyncMock(return_value=False)
+    receipts = menu.refresh.receipts
+    receipts.recipients = AsyncMock(wraps=receipts.recipients)
+    for _ in range(4):
+        await menu.worker.cycle()
+    keyboard.trial_available.assert_not_awaited()
+    receipts.recipients.assert_awaited_once()
+    assert len(sent(menu.runtime)) == 1
+    assert await menu.refresh.automatic(1, reason=Reason.EVENT, update_id=menu.runtime.updates + 1)
+    assert "🎁 Тестовый доступ" not in labels(sent(menu.runtime)[-1].reply_markup)
+    assert len(sent(menu.runtime)) == 2
+
+
+async def test_caption_change_refreshes_once_and_idle_worker_still_retries(menu):
+    await menu.runtime.text("/menu")
+    await menu.worker.cycle()
+    await menu.content.update("menu.profile", RichText("Account"), 1)
+    await menu.worker.cycle()
+    assert "Account" in labels(sent(menu.runtime)[-1].reply_markup)
+    markup = await menu.refresh.keyboard.build(1)
+    job = await menu.refresh.receipts.prepare(
+        1,
+        markup,
+        [SendMessage(chat_id=1, text="Retry", reply_markup=markup)],
+        reason=Reason.EXPLICIT,
+        update_id=50,
+        now=NOW,
+    )
+    await menu.worker.cycle()
+    await menu.worker.cycle()
+    assert (await menu.refresh.delivery.get(job.id)).phase == "done"
+    assert sent(menu.runtime)[-1].text == "Retry"
+    assert len(sent(menu.runtime)) == 3
+
+
+async def test_imported_customer_without_menu_does_not_receive_a_background_message(menu):
+    await CustomerRepository(menu.runtime.database).observe(
+        TelegramIdentity(telegram_id=1, username=None, first_name="Test"), NOW
+    )
+    await menu.worker.cycle()
+    await configure(menu, Feature.PROXY, False)
+    await menu.worker.cycle()
+    assert not sent(menu.runtime)

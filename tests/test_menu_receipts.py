@@ -264,14 +264,18 @@ async def test_failed_intent_write_rolls_back_the_already_enqueued_shared_plan(m
     assert await menu.receipts.pending(42) is None
 
 
-async def test_recipient_scan_uses_the_existing_customer_catalog_and_stable_keyset(menu):
+async def test_recipient_scan_uses_existing_keyboards_and_stable_keyset(menu):
     customers = CustomerRepository(menu.database)
     for actor in (5, 90):
         await customers.observe(
             TelegramIdentity(telegram_id=actor, username=None, first_name="Test"), NOW
         )
-    assert await menu.receipts.recipients(limit=2) == (5, 42)
-    assert await menu.receipts.recipients(after=42, limit=2) == (90,)
+    assert await menu.receipts.recipients() == ()
+    for actor in (5, 42, 90):
+        await prepare(menu, actor=actor)
+    key = fingerprint(menu.state.markup)
+    assert await menu.receipts.recipients(limit=2) == ((5, key), (42, key))
+    assert await menu.receipts.recipients(after=42, limit=2) == ((90, key),)
     assert await menu.receipts.recipients(after=90) == ()
 
 
@@ -352,4 +356,4 @@ async def test_schema24_upgrade_preserves_policy_and_customer_without_initial_de
     assert await policy.get() == expected
     assert await CustomerRepository(database).get(42) == customer
     assert await MenuReceipts(database).pending(42) is None
-    assert await MenuReceipts(database).recipients() == (42,)
+    assert await MenuReceipts(database).recipients() == ()

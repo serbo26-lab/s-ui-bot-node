@@ -17,11 +17,14 @@ class Inventory(NativeValue):
     inbounds: list[Listener] | None
     types: list[str] = Field(alias="localCredentialTypes", default_factory=list)
 
-    def available(self) -> dict[int, Listener]:
+    def supported(self) -> dict[int, Listener]:
         rows = self.inbounds or []
         if len({x.id for x in rows}) != len(rows):
             raise PanelError("protocol_error")
-        return {x.id: x for x in rows if x.enable and x.type in self.types}
+        return {x.id: x for x in rows if x.type in self.types}
+
+    def available(self) -> dict[int, Listener]:
+        return {key: item for key, item in self.supported().items() if item.enable}
 
 
 def parse(data: object) -> Inventory:
