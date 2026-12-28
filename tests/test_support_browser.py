@@ -42,6 +42,7 @@ async def test_shared_admin_home_opens_real_support_and_restores_the_same_source
     await open_administrative(app)
     source = app.session.card_id
     directory = await app.view()
+    assert "Synthetic question" not in app.card_text()
     await app.click("ticket_0")
     assert "Public question" in app.card_text()
     assert "Private note" in app.card_text()
@@ -49,6 +50,7 @@ async def test_shared_admin_home_opens_real_support_and_restores_the_same_source
     assert app.session.card_id == source
     await app.click("directory")
     assert (await app.view()).state.params == directory.state.params
+    assert "Synthetic question" not in app.card_text()
     await app.click("back")
     assert (await app.view()).state.route == "admin.home"
     assert app.button_data("support")

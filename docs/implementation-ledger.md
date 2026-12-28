@@ -3536,3 +3536,10 @@ The existing administrator editor handles per-offer and trial selections and
 separate batch confirmation. Offline tests cover checkout, issuance, conversion,
 renewal, plan change, correction, stale edits, and upgrading from schema 74.
 No live profile was changed during development.
+
+## Administrative support directory
+
+The staff directory lists each ticket once as a button. The customer history
+keeps dated subject previews. Screen and dispatcher tests cover pagination,
+subject search, opening a ticket and returning to the same list. This change
+requires no schema or content migration.

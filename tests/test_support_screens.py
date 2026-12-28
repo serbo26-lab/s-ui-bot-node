@@ -110,12 +110,14 @@ async def test_directory_keeps_query_filter_and_full_pagination_in_navigation_st
     params = DirectoryParams(selected=TicketFilter.OPEN, query="Need")
     first = await views.directory.build(ADMIN, params, back=True)
     assert len(ticket_rows(first)) == 10
+    assert first.body.text == "Ждут поддержки\nПоиск: Need"
     assert first.state.params["query"] == "Need"
     target = DirectoryParams.model_validate({**first.state.params, **first.state.actions["next"]})
     assert target.selected == TicketFilter.OPEN
     assert target.query == "Need"
     second = await views.directory.build(ADMIN, target, back=True)
     assert len(ticket_rows(second)) == 2
+    assert second.body.text == first.body.text
     assert "next" not in second.state.actions
     assert not set(ticket_rows(first)).intersection(ticket_rows(second))
     assert len([name for name in second.state.actions if name.startswith("filter_")]) == 4
@@ -140,13 +142,17 @@ async def test_directory_and_history_use_current_username_including_explicit_rem
     assert (await views.support.get(OWNER, receipt.ticket_id)).username == "Snapshot"
 
 
-async def test_topic_preview_is_compact_without_truncating_the_stored_or_displayed_history(views):
+async def test_only_customer_history_previews_topics_and_admin_buttons_open_full_tickets(views):
     subject = "Long topic " * 20
     receipt = await create(views, subject=subject)
     directory = await views.directory.build(ADMIN, DirectoryParams(), back=False)
-    assert "Long topic" in directory.body.text
-    assert "…" in directory.body.text
-    assert len(ticket_rows(directory)[0]) < 36
+    assert directory.body.text == "Все\nПоиск: без запроса"
+    assert ticket_rows(directory) == [f"🟠 №{receipt.ticket_id} — @Snapshot — +1"]
+    assert directory.state.actions["ticket_0"] == {"ticket_id": receipt.ticket_id}
+    assert subject in (await screen(views, receipt, actor=ADMIN)).controls.body.text
+    customer = await views.directory.build(OWNER, DirectoryParams(), back=False)
+    assert "Long topic" in customer.body.text
+    assert "…" in customer.body.text
     assert subject in (await screen(views, receipt)).controls.body.text
     assert (await views.support.get(OWNER, receipt.ticket_id)).subject == subject
 

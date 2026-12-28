@@ -161,10 +161,10 @@ class DirectoryViews:
         if len(compact) > width:
             compact = compact[: width - 1].rstrip() + "…"
         date = await self.copy.format_time(current.updated_at, "support.directory.time")
-        preview = await self.copy.fill(
-            "support.directory.preview", ticket=str(current.id), date=date, subject=compact
-        )
         if not administrator:
+            preview = await self.copy.fill(
+                "support.directory.preview", ticket=str(current.id), date=date, subject=compact
+            )
             return (
                 await self.copy.fill(
                     "support.customer.row",
@@ -185,4 +185,4 @@ class DirectoryViews:
                 unseen=str(summary.unseen_messages),
                 date=date,
             )
-        ).text, preview.text
+        ).text, None
