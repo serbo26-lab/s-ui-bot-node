@@ -215,7 +215,7 @@ async def result(
     card: NativeClientSummary | None,
     *,
     at: datetime,
-) -> None:
+) -> bool:
     cursor = await connection.execute(
         "UPDATE trial_grants SET phase=?,client_id=?,issued_at=? WHERE id=? "
         "AND phase IN ('started','recovery')",
@@ -230,3 +230,5 @@ async def result(
         await connection.execute(
             "INSERT INTO issued_trial_identity VALUES(?,?)", (grant.id, card.created_at)
         )
+        return True
+    return False

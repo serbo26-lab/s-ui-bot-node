@@ -9,9 +9,11 @@ from sui_bot.integrations.panel.native.models import (
     NativeClient,
     NativeValue,
 )
+from sui_bot.integrations.panel.native.warp import Assignment
 
 
 class NewClient(NativeValue):
+    warp: Assignment | None = Field(default=None, exclude_if=lambda v: v is None)
     model_config = ConfigDict(extra="forbid")
     # This request creates a client; it must never be used for a partial edit.
     name: str = Field(pattern=r"^sub_[0-9a-f]{32}$", repr=False)
@@ -39,9 +41,15 @@ class NewClient(NativeValue):
             return {"inbounds": previous}
         return {"inbounds": self.local_ids, "ensureLocalCredentials": True}
 
+    def native_fields(self) -> dict[str, object]:
+        fields = self.model_dump(by_alias=True, exclude={"local_ids", "warp"})
+        if self.warp is not None:
+            fields.update(self.warp.fields())
+        return fields
+
     def wire(self) -> dict[str, object]:
         return {
-            **self.model_dump(by_alias=True, exclude={"local_ids"}),
+            **self.native_fields(),
             "enable": True,
             "delayStart": False,
             **self.local_fields([]),
@@ -59,6 +67,7 @@ def matches_created(value: NativeClient, target: NewClient) -> bool:
     # an operation receipt and are never reset by reconciliation.
     return (
         value.name == target.name
+        and (target.warp is None or target.warp.matches(value.warp_profiles))
         and (target.local_ids is None or sorted(value.inbounds) == target.local_ids)
         and value.desc == target.desc
         and value.group == target.group

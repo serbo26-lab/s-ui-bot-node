@@ -6,7 +6,12 @@
 [Overview](../README.md) · [All guides](index.md)
 <!-- /navigation -->
 
-## Current schema 74
+## Current schema 75
+
+[WARP profiles](catalog-group-binding.md#warp) are opt-in per offer and for trials.
+Upgrading leaves both selections and bot ownership empty. Existing clients are unchanged.
+
+## Schema 74
 
 The upgrade preserves menu settings and adds five [subscription format switches](subscription-links.md). Happ and Clash Mi start enabled. Visibility changes leave panel access intact.
 

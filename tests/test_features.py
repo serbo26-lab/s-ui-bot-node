@@ -231,9 +231,10 @@ async def test_format_policy_upgrade_preserves_old_controls_and_never_guesses_cu
     from sui_bot.features.models import SUBSCRIPTION_DEFAULTS
     from sui_bot.storage import migrations
 
+    monkeypatch.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:74])
     database = Database(tmp_path / "legacy-policy.sqlite")
     with monkeypatch.context() as legacy:
-        legacy.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:-1])
+        legacy.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:73])
         await migrate(database)
         policy = FeatureRepository(database)
         current = await policy.get()

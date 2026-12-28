@@ -594,6 +594,10 @@ def compose(
     catalog.browser.offer_actions["locals"] = listeners.open
     trial_settings.open_locals = listeners.open
     navigation.register(local_editor.ROUTE, listeners.act, requires_admin=True)
+    warp_editor = local_editor.Editor(catalog.browser, trial_settings, panel, warp=True)
+    catalog.browser.offer_actions["warp"] = warp_editor.open
+    trial_settings.open_warp = warp_editor.open
+    navigation.register(warp_editor.route, warp_editor.act, requires_admin=True)
     labels = remark_editor.Editor(catalog.browser, trial_settings, inputs, locks, panel)
     catalog.browser.offer_actions["remark"] = labels.open
     trial_settings.open_label = labels.open

@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from typing import Protocol
 from uuid import uuid4
 
-from sui_bot import remarks
+from sui_bot import remarks, warp_access
 from sui_bot.catalog.binding.models import GroupReader, GroupUnavailable
 from sui_bot.catalog.group_facts import REFERENCE, verified_group
 from sui_bot.catalog.models import CatalogUnavailable
@@ -125,6 +125,7 @@ class TrialIssuance:
         name = selected.binding.group_name
         if page.ready_group != name:
             await self.require_group(name)
+            await warp_access.validate(self.database, self.panel, self.panel_key, "trial")
             page.ready_group = name
         self.authorize(telegram_id)
         return config, selected
@@ -222,6 +223,7 @@ class TrialIssuance:
             await connection.execute("BEGIN")
             config, selected = await store.source(connection, self.panel_key)
         ids = await self.require_group(selected.binding.group_name)
+        selection = await warp_access.validate(self.database, self.panel, self.panel_key, "trial")
         selected_source = store.source_json(config, selected)
         now = self.clock()
         target = grant.target
@@ -245,7 +247,15 @@ class TrialIssuance:
             ):
                 raise TrialUnavailable()
             label = await remarks.desired(connection, "trial", target.name, self.panel_key)
-            target = target.model_copy(update={"remark": label, "local_ids": ids})
+            target = target.model_copy(
+                update={
+                    "remark": label,
+                    "local_ids": ids,
+                    "warp": await warp_access.desired(
+                        connection, self.panel_key, "trial", selection
+                    ),
+                }
+            )
             refreshed = await store.refresh_reserved(connection, grant, target, selected_source)
             if refreshed is None or not await store.claim(connection, refreshed):
                 return None
@@ -286,8 +296,9 @@ class TrialIssuance:
             pass
         async with self.database.transaction() as connection:
             self.authorize(telegram_id)
-            await store.result(connection, grant, confirmed, at=self.clock())
-            if confirmed:
+            issued = await store.result(connection, grant, confirmed, at=self.clock())
+            if issued and confirmed:
+                await warp_access.remember(connection, self.panel_key, confirmed, grant.target.warp)
                 await remarks.remember(connection, self.panel_key, confirmed, grant.target.remark)
             result = await store.latest(connection, telegram_id, self.panel_key)
         if result is None:

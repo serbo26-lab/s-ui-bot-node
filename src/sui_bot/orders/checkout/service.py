@@ -6,6 +6,7 @@ from uuid import uuid4
 
 import aiosqlite
 
+from sui_bot import warp_access
 from sui_bot.catalog.binding.models import GroupReader, GroupUnavailable
 from sui_bot.catalog.group_facts import REFERENCE, verified_group
 from sui_bot.catalog.models import CatalogUnavailable
@@ -70,6 +71,9 @@ class PurchaseCheckout:
         )
         if not group.ready:
             raise PurchaseUnavailable()
+        await warp_access.validate(
+            self.database, self.reader, self.panel_key, "plan:" + selected.binding.offer_key
+        )
         trial, expired = await remote.retained_trial(
             self.admission, selected.customer_ref, self.panel_key, self.clock()
         )

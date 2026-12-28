@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
+from sui_bot.local_access import Selection
 from sui_bot.orders.application.manual import ManualFulfillment
 from sui_bot.orders.application.worker import PaidPurchaseWorker
 from sui_bot.referrals.service import Mode, Referrals, summary
@@ -26,6 +27,7 @@ def schema68(monkeypatch):
         # Reproduce issuance before templates existed, only while building the v68 fixture.
         old.setattr("sui_bot.remarks.desired", AsyncMock(return_value=None))
         old.setattr("sui_bot.local_access.resolve", AsyncMock(return_value=None))
+        old.setattr("sui_bot.warp_access.read", AsyncMock(return_value=Selection(0, {})))
         yield old
 
 

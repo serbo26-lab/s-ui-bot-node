@@ -10,6 +10,7 @@ import aiosqlite
 import pytest
 
 from sui_bot.catalog.binding.transfers import protected
+from sui_bot.local_access import Selection
 from sui_bot.orders.access.apply import AccessWorker
 from sui_bot.orders.application.models import ApplicationUnavailable
 from sui_bot.orders.application.worker import PaidPurchaseWorker
@@ -180,6 +181,7 @@ async def test_upgrade_v60_backfills_unsent_full_refund_without_provider(tmp_pat
         patch.setattr(migrations, "MIGRATIONS", migrations.MIGRATIONS[:60])
         # v60 issued node-only orders before listener settings existed.
         patch.setattr("sui_bot.local_access.resolve", AsyncMock(return_value=None))
+        patch.setattr("sui_bot.warp_access.read", AsyncMock(return_value=Selection(0, {})))
         previous = await catalog.__wrapped__(tmp_path)
         env = await checkout.__wrapped__(previous)
         order = await order_for(env)

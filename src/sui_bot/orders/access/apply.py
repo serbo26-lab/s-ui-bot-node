@@ -6,7 +6,7 @@ from datetime import UTC, datetime
 
 import aiosqlite
 
-from sui_bot import local_access, remarks
+from sui_bot import local_access, remarks, warp_access
 from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.catalog.group_facts import verified_group
 from sui_bot.integrations.panel.errors import PanelError
@@ -149,6 +149,12 @@ class AccessWorker(PeriodicWorker):
         if not group.ready:
             raise ApplicationUnavailable()
         card = await self.panel.client(review.choice.client_id)
+        scope = PLAN_PREFIX + review.choice.offer
+        selection = (
+            await warp_access.validate(self.db, self.panel, self.key, scope)
+            if review.snapshot.kind == OrderKind.CHANGE
+            else None
+        )
         async with self.db.transaction() as conn:
             existing = await store.read(conn, order.id)
             if existing is not None:
@@ -167,13 +173,14 @@ class AccessWorker(PeriodicWorker):
             edit = await reviewed_edit(
                 conn, review, order, card, group.name, int(now.timestamp()), resume
             )
-            if review.snapshot.kind == OrderKind.CHANGE:
+            if selection is not None:
                 label = await remarks.desired(
                     conn, PLAN_PREFIX + review.choice.offer, card.name, self.key, card
                 )
                 edit = edit.model_copy(
                     update={
                         "remark": label,
+                        "warp": await warp_access.desired(conn, self.key, scope, selection, card),
                         "previous_remark": card.remark if label is not None else None,
                     }
                 )
