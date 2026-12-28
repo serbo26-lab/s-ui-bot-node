@@ -15,7 +15,7 @@ from sui_bot.telegram.delivery.models import DeliveryUnavailable, Job
 from sui_bot.telegram.delivery.repository import DeliveryRepository
 from sui_bot.telegram.delivery.runner import DeliveryRunner, utc_now
 from sui_bot.telegram.locks import ActorLocks
-from sui_bot.telegram.menu.keyboard import MenuKeyboard
+from sui_bot.telegram.menu.keyboard import MenuKeyboard, MenuPage
 from sui_bot.telegram.menu.receipts.models import Keyboard, Reason, fingerprint
 from sui_bot.telegram.menu.receipts.repository import MenuReceipts
 
@@ -85,7 +85,12 @@ class MenuRefresh:
             return job
 
     async def refresh(
-        self, actor_id: int, *, reason: Reason, update_id: int | None = None
+        self,
+        actor_id: int,
+        *,
+        reason: Reason,
+        update_id: int | None = None,
+        page: MenuPage | None = None,
     ) -> Job | None:
         if reason == Reason.EXPLICIT:
             raise ValueError("An explicit menu command must provide its own content")
@@ -96,7 +101,11 @@ class MenuRefresh:
                 return None
             if reason == Reason.EVENT and await self.receipts.pending(actor_id) is None:
                 return None
-            markup = await self.keyboard.build(actor_id)
+            markup = (
+                await self.keyboard.for_actor(actor_id, page.layout, page.trials)
+                if page is not None
+                else await self.keyboard.build(actor_id)
+            )
             key = "menu.empty" if isinstance(markup, ReplyKeyboardRemove) else "menu.updated"
             return await self.show(
                 actor_id,
@@ -107,10 +116,15 @@ class MenuRefresh:
             )
 
     async def automatic(
-        self, actor_id: int, *, reason: Reason, update_id: int | None = None
+        self,
+        actor_id: int,
+        *,
+        reason: Reason,
+        update_id: int | None = None,
+        page: MenuPage | None = None,
     ) -> bool:
         try:
-            await self.refresh(actor_id, reason=reason, update_id=update_id)
+            await self.refresh(actor_id, reason=reason, update_id=update_id, page=page)
         except Exception as error:
             LOGGER.warning("Menu refresh retained pending work (%s)", type(error).__name__)
             return False

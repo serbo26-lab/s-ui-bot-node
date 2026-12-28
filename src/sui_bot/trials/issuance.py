@@ -3,6 +3,7 @@
 import secrets
 from collections.abc import Callable
 from contextlib import suppress
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Protocol
 from uuid import uuid4
@@ -64,6 +65,14 @@ def require_absent(values: tuple[NativeClientSummary, ...], telegram_id: int) ->
         raise TrialUnavailable()
 
 
+@dataclass
+class TrialMenuPage:
+    """Read-only observations shared by one bounded menu page, never by issuance."""
+
+    clients: tuple[NativeClientSummary, ...] | None = None
+    ready_group: str | None = None
+
+
 class TrialIssuance:
     def __init__(
         self,
@@ -90,7 +99,7 @@ class TrialIssuance:
                 raise TrialUnavailable()
             return await store.latest(connection, telegram_id, self.panel_key)
 
-    async def preview(self, telegram_id: int) -> tuple[TrialSettings, basis.Basis]:
+    async def _local_preview(self, telegram_id: int) -> tuple[TrialSettings, basis.Basis]:
         self.authorize(telegram_id)
         async with self.database.connect() as connection:
             await connection.execute("BEGIN")
@@ -101,14 +110,28 @@ class TrialIssuance:
                 connection, telegram_id, self.panel_key, config, to_timestamp(self.clock())
             ):
                 raise TrialUnavailable()
-        require_absent(await observe_clients(self.panel), telegram_id)
-        await self.require_group(selected.binding.group_name)
+        return config, selected
+
+    async def preview(self, telegram_id: int) -> tuple[TrialSettings, basis.Basis]:
+        return await self._check(telegram_id, TrialMenuPage())
+
+    async def _check(
+        self, telegram_id: int, page: TrialMenuPage
+    ) -> tuple[TrialSettings, basis.Basis]:
+        config, selected = await self._local_preview(telegram_id)
+        if page.clients is None:
+            page.clients = await observe_clients(self.panel)
+        require_absent(page.clients, telegram_id)
+        name = selected.binding.group_name
+        if page.ready_group != name:
+            await self.require_group(name)
+            page.ready_group = name
         self.authorize(telegram_id)
         return config, selected
 
-    async def available(self, telegram_id: int) -> bool:
+    async def available(self, telegram_id: int, page: TrialMenuPage | None = None) -> bool:
         try:
-            await self.preview(telegram_id)
+            await self._check(telegram_id, page or TrialMenuPage())
         except (
             TrialUnavailable,
             PanelError,

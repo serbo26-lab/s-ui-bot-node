@@ -100,8 +100,22 @@ its confirmation is active. Input cancellation and existing feature navigation
 keep their own state and ownership checks. A busy explicit request receives an
 SQL retry explanation without replacing the live inflight plan or its keyboard.
 
-The lifecycle-owned worker scans at most 16 existing customers per cycle, using
-a five-second pause and a keyset position. A separate bounded retry selection
+Every five seconds the worker checks due deliveries and reads the enabled
+buttons and their labels using one task-local SQLite connection. While the
+layout is unchanged it does not walk the customer catalog or poll the panel
+for individual eligibility. Imported customers without a keyboard intent
+receive no unsolicited menu. On startup the worker compares saved keyboard
+fingerprints with both valid trial states for each role. A changed layout
+starts a new pass over existing intents, at most 16 per cycle, in ID order.
+
+Each page can reuse a validated client list and a successful group observation
+for preliminary trial visibility. Local history, ownership and permission checks
+stay per user. Actual sends check the current keyboard again. A change to an
+individual's trial eligibility alone is reflected at their next interaction.
+Trial preview and issuance always use fresh observations. No page data survives
+a cycle and no SQLite transaction spans a panel or Telegram call.
+
+A separate bounded retry selection
 joins only current keyboard intents and applies the shared first-incomplete-step
 and due-time predicates before its limit. Obsolete jobs, future rate limits and
 live leases cannot starve current runnable recipients. Terminal failed or
