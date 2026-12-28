@@ -37,6 +37,7 @@ class NativeClientSummary(NativeValue):
 
 
 class NativeClient(NativeClientSummary):
+    warp_profiles: list[ClientID] | None = Field(default=None, exclude=True, repr=False)
     inbounds: list[ClientID] = Field(default_factory=list, repr=False)
     remark: str = Field(default="", exclude=True, repr=False)
     delay_start: bool = Field(alias="delayStart")

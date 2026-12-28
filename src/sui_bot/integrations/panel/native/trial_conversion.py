@@ -75,8 +75,10 @@ def edit_wire(card: EditableTrial, target: NewClient) -> dict[str, object]:
     # Native editbulk fills config and links from the stored client and retains
     # manual node assignments and the IP override when their fields are omitted.
     # Zero counters intentionally start a new paid period through the native reset.
+    if target.warp is not None:
+        target.warp.check_source(card.warp_profiles)
     return {
-        **target.model_dump(by_alias=True, exclude={"local_ids"}),
+        **target.native_fields(),
         "id": card.id,
         **target.local_fields(card.inbounds),
         "remark": card.remark if target.remark is None else target.remark,

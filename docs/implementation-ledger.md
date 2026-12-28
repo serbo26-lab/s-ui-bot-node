@@ -3529,6 +3529,14 @@ one display formatter. Offline tests exercise two matching labels with distinct
 copy and import URLs, private notes, formatted Unicode text and full order
 targets. No schema or configuration change is required.
 
+## WARP assignment on access changes
+
+Schema 75 adds panel-scoped policies and verified assignment receipts to the bot.
+The existing administrator editor handles per-offer and trial selections and
+separate batch confirmation. Offline tests cover checkout, issuance, conversion,
+renewal, plan change, correction, stale edits, and upgrading from schema 74.
+No live profile was changed during development.
+
 ## Administrative support directory
 
 The staff directory lists each ticket once as a button. The customer history

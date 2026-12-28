@@ -13,6 +13,7 @@ from sui_bot.integrations.panel.native.models import (
     NativeValue,
 )
 from sui_bot.integrations.panel.native.trial_conversion import EditableTrial
+from sui_bot.integrations.panel.native.warp import Assignment
 
 
 def fingerprint(card: NativeClient) -> str:
@@ -33,6 +34,7 @@ class ResumeDecision(NativeValue):
 
 
 class ExistingEdit(NativeValue):
+    warp: Assignment | None = Field(default=None, exclude_if=lambda v: v is None)
     client_id: ClientID
     name: str = Field(repr=False, min_length=1)
     created_at: Counter
@@ -105,6 +107,8 @@ class ExistingEdit(NativeValue):
 
     def wire(self, card: EditableTrial) -> dict[str, object]:
         self.validate_source(card)
+        if self.warp is not None:
+            self.warp.check_source(card.warp_profiles)
         self.validate_traffic_and_listeners(card)
         fields = self.fields()
         if self.scheduled_reset is not None:
@@ -117,6 +121,7 @@ class ExistingEdit(NativeValue):
             del fields["enable"]
         return {
             **fields,
+            **(self.warp.fields() if self.warp is not None else {}),
             "preserveTraffic": not self.reset,
             "id": card.id,
             "inbounds": card.inbounds if self.local_ids is None else self.local_ids,
@@ -130,6 +135,8 @@ class ExistingEdit(NativeValue):
         if card.id != self.client_id or card.created_at != self.created_at:
             return False
         if self.local_ids is not None and sorted(card.inbounds) != self.local_ids:
+            return False
+        if self.warp is not None and not self.warp.matches(card.warp_profiles):
             return False
         observed = card.model_dump(by_alias=True)
         if any(observed[key] != value for key, value in self.fields().items()):

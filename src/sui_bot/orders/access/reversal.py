@@ -6,11 +6,13 @@ from datetime import UTC, datetime
 
 import aiosqlite
 
+from sui_bot import warp_access
 from sui_bot.catalog.binding.models import GroupUnavailable
 from sui_bot.catalog.group_facts import verified_group
 from sui_bot.integrations.panel.errors import PanelError
 from sui_bot.integrations.panel.native.changes import ExistingEdit, can_preserve, fingerprint
 from sui_bot.integrations.panel.native.models import NativeClient
+from sui_bot.integrations.panel.native.warp import Assignment
 from sui_bot.jobs.periodic import PeriodicWorker
 from sui_bot.orders import admission
 from sui_bot.orders.access.review import Panel, bound, owner, require_idle
@@ -31,6 +33,15 @@ class Proof:
     applied: NativeClient
     reset: bool
     sequence: int
+    warp: Assignment | None = None
+
+
+def inverse_profiles(proof: Proof, current: NativeClient) -> Assignment | None:
+    if proof.kind != "change" or proof.warp is None:
+        return None
+    if not current.guarded_write or not proof.warp.matches(current.warp_profiles):
+        raise ApplicationUnavailable()
+    return proof.warp.inverse()
 
 
 def inverse(proof: Proof, current: NativeClient) -> ExistingEdit:
@@ -61,6 +72,7 @@ def inverse(proof: Proof, current: NativeClient) -> ExistingEdit:
     else:
         raise ApplicationUnavailable()
     return ExistingEdit(
+        warp=inverse_profiles(proof, current),
         local_ids=sorted(desired.inbounds) if desired.inbounds != current.inbounds else None,
         previous_ids=current.inbounds,
         client_id=current.id,
@@ -87,7 +99,7 @@ def inverse(proof: Proof, current: NativeClient) -> ExistingEdit:
 async def proof_for(conn: aiosqlite.Connection, order: str) -> Proof | None:
     async with conn.execute(
         "SELECT o.kind,o.customer_ref,c.telegram_id,b.card,s.card,"
-        "json_extract(a.target_json,'$.reset'),s.sequence "
+        "json_extract(a.target_json,'$.reset'),s.sequence,json_extract(a.target_json,'$.warp') "
         "FROM commercial_orders o JOIN commercial_access_applications a ON o.id=a.order_id "
         "JOIN customers c ON o.customer_ref=c.customer_ref JOIN service_after s ON s.order_id=o.id "
         "LEFT JOIN service_before b ON b.order_id=o.id WHERE o.id=? AND a.phase='applied'",
@@ -109,6 +121,7 @@ async def proof_for(conn: aiosqlite.Connection, order: str) -> Proof | None:
         NativeClient.model_validate_json(row[4]),
         bool(row[5]),
         row[6],
+        Assignment.model_validate_json(row[7]) if row[7] else None,
     )
 
 
@@ -217,8 +230,10 @@ class Corrections(PeriodicWorker):
             result = await edits.recorded(conn, edits.Operation.CORRECTION, order)
             confirmed = result == edits.Outcome.ACKNOWLEDGED and target.applied(card)
             state = "corrected" if confirmed else "review"
-            await conn.execute(
+            changed = await conn.execute(
                 "UPDATE service_corrections SET phase=?,observed_at=max(observed_at,?) "
                 "WHERE order_id=? AND phase='claimed' AND proposal=?",
                 (state, to_timestamp(datetime.now(UTC)), order, target.model_dump_json()),
             )
+            if confirmed and changed.rowcount:
+                await warp_access.remember(conn, self.key, card, target.warp)

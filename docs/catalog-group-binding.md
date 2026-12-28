@@ -9,6 +9,7 @@
 <!-- contents -->
 **Contents**
 
+1. [WARP profiles](#warp)
 1. [Read and confirmation boundary](#topic-1)
 1. [Storage and upgrade](#topic-2)
 1. [Recover an interrupted tariff move](#topic-3)
@@ -103,3 +104,33 @@ source group, a changed owner, an unknown destination, an existing receipt
 or an unresolved commercial operation requires separate investigation.
 Do not reset a claim to pending. Restart the original single service after
 review and check the remaining queue.
+
+<a id="warp"></a>
+
+## WARP profiles
+
+1. Create profiles in S-UI and configure their routing and registration policy there.
+   Verify that the token can read `GET warp/profiles` and that the panel supports
+   `clientForSave` and `saveClientIfCurrent`. Enable `conditional_client_writes`
+   in the bot panel configuration. Run the normal schema and content upgrade.
+2. Open **🌐 Профили WARP** on each offer and separately in trial settings.
+   Select one or more tags and save. Clear and save to stop assigning profiles.
+   A trial has its own selection even when it uses a paid offer as its basis.
+3. To update existing clients, choose **Обновить действующие подписки**.
+   Review the list and counts before confirming. The bot checks recognized clients
+   in the bound group, skips busy or unchanged cards and reads back each write.
+   Review again after a conflict or partial result. Saving alone never runs a batch.
+
+New purchases and trials send the selected IDs in `warp_profiles` with the native
+create request. Conversion and plan changes use the destination policy at application.
+Renewals omit the field. A missing or renamed selection requires review before issue.
+A profile assignment confirms membership only. Check registration separately in S-UI.
+
+The bot retains ID and tag per panel and scope. On an existing client it keeps
+IDs outside the last confirmed bot additions, including any selection already
+present before the first update. Clearing the last managed ID sends an explicit
+empty array only when no other assignments remain. S-UI cannot identify a manual
+detach and reattach of the same ID between reads. Treat such an ID as managed.
+The bot checks client ID, creation time and a digest of the name before using
+a receipt. A reversible plan change restores the prior set only when the current
+set still matches the recorded result. Otherwise a refund needs review.

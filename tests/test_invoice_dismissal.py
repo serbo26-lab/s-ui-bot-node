@@ -95,6 +95,9 @@ async def test_upgrade_releases_old_unpaid_dismissal(issuance):
     first, service, choice = await pair(ctx)
     async with ctx.database.transaction() as conn:
         for sql in (
+            "DROP TRIGGER forget_warp_policy",
+            "DROP TABLE warp_receipts",
+            "DROP TABLE warp_policies",
             "DROP TRIGGER forget_local_selection",
             "DROP TABLE selected_listeners",
             "DROP TABLE local_selections",

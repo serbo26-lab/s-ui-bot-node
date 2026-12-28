@@ -1,4 +1,4 @@
-"""Administrator selection of local panel listeners."""
+"""Administrator selection of panel listeners and WARP profiles."""
 
 from datetime import UTC, datetime
 from hashlib import sha256
@@ -20,6 +20,7 @@ from sui_bot.trials.models import TrialUnavailable
 
 ROUTE = "admin.local_access"
 SIZE = 7
+LOCAL_PREFIX = "local."
 
 
 class Draft(Params):
@@ -36,12 +37,17 @@ class Editor:
         browser: CatalogController,
         trials: TrialSettingsController,
         panel: NativePanelClient | None,
+        *,
+        warp: bool = False,
     ) -> None:
         self.browser, self.trials = browser, trials
+        self.warp = warp
+        self.route = "admin.warp_profiles" if warp else ROUTE
+        self.prefix = "warp." if warp else LOCAL_PREFIX
         self.copy = browser.views.copy
         self.db = self.copy.content.database
         self.batch = (
-            LocalBatch(self.db, panel)
+            LocalBatch(self.db, panel, warp=warp)
             if panel and getattr(panel.settings, "conditional_client_writes", False)
             else None
         )
@@ -70,23 +76,32 @@ class Editor:
     async def render(self, origin: View, message: int, action: ResolvedAction | None) -> str | None:
         self.browser.require(origin)
         if not self.batch:
-            return await self.copy.text("local.unsupported")
+            return await self.copy.text(self.prefix + "unsupported")
         try:
             return await self.dispatch(origin, message, action, self.batch)
         except PanelError, GroupUnavailable, TrialUnavailable:
-            return await self.copy.text("local.unavailable")
+            return await self.copy.text(self.prefix + "unavailable")
+
+    async def available(self, batch: LocalBatch) -> dict[int, tuple[str, str]] | None:
+        if self.warp:
+            return {i: ("warp", tag) for i, tag in (await batch.panel.warp_profiles()).items()}
+        inventory = await batch.panel.listeners()
+        if not inventory.types:
+            return None
+        return {i: (v.type, v.tag) for i, v in inventory.available().items()}
 
     async def dispatch(
         self, origin: View, message: int, action: ResolvedAction | None, batch: LocalBatch
     ) -> str | None:
         key = scope(origin)
-        inventory = await batch.panel.listeners()
-        if not inventory.types:
-            return await self.copy.text("local.unsupported")
-        available = {i: (v.type, v.tag) for i, v in inventory.available().items()}
+        available = await self.available(batch)
+        if available is None:
+            return await self.copy.text(self.prefix + "unsupported")
         digest = sha256(repr((batch.key, sorted(available.items()))).encode()).hexdigest()
         async with self.db.connect() as conn:
-            current = await local_access.read(conn, batch.key, key)
+            current = await batch.store.read(conn, batch.key, key)
+        if self.warp and not available and not current.revision:
+            return await self.copy.text("warp.empty")
         draft = Draft(revision=current.revision, ids=sorted(current.items), inventory=digest)
         name = action.name if action else ""
         if action and name != "cancel":
@@ -94,14 +109,14 @@ class Editor:
             if draft.inventory != digest or draft.revision != current.revision:
                 return await self.copy.text("local.stale")
         if name in {"review", "confirm"}:
-            await self.review(origin, message, batch, draft, name)
+            await self.review(origin, message, batch, draft, name, available)
             return None
         if action:
             draft = toggle(draft, name, sorted(available))
         if name == "save":
-            if not draft.ids and not (await batch.panel.group_facts(await batch.group(key))).ready:
-                return await self.copy.text("local.no_nodes")
-            await self.save(batch, key, draft, available)
+            error = await self.save(batch, key, draft, available)
+            if error is not None:
+                return error
             await self.render(origin, message, None)
             return await self.copy.text("local.saved")
         await self.listing(origin, message, draft, available, current)
@@ -109,16 +124,30 @@ class Editor:
 
     async def save(
         self, batch: LocalBatch, key: str, draft: Draft, available: dict[int, tuple[str, str]]
-    ) -> None:
+    ) -> str | None:
+        if (
+            not self.warp
+            and not draft.ids
+            and not (await batch.panel.group_facts(await batch.group(key))).ready
+        ):
+            return await self.copy.text("local.no_nodes")
         if not set(draft.ids).issubset(available):
             raise GroupUnavailable()
         async with self.db.transaction() as conn:
-            await local_access.save(
+            await batch.store.save(
                 conn, batch.key, key, draft.revision, {i: available[i] for i in draft.ids}
             )
 
+        return None
+
     async def review(
-        self, origin: View, message: int, batch: LocalBatch, draft: Draft, name: str
+        self,
+        origin: View,
+        message: int,
+        batch: LocalBatch,
+        draft: Draft,
+        name: str,
+        available: dict[int, tuple[str, str]],
     ) -> None:
         key = scope(origin)
         plan = await batch.review(key)
@@ -130,25 +159,29 @@ class Editor:
             actions = ["return_list"]
         else:
             body = await self.copy.fill(
-                "local.summary",
+                self.prefix + "summary",
                 count=str(count),
                 skipped=str(plan.skipped),
-                ids=await self.ids(plan.ids),
+                ids=await self.ids(plan.ids, available),
             )
             actions = ["confirm", "return_list"] if count else ["return_list"]
         rows: list[tuple[ScreenButton, ...]] = [
-            (await controls.button(self.copy, "local." + k, k),) for k in actions
+            (await controls.button(self.copy, LOCAL_PREFIX + k, k),) for k in actions
         ]
         await controls.tail(self.copy, rows, back=True)
         state = ViewState(
-            route=ROUTE,
+            route=self.route,
             params=draft.model_dump() | {"signature": plan.signature},
             actions={k: {} for k in actions},
         )
-        frame = Screen(await self.copy.content.get("local.title"), body, state, tuple(rows))
+        frame = Screen(await self.copy.content.get(self.prefix + "title"), body, state, tuple(rows))
         await self.browser.show(origin.actor_id, frame, parent=origin.token, message_id=message)
 
-    async def ids(self, ids: list[int]) -> str:
+    async def ids(self, ids: list[int], available: dict[int, tuple[str, str]]) -> str:
+        if self.warp and ids:
+            return ", ".join(
+                f"{available[i][1][:36]} [{i}]" if i in available else str(i) for i in ids
+            )
         return ", ".join(map(str, ids)) or await self.copy.text("local.none")
 
     async def listing(
@@ -166,10 +199,10 @@ class Editor:
         for i in keys[start : start + SIZE]:
             kind, tag = available[i]
             text = await self.copy.fill(
-                "local.toggle",
+                self.prefix + "toggle",
                 mark="✅" if i in draft.ids else "○",
                 tag=tag[:36],
-                kind=kind,
+                **({} if self.warp else {"kind": kind}),
                 id=str(i),
             )
             name = "pick_" + str(i)
@@ -178,18 +211,18 @@ class Editor:
         selected = {i: available.get(i) for i in draft.ids}
         actions = menu(draft, len(keys), current, selected != current.items)
         for k in actions:
-            rows.append((await controls.button(self.copy, "local." + k, k),))
+            rows.append((await controls.button(self.copy, LOCAL_PREFIX + k, k),))
         await controls.tail(self.copy, rows, back=True)
         body = await self.copy.fill(
-            "local.body",
-            ids=await self.ids(draft.ids),
+            self.prefix + "body",
+            ids=await self.ids(draft.ids, available),
             page=str(draft.page + 1),
             pages=str(max(1, (len(keys) + SIZE - 1) // SIZE)),
         )
         state = ViewState(
-            route=ROUTE, params=draft.model_dump(), actions={k: {} for k in names + actions}
+            route=self.route, params=draft.model_dump(), actions={k: {} for k in names + actions}
         )
-        frame = Screen(await self.copy.content.get("local.title"), body, state, tuple(rows))
+        frame = Screen(await self.copy.content.get(self.prefix + "title"), body, state, tuple(rows))
         await self.browser.show(origin.actor_id, frame, parent=origin.token, message_id=message)
 
 
