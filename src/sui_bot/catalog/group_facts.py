@@ -26,6 +26,8 @@ async def verified_group(
     if value.name != requested:
         raise GroupUnavailable()
     if db and scope:
-        ids = await local_access.resolve(db, reader, panel_key, scope)
+        ids = await local_access.resolve(
+            db, reader, panel_key, scope, nodes_ready=bool(value.node_ids) and value.compatible
+        )
         return value.model_copy(update={"local_ids": ids})
     return value

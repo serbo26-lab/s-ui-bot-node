@@ -68,7 +68,9 @@ async def save(
     )
 
 
-async def resolve(db: Database, reader: object, panel: str, scope: str) -> list[int] | None:
+async def resolve(
+    db: Database, reader: object, panel: str, scope: str, *, nodes_ready: bool = False
+) -> list[int] | None:
     async with db.connect() as conn:
         selection = await read(conn, panel, scope)
     if not selection.revision:
@@ -77,8 +79,15 @@ async def resolve(db: Database, reader: object, panel: str, scope: str) -> list[
         return []
     if not isinstance(reader, Reader):
         raise GroupUnavailable()
-    available = (await reader.listeners()).available()
-    for i, pair in selection.items.items():
-        if i not in available or (available[i].type, available[i].tag) != pair:
+    inventory = await reader.listeners()
+    supported = inventory.supported()
+    enabled = []
+    for identifier, pair in selection.items.items():
+        listener = supported.get(identifier)
+        if listener is None or (listener.type, listener.tag) != pair:
             raise GroupUnavailable()
-    return sorted(selection.items)
+        if listener.enable:
+            enabled.append(identifier)
+        elif not nodes_ready:
+            raise GroupUnavailable()
+    return sorted(enabled)

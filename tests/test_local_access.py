@@ -1,5 +1,7 @@
 """Local-only and mixed access with synthetic panel observations."""
 
+from unittest.mock import AsyncMock
+
 import pytest
 
 from sui_bot import local_access
@@ -116,3 +118,47 @@ async def test_mixed_and_empty_selection(issuance):
     async with issuance.database.transaction() as conn:
         await local_access.save(conn, "primary", "trial", 1, {})
     assert await local_access.resolve(issuance.database, panel, "primary", "trial") == []
+
+
+async def test_disabled_listener_does_not_block_node_purchase(issuance):
+    await prepare(issuance)
+    issuance.panel.listeners = listeners
+    await select(issuance.database, "plan:example", 10)
+    await settle(issuance, 101, OrderKind.PURCHASE, None)
+    await drain(issuance)
+    card = issuance.panel.cards[0]
+    assert card["group"] == issuance.panel.group.name
+    assert card["inbounds"] == []
+
+
+async def test_mixed_trial_keeps_enabled_listeners_and_recovers_on_reenable(issuance):
+    inventory = await listeners()
+    issuance.panel.listeners = AsyncMock(return_value=inventory)
+    items = {i: ("vless", f"Listener {i}") for i in (1, 10)}
+    async with issuance.database.transaction() as conn:
+        await local_access.save(conn, "primary", "trial", 0, items)
+    grant = await issuance.service.issue(100)
+    assert grant.target.local_ids == [1]
+    async with issuance.database.connect() as conn:
+        assert (await local_access.read(conn, "primary", "trial")).items == items
+    inventory.inbounds[-1] = inventory.inbounds[-1].model_copy(update={"enable": True})
+    assert await issuance.service.require_group(issuance.panel.group.name) == [1, 10]
+
+
+@pytest.mark.parametrize("reason", ["missing", "retagged", "unsupported", "incompatible"])
+async def test_nodes_never_mask_stale_identity_or_incompatible_access(issuance, reason):
+    panel = issuance.panel
+    inventory = await listeners()
+    if reason == "missing":
+        inventory.inbounds.pop()
+    elif reason == "retagged":
+        inventory.inbounds[-1] = inventory.inbounds[-1].model_copy(update={"tag": "Other"})
+    elif reason == "unsupported":
+        inventory.types.clear()
+    else:
+        panel.group = panel.group.model_copy(update={"compatible": False})
+    panel.listeners = AsyncMock(return_value=inventory)
+    await select(issuance.database, "trial", 10)
+    with pytest.raises(GroupUnavailable):
+        await issuance.service.issue(100)
+    assert not panel.cards

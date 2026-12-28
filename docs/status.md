@@ -25,8 +25,11 @@ separate trial selection. Deploy the panel API from s-ui-node#76 first.
 The editor requires conditional writes. Only enabled listeners with advertised
 credential support are selectable. An older API can keep serving node-only plans.
 An absent policy preserves legacy behavior. An explicit empty selection requires
-a usable node group. If a selected listener disappears or changes, review the
-selection again before selling access.
+a usable node group. On a group with compatible nodes, issuance skips an
+explicitly disabled listener while its ID, type, tag and credential support
+still match. Re-enabling it restores the saved selection for future issuance.
+Missing, replaced or unsupported listeners still block issuance. Without
+usable nodes, a disabled selection also blocks issuance.
 
 Use the local connections button in tariff or trial settings. Save controls
 future issuance. Renewal preserves assignments. On conversion or tariff change,
