@@ -20,6 +20,7 @@ from sui_bot.trials.models import TrialUnavailable
 
 ROUTE = "admin.local_access"
 SIZE = 7
+LOCAL_PREFIX = "local."
 
 
 class Draft(Params):
@@ -42,7 +43,7 @@ class Editor:
         self.browser, self.trials = browser, trials
         self.warp = warp
         self.route = "admin.warp_profiles" if warp else ROUTE
-        self.prefix = "warp." if warp else "local."
+        self.prefix = "warp." if warp else LOCAL_PREFIX
         self.copy = browser.views.copy
         self.db = self.copy.content.database
         self.batch = (
@@ -165,7 +166,7 @@ class Editor:
             )
             actions = ["confirm", "return_list"] if count else ["return_list"]
         rows: list[tuple[ScreenButton, ...]] = [
-            (await controls.button(self.copy, "local." + k, k),) for k in actions
+            (await controls.button(self.copy, LOCAL_PREFIX + k, k),) for k in actions
         ]
         await controls.tail(self.copy, rows, back=True)
         state = ViewState(
@@ -210,7 +211,7 @@ class Editor:
         selected = {i: available.get(i) for i in draft.ids}
         actions = menu(draft, len(keys), current, selected != current.items)
         for k in actions:
-            rows.append((await controls.button(self.copy, "local." + k, k),))
+            rows.append((await controls.button(self.copy, LOCAL_PREFIX + k, k),))
         await controls.tail(self.copy, rows, back=True)
         body = await self.copy.fill(
             self.prefix + "body",

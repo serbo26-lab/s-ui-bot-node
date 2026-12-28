@@ -191,8 +191,9 @@ async def test_existing_paid_review_is_invalidated_by_a_manual_change(issuance):
     review = await batch.review(scope)
     assert len(review.cards) == 1
     card["warp_profiles"] = [3]
+    revised = await batch.review(scope)
     with pytest.raises(GroupUnavailable):
-        await batch.apply(scope, await batch.review(scope), review.signature, 1)
+        await batch.apply(scope, revised, review.signature, 1)
     assert await batch.apply(scope, review, review.signature, 1) == 0
     assert card["warp_profiles"] == [3]
     review = await batch.review(scope)
@@ -244,8 +245,9 @@ async def test_upgrade_does_not_infer_ownership(tmp_path, monkeypatch):
             {"warp_profiles": None},
             {"warp_profiles": [3, 3]},
         ):
+            invalid = card.model_copy(update=changes)
             with pytest.raises(GroupUnavailable):
-                await warp_access.plan(conn, "primary", [1], card.model_copy(update=changes))
+                await warp_access.plan(conn, "primary", [1], invalid)
         assignment = await warp_access.plan(conn, "primary", [2], card)
         assert assignment.after == [2, 3]
         await warp_access.remember(conn, "primary", card, assignment)

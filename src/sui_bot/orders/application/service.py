@@ -150,7 +150,7 @@ class PaidPurchase:
                 )
                 label = await remarks.desired(
                     connection,
-                    "plan:" + selected.snapshot.offer_key,
+                    scope,
                     name,
                     self.panel_key,
                     original,
