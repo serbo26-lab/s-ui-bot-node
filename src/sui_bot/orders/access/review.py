@@ -7,6 +7,7 @@ from uuid import uuid4
 
 import aiosqlite
 
+from sui_bot import warp_access
 from sui_bot.catalog import entries
 from sui_bot.catalog.binding import store as bindings
 from sui_bot.catalog.binding.models import GroupReader
@@ -232,6 +233,8 @@ class AccessReviews:
     async def facts(self, choice: Choice) -> tuple[NativeClient, NativeGroupFacts]:
         async with self.db.connect() as conn:
             group = await bound(conn, choice.offer, self.key)
+        if choice.kind == OrderKind.CHANGE:
+            await warp_access.validate(self.db, self.panel, self.key, "plan:" + choice.offer)
         return await self.panel.client(choice.client_id), await verified_group(
             self.panel, self.key, group, self.db, "plan:" + choice.offer
         )

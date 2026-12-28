@@ -7,7 +7,7 @@ from typing import Protocol
 
 from pydantic import ValidationError
 
-from sui_bot import remarks
+from sui_bot import remarks, warp_access
 from sui_bot.catalog.binding.models import GroupReader
 from sui_bot.catalog.group_facts import REFERENCE, verified_group
 from sui_bot.integrations.panel.errors import PanelError
@@ -135,6 +135,8 @@ class PaidPurchase:
 
         name = selected.snapshot.target.client_name or "sub_" + secrets.token_hex(16)
         original, ids = await self.check_destination(selected, name)
+        scope = "plan:" + selected.snapshot.offer_key
+        selection = await warp_access.validate(self.database, self.panel, self.panel_key, scope)
         conversion = conversion_for(original)
         async with self.database.transaction() as connection:
             saved = await store.read(connection, order.id)
@@ -143,6 +145,9 @@ class PaidPurchase:
                 if await source.purchase(connection, order, self.panel_key) != selected:
                     raise ApplicationUnavailable()
                 now = self.clock()
+                profiles = await warp_access.desired(
+                    connection, self.panel_key, scope, selection, original
+                )
                 label = await remarks.desired(
                     connection,
                     "plan:" + selected.snapshot.offer_key,
@@ -156,7 +161,7 @@ class PaidPurchase:
                     selected.actor_id,
                     self.panel_key,
                     new_client(selected, name, now).model_copy(
-                        update={"remark": label, "local_ids": ids}
+                        update={"remark": label, "local_ids": ids, "warp": profiles}
                     ),
                     conversion=conversion,
                     at=now,
