@@ -21,7 +21,7 @@ Support is a responsibility of a configured Telegram administrator. There is no 
 
 ## Find the right ticket
 
-1. Open `/admin` → **Обращения**. Work through **Ждут поддержки**, then check **Ждут клиента** and **Закрытые**. **Все** includes all statuses. Rows show number, identity, subject preview, activity and unread count. Pages contain up to ten rows. Refresh if an expected message is missing.
+1. Open `/admin` → **Обращения**. Work through **Ждут поддержки**, then check **Ждут клиента** and **Закрытые**. **Все** includes all statuses. Each button shows the status, ticket number, customer and unread count when present. Open the ticket to read the subject and see timestamps. Pages contain up to ten rows. Refresh if an expected message is missing.
 2. **Найти** takes 1–128 characters. Use `#12` or `№12` for a ticket only. A bare number can also match a Telegram user ID. Use an exact username with `@`, or words from the subject. Message bodies are outside this search. The status filter still applies. Use **Сбросить поиск** and **Все** if needed.
 3. Check the owner ID before acting. From the shared profile, opening support filters all pages to that owner. Returning restores the source ticket and search. A historical owner can lack a registration date.
 4. Open **К последним сообщениям**. Read **‹ Раньше** when needed. A page starts with up to 12 visible entries and can be shorter for long content. If a page cannot be rendered as a card, the bot can send the entries and attachments separately, with the controls below them. A failed display is not proof the sender needs to resend.

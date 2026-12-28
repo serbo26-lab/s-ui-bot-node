@@ -3528,3 +3528,10 @@ Cards, profiles, trial conversion, renewal, plan changes and reminders now share
 one display formatter. Offline tests exercise two matching labels with distinct
 copy and import URLs, private notes, formatted Unicode text and full order
 targets. No schema or configuration change is required.
+
+## Administrative support directory
+
+The staff directory lists each ticket once as a button. The customer history
+keeps dated subject previews. Screen and dispatcher tests cover pagination,
+subject search, opening a ticket and returning to the same list. This change
+requires no schema or content migration.
