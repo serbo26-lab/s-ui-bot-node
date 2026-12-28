@@ -8,7 +8,7 @@ import httpx
 from pydantic import Field, TypeAdapter, ValidationError
 
 from sui_bot.integrations.panel.errors import PanelCommandOutcomeUnknown, PanelError
-from sui_bot.integrations.panel.native import listeners
+from sui_bot.integrations.panel.native import listeners, warp
 from sui_bot.integrations.panel.native.changes import ExistingEdit
 from sui_bot.integrations.panel.native.client_ip import MAX_QUERY_ID, ClientIP, ClientIPStatuses
 from sui_bot.integrations.panel.native.codec import envelope
@@ -133,6 +133,8 @@ class NativePanelClient:
             guarded = await self._before_edit(edit.client_id)
             await self.save_current(guarded, "editbulk", [edit.wire(guarded.client)])
             return
+        if edit.warp is not None:
+            raise PanelError("client_identity_conflict")
         current = await self._client(edit.client_id, EDITABLE_TRIALS)
         await self._save_client("editbulk", [edit.wire(current)])
 
@@ -145,6 +147,8 @@ class NativePanelClient:
                 raise PanelError("client_identity_conflict")
             await self.save_current(guarded, "editbulk", [edit_wire(guarded.client, target)])
             return
+        if target.warp is not None:
+            raise PanelError("client_identity_conflict")
         card = await self._client(expected.client_id, EDITABLE_TRIALS)
         if not expected.can_convert(card, target):
             raise PanelError("client_identity_conflict")
@@ -288,6 +292,9 @@ class NativePanelClient:
         if len(value.clients) != 1 or value.clients[0].client_id != identifier:
             raise PanelError("client_identity_conflict", status=200)
         return value.effective(value.clients[0])
+
+    async def warp_profiles(self) -> dict[int, str]:
+        return warp.parse(await self._get("warp/profiles", {}))
 
     async def listeners(self) -> listeners.Inventory:
         return listeners.parse(await self._get("inbounds", {}))
